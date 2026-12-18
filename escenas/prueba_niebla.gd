@@ -13,6 +13,7 @@
 ##   Ratón: rueda = zoom, botón central = girar. W S D o flechas = mover cámara (la A es el Aliento).
 ##
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
+## Tirones:  godot --path . res://escenas/prueba_niebla.tscn -- --medir
 extends Node3D
 
 const PERFILES := [
@@ -47,6 +48,10 @@ var _distancia := 1400.0
 var _girando := false
 var _fuego := false
 var _ultima := ""
+var _midiendo := false
+var _paso := "inicio"
+var _tirones: Array[String] = []
+var _compilaciones := 0
 
 
 func _ready() -> void:
@@ -65,6 +70,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--capturas="):
 			_capturar(a.get_slice("=", 1))
+		elif a == "--medir":
+			# La misma secuencia sin guardar imágenes; apunta cada tirón.
+			_midiendo = true
+			_capturar("")
 
 
 func _flotas() -> void:
@@ -97,6 +106,8 @@ func _nave(diseno: DisenoNave, pos: Vector3, bando: int, afin: Afinacion, giro_y
 
 
 func _process(delta: float) -> void:
+	if _midiendo:
+		_medir(delta)
 	_camara_wasd(delta)
 	_mover_flota(delta)
 	_elegir_blancos()
@@ -279,6 +290,22 @@ func _actualizar_texto() -> void:
 		"sí" if vision.activa else "no", "sí" if p.realce_lectura > 0.0 else "no"]
 
 
+# --- Medición de tirones --------------------------------------------------------------
+
+## Cada fotograma de más de 50 ms se apunta con el paso de la secuencia y cuántos
+## shaders compiló el motor en ese fotograma (la causa típica de tirones).
+func _medir(delta: float) -> void:
+	var total := 0
+	for m in [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH,
+			Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW,
+			Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		total += int(Performance.get_monitor(m))
+	var nuevas := total - _compilaciones
+	_compilaciones = total
+	if delta > 0.05:
+		_tirones.append("%5.0f ms  compilaciones %3d  tras: %s" % [delta * 1000.0, nuevas, _paso])
+
+
 # --- Capturas ---------------------------------------------------------------------
 
 func _esperar(s: float) -> void:
@@ -286,6 +313,10 @@ func _esperar(s: float) -> void:
 
 
 func _foto(carpeta: String, nombre: String) -> void:
+	_paso = nombre
+	if _midiendo:
+		await get_tree().process_frame
+		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
 	print("Captura: ", nombre)
@@ -299,7 +330,8 @@ func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
 
 
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
+	if carpeta != "":
+		DirAccess.make_dir_recursive_absolute(carpeta)
 	_texto.visible = false
 	var nombres := ["couch", "comandante", "abisal"]
 	await _esperar(1.0)
@@ -364,4 +396,8 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(0)
 	await _esperar(1.5)
 	await _foto(carpeta, "09_couch_misma_posicion")
+	if _midiendo:
+		print("Tirones (fotogramas de más de 50 ms): %d" % _tirones.size())
+		for t in _tirones:
+			print("  ", t)
 	get_tree().quit()

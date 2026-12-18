@@ -66,6 +66,9 @@ class Contacto:
 @export_range(0.0, 200.0, 1.0, "suffix:m") var margen_relieve: float = 15.0
 ## Radio mínimo que abre cualquier luz reveladora (un fogonazo delata al que dispara).
 @export_range(0.0, 200.0, 1.0, "suffix:m") var radio_minimo_luz: float = 50.0
+## Huellas de línea de visión que se recalculan por cálculo como mucho; las
+## demás naves usan la anterior un momento. Reparte el coste y evita tirones.
+@export_range(1, 32, 1) var max_recalculos_linea: int = 2
 ## Luz de lectura sobre cada nave que se ve: no existe en el mundo (no abre la
 ## niebla ni delata), solo despega el casco oscuro del fondo. Regla de lo cool.
 @export_range(0.0, 20.0, 0.1) var energia_luz_lectura: float = 6.0
@@ -94,6 +97,9 @@ var _objetivo := PackedFloat32Array()
 var _tocadas := PackedInt32Array()
 var _activas := PackedInt32Array()
 var _marca := PackedByteArray()
+## nave -> [clave, celdas, valores]: huella de línea de visión ya calculada.
+var _huellas := {}
+var _recalculos := 0
 var _visible := PackedFloat32Array()
 var _explorado := PackedByteArray()
 var _alturas := PackedFloat32Array()
@@ -218,6 +224,7 @@ func _process(delta: float) -> void:
 
 
 func _calcular(dt: float) -> void:
+	_recalculos = 0
 	var linea := perfil.vision == Tipos.Vision.LINEA_DE_VISION and not _alturas.is_empty()
 	for u: Node3D in _unidades():
 		if bando_de(u) != bando_jugador:
@@ -231,7 +238,7 @@ func _calcular(dt: float) -> void:
 			r = maxf(r, arm.caja.size.length() * 0.6 + tamano_celda)
 		var centro := arm.centro_global() if arm else u.global_position
 		if linea:
-			_sellar_linea(centro, r)
+			_estampar(_huella_linea(u, centro, r))
 		else:
 			_sellar_disco(centro, r, 1.0)
 	for l in get_tree().get_nodes_in_group(GRUPO_LUZ):
@@ -313,12 +320,22 @@ func _sellar_disco(c: Vector3, r: float, fuerza: float) -> void:
 
 ## Línea de visión: rayos desde la nave que se cortan contra el relieve que
 ## sobresale por encima de ella. La pared que tapa sí se ve.
-func _sellar_linea(c: Vector3, r: float) -> void:
+## Es lo más caro de la niebla, así que la huella de cada nave se guarda y solo
+## se recalcula cuando la nave cambia de celda o de radio.
+func _huella_linea(u: Node3D, c: Vector3, r: float) -> Array:
 	var cx := (c.x - zona.position.x) / tamano_celda
 	var cy := (c.z - zona.position.y) / tamano_celda
+	var clave := Vector3i(int(cx), int(cy), int(r))
+	var guardada: Array = _huellas.get(u, [])
+	if not guardada.is_empty() and (guardada[0] == clave or _recalculos >= max_recalculos_linea):
+		return guardada
+	_recalculos += 1
+	var celdas := PackedInt32Array()
+	var valores := PackedFloat32Array()
+	var mejor := {}
 	var rc := r / tamano_celda
 	var techo := c.y + margen_relieve
-	var rayos := maxi(int(TAU * rc / 0.7), 24)
+	var rayos := maxi(int(TAU * rc), 24)
 	var suave := maxf(rc * 0.15, 1.0)
 	for k in rayos:
 		var a := TAU * k / rayos
@@ -332,13 +349,29 @@ func _sellar_linea(c: Vector3, r: float) -> void:
 				break
 			var i := y * ancho + x
 			var val := clampf((rc - s) / suave, 0.0, 1.0)
-			if val > _objetivo[i]:
-				if _objetivo[i] == 0.0:
-					_tocadas.append(i)
-				_objetivo[i] = val
+			if val > mejor.get(i, 0.0):
+				mejor[i] = val
 			if _alturas[i] > techo:
 				break
-			s += 0.5
+			s += 0.75
+	for i in mejor:
+		celdas.append(i)
+		valores.append(mejor[i])
+	var h := [clave, celdas, valores]
+	_huellas[u] = h
+	return h
+
+
+func _estampar(h: Array) -> void:
+	var celdas: PackedInt32Array = h[1]
+	var valores: PackedFloat32Array = h[2]
+	for k in celdas.size():
+		var i := celdas[k]
+		var val := valores[k]
+		if val > _objetivo[i]:
+			if _objetivo[i] == 0.0:
+				_tocadas.append(i)
+			_objetivo[i] = val
 
 
 ## Vuelve a leer el relieve (si el mapa se regenera después de crear la niebla).
@@ -347,6 +380,7 @@ func releer_alturas() -> void:
 
 
 func _leer_alturas() -> void:
+	_huellas.clear()
 	_alturas = PackedFloat32Array()
 	if mapa == null:
 		return
