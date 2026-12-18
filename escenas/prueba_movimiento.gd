@@ -255,7 +255,7 @@ func _dibujar() -> void:
 	for g in grupos:
 		if not g.moviendo and (g.en_formacion or g.motores.all(func(m): return m.falta() < MotorNave.LLEGADA * 2)):
 			continue
-		var finales := g.puestos_mundo(g.destino, g.rumbo_final)
+		var finales := g.puestos_finales()
 		for i in finales.size():
 			fantasmas.append([finales[i], g.rumbo_final, g.motores[i], 0.22])
 		# La ruta: la del centro en formación, la de cada una si van por su cuenta.

@@ -34,8 +34,16 @@ static func de(mapa_: MapaAbismo) -> RutasMapa:
 	r.mapa = mapa_
 	r.preparar()
 	mapa_.set_meta(META, r)
-	mapa_.regenerado.connect(func(): mapa_.remove_meta(META), CONNECT_ONE_SHOT)
+	# Si el mapa se regenera, se rehace todo al momento, con las mismas
+	# rejillas de A* que ya hubiera (para que la siguiente orden no dé un tirón).
+	mapa_.regenerado.connect(r._rehacer)
 	return r
+
+
+func _rehacer() -> void:
+	var holguras := _astar.keys()
+	preparar()
+	preparar_holguras(holguras)
 
 
 func preparar() -> void:
@@ -102,6 +110,7 @@ func _mundo(c: Vector2i) -> Vector3:
 	return Vector3(p.x, 0.0, p.y)
 
 
+## Metros hasta la roca (0 dentro de la roca).
 func holgura_en(p: Vector3) -> float:
 	var c := celda_de(p)
 	return dist_roca[c.y * celdas.x + c.x]
