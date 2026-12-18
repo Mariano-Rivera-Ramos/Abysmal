@@ -239,7 +239,7 @@ func _prueba_modelo_martillo() -> void:
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
 	var t1 := casco.buscar_anclaje("anc_torreta_01")
 	var t2 := casco.buscar_anclaje("anc_torreta_02")
-	_comprobar(t1 != null and t2 != null and signf(t1.posicion.x) != signf(t2.posicion.x), "una torreta en cada costado")
+	_comprobar(t1 != null and t2 != null and t1.posicion.z < 0.0 and t2.posicion.z > 0.0, "una torreta a proa y otra a popa")
 	var errores := (load("res://datos/cascos/forja/diseno_martillo.tres") as DisenoNave).validar()
 	_comprobar(errores.is_empty(), "el diseño por defecto es válido %s" % [errores])
 	var nave := casco.modelo.instantiate()

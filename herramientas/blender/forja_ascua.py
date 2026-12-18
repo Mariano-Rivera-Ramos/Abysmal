@@ -102,8 +102,9 @@ def construir():
     K.torreta(1, (0, 1.0, 0.89), escala=1.0, canones=1, padre=casco)
 
     # Tubos de torpedos en la proa, a ambos lados del espolón.
-    for k, x in enumerate((0.42, -0.42)):
-        estat += K.tubo_torpedo(k + 1, (x, 5.3, -0.2), casco)
+    # Tubos de torpedos a la vista, uno a cada lado de la proa.
+    for k, s in enumerate((1, -1)):
+        estat += K.tubo_torpedo(k + 1, (s * 1.18, 4.6, -0.12), casco, r=0.17, largo=2.4)
 
     # Antiproximidad, una por lado, sobre la cintura.
     K.antiproximidad(1, (1.8, 2.3, 0.42), 1, casco)
@@ -153,7 +154,7 @@ def main():
                os.path.join(RAIZ, "modelos", "forja", "ascua.glb"))
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "ascua", LARGO,
-                  extra={"torreta": ((3.0, 4.5, 2.6), 40, (0, 1.4, 1.1))})
+                  extra={"torreta": ((3.0, 4.5, 2.6), 40, (0, 1.4, 1.1)), "tubos": ((3.6, 9.5, 1.0), 40, (0, 4.0, -0.1))})
     print("Ascua lista.")
 
 

@@ -113,10 +113,10 @@ func _casco_martillo() -> CascoDef:
 	f.ruido_por_velocidad = _curva(0.0, 40.0)
 	f.luz_base = 8.0
 	f.eco_base = 5.0
-	f.huella = PackedStringArray(["casco ancho", "proa de martillo", "torretas a los costados", "tonelaje medio"])
+	f.huella = PackedStringArray(["casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio"])
 	f.tamano_silueta = 60.0
 	c.firma = f
-	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble en cada costado."
+	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
 	return _guardar(c, "res://datos/cascos/forja/martillo.tres")
 
 

@@ -4,8 +4,8 @@ Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_martillo.py -- [--render carpeta]
   python herramientas/blender/forja_martillo.py [--render carpeta]
 Escribe arte/blender/forja_martillo.blend y modelos/forja/martillo.glb.
-Dotación (biblia, forja-de-batis.md): 2 torretas dobles de ráfagas (una en
-cada costado, sobre barbetas salientes), 2 tubos de torpedos en la proa,
+Dotación (biblia, forja-de-batis.md): 2 torretas dobles de ráfagas (una delante
+del puente y otra en la popa), 2 tubos de torpedos a la vista en la proa,
 4 antiproximidad (2 por lado). Más ancho y robusto que la Ascua, con la proa
 reforzada por un tajamar de bronce: de ahí el nombre.
 """
@@ -92,17 +92,17 @@ def construir():
         est += p
         brasas.append(b)
 
-    # Torretas dobles, una por costado, sobre barbetas salientes.
-    for k, s in enumerate((1, -1)):
-        y = 4.0
-        x = s * (ANCHO * 0.78)
-        est.append(K.cilindro(f"barbeta_{k + 1}", 1.9, 1.3, (x, y, 2.55), K.M.PLACA, casco, seg=20, r2=1.7))
-        est.append(K.cilindro(f"barbeta_{k + 1}_aro", 1.72, 0.15, (x, y, 3.22), K.M.BRONCE, casco, seg=20))
-        K.torreta(k + 1, (x, y, 3.2), escala=2.6, canones=2, padre=casco)
+    # Torretas dobles en la línea central, sobre barbetas: una delante del
+    # puente y otra en la popa mirando hacia atrás, como en el Crisol.
+    for k, (y, giro) in enumerate(((6.0, 0.0), (-20.0, math.pi))):
+        est.append(K.cilindro(f"barbeta_{k + 1}", 1.9, 1.1, (0, y, 3.4), K.M.PLACA, casco, seg=20, r2=1.7))
+        est.append(K.cilindro(f"barbeta_{k + 1}_aro", 1.72, 0.15, (0, y, 3.98), K.M.BRONCE, casco, seg=20))
+        K.torreta(k + 1, (0, y, 3.95), escala=2.6, canones=2, padre=casco, rot_z=giro)
 
     # Tubos de torpedos a los lados del tajamar.
-    for k, x in enumerate((1.3, -1.3)):
-        est += K.tubo_torpedo(k + 1, (x, y_proa - 3.4, -0.6), casco, r=0.5)
+    # Tubos de torpedos a la vista, uno a cada lado de la proa.
+    for k, s in enumerate((1, -1)):
+        est += K.tubo_torpedo(k + 1, (s * 4.5, 22.5, -0.4), casco, r=0.5, largo=6.5)
 
     # Antiproximidad: 2 por lado.
     n = 0
@@ -162,7 +162,7 @@ def main():
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "martillo", LARGO,
                   vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"),
-                  extra={"torreta": ((14.0, 14.0, 9.0), 40, (4.0, 4.0, 3.5))})
+                  extra={"torreta": ((12.0, 16.0, 9.0), 40, (0, 6.0, 4.5)), "tubos": ((14.0, 34.0, 3.0), 40, (0, 21.0, -0.4))})
     print("Martillo listo.")
 
 
