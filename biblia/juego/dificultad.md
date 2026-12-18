@@ -4,11 +4,13 @@
 
 La dificultad **no cambia estadísticas: activa sistemas**. Cada nivel suma una capa de reglas, así el jugador aprende el juego poco a poco, y el modo más difícil es el juego completo, no uno inflado.
 
+Los niveles van del más fácil al más difícil:
+
 | Nivel | Visión | Qué ve el jugador |
 | --- | --- | --- |
-| **Couch General** | Niebla de guerra clásica | Cada unidad ve en un radio; lo explorado queda en el mapa |
-| **Comandante** *(nombre provisional)* | Línea de visión, como Company of Heroes | Las paredes de las trincheras y el relieve tapan la vista |
-| **Abisal** *(nombre provisional)* | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos) |
+| **Couch General** (el más fácil) | Niebla de guerra clásica, como Age of Empires II | Cada unidad ve en un radio amplio (700 m); el relieve no tapa y lo explorado queda en el mapa |
+| **Comandante** *(nombre provisional)* (intermedio) | Línea de visión, como Company of Heroes 3 | Se ve menos lejos (500 m) y las paredes de las trincheras y el relieve tapan la vista |
+| **Abisal** *(nombre provisional)* (el más difícil) | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos) |
 
 Otros sistemas que escalan igual:
 

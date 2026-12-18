@@ -63,7 +63,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
 | Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m) | `biblia/juego/sonar-y-vision.md` |
 | Niebla de guerra | prueba | Tres niveles; disparos y bengalas la abren; falta el sonar como fuente | `nucleo/vision/` · `escenas/prueba_niebla.tscn` · PF: `vision/capturas/` |
-| Dificultad por sistemas | canon | Couch General, Comandante, Abisal | `biblia/juego/dificultad.md` · `datos/dificultad/` |
+| Dificultad por sistemas | canon | De fácil a difícil: Couch General (estilo AoE2), Comandante (estilo CoH3), Abisal | `biblia/juego/dificultad.md` · `datos/dificultad/` |
 
 ## Producción
 
@@ -79,5 +79,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 18 de diciembre de 2026 (escena de demostración). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 18 de diciembre de 2026 (orden de los niveles de dificultad). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._
