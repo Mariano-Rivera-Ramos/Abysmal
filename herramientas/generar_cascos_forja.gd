@@ -21,6 +21,11 @@ func _init() -> void:
 		quit(1)
 		return
 	_diseno_ascua(ascua)
+	var crisol := _casco_crisol()
+	if crisol == null:
+		quit(1)
+		return
+	_diseno_crisol(crisol)
 	print("Cascos de la Forja generados.")
 	quit()
 
@@ -79,6 +84,39 @@ func _casco_ascua() -> CascoDef:
 	return _guardar(c, "res://datos/cascos/forja/ascua.tres")
 
 
+func _casco_crisol() -> CascoDef:
+	var c := _casco("res://modelos/forja/crisol.glb")
+	if c == null:
+		return null
+	c.nombre = "Crisol"
+	c.tonelaje = Tipos.Tonelaje.INSIGNIA
+	c.subclase = "arca"
+	c.masa_toneladas = 42000.0
+	c.velocidad_max = 6.0
+	c.giro_grados_s = 6.0
+	c.blindaje_proa = 400.0
+	c.blindaje_costados = 320.0
+	c.blindaje_popa = 160.0
+	c.blindaje_arriba = 200.0
+	c.blindaje_abajo = 180.0
+	var torreta := c.buscar_anclaje("anc_torreta_01")
+	if torreta:
+		torreta.tamano_maximo = 3
+	var aliento := c.buscar_anclaje("anc_aliento_01")
+	if aliento:
+		aliento.tamano_maximo = 5
+	var f := FirmaSensorial.new()
+	f.ruido_base = 30.0
+	f.ruido_por_velocidad = _curva(0.0, 60.0)
+	f.luz_base = 25.0
+	f.eco_base = 12.0
+	f.huella = PackedStringArray(["casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia"])
+	f.tamano_silueta = 180.0
+	c.firma = f
+	c.lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s, con solo el escudo en pie."
+	return _guardar(c, "res://datos/cascos/forja/crisol.tres")
+
+
 func _asig(id: String, modulo: ModuloDef, gema: GemaDef) -> AsignacionModulo:
 	var a := AsignacionModulo.new()
 	a.anclaje_id = id
@@ -99,3 +137,17 @@ func _diseno_ascua(casco: CascoDef) -> void:
 		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/esquirla_fumarola.tres")),
 	]
 	_guardar(d, "res://datos/cascos/forja/diseno_ascua.tres")
+
+
+func _diseno_crisol(casco: CascoDef) -> void:
+	var d := DisenoNave.new()
+	d.nombre = "Crisol de la Forja"
+	d.casco = casco
+	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
+	# Provisional, como en la Ascua: el Aliento de Batis y la torreta triple
+	# todavía no tienen datos de arma.
+	d.asignaciones = [
+		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load("res://datos/gemas/gema_titan.tres")),
+		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+	]
+	_guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")

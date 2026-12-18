@@ -255,16 +255,17 @@ def torreta(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0):
     return base
 
 
-def antiproximidad(num, pos, lado, padre=None):
+def antiproximidad(num, pos, lado, padre=None, escala=1.0):
     """Arma corta común: rótula con dos cañones cortos. lado = +1 estribor, -1 babor."""
     nn = f"{num:02d}"
+    s = escala
     vacio(f"anc_antiprox_{nn}", pos, padre, rot=(0, 0, -lado * math.pi / 2))
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.2)
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.2 * s)
     rotula = objeto(f"mov_antiprox_{nn}", bm, M.BRONCE, padre, liso=True, pos=pos)
-    canos = [cilindro(f"antiprox_{nn}_c{k}", 0.035, 0.5, (lado * 0.18, 0.1 * (k * 2 - 1) * 0.6, 0.02), M.ACERO, rotula, rot=HACIA_LADO, seg=8)
+    canos = [cilindro(f"antiprox_{nn}_c{k}", 0.035 * s, 0.5 * s, (lado * 0.18 * s, 0.06 * (k * 2 - 1) * s, 0.02 * s), M.ACERO, rotula, rot=HACIA_LADO, seg=8)
              for k in range(2)]
-    canos.append(cilindro(f"antiprox_{nn}_collar", 0.23, 0.08, (lado * 0.05, 0, 0), M.ACERO, rotula, rot=HACIA_LADO, seg=12))
+    canos.append(cilindro(f"antiprox_{nn}_collar", 0.23 * s, 0.08 * s, (lado * 0.05 * s, 0, 0), M.ACERO, rotula, rot=HACIA_LADO, seg=12))
     unir(f"antiprox_{nn}_canones", canos).parent = rotula
     return rotula
 

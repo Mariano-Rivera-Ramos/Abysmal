@@ -15,6 +15,7 @@ func _init() -> void:
 	_prueba_procesador_modelo()
 	_prueba_prefijos_forja()
 	_prueba_modelo_ascua()
+	_prueba_modelo_crisol()
 	_prueba_perfiles()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
@@ -201,3 +202,28 @@ func _prueba_modelo_ascua() -> void:
 	_comprobar(moviles >= 4, "torreta, elevación y antiproximidad son móviles (%d)" % moviles)
 	nave.free()
 	otra.free()
+
+
+func _prueba_modelo_crisol() -> void:
+	print("Modelo del Crisol")
+	var casco: CascoDef = load("res://datos/cascos/forja/crisol.tres")
+	var a := casco.anclajes
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 1, "1 torreta (triple)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 6, "6 antiproximidad")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 4, "varias salidas de purga")
+	var aliento := casco.buscar_anclaje("anc_aliento_01")
+	var mas_adelante := a.all(func(x): return x.posicion.z >= aliento.posicion.z)
+	_comprobar(aliento != null and mas_adelante, "el Aliento está en la punta de la proa")
+	var errores := (load("res://datos/cascos/forja/diseno_crisol.tres") as DisenoNave).validar()
+	_comprobar(errores.is_empty(), "el diseño por defecto es válido %s" % [errores])
+	var nave := casco.modelo.instantiate()
+	var gemas := AplicadorGemas.buscar_gemas(nave)
+	_comprobar(gemas.size() > 3, "lleva más gemas conductoras que la Ascua (%d)" % gemas.size())
+	var largo := 0.0
+	for n in CascoDef._todos_los_nodos(nave):
+		if n is MeshInstance3D:
+			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
+	_comprobar(largo > 170.0 and largo < 200.0, "mide unos 180 m (%.0f)" % largo)
+	nave.free()
