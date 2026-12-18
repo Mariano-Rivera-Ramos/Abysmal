@@ -11,6 +11,7 @@
 ##   g.formar(motores, FormacionFlota.Tipo.ESCOLTA, 160.0)
 ##   g.mover_a(punto)            # rumbo final = dirección de la marcha
 ##   g.mover_a(punto, rumbo)     # rumbo final elegido (radianes, como rotation.y)
+##   g.encolar(punto)            # otra orden más, al terminar las que tiene (Mayús)
 class_name GrupoFlota
 extends Node
 
@@ -53,6 +54,10 @@ var _t_ajuste := 0.0
 var _clave_finales := []
 var _finales: Array[Vector3] = []
 var _tramo_centro := 1
+## Órdenes en cola, por orden: {destino, rumbo, ruta (del centro), puestos}.
+## Cuando el grupo termina una, sale la siguiente.
+var cola: Array[Dictionary] = []
+var _atascado := 0.0
 
 
 static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
@@ -134,6 +139,100 @@ func mover_a(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
 	if not sin_ruta_.is_empty():
 		sin_ruta.emit(sin_ruta_)
 	return sin_ruta_
+
+
+## Una orden más al final de la cola. Si el grupo no está haciendo nada, sale
+## ya (y devuelve las naves que no caben, como mover_a).
+func encolar(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
+	if not ocupado() and cola.is_empty():
+		return mover_a(punto, rumbo_)
+	var desde: Vector3 = destino if cola.is_empty() else cola[-1].destino
+	var dest := Vector3(punto.x, centro.y, punto.z)
+	var marcha := dest - desde
+	marcha.y = 0.0
+	if is_nan(rumbo_):
+		var antes: float = rumbo_final if cola.is_empty() else cola[-1].rumbo
+		rumbo_ = MotorNave.rumbo_de(marcha) if marcha.length() > 1.0 else antes
+	var orden := {"destino": dest, "rumbo": rumbo_}
+	_preparar_orden(orden, desde)
+	cola.append(orden)
+	return []
+
+
+## Ruta del centro y puestos de llegada de una orden en cola (para dibujarla).
+func _preparar_orden(orden: Dictionary, desde: Vector3) -> void:
+	var ruta := PackedVector3Array([desde, orden.destino])
+	var mapa := _mapa()
+	if mapa:
+		var r := RutasMapa.de(mapa).ruta(desde, orden.destino, _holgura_max())
+		if r.size() > 1:
+			r[r.size() - 1] = orden.destino
+			ruta = r
+	orden.ruta = ruta
+	orden.puestos = puestos_mundo(orden.destino, orden.rumbo)
+
+
+func _holgura_max() -> float:
+	var h := 0.0
+	for m in motores:
+		h = maxf(h, m.holgura())
+	return h
+
+
+## ¿Tiene todavía camino por delante? (la formación en marcha, o alguna nave
+## yendo por su cuenta a su puesto).
+func ocupado() -> bool:
+	if moviendo:
+		return true
+	for m in motores:
+		if not is_instance_valid(m):
+			continue
+		var por_su_cuenta := not en_formacion or not m.ruta_pendiente().is_empty()
+		if por_su_cuenta and m.falta() > MotorNave.LLEGADA * 3.0:
+			return true
+	return false
+
+
+## Camino que seguirá cada nave (en el orden de `motores`): lo que le queda de
+## la orden actual y después el de cada orden en cola. En formación es la ruta
+## del centro llevada al puesto de la nave (así se ve el tramo de cada una).
+func trazos() -> Array[PackedVector3Array]:
+	var res: Array[PackedVector3Array] = []
+	var finales := puestos_finales()
+	var ruta_c := ruta_pendiente() if en_formacion and moviendo else PackedVector3Array()
+	for i in motores.size():
+		var m := motores[i]
+		var t := PackedVector3Array([m.nave.global_position])
+		var pendiente := m.ruta_pendiente()
+		if ruta_c.size() > 1:
+			_trazo_por_puesto(t, ruta_c, i, finales[i])
+		elif not pendiente.is_empty() and m.falta() > MotorNave.LLEGADA * 2.0:
+			t.append_array(pendiente)
+		elif ocupado() or m.falta() > MotorNave.LLEGADA * 2.0:
+			t.append(m.destino())
+		for orden in cola:
+			if orden.puestos.size() == motores.size():
+				_trazo_por_puesto(t, orden.ruta, i, orden.puestos[i])
+		res.append(t)
+	return res
+
+
+## Añade a `t` los recodos de la ruta del centro, corridos al puesto `i` de la
+## formación (girada en cada recodo a medio camino entre un tramo y el otro),
+## y al final el puesto de llegada.
+func _trazo_por_puesto(t: PackedVector3Array, ruta_c: PackedVector3Array, i: int, final: Vector3) -> void:
+	for k in range(1, ruta_c.size() - 1):
+		var a := ruta_c[k] - ruta_c[k - 1]
+		var b := ruta_c[k + 1] - ruta_c[k]
+		a.y = 0.0
+		b.y = 0.0
+		var dir := a.normalized() + b.normalized()
+		if dir.length() < 0.01:
+			dir = b
+		var q := ruta_c[k] + Basis(Vector3.UP, MotorNave.rumbo_de(dir)) * _locales[i]
+		q.y = final.y
+		t.append(q)
+	t.append(final)
 
 
 ## Puesto de cada nave en el mundo, por orden (puesto 1 primero).
@@ -302,6 +401,11 @@ func _recalcular() -> void:
 			_giro_max = minf(_giro_max, m.velocidad_max * HOLGURA_GIRO / r)
 	if motores.is_empty():
 		_vel_max = 0.0
+	# Las órdenes en cola dependen de la formación y de cuántas son.
+	var desde := destino
+	for orden in cola:
+		_preparar_orden(orden, desde)
+		desde = orden.destino
 
 
 ## El centro que deja a cada nave lo más cerca posible de su puesto.
@@ -334,6 +438,22 @@ func _mandar_libres(rutas_naves := {}) -> void:
 
 func _physics_process(delta: float) -> void:
 	paso(delta)
+	atender_cola(delta)
+
+
+## Si el grupo terminó la orden que tenía, saca la siguiente de la cola.
+func atender_cola(delta: float) -> void:
+	if cola.is_empty() or motores.is_empty():
+		_atascado = 0.0
+		return
+	# Si las que faltan llevan 4 s paradas (algo les tapa el puesto), se pasa
+	# igual a la siguiente orden para que la cola no se quede colgada.
+	var paradas := not moviendo and motores.all(func(m): return absf(m.velocidad) < 0.3)
+	_atascado = _atascado + delta if paradas else 0.0
+	if not ocupado() or _atascado > 4.0:
+		_atascado = 0.0
+		var orden: Dictionary = cola.pop_front()
+		mover_a(orden.destino, orden.rumbo)
 
 
 func paso(delta: float) -> void:
