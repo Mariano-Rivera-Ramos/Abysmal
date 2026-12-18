@@ -19,6 +19,10 @@ const LLEGADA := 4.0
 const GANANCIA := 0.45
 ## Freno respecto a la aceleración: frenar cuesta un poco menos que acelerar.
 const FRENO := 1.5
+## La marcha atrás llega a esta fracción de la velocidad máxima.
+const REVERSA := 0.3
+## Metros de agua que quiere tener libres a cada costado al buscar ruta.
+const MARGEN_ROCA := 10.0
 
 var nave: Node3D
 var velocidad_max := 10.0
@@ -42,6 +46,11 @@ var _vel_destino := Vector3.ZERO
 var _rumbo := NAN
 var _activo := false
 var _toberas := -1.0
+var _ruta := PackedVector3Array()
+var _tramo := 0
+var _en_reversa := false
+var _reversa_forzada := 0.0
+var _atascada := 0.0
 
 
 static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
@@ -71,7 +80,21 @@ static func de(n: Node) -> MotorNave:
 ## Ir a `punto` y, al llegar, girar hasta mirar a `rumbo` (radianes, como
 ## rotation.y; NAN = como llegue).
 func ir_a(punto: Vector3, rumbo := NAN) -> void:
+	_ruta = PackedVector3Array()
 	_destino = punto
+	_vel_destino = Vector3.ZERO
+	_rumbo = rumbo
+	_activo = true
+
+
+## Ir siguiendo una ruta (de RutasMapa) y, al final, mirar a `rumbo`.
+func ir_por(ruta: PackedVector3Array, rumbo := NAN) -> void:
+	if ruta.size() <= 1:
+		ir_a(ruta[0] if ruta.size() == 1 else nave.global_position, rumbo)
+		return
+	_ruta = ruta
+	_tramo = 1
+	_destino = ruta[ruta.size() - 1]
 	_vel_destino = Vector3.ZERO
 	_rumbo = rumbo
 	_activo = true
@@ -79,6 +102,7 @@ func ir_a(punto: Vector3, rumbo := NAN) -> void:
 
 ## Mantenerse en un punto que se mueve a `vel` (un puesto de formación).
 func seguir(punto: Vector3, vel: Vector3, rumbo := NAN) -> void:
+	_ruta = PackedVector3Array()
 	_destino = punto
 	_vel_destino = vel
 	_rumbo = rumbo
@@ -87,10 +111,21 @@ func seguir(punto: Vector3, vel: Vector3, rumbo := NAN) -> void:
 
 func parar() -> void:
 	_activo = false
+	_ruta = PackedVector3Array()
 
 
 func destino() -> Vector3:
 	return _destino
+
+
+## Lo que le queda de ruta (vacío si va directa).
+func ruta_pendiente() -> PackedVector3Array:
+	return _ruta.slice(_tramo) if not _ruta.is_empty() else PackedVector3Array()
+
+
+## Metros que necesita libres a cada lado para pasar (para RutasMapa).
+func holgura() -> float:
+	return ancho * 0.5 + MARGEN_ROCA
 
 
 ## Distancia en planta hasta el destino.
@@ -122,35 +157,61 @@ func _physics_process(delta: float) -> void:
 ## Un paso de simulación (las pruebas lo llaman a mano).
 func paso(delta: float) -> void:
 	var pos := nave.global_position
-	var hacia := _destino - pos
+	# Con ruta: apunta al siguiente punto y pasa al otro al acercarse.
+	var punto := _destino
+	var intermedio := false
+	if not _ruta.is_empty():
+		while _tramo < _ruta.size() - 1 and Vector2(pos.x - _ruta[_tramo].x, pos.z - _ruta[_tramo].z).length() < maxf(largo * 0.5, 30.0):
+			_tramo += 1
+		punto = _ruta[_tramo]
+		intermedio = _tramo < _ruta.size() - 1
+	var hacia := punto - pos
 	hacia.y = 0.0
 	var d := hacia.length()
+	var hacia_fin := _destino - pos
+	hacia_fin.y = 0.0
+	var d_fin := hacia_fin.length()
 	var querida := Vector3.ZERO
 	if _activo:
 		# Velocidad del puesto más una corrección hacia él; al acercarse a un
 		# destino quieto, la que deja frenar a tiempo.
 		querida = _vel_destino + hacia * GANANCIA
 		var tope := velocidad_max
-		if _vel_destino.length() < 0.5:
+		if intermedio:
+			querida = hacia.normalized() * velocidad_max
+		elif _vel_destino.length() < 0.5:
 			tope = minf(tope, sqrt(2.0 * aceleracion * FRENO * maxf(d - LLEGADA * 0.5, 0.0)))
 		querida = querida.limit_length(tope)
 	querida += _apartarse()
 	querida = _esquivar_roca(querida)
-	var llegado := d < LLEGADA and _vel_destino.length() < 0.5
+	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
 	var giro := 0.0
+	_reversa_forzada = maxf(_reversa_forzada - delta, 0.0)
 	if querida.length() > 0.6 and not (llegado and querida.length() < 2.0):
 		var error := proa().signed_angle_to(querida, Vector3.UP)
-		giro = error
-		# Con el destino de lado o detrás, avanza poco y gira: describe un arco
-		# corto en vez de dar vueltas alrededor del punto.
-		var alineado := cos(error)
-		var radio_giro := maxf(velocidad, 1.0) / deg_to_rad(giro_grados_s)
-		var factor := clampf(alineado, 0.25, 1.0)
-		if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
-			factor = 0.0
-		objetivo_vel = querida.length() * factor
+		# Reversa: para un destino corto a su espalda (no merece dar la vuelta)
+		# o para salir de un sitio donde la proa no cabe.
+		var cerca := not intermedio and _vel_destino.length() < 0.5 and d < largo * 1.5 + 60.0
+		if _en_reversa:
+			_en_reversa = (cerca and absf(error) > deg_to_rad(80.0)) or _reversa_forzada > 0.0
+		else:
+			_en_reversa = (cerca and absf(error) > deg_to_rad(120.0)) or _reversa_forzada > 0.0
+		if _en_reversa:
+			var error_popa := (-proa()).signed_angle_to(querida, Vector3.UP)
+			giro = error_popa
+			objetivo_vel = -minf(querida.length(), velocidad_max * REVERSA) * clampf(cos(error_popa), 0.3, 1.0)
+		else:
+			giro = error
+			# Con el destino de lado o detrás, avanza poco y gira: describe un
+			# arco corto en vez de dar vueltas alrededor del punto.
+			var radio_giro := maxf(velocidad, 1.0) / deg_to_rad(giro_grados_s)
+			var factor := clampf(cos(error), 0.25, 1.0)
+			if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
+				factor = 0.0
+			objetivo_vel = querida.length() * factor
 	elif _activo and not is_nan(_rumbo):
+		_en_reversa = false
 		giro = wrapf(_rumbo - nave.rotation.y, -PI, PI)
 	var max_giro := deg_to_rad(giro_grados_s) * delta
 	var giro_paso := clampf(giro, -max_giro, max_giro)
@@ -162,16 +223,25 @@ func paso(delta: float) -> void:
 		if (_libre(p0 + medio) and not _libre(p0 + girado)) or (_libre(p0 - medio) and not _libre(p0 - girado)):
 			giro_paso = 0.0
 	nave.rotate_y(giro_paso)
-	var acel := aceleracion if objetivo_vel > velocidad else aceleracion * FRENO
-	velocidad = move_toward(velocidad, minf(objetivo_vel, velocidad_max), acel * delta)
+	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
+	var acel := aceleracion * (FRENO if frena else 1.0)
+	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max), acel * delta)
+	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta
-	# No avanza si la proa entra (o sigue) en la roca; solo si la nave entera
-	# está mal colocada dentro de la roca la deja salir.
-	if mapa and velocidad > 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5):
-		# La proa toca roca: se para en seco (y el freno de verdad lo da _esquivar_roca).
+	# No avanza si la proa (o la popa, marcha atrás) entra o sigue en la roca;
+	# solo si la nave entera está mal colocada dentro de la roca la deja salir.
+	if mapa and sentido != 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5 * sentido):
 		velocidad = 0.0
+		# Atascada de proa contra la roca: un poco de reversa para despegarse.
+		if sentido > 0.0 and querida.length() > 1.0:
+			_atascada += delta
+			if _atascada > 0.7:
+				_reversa_forzada = 2.0
+				_atascada = 0.0
 	else:
 		nave.global_position = siguiente
+		if sentido > 0.0:
+			_atascada = 0.0
 	_separar()
 	_luces_motor()
 
@@ -277,7 +347,7 @@ func _rayo_libre(desde: Vector3, dir: Vector3, alcance: float) -> float:
 
 ## Las toberas brillan con el empuje.
 func _luces_motor() -> void:
-	var f := 0.35 + 0.65 * velocidad / maxf(velocidad_max, 0.1)
+	var f := 0.35 + 0.65 * absf(velocidad) / maxf(velocidad_max, 0.1)
 	if absf(f - _toberas) > 0.05:
 		_toberas = f
 		LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, f)

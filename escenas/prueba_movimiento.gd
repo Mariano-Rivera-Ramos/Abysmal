@@ -54,10 +54,18 @@ var _arrastre_ancho := 0.0
 var _luz: DirectionalLight3D
 ## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
 var _automatico := false
+var _aviso := ""
+var _aviso_t := 0.0
+## Naves que no pudieron ir: su anillo sale en rojo un rato.
+var _rojas := {}
+var _mat_rojo: StandardMaterial3D
+var _mat_sel: StandardMaterial3D
 
 
 func _ready() -> void:
 	_mapa.get_node("Atmosfera").camara = _camara
+	# Las rutas se preparan al principio para que la primera orden no dé un tirón.
+	RutasMapa.de(_mapa.get_node("Relieve"))
 	_lineas = MeshInstance3D.new()
 	_lineas.mesh = ImmediateMesh.new()
 	_mat_lineas = _material(COLOR_PUESTO)
@@ -65,6 +73,8 @@ func _ready() -> void:
 	_mat_lineas.cull_mode = BaseMaterial3D.CULL_DISABLED
 	add_child(_lineas)
 	_recuadro.visible = false
+	_mat_sel = _material(COLOR_SELECCION)
+	_mat_rojo = _material(Color(1.0, 0.15, 0.1))
 	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
 	_luz = DirectionalLight3D.new()
 	_luz.rotation_degrees = Vector3(-60, 30, 0)
@@ -90,6 +100,7 @@ func crear_flota(n: int) -> void:
 	grupos.clear()
 	seleccion.clear()
 	_anillos.clear()
+	_rojas.clear()
 	_tamano = n
 	var cuenta: Array = FLOTAS[n]
 	var disenos: Array[DisenoNave] = []
@@ -131,7 +142,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	toro.outer_radius = m.radio * 1.05 + maxf(2.0, m.radio * 0.06)
 	toro.rings = 48
 	anillo.mesh = toro
-	anillo.material_override = _material(COLOR_SELECCION)
+	anillo.material_override = _mat_sel
 	anillo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(anillo)
 	_anillos[m] = anillo
@@ -173,7 +184,16 @@ func ordenar(punto: Vector3, rumbo := NAN) -> void:
 	g.en_formacion = en_formacion
 	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
 		g.cambiar(tipo, separacion)
-	g.mover_a(punto, rumbo)
+	var fuera := g.mover_a(punto, rumbo)
+	if not fuera.is_empty():
+		var nombres := fuera.map(func(m: MotorNave) -> String: return m.nave.name.get_slice(" ", 0))
+		_aviso = "%s no %s por ningún camino: se %s donde %s." % [
+			", ".join(nombres), "cabe" if fuera.size() == 1 else "caben",
+			"queda" if fuera.size() == 1 else "quedan", "está" if fuera.size() == 1 else "están"]
+		_aviso_t = 5.0
+		for m in fuera:
+			_rojas[m] = 5.0
+		print(_aviso)
 
 
 func poner_formacion(t: FormacionFlota.Tipo) -> void:
@@ -195,6 +215,11 @@ func poner_separacion(s: float) -> void:
 # --- Cada fotograma -------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_aviso_t = maxf(_aviso_t - delta, 0.0)
+	for m in _rojas.keys():
+		_rojas[m] -= delta
+		if _rojas[m] <= 0.0:
+			_rojas.erase(m)
 	_camara_teclas(delta)
 	_dibujar()
 	_actualizar_texto()
@@ -217,7 +242,8 @@ func _camara_teclas(delta: float) -> void:
 func _dibujar() -> void:
 	for m in motores:
 		var anillo: MeshInstance3D = _anillos[m]
-		anillo.visible = m in seleccion
+		anillo.visible = m in seleccion or _rojas.has(m)
+		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
 	var im: ImmediateMesh = _lineas.mesh
 	im.clear_surfaces()
@@ -231,7 +257,18 @@ func _dibujar() -> void:
 		var finales := g.puestos_mundo(g.destino, g.rumbo_final)
 		for i in finales.size():
 			fantasmas.append([finales[i], g.rumbo_final, g.motores[i], 0.22])
-		_linea(puntos, colores, g.centro, g.destino, Color(COLOR_PUESTO, 0.5))
+		# La ruta: la del centro en formación, la de cada una si van por su cuenta.
+		var rutas_dibujo: Array[PackedVector3Array] = []
+		if g.en_formacion and g.moviendo:
+			rutas_dibujo.append(g.ruta_pendiente())
+		else:
+			for m in g.motores:
+				var r := PackedVector3Array([m.nave.global_position])
+				r.append_array(m.ruta_pendiente() if m.ruta_pendiente().size() > 0 else PackedVector3Array([m.destino()]))
+				rutas_dibujo.append(r)
+		for r in rutas_dibujo:
+			for k in range(1, r.size()):
+				_linea(puntos, colores, r[k - 1], r[k], Color(COLOR_PUESTO, 0.5))
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
 		var vista := _vista_arrastre()
@@ -376,9 +413,10 @@ func _actualizar_texto() -> void:
 			estado = "formando" if g_sel.velocidad < 0.5 and desorden > g_sel.separacion * 0.5 else "en marcha %.0f m/s" % g_sel.velocidad
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección" % [
+	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
-		seleccion.size(), motores.size(), estado, desorden]
+		seleccion.size(), motores.size(), estado, desorden, aviso]
 
 
 # --- Entrada --------------------------------------------------------------------
@@ -448,6 +486,8 @@ func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
 	var r := Rect2(_izq_desde, pos - _izq_desde).abs()
 	_izq_desde = null
 	_recuadro.visible = false
+	_mat_sel = _material(COLOR_SELECCION)
+	_mat_rojo = _material(Color(1.0, 0.15, 0.1))
 	if not sumar:
 		seleccion.clear()
 	if r.size.length() > 8.0:
@@ -535,7 +575,7 @@ func _hasta_llegar(g: GrupoFlota, tope: float, seguir_camara := true) -> Vector2
 			peor = maxf(peor, g.desorden())
 		if seguir_camara:
 			_pivote.position = _pivote.position.lerp(Vector3(g.centro.x, 0, g.centro.z), 0.05)
-		var quietas := g.motores.all(func(m): return m.velocidad < 0.5 and m.falta() < MotorNave.LLEGADA * 3)
+		var quietas := g.motores.all(func(m): return absf(m.velocidad) < 0.5 and m.falta() < MotorNave.LLEGADA * 3)
 		if not g.moviendo and quietas:
 			break
 	return Vector2(t, peor)

@@ -14,6 +14,9 @@
 class_name GrupoFlota
 extends Node
 
+## Naves que no tienen camino a su puesto: se quedan donde están.
+signal sin_ruta(naves: Array[MotorNave])
+
 ## Fracción de la velocidad de la más lenta a la que marcha la formación.
 const MARCHA := 0.85
 ## Fracción del giro que se permite al centro, para que las de fuera lleguen.
@@ -44,6 +47,8 @@ var _giro_actual := 0.0
 var _esperando := 0.0
 ## Puestos del último paso (ya corridos fuera de la roca).
 var _ultimos: Array[Vector3] = []
+var _ruta_centro := PackedVector3Array()
+var _tramo_centro := 1
 
 
 static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
@@ -77,16 +82,54 @@ func cambiar(tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
 		_mandar_libres()
 
 
-func mover_a(punto: Vector3, rumbo_ := NAN) -> void:
+## Manda el grupo a `punto`. Antes busca ruta para cada nave según su tamaño:
+## las que no caben por ningún camino se quedan donde están, salen del grupo y
+## se devuelven (para avisar al jugador). Las demás van.
+func mover_a(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
 	var marcha := punto - centro
 	marcha.y = 0.0
 	if is_nan(rumbo_):
 		rumbo_ = MotorNave.rumbo_de(marcha) if marcha.length() > 1.0 else rumbo
 	destino = Vector3(punto.x, centro.y, punto.z)
 	rumbo_final = rumbo_
-	moviendo = true
-	if not en_formacion:
-		_mandar_libres()
+	var sin_ruta_: Array[MotorNave] = []
+	var rutas_naves := {}
+	_ruta_centro = PackedVector3Array()
+	var mapa := _mapa()
+	if mapa:
+		var rutas := RutasMapa.de(mapa)
+		# Dos vueltas: si alguna queda fuera, los puestos de las demás cambian.
+		for vuelta in 2:
+			var finales := puestos_mundo(destino, rumbo_final)
+			var fuera: Array[MotorNave] = []
+			for i in motores.size():
+				var m := motores[i]
+				var r := rutas.ruta(m.nave.global_position, finales[i], m.holgura())
+				if r.is_empty():
+					fuera.append(m)
+				else:
+					rutas_naves[m] = r
+			for m in fuera:
+				m.parar()
+				sin_ruta_.append(m)
+				quitar(m)
+			if fuera.is_empty():
+				break
+		if not motores.is_empty():
+			var holgura_max := 0.0
+			for m in motores:
+				holgura_max = maxf(holgura_max, m.holgura())
+			_ruta_centro = rutas.ruta(centro, destino, holgura_max)
+	_tramo_centro = 1
+	moviendo = not motores.is_empty()
+	if motores.is_empty():
+		pass
+	elif not en_formacion or (mapa and _ruta_centro.is_empty()):
+		# Sin camino para la formación entera: cada una por su ruta.
+		_mandar_libres(rutas_naves)
+	if not sin_ruta_.is_empty():
+		sin_ruta.emit(sin_ruta_)
+	return sin_ruta_
 
 
 ## Puesto de cada nave en el mundo, por orden (puesto 1 primero).
@@ -186,6 +229,15 @@ func desorden(puestos: Array[Vector3] = []) -> float:
 	return peor
 
 
+## Lo que le queda de ruta al centro de la formación.
+func ruta_pendiente() -> PackedVector3Array:
+	if not moviendo or _ruta_centro.size() < 2:
+		return PackedVector3Array([centro, destino]) if moviendo else PackedVector3Array()
+	var r := PackedVector3Array([centro])
+	r.append_array(_ruta_centro.slice(_tramo_centro))
+	return r
+
+
 func quitar(m: MotorNave) -> void:
 	if m in motores:
 		motores.erase(m)
@@ -223,14 +275,19 @@ func _centro_que_encaja(rumbo_: float) -> Vector3:
 	return suma
 
 
-func _mandar_libres() -> void:
+func _mandar_libres(rutas_naves := {}) -> void:
 	var finales := puestos_mundo(destino, rumbo_final)
 	for i in motores.size():
-		motores[i].ir_a(finales[i], rumbo_final)
+		var m := motores[i]
+		if rutas_naves.has(m):
+			m.ir_por(rutas_naves[m], rumbo_final)
+		else:
+			m.ir_a(finales[i], rumbo_final)
 	centro = destino
 	rumbo = rumbo_final
 	velocidad = 0.0
 	moviendo = false
+	_ruta_centro = PackedVector3Array()
 
 
 func _physics_process(delta: float) -> void:
@@ -242,13 +299,29 @@ func paso(delta: float) -> void:
 		return
 	if motores.any(func(m): return not is_instance_valid(m)):
 		_recalcular()
-	var hacia := destino - centro
+	# Con ruta, el centro va de punto en punto; el último es el destino.
+	var punto := destino
+	var intermedio := false
+	if moviendo and _ruta_centro.size() > 1:
+		while _tramo_centro < _ruta_centro.size() - 1 and Vector2(centro.x - _ruta_centro[_tramo_centro].x, centro.z - _ruta_centro[_tramo_centro].z).length() < 25.0:
+			_tramo_centro += 1
+		if _tramo_centro < _ruta_centro.size() - 1:
+			punto = _ruta_centro[_tramo_centro]
+			intermedio = true
+	var hacia := punto - centro
 	hacia.y = 0.0
 	var d := hacia.length()
+	# Lo que falta de verdad, para frenar a tiempo al final de la ruta.
+	var queda := d
+	if intermedio:
+		var resto := PackedVector3Array([centro])
+		resto.append_array(_ruta_centro.slice(_tramo_centro))
+		resto[resto.size() - 1] = destino
+		queda = RutasMapa.largo(resto)
 	# Rumbo que busca la formación: el de la marcha mientras falta camino, el
 	# final al llegar.
 	var buscado := rumbo_final
-	if moviendo and d > separacion * 0.5:
+	if moviendo and queda > separacion * 0.5:
 		buscado = MotorNave.rumbo_de(hacia)
 	var error := wrapf(buscado - rumbo, -PI, PI)
 	_giro_actual = clampf(error / maxf(delta, 0.001), -_giro_max, _giro_max)
@@ -262,13 +335,13 @@ func paso(delta: float) -> void:
 		_esperando = _esperando + delta if espera < 0.3 else 0.0
 		if _esperando > 6.0:
 			espera = 1.0
-		var de_frente := clampf(cos(error), 0.0, 1.0) if d > separacion * 0.5 else 1.0
-		objetivo = minf(_vel_max, sqrt(2.0 * _acel * d)) * espera * de_frente
+		var de_frente := clampf(cos(error), 0.0, 1.0) if queda > separacion * 0.5 else 1.0
+		objetivo = minf(_vel_max, sqrt(2.0 * _acel * queda)) * espera * de_frente
 	velocidad = move_toward(velocidad, objetivo, _acel * delta)
 	if moviendo:
 		if d > 0.01:
 			centro += hacia / d * minf(velocidad * delta, d)
-		if d < 0.5:
+		if not intermedio and d < 0.5:
 			centro = destino
 			velocidad = 0.0
 			moviendo = false

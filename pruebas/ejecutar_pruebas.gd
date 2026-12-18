@@ -659,7 +659,7 @@ func _prueba_movimiento() -> void:
 	a.ir_a(Vector3(400, 0, 0), 0.0)
 	var t := 0.0
 	var tope := 0.0
-	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and a.velocidad < 0.1 and absf(wrapf(a.nave.rotation.y, -PI, PI)) < 0.02):
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and absf(a.velocidad) < 0.1 and absf(wrapf(a.nave.rotation.y, -PI, PI)) < 0.02):
 		a.paso(1.0 / 60.0)
 		tope = maxf(tope, a.velocidad)
 		t += 1.0 / 60.0
@@ -689,7 +689,7 @@ func _prueba_movimiento() -> void:
 	g.mover_a(g.centro + Vector3(900, 0, 0))
 	t = 0.0
 	var peor := 0.0
-	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return m.velocidad > 0.5)):
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):
 		g.paso(1.0 / 60.0)
 		for m in g.motores:
 			m.paso(1.0 / 60.0)
@@ -704,7 +704,7 @@ func _prueba_movimiento() -> void:
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
 	t = 0.0
 	var choque := INF
-	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return m.velocidad > 0.5)):
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):
 		g.paso(1.0 / 60.0)
 		for m in g.motores:
 			m.paso(1.0 / 60.0)
@@ -748,6 +748,24 @@ func _prueba_movimiento() -> void:
 		_comprobar(mapa.es_navegable(puestos_roca[0]) and puestos_roca[0].distance_to(roca) < 500.0, "un puesto en la roca se corre al hueco libre más cercano (%.0f m)" % puestos_roca[0].distance_to(roca))
 	else:
 		_comprobar(false, "el mapa de prueba tiene roca donde probar")
+	var rutas := RutasMapa.de(mapa)
+	var ida := rutas.ruta(Vector3(-800, 0, 0), Vector3(800, 0, 0), 20.0)
+	_comprobar(ida.size() >= 2 and ida[ida.size() - 1].distance_to(Vector3(800, 0, 0)) < 1.0, "hay ruta de un lado al otro del mapa (%d puntos, %.0f m)" % [ida.size(), RutasMapa.largo(ida)])
+	var libre := true
+	for k in range(1, ida.size()):
+		for f in 10:
+			if not mapa.es_navegable(ida[k - 1].lerp(ida[k], f / 10.0)):
+				libre = false
+	_comprobar(libre, "la ruta no pisa roca")
+	_comprobar(rutas.ruta(Vector3(-800, 0, 0), Vector3(800, 0, 0), 5000.0).is_empty(), "una nave que no cabe no tiene ruta")
+	# Marcha atrás: un destino corto a su espalda lo alcanza retrocediendo.
+	var r_nave: MotorNave = g.motores[4]
+	r_nave.ir_a(r_nave.nave.global_position - r_nave.proa() * 40.0)
+	var atras := false
+	for k in 600:
+		r_nave.paso(1.0 / 60.0)
+		atras = atras or r_nave.velocidad < -0.5
+	_comprobar(atras and r_nave.falta() < MotorNave.LLEGADA * 2, "a 40 m a su espalda va en reversa y llega (falta %.1f m)" % r_nave.falta())
 	mapa.free()
 	for m in g.motores:
 		m.nave.free()
