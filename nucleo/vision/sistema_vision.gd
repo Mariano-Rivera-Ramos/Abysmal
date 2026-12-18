@@ -81,14 +81,14 @@ class Contacto:
 @export var velocidad_desvanecer: float = 1.5
 
 @export_group("Sonar")
-## Segundos entre barridos (biblia: 3 s).
-@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 3.0
+## Segundos entre barridos (biblia: 2 s).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 2.0
 ## Escucha pasiva (biblia: ~1.500 m).
 @export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_escucha: float = 1500.0
 ## Barridos que dura un punto antes de desaparecer (biblia: 5).
 @export_range(1, 20, 1) var barridos_por_punto: int = 5
 ## Segundos que tarda la onda en llegar al alcance de escucha (solo visual).
-@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 1.4
+@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 0.95
 ## Metros por segundo a partir de los que una nave hace ruido al moverse.
 @export var velocidad_ruidosa: float = 1.0
 
