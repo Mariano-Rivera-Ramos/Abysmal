@@ -9,7 +9,7 @@
 script = ExtResource("1_tl3sm")
 id = "anc_aliento_01"
 tipo = 8
-posicion = Vector3(0, 1.5, -90.4)
+posicion = Vector3(0, -1.2, -90.4)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 tamano_maximo = 5
@@ -18,7 +18,7 @@ tamano_maximo = 5
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(11.919882, 4.4, -44)
+posicion = Vector3(14.29, 4.4, -44)
 rotacion = Vector3(0, -1.5707964, 0)
 
 [sub_resource type="Resource" id="Resource_mtp6d"]
@@ -46,7 +46,7 @@ rotacion = Vector3(0, -1.5707964, 0)
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_05"
 tipo = 7
-posicion = Vector3(-11.919882, 4.4, -44)
+posicion = Vector3(-14.29, 4.4, -44)
 rotacion = Vector3(0, 1.5707964, 0)
 
 [sub_resource type="Resource" id="Resource_4cgeh"]

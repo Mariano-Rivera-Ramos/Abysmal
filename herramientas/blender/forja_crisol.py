@@ -19,15 +19,22 @@ import kit_forja as K  # noqa: E402
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LARGO = 180.0
 ANCHO = 13.0  # semimanga
-# Boca del Aliento de Batis en la cara de proa (semiancho, borde alto, borde bajo).
+# Proa ancha: el casco no se estrecha; acaba en una cara de proa casi tan
+# grande como la sección maestra, y el Aliento de Batis es su boca.
+# Con PROA_ANCHA = False vuelve la proa afilada.
+PROA_ANCHA = True
+# Boca del Aliento en la proa afilada (semiancho, borde alto, borde bajo).
 BOCA_ANCHO = 3.6
 BOCA_ALTO = 4.6
 BOCA_BAJO = -1.6
-BOCA_Z = (BOCA_ALTO + BOCA_BAJO) / 2
+BOCA_Z = (BOCA_ALTO + BOCA_BAJO) / 2 if not PROA_ANCHA else -1.2
+BOCA_RADIO = 2.7 if not PROA_ANCHA else 5.0
 
 
 def seccion_datos(t):
     """t: 0 popa, 1 proa -> (semiancho, cubierta, quilla)."""
+    if PROA_ANCHA:
+        return seccion_ancha(t)
     if t < 0.1:
         w = ANCHO * (0.62 + 0.38 * math.sin(t / 0.1 * math.pi / 2))
     elif t < 0.6:
@@ -43,6 +50,22 @@ def seccion_datos(t):
     bot = -9.5 if t < 0.72 else -9.5 + (t - 0.72) / 0.28 * (9.5 - BOCA_BAJO)
     if t < 0.08:
         bot = -6.5 - 3.0 * t / 0.08
+    return w, top, bot
+
+
+def seccion_ancha(t):
+    if t < 0.1:
+        w = ANCHO * (0.62 + 0.38 * math.sin(t / 0.1 * math.pi / 2))
+    else:
+        w = ANCHO
+    top = 5.5 + 0.8 * min(1.0, t / 0.7)
+    bot = -9.5 if t > 0.08 else -6.5 - 3.0 * t / 0.08
+    # Chaflán corto en la cara de proa, como un acorazado de frente plano.
+    if t > 0.94:
+        u = (t - 0.94) / 0.06
+        w *= 1 - 0.18 * u ** 1.5
+        top -= 1.5 * u ** 2
+        bot += 2.5 * u ** 1.5
     return w, top, bot
 
 
@@ -93,14 +116,22 @@ def construir():
     # ---- Aliento de Batis: la propia proa es el arma ----
     y_boca = LARGO / 2
     # Marco de bronce enrasado con la cara de proa y la boca ennegrecida.
-    est.append(K.cilindro("aliento_marco", 2.7, 1.2, (0, y_boca - 0.4, BOCA_Z), K.M.BRONCE, casco, rot=K.HACIA_PROA, seg=24))
-    est.append(K.cilindro("aliento_garganta", 2.1, 0.3, (0, y_boca + 0.25, BOCA_Z), K.M.HOLLIN, casco, rot=K.HACIA_PROA, seg=24))
+    est.append(K.cilindro("aliento_marco", BOCA_RADIO, 1.2, (0, y_boca - 0.4, BOCA_Z), K.M.BRONCE, casco, rot=K.HACIA_PROA, seg=24))
+    est.append(K.cilindro("aliento_garganta", BOCA_RADIO * 0.78, 0.3, (0, y_boca + 0.25, BOCA_Z), K.M.HOLLIN, casco, rot=K.HACIA_PROA, seg=24))
+    # Brasa al fondo de la boca: el Aliento siempre está algo caliente.
+    brasas.append(K.cilindro("brasa_aliento", BOCA_RADIO * 0.4, 0.2, (0, y_boca + 0.45, BOCA_Z), K.M.BRASA, casco, rot=K.HACIA_PROA, seg=24))
     # Placas de refuerzo que envuelven la proa: el casco es el cañón.
-    for k, y in enumerate((y_boca - 4.0, y_boca - 9.0, y_boca - 14.0)):
+    for k, y in enumerate(() if PROA_ANCHA else (y_boca - 4.0, y_boca - 9.0, y_boca - 14.0)):
         w, top, bot = seccion_datos((y + LARGO / 2) / LARGO)
         est.append(K.caja(f"aliento_zuncho_{k}", (2 * w * 1.04 + 0.4, 1.1, top - bot + 0.4), (0, y, (top + bot) / 2), K.M.BRONCE, casco, 0.15))
+    if PROA_ANCHA:
+        # Aros concéntricos de la boca y placas de blindaje a su alrededor.
+        est.append(K.cilindro("aliento_aro_interior", BOCA_RADIO * 0.6, 0.5, (0, y_boca + 0.1, BOCA_Z), K.M.BRONCE, casco, rot=K.HACIA_PROA, seg=24))
+        for s in (1, -1):
+            est.append(K.caja(f"proa_placa_{s}", (3.2, 0.8, 9.0), (s * 8.6, y_boca - 0.3, BOCA_Z), K.M.PLACA, casco, 0.2))
     # Quilla reforzada bajo la boca, sin sobresalir.
-    est.append(K.caja("espolon", (1.0, 16.0, 2.5), (0, y_boca - 9.0, BOCA_BAJO - 1.0), K.M.BRONCE, casco, 0.2))
+    if not PROA_ANCHA:
+        est.append(K.caja("espolon", (1.0, 16.0, 2.5), (0, y_boca - 9.0, BOCA_BAJO - 1.0), K.M.BRONCE, casco, 0.2))
     # Gema conductora del Aliento, sobre la proa.
     w, top, _ = seccion_datos((y_boca - 9.0 + LARGO / 2) / LARGO)
     p, _ = K.jaula_gema("aliento_01", 1.5, (0, y_boca - 9.0, top + 0.6), (0, 0.15, 1), casco)
@@ -209,7 +240,8 @@ def main():
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_crisol.blend"),
                os.path.join(RAIZ, "modelos", "forja", "crisol.glb"))
     if "--render" in args:
-        K.renders(args[args.index("--render") + 1], "crisol", LARGO)
+        K.renders(args[args.index("--render") + 1], "crisol", LARGO,
+                  vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"))
     print("Crisol listo.")
 
 

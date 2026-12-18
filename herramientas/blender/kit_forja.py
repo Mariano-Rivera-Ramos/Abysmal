@@ -389,6 +389,7 @@ def renders(carpeta, prefijo, largo, vistas=("tres_cuartos", "perfil", "popa", "
         "perfil": ((1.45 * L, 0, 0.03 * L), 40),
         "estrategica": ((0.35 * L, -0.45 * L, 1.5 * L), 30),
         "popa": ((-0.6 * L, -0.9 * L, 0.3 * L), 45),
+        "proa": ((0.3 * L, 1.35 * L, 0.12 * L), 40),
     }
     rutas = []
     for v in vistas:
