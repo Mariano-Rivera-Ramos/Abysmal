@@ -20,6 +20,7 @@ id = "anc_antiprox_01"
 tipo = 7
 posicion = Vector3(14.29, 4.4, -44)
 rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_mtp6d"]
 script = ExtResource("1_tl3sm")
@@ -27,6 +28,7 @@ id = "anc_antiprox_02"
 tipo = 7
 posicion = Vector3(14.29, 4.4, -14)
 rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_344gh"]
 script = ExtResource("1_tl3sm")
@@ -34,6 +36,7 @@ id = "anc_antiprox_03"
 tipo = 7
 posicion = Vector3(14.29, 4.4, 18)
 rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_ukglb"]
 script = ExtResource("1_tl3sm")
@@ -41,6 +44,7 @@ id = "anc_antiprox_04"
 tipo = 7
 posicion = Vector3(14.29, 4.4, 50)
 rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_n31ql"]
 script = ExtResource("1_tl3sm")
@@ -48,6 +52,7 @@ id = "anc_antiprox_05"
 tipo = 7
 posicion = Vector3(-14.29, 4.4, -44)
 rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_4cgeh"]
 script = ExtResource("1_tl3sm")
@@ -55,6 +60,7 @@ id = "anc_antiprox_06"
 tipo = 7
 posicion = Vector3(-14.29, 4.4, -14)
 rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_d5leg"]
 script = ExtResource("1_tl3sm")
@@ -62,6 +68,7 @@ id = "anc_antiprox_07"
 tipo = 7
 posicion = Vector3(-14.29, 4.4, 18)
 rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_tr6pe"]
 script = ExtResource("1_tl3sm")
@@ -69,6 +76,7 @@ id = "anc_antiprox_08"
 tipo = 7
 posicion = Vector3(-14.29, 4.4, 50)
 rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_wdvcg"]
 script = ExtResource("1_tl3sm")

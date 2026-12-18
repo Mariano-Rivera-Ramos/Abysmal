@@ -11,6 +11,7 @@ id = "anc_antiprox_01"
 tipo = 7
 posicion = Vector3(1.8, 0.42, -2.3)
 rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_mcgjg"]
 script = ExtResource("1_6k7md")
@@ -18,6 +19,7 @@ id = "anc_antiprox_02"
 tipo = 7
 posicion = Vector3(-1.8, 0.42, -2.3)
 rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
 
 [sub_resource type="Resource" id="Resource_egci8"]
 script = ExtResource("1_6k7md")

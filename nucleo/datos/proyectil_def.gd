@@ -16,3 +16,12 @@ extends Resource
 @export_range(0.0, 30.0, 0.05) var duracion_luz_impacto: float = 1.5
 ## Una bengala ilumina sin hacer daño.
 @export var es_bengala: bool = false
+@export_group("Aspecto")
+## Largo del trazo luminoso del proyectil en vuelo, en metros.
+@export_range(0.0, 100.0, 0.1) var largo_trazo: float = 0.0
+## Grosor del trazo o del cuerpo, en metros.
+@export_range(0.01, 10.0, 0.01) var grosor: float = 0.3
+## Burbujas que deja por cada metro recorrido (trazo de burbujas).
+@export_range(0.0, 10.0, 0.01) var burbujas_por_metro: float = 0.0
+## Radio de la bola de burbujas del impacto a distancia mínima, en metros.
+@export_range(0.0, 200.0, 0.1) var radio_explosion: float = 3.0

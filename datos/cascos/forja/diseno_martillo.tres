@@ -1,34 +1,73 @@
 [gd_resource type="Resource" script_class="DisenoNave" format=3]
 
-[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_m3gc1"]
-[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_kknc2"]
-[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_4h621"]
-[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_gwed5"]
-[ext_resource type="Resource" path="res://datos/armas/canon_ligero.tres" id="5_6iamu"]
-[ext_resource type="Resource" path="res://datos/cascos/forja/martillo.tres" id="6_i228c"]
-[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="7_gf0ij"]
+[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_gwed5"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_6iamu"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_i228c"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_gf0ij"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble.tres" id="5_l6b6q"]
+[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="6_5ljjx"]
+[ext_resource type="Resource" path="res://datos/armas/forja/tubo_torpedos.tres" id="7_np3f5"]
+[ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="8_vva2s"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/martillo.tres" id="9_0wf6o"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="10_gybxr"]
 
-[sub_resource type="Resource" id="Resource_l6b6q"]
-script = ExtResource("2_kknc2")
+[sub_resource type="Resource" id="Resource_od6bc"]
+script = ExtResource("2_6iamu")
 anclaje_id = "anc_motor_01"
-modulo = ExtResource("4_gwed5")
-gema = ExtResource("3_4h621")
+modulo = ExtResource("4_gf0ij")
+gema = ExtResource("3_i228c")
 
-[sub_resource type="Resource" id="Resource_5ljjx"]
-script = ExtResource("2_kknc2")
+[sub_resource type="Resource" id="Resource_771lf"]
+script = ExtResource("2_6iamu")
 anclaje_id = "anc_torreta_01"
-modulo = ExtResource("5_6iamu")
-gema = ExtResource("3_4h621")
+modulo = ExtResource("5_l6b6q")
+gema = ExtResource("3_i228c")
 
-[sub_resource type="Resource" id="Resource_np3f5"]
-script = ExtResource("2_kknc2")
+[sub_resource type="Resource" id="Resource_2rtku"]
+script = ExtResource("2_6iamu")
 anclaje_id = "anc_torreta_02"
-modulo = ExtResource("5_6iamu")
-gema = ExtResource("3_4h621")
+modulo = ExtResource("5_l6b6q")
+gema = ExtResource("3_i228c")
+
+[sub_resource type="Resource" id="Resource_ljmao"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_tubo_01"
+modulo = ExtResource("7_np3f5")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_03tsw"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_tubo_02"
+modulo = ExtResource("7_np3f5")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_4aubt"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_01"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_r2aic"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_02"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_hjbi5"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_03"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_sk05f"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_04"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
 
 [resource]
-script = ExtResource("7_gf0ij")
+script = ExtResource("10_gybxr")
 nombre = "Martillo de la Forja"
-casco = ExtResource("6_i228c")
-afinacion = ExtResource("1_m3gc1")
-asignaciones = Array[ExtResource("2_kknc2")]([SubResource("Resource_l6b6q"), SubResource("Resource_5ljjx"), SubResource("Resource_np3f5")])
+casco = ExtResource("9_0wf6o")
+afinacion = ExtResource("1_gwed5")
+asignaciones = Array[ExtResource("2_6iamu")]([SubResource("Resource_od6bc"), SubResource("Resource_771lf"), SubResource("Resource_2rtku"), SubResource("Resource_ljmao"), SubResource("Resource_03tsw"), SubResource("Resource_4aubt"), SubResource("Resource_r2aic"), SubResource("Resource_hjbi5"), SubResource("Resource_sk05f")])

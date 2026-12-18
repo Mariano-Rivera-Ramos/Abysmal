@@ -1,0 +1,149 @@
+## Genera las armas de la Forja de Batis (biblia/facciones/forja-de-batis.md).
+## Ejecutar antes de generar_cascos_forja.gd, que las monta en los diseños:
+##   godot --headless --path . -s res://herramientas/generar_armas_forja.gd
+extends SceneTree
+
+const DIR_ARMAS := "res://datos/armas/forja/"
+const DIR_PROY := "res://datos/proyectiles/forja/"
+
+
+func _init() -> void:
+	# Láser en ráfagas: cada pulso hierve el agua y deja un trazo de burbujas.
+	var laser := _proyectil("laser_rafaga", "Pulso de láser", 380.0, 3.0)
+	laser.largo_trazo = 14.0
+	laser.grosor = 0.5
+	laser.burbujas_por_metro = 0.35
+	laser.radio_explosion = 8.0
+	laser.radio_luz_impacto = 60.0
+	laser.duracion_luz_impacto = 0.9
+	laser.ruido_en_vuelo = 6.0
+	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
+	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 4.0)
+	laser_pesado.largo_trazo = 18.0
+	laser_pesado.grosor = 0.8
+	laser_pesado.burbujas_por_metro = 0.45
+	laser_pesado.radio_explosion = 11.0
+	laser_pesado.radio_luz_impacto = 80.0
+	laser_pesado.duracion_luz_impacto = 1.1
+	laser_pesado.ruido_en_vuelo = 8.0
+	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
+	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
+	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 200.0)
+	torpedo.estela_luminosa = false
+	torpedo.ruido_en_vuelo = 15.0
+	torpedo.grosor = 0.55
+	torpedo.burbujas_por_metro = 0.8
+	torpedo.radio_explosion = 20.0
+	torpedo.radio_luz_impacto = 120.0
+	torpedo.duracion_luz_impacto = 2.5
+	_guardar(torpedo, DIR_PROY + "torpedo.tres")
+	var metralla := _proyectil("metralla_antiprox", "Metralla antiproximidad", 450.0, 4.0)
+	metralla.largo_trazo = 3.0
+	metralla.grosor = 0.15
+	metralla.radio_explosion = 1.2
+	metralla.radio_luz_impacto = 8.0
+	metralla.duracion_luz_impacto = 0.25
+	_guardar(metralla, DIR_PROY + "metralla_antiprox.tres")
+	var bola := _proyectil("aliento", "Aliento de Batis", 3000.0, 1200.0)
+	bola.largo_trazo = 0.0
+	bola.radio_explosion = 80.0
+	bola.radio_luz_impacto = 260.0
+	bola.duracion_luz_impacto = 5.0
+	_guardar(bola, DIR_PROY + "aliento.tres")
+
+	# Torretas de ráfagas (daño por ráfaga a corta distancia: 9 / 18 / 36).
+	_guardar(_torreta("Torreta mediana de ráfagas", 1, 1, 750.0, 3.0, laser), DIR_ARMAS + "torreta_mediana.tres")
+	_guardar(_torreta("Torreta doble de ráfagas", 2, 2, 800.0, 3.5, laser), DIR_ARMAS + "torreta_doble.tres")
+	_guardar(_torreta("Torreta triple de ráfagas", 3, 3, 850.0, 4.0, laser_pesado), DIR_ARMAS + "torreta_triple.tres")
+
+	var tubos := ArmaDef.new()
+	tubos.nombre = "Tubo de torpedos"
+	tubos.montaje = Tipos.Montaje.TUBO_FIJO
+	tubos.anclaje_compatible = Tipos.TipoAnclaje.TUBO_PROA
+	tubos.arco_grados = 0.0
+	tubos.alcance_max = 500.0
+	tubos.cadencia = 3.0 # recarga de 20 s por tubo
+	tubos.proyectil = torpedo
+	tubos.ruido_disparo = 30.0
+	tubos.luz_fogonazo = 0.0
+	tubos.dispersion_grados = 0.0
+	tubos.lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; se oye."
+	_guardar(tubos, DIR_ARMAS + "tubo_torpedos.tres")
+
+	var antiprox := ArmaDef.new()
+	antiprox.nombre = "Antiproximidad"
+	antiprox.anclaje_compatible = Tipos.TipoAnclaje.ANTIPROX
+	antiprox.arco_grados = 180.0
+	antiprox.alcance_max = 150.0
+	antiprox.cadencia = 240.0
+	antiprox.canones = 2
+	antiprox.proyectil = metralla
+	antiprox.ruido_disparo = 12.0
+	antiprox.luz_fogonazo = 4.0
+	antiprox.dispersion_grados = 3.0
+	antiprox.prob_derribo_torpedo = 0.3
+	antiprox.caida_dano = _curva(1.0, 0.4)
+	antiprox.lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
+	_guardar(antiprox, DIR_ARMAS + "antiproximidad.tres")
+
+	var aliento := AlientoDef.new()
+	aliento.nombre = "Aliento de Batis"
+	aliento.tamano = 5
+	aliento.grado_gema_minimo = Tipos.GradoGema.GEMA_TITAN
+	aliento.alcance_max = 1500.0
+	aliento.cadencia = 1.0
+	aliento.proyectil = bola
+	aliento.ruido_disparo = 300.0
+	aliento.luz_fogonazo = 400.0
+	aliento.dispersion_grados = 0.0
+	aliento.caida_dano = _curva(1.0, 0.4)
+	aliento.caida_radio_luz = _curva(1.0, 0.55)
+	aliento.caida_duracion_luz = _curva(1.0, 0.6)
+	aliento.lore = "Un rayo de lava que colapsa en una bola de luz y burbujas. Vacía el núcleo del Crisol."
+	_guardar(aliento, DIR_ARMAS + "aliento_batis.tres")
+	print("Armas de la Forja generadas.")
+	quit()
+
+
+func _proyectil(_id: String, nombre: String, velocidad: float, dano: float) -> ProyectilDef:
+	var p := ProyectilDef.new()
+	p.nombre = nombre
+	p.velocidad = velocidad
+	p.dano = dano
+	return p
+
+
+func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundos: float, proyectil: ProyectilDef) -> ArmaDef:
+	var a := ArmaDef.new()
+	a.nombre = nombre
+	a.tamano = tamano
+	a.arco_grados = 300.0
+	a.alcance_max = alcance
+	a.cadencia = 60.0 / segundos
+	a.canones = canones
+	a.disparos_por_rafaga = 3
+	a.segundos_entre_disparos = 0.14
+	a.dispersion_grados = 0.35
+	a.proyectil = proyectil
+	a.ruido_disparo = 30.0 + 10.0 * tamano
+	a.luz_fogonazo = 20.0 + 10.0 * tamano
+	a.segundos_purga = 15.0
+	a.caida_dano = _curva(1.0, 0.4)
+	a.caida_radio_luz = _curva(1.0, 0.4)
+	a.caida_duracion_luz = _curva(1.0, 0.5)
+	a.lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
+	return a
+
+
+func _curva(inicio: float, fin: float) -> Curve:
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, inicio))
+	c.add_point(Vector2(1.0, fin))
+	return c
+
+
+func _guardar(res: Resource, ruta: String) -> void:
+	var err := ResourceSaver.save(res, ruta, ResourceSaver.FLAG_CHANGE_PATH)
+	if err != OK:
+		push_error("No se pudo guardar %s (%d)" % [ruta, err])
+	res.take_over_path(ruta)

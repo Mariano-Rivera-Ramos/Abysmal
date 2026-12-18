@@ -12,6 +12,15 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
    Teclas: `F` flota a escala, `1`-`4` estado de las gemas, `Q`/`E` afinación, `W`/`S` empuje, `L` modo silencio,
    `A` Aliento de Batis (el Crisol se queda 5 s sin energía), espacio pausa.
 
+## Polígono de tiro (ataques de la Forja)
+
+Abre `escenas/poligono_tiro.tscn` y pulsa **F6**. Ascua, Martillo y Crisol disparan a tres blancos.
+Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre de torretas, `O` orientar,
+`T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
+`P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas. Botón derecho gira la cámara.
+
+Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -22,6 +31,7 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 | `addons/abysmal_herramientas/` | Plugin de editor: importador de modelos (y, más adelante, Astillero y demás herramientas) |
 | `datos/` | Datos de ejemplo (`.tres`), editables en el inspector |
 | `modelos/` | Modelos GLB (`modelos/forja/`: naves de la Forja de Batis) |
+| `nucleo/combate/` | Ataques en escena: `ArmamentoNave` (apunta, dispara, recarga, purga, Aliento), proyectiles, torpedos y efectos (explosión submarina, burbujas, rayo de lava) |
 | `nucleo/naves/` | Utilidades de naves en escena (`LucesNave`: luces, brasas y toberas) |
 | `arte/` | Archivos `.blend` y renders de revisión (Godot no los importa) |
 | `escenas/` | Escenas de prueba |
@@ -56,6 +66,9 @@ godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 godot --headless --path . -s res://herramientas/generar_modelo_provisional.gd
 godot --headless --path . --import
 godot --headless --path . -s res://herramientas/generar_datos_ejemplo.gd
+# Regenerar las armas y los cascos de la Forja (en este orden)
+godot --headless --path . -s res://herramientas/generar_armas_forja.gd
+godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
 ```
 
 ## Modelos de la Forja de Batis

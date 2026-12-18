@@ -1,29 +1,93 @@
 [gd_resource type="Resource" script_class="DisenoNave" format=3]
 
-[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_12ckd"]
-[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_eoutm"]
-[ext_resource type="Resource" path="res://datos/gemas/gema_titan.tres" id="3_4dvjv"]
-[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_83qqx"]
-[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="5_7eb2l"]
-[ext_resource type="Resource" path="res://datos/armas/canon_ligero.tres" id="6_uyaxy"]
-[ext_resource type="Resource" path="res://datos/cascos/forja/crisol.tres" id="7_hecqm"]
-[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="8_cqv4i"]
+[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_7eb2l"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_uyaxy"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_titan.tres" id="3_hecqm"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_cqv4i"]
+[ext_resource type="Resource" path="res://datos/armas/forja/aliento_batis.tres" id="5_hm3lq"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="6_nlo1w"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_triple.tres" id="7_3bnls"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble.tres" id="8_dqn53"]
+[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="9_oj7yh"]
+[ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="10_52141"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/crisol.tres" id="11_8jgvq"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="12_8u37o"]
 
-[sub_resource type="Resource" id="Resource_hm3lq"]
-script = ExtResource("2_eoutm")
+[sub_resource type="Resource" id="Resource_e8kaa"]
+script = ExtResource("2_uyaxy")
 anclaje_id = "anc_motor_01"
-modulo = ExtResource("4_83qqx")
-gema = ExtResource("3_4dvjv")
+modulo = ExtResource("4_cqv4i")
+gema = ExtResource("3_hecqm")
 
-[sub_resource type="Resource" id="Resource_nlo1w"]
-script = ExtResource("2_eoutm")
+[sub_resource type="Resource" id="Resource_ibyjq"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_aliento_01"
+modulo = ExtResource("5_hm3lq")
+gema = ExtResource("3_hecqm")
+
+[sub_resource type="Resource" id="Resource_6d2jg"]
+script = ExtResource("2_uyaxy")
 anclaje_id = "anc_torreta_01"
-modulo = ExtResource("6_uyaxy")
-gema = ExtResource("5_7eb2l")
+modulo = ExtResource("7_3bnls")
+gema = ExtResource("6_nlo1w")
+
+[sub_resource type="Resource" id="Resource_c8sch"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_torreta_02"
+modulo = ExtResource("8_dqn53")
+gema = ExtResource("6_nlo1w")
+
+[sub_resource type="Resource" id="Resource_nevaa"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_01"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_6xr14"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_02"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_xyvby"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_03"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_vui5f"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_04"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_jmovm"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_05"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_7jx35"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_06"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_aatg4"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_07"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_jr68w"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_08"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
 
 [resource]
-script = ExtResource("8_cqv4i")
+script = ExtResource("12_8u37o")
 nombre = "Crisol de la Forja"
-casco = ExtResource("7_hecqm")
-afinacion = ExtResource("1_12ckd")
-asignaciones = Array[ExtResource("2_eoutm")]([SubResource("Resource_hm3lq"), SubResource("Resource_nlo1w")])
+casco = ExtResource("11_8jgvq")
+afinacion = ExtResource("1_7eb2l")
+asignaciones = Array[ExtResource("2_uyaxy")]([SubResource("Resource_e8kaa"), SubResource("Resource_ibyjq"), SubResource("Resource_6d2jg"), SubResource("Resource_c8sch"), SubResource("Resource_nevaa"), SubResource("Resource_6xr14"), SubResource("Resource_xyvby"), SubResource("Resource_vui5f"), SubResource("Resource_jmovm"), SubResource("Resource_7jx35"), SubResource("Resource_aatg4"), SubResource("Resource_jr68w")])

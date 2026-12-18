@@ -8,9 +8,9 @@
 | Afinación y elemento | `Afinacion` (fuego, hielo) | Elemento electricidad; color del hielo |
 | Núcleo y gemas focales | Cada módulo saca la potencia de su propia gema | Núcleo por nave con presupuesto de energía, consumo por módulo, huecos fijos. "NUCLEO" deja de ser grado exclusivo del Arca |
 | Tonelaje | `Tipos.Tonelaje` | — |
-| Armas y caída con la distancia | `ArmaDef`, `ProyectilDef`, curvas de caída, fogonazo fijo | Tipos (ráfaga, haz, área...), calor y purga, efectos por módulo |
+| Armas y caída con la distancia | `ArmaDef` (con ráfagas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro) | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
 | Escudos | — | Escudo con reserva propia, ruido al estar activo |
 | Dificultad por sistemas | `PerfilDificultad` | Quitar `penalizacion_sin_arca` (coordinación aparcada); población y suministros |
 | Sonar | — | Barrido de 3 s, puntos que duran 5 barridos |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
-| Forja de Batis | Afinación carmesí y un diseño de ejemplo provisional | Ascua, Martillo y Crisol |
+| Forja de Batis | Ascua, Martillo y Crisol con sus armas de serie | Escudo, calor, efectos sobre módulos |
