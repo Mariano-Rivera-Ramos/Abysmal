@@ -72,11 +72,12 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Modelos 3D de la Forja | prueba | Un script de Blender por nave sobre `kit_forja.py`; escribe .blend y GLB | `herramientas/blender/` · `arte/blender/` · `modelos/forja/` · PF: `modelos/forja-plan-modelos.txt`, `modelos/forja/renders/` |
 | Importador y prefijos de Blender | ref | `anc_`, `gema_`, `zona_`, `mov_`, `dmg_`, `lod1_`, `col_`, `brasa_`, `luz_`, `tobera_` | `README.md` (Convención de nombres) · `addons/abysmal_herramientas/` |
 | Escenas de prueba y teclas | prueba | Vitrina (F5, escena principal), polígono de tiro, ataque al Arca, movimiento, niebla, ambiente | `README.md` · `escenas/` |
+| Escena de demostración | prueba | Recorrido guiado para enseñar el juego: naves y gemas, formaciones, rutas y cola, niebla y sonar, ataque al Arca; luego juego libre | `escenas/demostracion.tscn` · `escenas/demostracion.gd` · `README.md` |
 | Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` |
 | PC y pruebas | ref | Godot 4.7.2 y Blender 5.3.1 en el PC Venator; clon en `C:\Users\maria\Godot\Abysmal` | `pruebas/ejecutar_pruebas.gd` |
 | Coherencia y registro | ref | Regla de las cuatro preguntas, estados, registro con fecha, glosario | `biblia/README.md` · `biblia/registro-de-cambios.md` · `biblia/glosario.md` |
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 18 de diciembre de 2026 a partir de `main`. Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 18 de diciembre de 2026 (escena de demostración). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._

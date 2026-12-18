@@ -84,10 +84,10 @@ func crear_flota(n: int) -> void:
 			arm.impacto.connect(_al_impacto.bind(m.nave.name))
 
 
-func ordenar(punto: Vector3, rumbo := NAN) -> void:
+func ordenar(punto: Vector3, rumbo := NAN, en_cola := false) -> void:
 	for m in (motores if _automatico else seleccion):
 		ArmamentoNave.de(m.nave).orientar = false
-	super(punto, rumbo)
+	super(punto, rumbo, en_cola)
 
 
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
