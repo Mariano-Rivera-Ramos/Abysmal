@@ -336,12 +336,19 @@ def antiproximidad(num, pos, lado, padre=None, escala=1.0):
     return rotula
 
 
-def tubo_torpedo(num, pos, padre=None, r=0.14):
+def tubo_torpedo(num, boca, padre=None, r=0.14, largo=1.6):
+    """Tubo de torpedos fijo de proa, a la vista: un cañón de bronce con
+    carenado de placas y la boca abierta en `boca` (apunta a +Y)."""
     nn = f"{num:02d}"
-    p = Vector(pos)
-    piezas = [cilindro(f"tubo_{nn}", r, 0.4, p, M.BRONCE, padre, rot=HACIA_PROA, seg=12),
-              cilindro(f"tubo_{nn}_boca", r * 0.75, 0.05, p + Vector((0, 0.2, 0)), M.HOLLIN, padre, rot=HACIA_PROA, seg=12)]
-    vacio(f"anc_tubo_{nn}", p + Vector((0, 0.25, 0)), padre, rot=(-math.pi / 2, 0, 0))
+    b = Vector(boca)
+    centro = b - Vector((0, largo / 2, 0))
+    piezas = [cilindro(f"tubo_{nn}", r, largo, centro, M.BRONCE, padre, rot=HACIA_PROA, seg=14),
+              caja(f"tubo_{nn}_carenado", (r * 2.3, largo * 0.8, r * 1.6), centro - Vector((0, largo * 0.08, 0)), M.PLACA, padre, r * 0.2),
+              cilindro(f"tubo_{nn}_collar", r * 1.25, r * 0.5, b - Vector((0, r * 0.25, 0)), M.BRONCE, padre, rot=HACIA_PROA, seg=14),
+              cilindro(f"tubo_{nn}_boca", r * 0.8, 0.04, b + Vector((0, 0.005, 0)), M.HOLLIN, padre, rot=HACIA_PROA, seg=14)]
+    for k, f in enumerate((0.3, 0.65)):
+        piezas.append(cilindro(f"tubo_{nn}_aro_{k}", r * 1.1, r * 0.25, b - Vector((0, largo * f, 0)), M.BRONCE, padre, rot=HACIA_PROA, seg=14))
+    vacio(f"anc_tubo_{nn}", b + Vector((0, 0.05, 0)), padre, rot=(-math.pi / 2, 0, 0))
     return piezas
 
 

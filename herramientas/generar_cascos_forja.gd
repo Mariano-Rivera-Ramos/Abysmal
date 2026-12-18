@@ -21,6 +21,11 @@ func _init() -> void:
 		quit(1)
 		return
 	_diseno_ascua(ascua)
+	var martillo := _casco_martillo()
+	if martillo == null:
+		quit(1)
+		return
+	_diseno_martillo(martillo)
 	var crisol := _casco_crisol()
 	if crisol == null:
 		quit(1)
@@ -82,6 +87,37 @@ func _casco_ascua() -> CascoDef:
 	c.firma = f
 	c.lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: como el fuego ya hace ruido, delatarse le cuesta poco."
 	return _guardar(c, "res://datos/cascos/forja/ascua.tres")
+
+
+func _casco_martillo() -> CascoDef:
+	var c := _casco("res://modelos/forja/martillo.glb")
+	if c == null:
+		return null
+	c.nombre = "Martillo"
+	c.tonelaje = Tipos.Tonelaje.MEDIA
+	c.subclase = "línea"
+	c.masa_toneladas = 3200.0
+	c.velocidad_max = 25.0
+	c.giro_grados_s = 22.0
+	c.blindaje_proa = 120.0
+	c.blindaje_costados = 80.0
+	c.blindaje_popa = 40.0
+	c.blindaje_arriba = 50.0
+	c.blindaje_abajo = 45.0
+	for id_torreta in ["anc_torreta_01", "anc_torreta_02"]:
+		var torreta := c.buscar_anclaje(id_torreta)
+		if torreta:
+			torreta.tamano_maximo = 2
+	var f := FirmaSensorial.new()
+	f.ruido_base = 14.0
+	f.ruido_por_velocidad = _curva(0.0, 40.0)
+	f.luz_base = 8.0
+	f.eco_base = 5.0
+	f.huella = PackedStringArray(["casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio"])
+	f.tamano_silueta = 60.0
+	c.firma = f
+	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
+	return _guardar(c, "res://datos/cascos/forja/martillo.tres")
 
 
 func _casco_crisol() -> CascoDef:
@@ -152,3 +188,17 @@ func _diseno_crisol(casco: CascoDef) -> void:
 		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
 	]
 	_guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
+
+
+func _diseno_martillo(casco: CascoDef) -> void:
+	var d := DisenoNave.new()
+	d.nombre = "Martillo de la Forja"
+	d.casco = casco
+	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
+	# Provisional, como en la Ascua: las torretas dobles aún no tienen datos.
+	d.asignaciones = [
+		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+		_asig("anc_torreta_02", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+	]
+	_guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

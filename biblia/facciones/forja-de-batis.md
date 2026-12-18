@@ -139,8 +139,8 @@ La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-criso
 - Metal oscuro y bronce ennegrecido, aspecto de acorazado industrial.
 - La purga de calor suelta columnas de burbujas desde las chimeneas.
 - Ritmo de luz: **constante**.
-- **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo; se lee como un punto con estela de motor. Sin pértiga.
-- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada.
+- **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo y un tubo de torpedos a la vista a cada lado de la proa; se lee como un punto con estela de motor. Sin pértiga.
+- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante del puente y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Un tubo de torpedos a la vista a cada lado de la proa.
 - **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante del puente y una doble en la popa, detrás de las chimeneas, mirando hacia atrás. La torre de mando más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
 - Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
 - Sonido: martilleo, rugido de escapes, metal que se dilata.
