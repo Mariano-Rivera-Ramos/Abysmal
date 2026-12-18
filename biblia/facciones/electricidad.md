@@ -5,7 +5,7 @@
 Lo que ya está decidido:
 
 - Su elemento es la **electricidad** y su color el **ámbar**.
-- Su arma principal son **rayos de corto alcance**. Es su rasgo dentro de un juego de combate a distancia: detectan de lejos y rematan de cerca.
+- Su arma principal son **rayos**, con **el alcance más corto de las tres armas principales, aunque por poco** (750 m base, frente a 800 del fuego y 950 del hielo). Es su rasgo dentro de un juego de combate a distancia.
 - **Cuanto más lento van, menos ruido hacen**. En el sonar se ven como puntos pequeños que a veces brillan más y se pueden confundir con criaturas (solo con identificación progresiva).
 - Su ataque deja sensores ciegos, corta comunicaciones y daña el núcleo.
 

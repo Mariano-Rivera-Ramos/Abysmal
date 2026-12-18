@@ -19,12 +19,13 @@
 
 Todas disparan en línea recta.
 
-| Elemento | Arma | Alcance |
+| Elemento | Arma | Alcance base (ajustable) |
 | --- | --- | --- |
-| Electricidad | Rayos | Corto |
-| Fuego | Láser en ráfagas, con trazo de burbujas | Medio |
-| Hielo | Carga tipo flak que explota y congela; su área o su fuerza bajan con la distancia | Largo |
+| Electricidad | Rayos | 750 m |
+| Fuego | Láser en ráfagas, con trazo de burbujas | 800 m |
+| Hielo | Carga tipo flak que explota y congela; su área o su fuerza bajan con la distancia | 950 m |
+| Todas | Torpedos | 500 m |
 
-El combate está pensado sobre todo **a larga distancia**. El corto alcance de la electricidad es su rasgo de facción.
+El combate está pensado sobre todo **a larga distancia**. Los rayos de la electricidad tienen **el alcance más corto de las tres armas principales, aunque por poco**: es su rasgo de facción. Los torpedos son el arma de menor alcance, para rematar de cerca. Los valores son una base de prueba y se ajustan en el balance.
 
 Ver las armas de [la Forja de Batis](../facciones/forja-de-batis.md#armas-y-mecánicas).

@@ -19,6 +19,17 @@ Con identificación progresiva (dificultades altas), los contactos empiezan como
 - **Pasivo:** escucha sin delatar.
 - **Activo:** un ping hace resonar todas las gemas a su alcance, revela e identifica contactos cercanos, pero todo el que escucha sabe dónde estás.
 
+### Alcances base (ajustables en el balance)
+
+| Sistema | Alcance |
+| --- | --- |
+| Escucha pasiva | ~1.500 m |
+| Ping activo | 1.000 m (1.300 m con el sonar reforzado del Ascua) |
+| Distancia a la que se oye un ping | 2.200 m |
+| Antiproximidad | ~150 m |
+
+Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante naves que él no ve.
+
 ## Luz
 
 - La oscuridad domina el mundo. La tecnología solo aporta puntos de luz.

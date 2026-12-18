@@ -25,7 +25,7 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
-| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo (como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
+| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (fijo, en la proa), 1 torreta triple de ráfagas, 6 antiproximidad (3 por lado), **sin torpedos** |
 
