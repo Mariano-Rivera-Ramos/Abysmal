@@ -13,6 +13,8 @@ func _init() -> void:
 	_prueba_eco_y_amortiguacion()
 	_prueba_caida_con_distancia()
 	_prueba_procesador_modelo()
+	_prueba_prefijos_forja()
+	_prueba_modelo_ascua()
 	_prueba_perfiles()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
@@ -138,3 +140,64 @@ func _prueba_perfiles() -> void:
 	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
 	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Couch General: niebla clásica y sin castigo por ping")
 	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Abisal: visión casi nula y todos los sistemas activos")
+
+
+func _prueba_prefijos_forja() -> void:
+	print("Prefijos y anclajes nuevos (Forja)")
+	var raiz := Node3D.new()
+	for nombre in ["anc_antiprox_01", "anc_aliento_01", "anc_purga_01", "anc_escudo_01"]:
+		var n := Node3D.new()
+		n.name = nombre
+		raiz.add_child(n)
+	var mallas := {}
+	for nombre in ["brasa_chimeneas", "luz_casco", "tobera_motores"]:
+		var m := MeshInstance3D.new()
+		m.name = nombre
+		raiz.add_child(m)
+		mallas[nombre] = m
+	var informe := ProcesadorModelo.procesar(raiz)
+	_comprobar(informe.anclajes == 4 and informe.avisos.is_empty(), "reconoce antiprox, aliento, purga y escudo")
+	var tipos := CascoDef.leer_anclajes_de_escena(raiz).map(func(a): return a.tipo)
+	_comprobar(tipos == [Tipos.TipoAnclaje.ANTIPROX, Tipos.TipoAnclaje.ALIENTO, Tipos.TipoAnclaje.PURGA, Tipos.TipoAnclaje.ESCUDO], "con su tipo correcto")
+	_comprobar(mallas.brasa_chimeneas.is_in_group(LucesNave.GRUPO_BRASAS), "brasa_ va al grupo brasas")
+	_comprobar(mallas.luz_casco.is_in_group(LucesNave.GRUPO_LUCES), "luz_ va al grupo luces")
+	_comprobar(mallas.tobera_motores.is_in_group(LucesNave.GRUPO_TOBERAS), "tobera_ va al grupo toberas")
+	raiz.free()
+
+
+func _contar(lista: Array, tipo: Tipos.TipoAnclaje) -> int:
+	return lista.filter(func(a): return a.tipo == tipo).size()
+
+
+func _prueba_modelo_ascua() -> void:
+	print("Modelo de la Ascua")
+	var casco: CascoDef = load("res://datos/cascos/forja/ascua.tres")
+	var a := casco.anclajes
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 1, "1 torreta")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 2, "2 tubos de torpedos")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 2, "2 antiproximidad")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 1, "al menos una salida de purga")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.NUCLEO) == 1 and _contar(a, Tipos.TipoAnclaje.ESCUDO) == 1, "núcleo y escudo")
+	var tubo := casco.buscar_anclaje("anc_tubo_01")
+	var motor := casco.buscar_anclaje("anc_motor_01")
+	_comprobar(tubo != null and motor != null and tubo.posicion.z < -4.0 and motor.posicion.z > 6.0, "la proa mira a -Z y la popa a +Z")
+	var errores := (load("res://datos/cascos/forja/diseno_ascua.tres") as DisenoNave).validar()
+	_comprobar(errores.is_empty(), "el diseño por defecto es válido %s" % [errores])
+	var nave := casco.modelo.instantiate()
+	var gemas := AplicadorGemas.buscar_gemas(nave)
+	_comprobar(gemas.size() == 3, "3 gemas conductoras: torreta, motor y sensor (%d)" % gemas.size())
+	var luces := LucesNave.buscar(nave, LucesNave.GRUPO_LUCES)
+	_comprobar(not luces.is_empty() and not LucesNave.buscar(nave, LucesNave.GRUPO_BRASAS).is_empty() and not LucesNave.buscar(nave, LucesNave.GRUPO_TOBERAS).is_empty(), "tiene luces, brasas y toberas")
+	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 0.0)
+	var mat := luces[0].get_surface_override_material(0) as StandardMaterial3D
+	_comprobar(mat != null and mat.emission_energy_multiplier == 0.0, "las luces se pueden apagar")
+	var otra := casco.modelo.instantiate()
+	var mat_otra := LucesNave.buscar(otra, LucesNave.GRUPO_LUCES)[0].mesh.surface_get_material(0) as StandardMaterial3D
+	_comprobar(mat_otra.emission_energy_multiplier > 0.0, "apagar una nave no apaga a las demás")
+	var moviles := 0
+	for n in CascoDef._todos_los_nodos(nave):
+		if n.is_in_group(&"moviles"):
+			moviles += 1
+	_comprobar(moviles >= 4, "torreta, elevación y antiproximidad son móviles (%d)" % moviles)
+	nave.free()
+	otra.free()

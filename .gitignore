@@ -7,3 +7,5 @@ export_credentials.cfg
 # Blender
 *.blend1
 *.blend@
+# Python
+__pycache__/

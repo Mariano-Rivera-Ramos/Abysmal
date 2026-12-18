@@ -10,6 +10,9 @@ const GRUPOS_POR_PREFIJO := {
 	"dmg_": &"variantes_dano",
 	"lod1_": &"lod1",
 	"col_": &"colision",
+	"brasa_": &"brasas",
+	"luz_": &"luces",
+	"tobera_": &"toberas",
 }
 
 

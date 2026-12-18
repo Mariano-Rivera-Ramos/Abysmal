@@ -1,0 +1,403 @@
+"""Kit de piezas de la Forja de Batis para Blender 5.x.
+
+Lo importan los scripts de cada casco (forja_ascua.py, ...). Sigue la
+convención de nombres que lee el importador de Godot:
+  anc_<tipo>_NN  anclaje (Empty)      gema_<n>  gema (material en Godot)
+  mov_<n>        pieza móvil          brasa_<n> junta que brilla como brasa
+  luz_<n>        ojos de buey y luces tobera_<n> brillo de motor
+Ejes: 1 unidad = 1 m, Z arriba, proa hacia +Y. El exportador glTF lo pasa a
+Y arriba con la proa hacia -Z, como espera Godot.
+"""
+import math
+import os
+
+import bpy  # antes que bmesh: con el módulo bpy, bmesh llega al importar bpy
+import bmesh
+from mathutils import Matrix, Vector
+
+TAU = math.tau
+
+# ---------------------------------------------------------------- escena
+
+def escena_nueva(nombre):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system = "METRIC"
+    col = bpy.data.collections.new(nombre)
+    sc.collection.children.link(col)
+    return col
+
+
+_COL = None
+
+
+def usar_coleccion(col):
+    global _COL
+    _COL = col
+
+
+# ---------------------------------------------------------------- materiales
+
+def _material(nombre, color, metal, rough, emision=None, fuerza=0.0):
+    m = bpy.data.materials.get(nombre)
+    if m:
+        return m
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1)
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    if emision:
+        b.inputs["Emission Color"].default_value = (*emision, 1)
+        b.inputs["Emission Strength"].default_value = fuerza
+    return m
+
+
+class M:
+    """Materiales de la Forja. Se crean al llamar a M.crear()."""
+
+    @classmethod
+    def crear(cls):
+        cls.ACERO = _material("forja_acero_oscuro", (0.032, 0.032, 0.036), 0.85, 0.55)
+        cls.PLACA = _material("forja_placa_blindaje", (0.055, 0.05, 0.052), 0.8, 0.42)
+        cls.BRONCE = _material("forja_bronce_ennegrecido", (0.15, 0.085, 0.04), 0.95, 0.38)
+        cls.COBRE = _material("forja_cobre", (0.3, 0.12, 0.06), 1.0, 0.3)
+        cls.HOLLIN = _material("forja_hollin", (0.012, 0.01, 0.01), 0.3, 0.85)
+        cls.TOBERA = _material("forja_tobera", (0.1, 0.03, 0.01), 0.0, 0.5, (1.0, 0.42, 0.1), 10.0)
+        cls.LUZ = _material("forja_luz_casco", (0.1, 0.08, 0.05), 0.0, 0.5, (1.0, 0.68, 0.32), 10.0)
+        cls.BRASA = _material("forja_brasa", (0.1, 0.01, 0.0), 0.0, 0.6, (1.0, 0.14, 0.02), 6.0)
+        # Solo para los renders: en Godot la gema usa el shader de gema.
+        cls.GEMA = _material("gema_provisional", (0.25, 0.0, 0.02), 0.0, 0.08, (1.0, 0.04, 0.07), 18.0)
+
+
+# ---------------------------------------------------------------- mallas base
+
+def objeto(nombre, bm, material, padre=None, liso=False, pos=(0, 0, 0), rot=(0, 0, 0)):
+    me = bpy.data.meshes.new(nombre)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    if liso:
+        for p in me.polygons:
+            p.use_smooth = True
+    me.materials.append(material)
+    o = bpy.data.objects.new(nombre, me)
+    _COL.objects.link(o)
+    o.location = pos
+    o.rotation_euler = rot
+    if padre:
+        o.parent = padre
+    return o
+
+
+def bm_caja(tam, bisel=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=tam, verts=bm.verts)
+    if bisel > 0:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bisel, segments=1, affect="EDGES", profile=0.5)
+    return bm
+
+
+def bm_cilindro(r, h, seg=16, r2=None):
+    """Cilindro sobre el eje Z, centrado."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    return bm
+
+
+def caja(nombre, tam, pos, material, padre=None, bisel=0.0, rot=(0, 0, 0)):
+    return objeto(nombre, bm_caja(tam, bisel), material, padre, pos=pos, rot=rot)
+
+
+def cilindro(nombre, r, h, pos, material, padre=None, rot=(0, 0, 0), seg=16, r2=None):
+    return objeto(nombre, bm_cilindro(r, h, seg, r2), material, padre, liso=True, pos=pos, rot=rot)
+
+
+def vacio(nombre, pos, padre=None, rot=(0, 0, 0), tam=0.5):
+    o = bpy.data.objects.new(nombre, None)
+    o.empty_display_type = "ARROWS"
+    o.empty_display_size = tam
+    o.location = pos
+    o.rotation_euler = rot
+    _COL.objects.link(o)
+    if padre:
+        o.parent = padre
+    return o
+
+
+# Rotaciones útiles: el cilindro va sobre Z; estas lo apuntan a otro eje.
+HACIA_PROA = (-math.pi / 2, 0, 0)   # eje del cilindro a +Y
+HACIA_LADO = (0, math.pi / 2, 0)    # eje del cilindro a X
+
+
+def unir(nombre, objs):
+    """Une mallas estáticas en una sola (menos objetos en Godot)."""
+    objs = [o for o in objs if o is not None]
+    if not objs:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = nombre
+    o.data.name = nombre
+    return o
+
+
+# ---------------------------------------------------------------- casco
+
+def casco_loft(nombre, largo, seccion, n_secciones, material, material_placas=None, alto_placa=0.0):
+    """Casco por secciones. seccion(t) -> lista de puntos (x, z) del lado
+    de estribor, de la cubierta (x=0) a la quilla (x=0). t: 0 popa, 1 proa."""
+    bm = bmesh.new()
+    anillos = []
+    for i in range(n_secciones + 1):
+        t = i / n_secciones
+        y = -largo / 2 + t * largo
+        lado = seccion(t)
+        pts = [(x, y, z) for x, z in lado] + [(-x, y, z) for x, z in reversed(lado[1:-1])]
+        anillos.append([bm.verts.new(p) for p in pts])
+    n = len(anillos[0])
+    for a, b in zip(anillos, anillos[1:]):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bm.faces.new(list(reversed(anillos[0])))
+    bm.faces.new(anillos[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.001)
+    # Placas de blindaje: hundir la junta entre caras del costado.
+    lados = [f for f in bm.faces if abs(f.normal.z) < 0.75 and f.calc_area() > 0.01]
+    if alto_placa > 0 and lados:
+        r = bmesh.ops.inset_individual(bm, faces=lados, thickness=alto_placa, depth=alto_placa * 0.4)
+        for f in lados:
+            f.material_index = 1 if material_placas else 0
+    o = objeto(nombre, bm, material)
+    if material_placas:
+        o.data.materials.append(material_placas)
+    return o
+
+
+# ---------------------------------------------------------------- piezas
+
+def gema(nombre, r, pos, padre=None, rot=(0, 0, 0)):
+    """Gema facetada y alargada (eje Z). En Godot recibe el shader de gema."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.55, depth=r * 1.2)
+    bmesh.ops.translate(bm, vec=(0, 0, r * 0.6), verts=bm.verts)
+    punta = bmesh.new()
+    bmesh.ops.create_cone(punta, cap_ends=True, segments=6, radius1=r, radius2=0.0, depth=r * 1.0)
+    bmesh.ops.rotate(punta, verts=punta.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi, 3, "X"))
+    bmesh.ops.translate(punta, vec=(0, 0, -r * 0.5), verts=punta.verts)
+    me = bpy.data.meshes.new("tmp")
+    punta.to_mesh(me)
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    punta.free()
+    return objeto(nombre, bm, M.GEMA, padre, pos=pos, rot=rot)
+
+
+def jaula_gema(sufijo, r, pos, normal, padre=None):
+    """Gema conductora en jaula de bronce, saliendo del casco según `normal`.
+    Devuelve (piezas estáticas, gema)."""
+    n = Vector(normal).normalized()
+    rot = n.to_track_quat("Z", "Y").to_euler()
+    p = Vector(pos)
+    piezas = [cilindro(f"jaula_base_{sufijo}", r * 1.25, r * 0.5, p, M.BRONCE, padre, rot=rot, seg=8)]
+    m = rot.to_matrix()
+    for k in range(4):
+        a = k * TAU / 4 + math.pi / 4
+        off = m @ Vector((math.cos(a) * r * 1.05, math.sin(a) * r * 1.05, r * 1.1))
+        piezas.append(cilindro(f"jaula_barra_{sufijo}_{k}", r * 0.12, r * 1.6, p + off, M.BRONCE, padre, rot=rot, seg=5))
+    piezas.append(cilindro(f"jaula_tapa_{sufijo}", r * 1.15, r * 0.18, p + m @ Vector((0, 0, r * 1.95)), M.BRONCE, padre, rot=rot, seg=8))
+    g = gema(f"gema_{sufijo}", r * 0.75, p + m @ Vector((0, 0, r * 0.85)), padre, rot=rot)
+    return piezas, g
+
+
+def torreta(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0):
+    """Torreta de ráfagas: mov_torreta_NN gira; lleva su gema detrás."""
+    s = escala
+    nn = f"{num:02d}"
+    vacio(f"anc_torreta_{nn}", pos, padre, rot=(0, 0, rot_z))
+    base = cilindro(f"mov_torreta_{nn}", 0.55 * s, 0.3 * s, pos, M.ACERO, padre, seg=20, r2=0.5 * s)
+    base.rotation_euler = (0, 0, rot_z)
+    estat = []
+    # Casamata con frente inclinado.
+    bm = bm_caja((1.0 * s, 1.1 * s, 0.42 * s), 0.03 * s)
+    for v in bm.verts:
+        if v.co.y > 0 and v.co.z > 0:
+            v.co.y -= 0.22 * s
+    estat.append(objeto(f"torreta_{nn}_casamata", bm, M.PLACA, base, pos=(0, 0.05 * s, 0.33 * s)))
+    estat.append(caja(f"torreta_{nn}_techo", (0.7 * s, 0.6 * s, 0.06 * s), (0, -0.15 * s, 0.57 * s), M.ACERO, base, 0.01))
+    # Remaches del frente.
+    for k in range(5):
+        x = (-0.4 + k * 0.2) * s
+        estat.append(cilindro(f"torreta_{nn}_remache_{k}", 0.025 * s, 0.03 * s, (x, 0.43 * s, 0.25 * s), M.BRONCE, base, rot=HACIA_PROA, seg=6))
+    unir(f"torreta_{nn}_cuerpo", estat).parent = base
+    # Pivote de elevación con los cañones.
+    piv = vacio(f"mov_torreta_{nn}_elevacion", (0, 0.35 * s, 0.3 * s), base, tam=0.2)
+    sep = 0.24 * s
+    canos = []
+    for c in range(canones):
+        x = (c - (canones - 1) / 2) * sep
+        canos.append(cilindro(f"canon_{nn}_{c}", 0.06 * s, 1.5 * s, (x, 0.75 * s, 0), M.BRONCE, piv, rot=HACIA_PROA, seg=10))
+        canos.append(cilindro(f"canon_{nn}_{c}_manguito", 0.085 * s, 0.45 * s, (x, 0.2 * s, 0), M.ACERO, piv, rot=HACIA_PROA, seg=10))
+        canos.append(cilindro(f"canon_{nn}_{c}_boca", 0.09 * s, 0.14 * s, (x, 1.5 * s, 0), M.ACERO, piv, rot=HACIA_PROA, seg=10))
+        # Lente de enfoque: el láser sale de una pequeña gema en la boca.
+    unir(f"torreta_{nn}_canones", canos).parent = piv
+    # Gema conductora del arma, detrás de la casamata.
+    piezas, _ = jaula_gema(f"torreta_{nn}", 0.13 * s, (0, -0.55 * s, 0.33 * s), (0, -1, 0.35), base)
+    unir(f"torreta_{nn}_jaula", piezas).parent = base
+    return base
+
+
+def antiproximidad(num, pos, lado, padre=None):
+    """Arma corta común: rótula con dos cañones cortos. lado = +1 estribor, -1 babor."""
+    nn = f"{num:02d}"
+    vacio(f"anc_antiprox_{nn}", pos, padre, rot=(0, 0, -lado * math.pi / 2))
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.2)
+    rotula = objeto(f"mov_antiprox_{nn}", bm, M.BRONCE, padre, liso=True, pos=pos)
+    canos = [cilindro(f"antiprox_{nn}_c{k}", 0.035, 0.5, (lado * 0.18, 0.1 * (k * 2 - 1) * 0.6, 0.02), M.ACERO, rotula, rot=HACIA_LADO, seg=8)
+             for k in range(2)]
+    canos.append(cilindro(f"antiprox_{nn}_collar", 0.23, 0.08, (lado * 0.05, 0, 0), M.ACERO, rotula, rot=HACIA_LADO, seg=12))
+    unir(f"antiprox_{nn}_canones", canos).parent = rotula
+    return rotula
+
+
+def tubo_torpedo(num, pos, padre=None, r=0.14):
+    nn = f"{num:02d}"
+    p = Vector(pos)
+    piezas = [cilindro(f"tubo_{nn}", r, 0.4, p, M.BRONCE, padre, rot=HACIA_PROA, seg=12),
+              cilindro(f"tubo_{nn}_boca", r * 0.75, 0.05, p + Vector((0, 0.2, 0)), M.HOLLIN, padre, rot=HACIA_PROA, seg=12)]
+    vacio(f"anc_tubo_{nn}", p + Vector((0, 0.25, 0)), padre, rot=(-math.pi / 2, 0, 0))
+    return piezas
+
+
+def chimenea(num, pos, r, alto, padre=None):
+    """Chimenea de purga de calor: de aquí sale la columna de burbujas."""
+    nn = f"{num:02d}"
+    p = Vector(pos)
+    piezas = [cilindro(f"chimenea_{nn}", r, alto, p + Vector((0, 0, alto / 2)), M.ACERO, padre, seg=14, r2=r * 0.9)]
+    for k, f in enumerate((0.25, 0.6, 0.92)):
+        piezas.append(cilindro(f"chimenea_{nn}_aro_{k}", r * 1.08, alto * 0.05, p + Vector((0, 0, alto * f)), M.BRONCE, padre, seg=14))
+    piezas.append(cilindro(f"chimenea_{nn}_hollin", r * 0.78, 0.02, p + Vector((0, 0, alto + 0.005)), M.HOLLIN, padre, seg=14))
+    brasa = cilindro(f"brasa_chimenea_{nn}", r * 0.92, alto * 0.04, p + Vector((0, 0, alto * 0.97)), M.BRASA, padre, seg=14)
+    vacio(f"anc_purga_{nn}", p + Vector((0, 0, alto + 0.05)), padre, rot=(math.pi / 2, 0, 0))
+    return piezas, brasa
+
+
+def torre_mando(pos, escala=1.0, padre=None):
+    """Torre de mando con puente y mástil. Devuelve (estáticas, luces)."""
+    s = escala
+    p = Vector(pos)
+    est, luces = [], []
+    est.append(objeto("torre_base", bm_caja((0.9 * s, 1.5 * s, 0.6 * s), 0.05 * s), M.PLACA, padre, pos=p + Vector((0, 0, 0.3 * s))))
+    est.append(objeto("torre_cuerpo", bm_caja((0.75 * s, 1.0 * s, 0.6 * s), 0.05 * s), M.ACERO, padre, pos=p + Vector((0, -0.1 * s, 0.85 * s))))
+    bm = bm_caja((1.05 * s, 0.6 * s, 0.28 * s), 0.03 * s)
+    for v in bm.verts:
+        if v.co.y > 0:
+            v.co.x *= 0.85
+    est.append(objeto("torre_puente", bm, M.PLACA, padre, pos=p + Vector((0, 0.15 * s, 1.27 * s))))
+    est.append(caja("torre_techo", (1.15 * s, 0.7 * s, 0.05 * s), p + Vector((0, 0.15 * s, 1.44 * s)), M.BRONCE, padre))
+    for k in range(5):
+        x = (-0.36 + k * 0.18) * s
+        luces.append(caja(f"luz_puente_{k}", (0.12 * s, 0.03 * s, 0.08 * s), p + Vector((x, 0.46 * s, 1.29 * s)), M.LUZ, padre))
+    # Mástil con vergas y antena.
+    est.append(cilindro("mastil", 0.045 * s, 1.9 * s, p + Vector((0, -0.05 * s, 2.35 * s)), M.BRONCE, padre, seg=8))
+    est.append(caja("mastil_verga_1", (0.8 * s, 0.04 * s, 0.04 * s), p + Vector((0, -0.05 * s, 2.55 * s)), M.BRONCE, padre))
+    est.append(caja("mastil_verga_2", (0.5 * s, 0.035 * s, 0.035 * s), p + Vector((0, -0.05 * s, 2.95 * s)), M.BRONCE, padre))
+    est.append(cilindro("mastil_cofa", 0.13 * s, 0.12 * s, p + Vector((0, -0.05 * s, 2.15 * s)), M.ACERO, padre, seg=10))
+    luces.append(cilindro("luz_mastil", 0.04 * s, 0.06 * s, p + Vector((0, -0.05 * s, 3.32 * s)), M.LUZ, padre, seg=8))
+    return est, luces
+
+
+def motor(num, pos, r, largo, padre=None):
+    """Góndola de motor con tobera brillante en la popa (-Y)."""
+    nn = f"{num:02d}"
+    p = Vector(pos)
+    est = [cilindro(f"motor_{nn}_gondola", r, largo, p, M.BRONCE, padre, rot=HACIA_PROA, seg=16, r2=r * 0.85)]
+    for k in range(3):
+        est.append(cilindro(f"motor_{nn}_aro_{k}", r * 1.06, largo * 0.06, p + Vector((0, -largo * 0.3 + k * largo * 0.3, 0)), M.ACERO, padre, rot=HACIA_PROA, seg=16))
+    est.append(cilindro(f"motor_{nn}_campana", r * 0.85, largo * 0.25, p + Vector((0, -largo * 0.6, 0)), M.ACERO, padre, rot=HACIA_PROA, seg=16, r2=r * 1.0))
+    tob = cilindro(f"tobera_{nn}", r * 0.78, 0.02, p + Vector((0, -largo * 0.74, 0)), M.TOBERA, padre, rot=HACIA_PROA, seg=16)
+    return est, tob
+
+
+def ojos_de_buey(lista, r, padre=None):
+    """lista de (pos, normal). Devuelve los discos (para unir en luz_ojos)."""
+    res = []
+    for i, (pos, normal) in enumerate(lista):
+        rot = Vector(normal).to_track_quat("Z", "Y").to_euler()
+        res.append(cilindro(f"ojo_{i}", r, 0.03, pos, M.LUZ, padre, rot=rot, seg=8))
+    return res
+
+
+def remaches(puntos, r, normal, padre=None, nombre="remaches"):
+    rot = Vector(normal).to_track_quat("Z", "Y").to_euler()
+    return [cilindro(f"{nombre}_{i}", r, r * 0.8, p, M.BRONCE, padre, rot=rot, seg=6) for i, p in enumerate(puntos)]
+
+
+# ---------------------------------------------------------------- salida
+
+def exportar(ruta_blend, ruta_glb):
+    os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
+    os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)
+    bpy.ops.export_scene.gltf(filepath=ruta_glb, export_format="GLB", export_apply=True, export_yup=True,
+                              export_extras=False, export_lights=False, export_cameras=False)
+
+
+def renders(carpeta, prefijo, largo, vistas=("tres_cuartos", "perfil", "popa", "estrategica"), muestras=64):
+    """Renders de revisión con una luz de estudio tenue (no es la luz del juego)."""
+    os.makedirs(carpeta, exist_ok=True)
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("abismo")
+    sc.world = w
+    w.use_nodes = True
+    fondo = w.node_tree.nodes["Background"]
+    fondo.inputs[0].default_value = (0.006, 0.016, 0.018, 1)
+    fondo.inputs[1].default_value = 1.0
+
+    def luz(nombre, e, rot, color):
+        d = bpy.data.lights.new(nombre, "SUN")
+        d.energy = e
+        d.color = color
+        o = bpy.data.objects.new(nombre, d)
+        o.rotation_euler = rot
+        sc.collection.objects.link(o)
+    luz("clave", 3.5, (math.radians(55), math.radians(-15), math.radians(35)), (0.65, 0.8, 0.85))
+    luz("contra", 2.0, (math.radians(-70), 0, math.radians(200)), (0.35, 0.65, 0.65))
+    cam_d = bpy.data.cameras.new("cam")
+    cam = bpy.data.objects.new("cam", cam_d)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = muestras
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = 1600, 900
+    sc.view_settings.view_transform = "AgX"
+    L = largo
+    posiciones = {
+        "tres_cuartos": ((0.85 * L, 0.75 * L, 0.45 * L), 45),
+        "perfil": ((1.45 * L, 0, 0.03 * L), 40),
+        "estrategica": ((0.35 * L, -0.45 * L, 1.5 * L), 30),
+        "popa": ((-0.6 * L, -0.9 * L, 0.3 * L), 45),
+    }
+    rutas = []
+    for v in vistas:
+        pos, lente = posiciones[v]
+        cam.location = pos
+        cam_d.lens = lente
+        d = Vector((0, 0, 0.02 * L)) - Vector(pos)
+        cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        ruta = os.path.join(carpeta, f"{prefijo}_{v}.png")
+        sc.render.filepath = ruta
+        bpy.ops.render.render(write_still=True)
+        rutas.append(ruta)
+    return rutas
