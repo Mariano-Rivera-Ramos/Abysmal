@@ -12,6 +12,8 @@ Para verlas: abre `escenas/vitrina_ambiente.tscn` y pulsa **F6**.
 | `0` | Atmósfera por zonas (lo normal) |
 | `1`-`6` | Forzar un perfil: llanura, trinchera, fumarola viva, zona muerta, sima, chasmo |
 | `7` / `8` / `9` | Ir a la fumarola, la sima o la zona muerta |
+
+Con Terrain3D instalado, `godot --path . res://escenas/vitrina_ambiente.tscn -- --terrain3d` vuelca el mapa a un terreno temporal (en `user://`) para verlo con Terrain3D.
 | `H` | Ocultar el texto |
 
 ## 1. Atmósfera
@@ -34,32 +36,66 @@ Para retocar un perfil, ábrelo en el inspector: los cambios se ven al momento e
 godot --headless --path . -s res://herramientas/generar_atmosferas.gd
 ```
 
-## 2. Relieve: trincheras, chasmos y llanuras
+## 2. Relieve: el fondo abisal
 
-La batalla ocurre en un **tablero plano** (altura 0): las naves no cambian de profundidad. El relieve da la variedad táctica con pasillos, cuellos de botella y paredes que tapan la línea de visión.
+La batalla ocurre en un **tablero plano** (altura 0): las naves no cambian de profundidad. Un mapa es un **trozo del fondo de una trinchera gigantesca**, de unos 5 × 5 km. Las paredes de la trinchera quedan en los bordes y dentro se levantan formaciones de roca que dan la variedad táctica: rutas, cuellos de botella y roca que tapa el sonar y la línea de visión.
+
+Escala de referencia: el Crisol mide 180 m y el Ascua 15 m.
 
 | Pieza | Qué es |
 | --- | --- |
-| `MapaAbismo` (nodo) | El mapa. Empieza como roca maciza y sus hijos la tallan. Genera la malla, la colisión y la máscara navegable. Se regenera solo al cambiar algo (botón «Regenerar relieve» en el inspector). |
-| `TallaTrinchera` (Path3D) | Dibuja la curva desde la vista superior. Abre una trinchera de paredes verticales. Con **tipo Chasmo** es una conexión estrecha con vetas de cobre y bronce en las paredes. `perfil_ancho` hace cuellos de botella y ensanches a lo largo del recorrido. |
-| `TallaLlanura` (Node3D) | Abre una llanura o una cuenca de forma irregular. Muévela y cambia su radio. |
+| `MapaAbismo` | El mapa. Genera el relieve, la colisión y la máscara navegable, y comprueba que se pueda jugar. Se regenera solo al cambiar algo. |
+| `FormacionMeseta` | Bloque de cima plana con paredes casi verticales y repisas. Se estira con `alargamiento` y se gira con el nodo. |
+| `FormacionAgujas` | Grupo de columnas altas y estrechas. Las naves pequeñas pasan entre ellas; las grandes, no. |
+| `FormacionCresta` (Path3D) | Muralla que sigue una curva. Con `pasos` deja huecos para cruzar. |
+| `TallaTrinchera` (Path3D) | Abre paso a través de la roca. Con **tipo Chasmo** es un paso estrecho con vetas de cobre y bronce en las paredes. |
+| `TallaLlanura` | Abre un hueco amplio e irregular en la roca. |
 
-Cómo se forman las paredes (parámetros de `MapaAbismo`):
+Botones de `MapaAbismo` en el inspector:
 
-- `altura_borde`: la pared sube casi en vertical hasta esta altura en `ancho_acantilado` metros.
-- `repisas` y `fondo_repisas`: después sube en escalones hasta `altura_max`.
-- `rugosidad_borde` y `rugosidad_roca`: ruido para que nada parezca hecho con regla.
-- `talud` y `relieve_suelo`: un poco de derrubio al pie de las paredes. El fondo sigue siendo plano.
+- **Esbozar mapa**: propone un borrador con mesetas, agujas y crestas al azar (cuántas, en el grupo «Esbozo»). Respeta lo puesto a mano y deja libres los despliegues. Cambia `semilla_esbozo` para otro borrador.
+- **Regenerar relieve**: rehace la malla.
+- **Volcar a Terrain3D**: pasa el borrador a un terreno de Terrain3D para esculpirlo y pintarlo a mano (ver abajo).
 
-Para el juego, `MapaAbismo` responde `es_navegable(punto)` y `altura_en(punto)`, y `relieve.imagen_navegable()` da la máscara como imagen. La colisión va en la capa `capa_colision`: sirve para los rayos de la línea de visión de la dificultad Comandante.
+Validación: si un despliegue cae dentro de la roca, si los bandos no pueden llegar el uno al otro o si el mapa está demasiado cerrado, sale un aviso en la salida del editor.
 
-El mapa de ejemplo está en `escenas/mapas/mapa_prueba.tscn`. Se puede editar a mano o volver a generar:
+Otros parámetros:
+
+- **Bordes**: qué lados tienen pared de trinchera, su ancho y su altura.
+- **Paredes**: cómo suben las paredes: casi vertical hasta la primera repisa y después en escalones. Las formaciones usan la misma proporción.
+- **Suelo**: el relieve suave del fondo y el talud al pie de las paredes.
+
+Para el juego, `MapaAbismo` responde `es_navegable(punto)` y `altura_en(punto)`. La colisión sirve para los rayos de línea de visión de la dificultad Comandante.
+
+Mapa de ejemplo: `escenas/mapas/mapa_prueba.tscn` (5 × 5 km). Despliegues al oeste y al este, una gran meseta central atravesada por un chasmo, una cresta con pasos en cada flanco y campos de agujas en las dos rutas. Se vuelve a generar con:
 
 ```sh
 godot --headless --path . -s res://herramientas/generar_mapa_prueba.gd
 ```
 
+## 3. Terrain3D: esculpir y pintar a mano
+
+[Terrain3D](https://github.com/TokisanGames/Terrain3D) es un addon libre de terreno: niveles de detalle, esculpido, pintado de texturas, agujeros e instanciado de rocas. No viene en el repositorio porque lleva binarios para cada sistema.
+
+Instalarlo (una vez):
+
+1. En Godot, pestaña **AssetLib** → busca **Terrain3D** → Descargar → Instalar.
+2. **Proyecto → Configuración del proyecto → Plugins**: activa Terrain3D y reinicia el editor.
+3. Crea el recurso de texturas: `godot --headless --path . -s res://herramientas/generar_texturas_terreno.gd`.
+
+Flujo de trabajo:
+
+1. Abre el mapa, selecciona el nodo `MapaAbismo` y prepara el borrador (formaciones a mano o **Esbozar mapa**).
+2. Pulsa **Volcar a Terrain3D**. Se crea un hijo `Terreno` con los datos en `escenas/mapas/terreno_<mapa>/`. El mapa deja de dibujar su propia malla.
+3. Esculpe y pinta con las herramientas de Terrain3D. La navegación se lee del terreno: lo que quede por debajo de `umbral_navegable` (25 m) es navegable.
+4. Las paredes salen de roca y el fondo de sedimento sin pintar nada: el material mezcla las dos texturas por pendiente. Las vetas de los chasmos van en el mapa de color.
+
+Ojo: volver a volcar sobrescribe lo esculpido.
+
+Los datos de Terrain3D de un mapa de 5 km ocupan decenas de MB. Conviene guardarlos con Git LFS.
+
 ## Provisional
 
 - La fumarola y las gemas de titán del mapa de ejemplo son marcadores. Las piezas de bioma de verdad son la siguiente herramienta.
-- La vitrina usa las naves de la Forja si están en `modelos/forja/` y, si no, el Vigía provisional.
+- La vitrina coloca el Crisol y cinco Ascuas junto al despliegue oeste para ver la escala.
+- Las texturas de sedimento y roca son procedurales (`herramientas/generar_texturas_terreno.gd`). Se sustituyen por texturas pintadas o escaneadas cuando las haya.

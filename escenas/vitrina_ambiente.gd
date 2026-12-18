@@ -4,15 +4,16 @@
 ## 7-9 = saltar a la fumarola, la sima y la zona muerta.
 ##
 ## Capturas: godot --path . res://escenas/vitrina_ambiente.tscn -- --capturas=<carpeta>
+## Con Terrain3D instalado, `-- --terrain3d` vuelca el mapa a un terreno de Terrain3D.
 extends Node3D
 
 @export var perfiles: Array[PerfilAtmosfera] = []
 @export var velocidad_camara: float = 600.0
 
 const PUNTOS := {
-	KEY_7: Vector3(700, 0, -1050),
-	KEY_8: Vector3(1000, 0, 900),
-	KEY_9: Vector3(-950, 0, 1150),
+	KEY_7: Vector3(250, 0, -1650),
+	KEY_8: Vector3(450, 0, 1700),
+	KEY_9: Vector3(-1750, 0, 1550),
 }
 
 @onready var _mapa: Node3D = $MapaPrueba
@@ -28,6 +29,11 @@ var _girando := false
 
 func _ready() -> void:
 	_atm = _mapa.get_node("Atmosfera")
+	if "--terrain3d" in OS.get_cmdline_user_args():
+		# Prueba del volcado a Terrain3D sin tocar el proyecto (datos en user://).
+		var relieve: MapaAbismo = _mapa.get_node("Relieve")
+		relieve.volcar_a_terrain3d("user://terreno_vitrina")
+		relieve.terreno.set(&"clipmap_target", _camara)
 	_atm.camara = _camara
 	_colocar_flota()
 	_aplicar_zoom()
@@ -96,24 +102,29 @@ func _actualizar_texto() -> void:
 		p.nombre, modo, p.lore]
 
 
-## Unas naves en la trinchera para ver la escala y cómo se leen sus gemas.
+## La flota cerca del despliegue oeste, para ver la escala. Con los modelos de la
+## Forja: el Crisol (180 m) escoltado por Ascuas (15 m). Si no, el Vigía provisional.
 func _colocar_flota() -> void:
-	var modelos: Array[PackedScene] = []
-	for ruta in ["res://modelos/forja/ascua.glb", "res://modelos/forja/crisol.glb", "res://modelos/vigia_provisional.glb"]:
-		if ResourceLoader.exists(ruta):
-			modelos.append(load(ruta))
+	var provisional: PackedScene = load("res://modelos/vigia_provisional.glb")
+	var grande := _cargar_si_existe("res://modelos/forja/crisol.glb", provisional)
+	var pequena := _cargar_si_existe("res://modelos/forja/ascua.glb", provisional)
 	var afin: Afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
 	var estado: EstadoGemaDef = load("res://datos/estados_gema/funcionando.tres")
 	var flota := Node3D.new()
 	flota.name = "Flota"
 	add_child(flota)
-	var posiciones := [Vector3(-40, 12, -170), Vector3(10, 12, -140), Vector3(-10, 12, -200), Vector3(40, 12, -175), Vector3(-70, 12, -130)]
+	var posiciones := [Vector3(-1500, 40, -100), Vector3(-1360, 30, -40), Vector3(-1370, 30, -170),
+		Vector3(-1280, 30, -100), Vector3(-1640, 30, 20), Vector3(-1630, 30, -220)]
 	for k in posiciones.size():
-		var nave: Node3D = modelos[k % modelos.size()].instantiate()
+		var nave: Node3D = (grande if k == 0 else pequena).instantiate()
 		nave.position = posiciones[k]
-		nave.rotation.y = deg_to_rad(-55)
+		nave.rotation.y = deg_to_rad(-90)
 		flota.add_child(nave)
 		AplicadorGemas.aplicar_a_todas(nave, afin, estado)
+
+
+func _cargar_si_existe(ruta: String, alternativa: PackedScene) -> PackedScene:
+	return load(ruta) if ResourceLoader.exists(ruta) else alternativa
 
 
 ## Recorre puntos y perfiles, guarda una captura de cada uno y sale.
@@ -121,13 +132,13 @@ func _capturar(carpeta: String, solo: String = "") -> void:
 	_texto.visible = false
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	var tomas := [
-		["trinchera_cerca", Vector3(-20, 0, -170), 160.0, -35.0, null],
-		["trinchera_estrategica", Vector3(-150, 0, -300), 900.0, -60.0, null],
-		["fumarola_viva", Vector3(700, 0, -1050), 420.0, -40.0, null],
-		["sima", Vector3(1000, 0, 900), 420.0, -40.0, null],
-		["zona_muerta", Vector3(-950, 0, 1150), 420.0, -40.0, null],
-		["chasmo", Vector3(50, 0, -720), 380.0, -45.0, null],
-		["mapa_completo", Vector3(0, 0, 0), 2600.0, -75.0, null],
+		["flota_cerca", Vector3(-1500, 0, -100), 500.0, -30.0, null],
+		["flota_estrategica", Vector3(-1200, 0, -200), 1500.0, -50.0, null],
+		["fumarola_viva", Vector3(250, 0, -1650), 700.0, -40.0, null],
+		["sima", Vector3(450, 0, 1700), 700.0, -40.0, null],
+		["zona_muerta", Vector3(-1750, 0, 1550), 700.0, -40.0, null],
+		["chasmo", Vector3(-700, 0, 230), 450.0, -25.0, null],
+		["mapa_completo", Vector3(0, 0, 0), 5200.0, -80.0, null],
 	]
 	for t in tomas:
 		if solo != "" and not (t[0] in solo.split(",")):

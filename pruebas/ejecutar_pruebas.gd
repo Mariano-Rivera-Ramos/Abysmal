@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
+	_prueba_fondo_abisal()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -219,6 +220,8 @@ func _prueba_relieve() -> void:
 func _prueba_mapa_abismo() -> void:
 	print("Mapa del Abismo con tallas")
 	var mapa := MapaAbismo.new()
+	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
+	mapa.despliegues = PackedVector2Array()
 	mapa.tamano = Vector2(1200, 1200)
 	mapa.resolucion = 10.0
 	var t := TallaTrinchera.new()
@@ -336,3 +339,58 @@ func _prueba_modelo_crisol() -> void:
 			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
 	_comprobar(largo > 170.0 and largo < 200.0, "mide unos 180 m (%.0f)" % largo)
 	nave.free()
+
+
+func _prueba_fondo_abisal() -> void:
+	print("Fondo abisal con formaciones")
+	var mapa := MapaAbismo.new()
+	mapa.tamano = Vector2(3000, 3000)
+	mapa.resolucion = 20.0
+	mapa.paredes = MapaAbismo.Paredes.NORTE_Y_SUR
+	mapa.despliegues = PackedVector2Array([Vector2(-1100, 0), Vector2(1100, 0)])
+	var meseta := FormacionMeseta.new()
+	meseta.radio = 300.0
+	meseta.altura = 200.0
+	meseta.alargamiento = 1.0
+	meseta.irregularidad = 0.0
+	mapa.add_child(meseta)
+	root.add_child(mapa)
+	_comprobar(mapa.modo == MapaAbismo.Modo.FONDO_ABISAL, "un mapa nuevo es un trozo de fondo abisal")
+	_comprobar(not mapa.es_navegable(Vector3.ZERO) and mapa.altura_en(Vector3.ZERO) > 150.0, "la meseta levanta roca alta en su centro (%.0f m)" % mapa.altura_en(Vector3.ZERO))
+	_comprobar(mapa.es_navegable(Vector3(600, 0, 0)), "y el fondo de alrededor sigue abierto")
+	_comprobar(not mapa.es_navegable(Vector3(0, 0, -1480)) and not mapa.es_navegable(Vector3(0, 0, 1480)), "las paredes de la trinchera cierran el norte y el sur")
+	_comprobar(mapa.avisos.is_empty(), "un mapa con despliegues libres y conectados no da avisos %s" % [mapa.avisos])
+
+	mapa.despliegues = PackedVector2Array([Vector2(0, 0), Vector2(1100, 0)])
+	mapa.regenerar()
+	_comprobar(mapa.avisos.size() == 1, "avisa si un despliegue cae dentro de la roca")
+
+	# Una cresta continua de norte a sur corta el mapa; con pasos, se puede cruzar.
+	meseta.free()
+	mapa.despliegues = PackedVector2Array([Vector2(-1100, 0), Vector2(1100, 0)])
+	var cresta := FormacionCresta.new()
+	var c := Curve3D.new()
+	c.add_point(Vector3(0, 0, -1500))
+	c.add_point(Vector3(0, 0, 1500))
+	cresta.curve = c
+	cresta.ancho = 200.0
+	cresta.pasos = 0.0
+	mapa.add_child(cresta)
+	mapa.regenerar()
+	_comprobar(mapa.avisos.size() == 1 and "llegar" in mapa.avisos[0], "una muralla sin pasos deja a los bandos sin camino")
+	cresta.pasos = 0.9
+	mapa.regenerar()
+	_comprobar(mapa.avisos.is_empty(), "con pasos se puede cruzar la cresta")
+	cresta.free()
+
+	mapa.mesetas = 4
+	mapa.grupos_agujas = 3
+	mapa.crestas = 1
+	mapa.esbozar()
+	var formaciones := 0
+	for h in mapa.get_children():
+		if h.is_in_group(&"esbozo"):
+			formaciones += 1
+	_comprobar(formaciones >= 5, "«Esbozar mapa» propone formaciones (%d)" % formaciones)
+	_comprobar(mapa.avisos.is_empty() and mapa.relieve.fraccion_navegable() < 0.97, "y el esbozo es jugable y no está vacío (%d %% navegable)" % int(mapa.relieve.fraccion_navegable() * 100))
+	mapa.free()

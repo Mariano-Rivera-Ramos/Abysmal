@@ -1,11 +1,16 @@
-## Mapa de batalla del Abismo. Empieza como roca maciza; sus hijos TallaTrinchera
-## y TallaLlanura abren el espacio navegable. El tablero es plano (altura 0) y las
-## paredes, repisas y chasmos dan la variedad táctica: pasillos, cuellos de
-## botella y roca que tapa la línea de visión.
+## Mapa de batalla del Abismo. El tablero es plano (altura 0): las naves no
+## cambian de profundidad, y la roca da la variedad táctica (rutas, cuellos de
+## botella, roca que tapa el sonar y la línea de visión).
 ##
-## Uso en el editor: añade un MapaAbismo, dale hijos TallaTrinchera (dibuja su
-## curva desde la vista superior) y TallaLlanura (muévela y cambia su radio). El
-## relieve se regenera solo al cambiar algo.
+## Dos modos:
+## - FONDO_ABISAL (por defecto): el mapa es un trozo del fondo de una trinchera
+##   gigantesca. Empieza abierto y sus hijos Formacion* (mesetas, agujas, crestas)
+##   levantan roca. Las paredes de la trinchera quedan en los bordes. El botón
+##   «Esbozar mapa» propone un borrador con formaciones al azar.
+## - ROCA_MACIZA: empieza como roca y TallaTrinchera / TallaLlanura abren hueco.
+##
+## En los dos modos, TallaTrinchera y TallaLlanura abren paso a través de la roca.
+## El relieve se regenera solo al cambiar algo.
 @tool
 @icon("res://nucleo/ambiente/iconos/mapa_abismo.svg")
 class_name MapaAbismo
@@ -14,11 +19,21 @@ extends Node3D
 const MATERIAL_ROCA := preload("res://nucleo/ambiente/roca_abismo.tres")
 const PUNTOS_POR_TROZO := 64
 
+enum Modo { FONDO_ABISAL, ROCA_MACIZA }
+enum Paredes { NINGUNA, NORTE_Y_SUR, ESTE_Y_OESTE, NORTE, SUR }
+
 @export_tool_button("Regenerar relieve", "Reload") var _boton_regenerar := regenerar
+@export_tool_button("Esbozar mapa", "RandomNumberGenerator") var _boton_esbozar := esbozar
+@export_tool_button("Volcar a Terrain3D", "Terrain") var _boton_volcar := volcar_a_terrain3d
+
+@export var modo: Modo = Modo.FONDO_ABISAL:
+	set(v):
+		modo = v
+		pedir_regeneracion()
 
 ## Tamaño del tablero en metros (X, Z). Referencia: la escucha pasiva llega a
 ## ~1.500 m y un ping se oye a 2.200 m (biblia/juego/sonar-y-vision.md).
-@export var tamano: Vector2 = Vector2(3000, 3000):
+@export var tamano: Vector2 = Vector2(5000, 5000):
 	set(v):
 		tamano = v
 		pedir_regeneracion()
@@ -33,6 +48,32 @@ const PUNTOS_POR_TROZO := 64
 		pedir_regeneracion()
 ## Regenera solo al tocar las tallas en el editor.
 @export var auto_regenerar: bool = true
+
+@export_group("Bordes")
+## Paredes de la trinchera gigantesca en los bordes del mapa (solo en fondo abisal).
+@export var paredes: Paredes = Paredes.NORTE_Y_SUR:
+	set(v):
+		paredes = v
+		pedir_regeneracion()
+@export_range(50.0, 3000.0, 1.0, "suffix:m") var ancho_paredes: float = 350.0:
+	set(v):
+		ancho_paredes = v
+		pedir_regeneracion()
+@export_range(50.0, 3000.0, 1.0, "suffix:m") var altura_paredes: float = 600.0:
+	set(v):
+		altura_paredes = v
+		pedir_regeneracion()
+
+@export_group("Esbozo")
+## Semilla del esbozo. Cambiarla y pulsar «Esbozar mapa» da otro borrador.
+@export var semilla_esbozo: int = 1
+@export_range(0, 30, 1) var mesetas: int = 5
+@export_range(0, 30, 1) var grupos_agujas: int = 4
+@export_range(0, 20, 1) var crestas: int = 2
+## Puntos de despliegue de los bandos (X, Z). Deben quedar libres y conectados.
+@export var despliegues: PackedVector2Array = PackedVector2Array([Vector2(-2000, 0), Vector2(2000, 0)])
+## Radio libre de roca alrededor de cada despliegue.
+@export_range(50.0, 2000.0, 1.0, "suffix:m") var radio_despliegue: float = 450.0
 
 @export_group("Paredes")
 @export_range(0.0, 2000.0, 1.0, "suffix:m") var altura_borde: float = 90.0:
@@ -66,7 +107,7 @@ const PUNTOS_POR_TROZO := 64
 		pedir_regeneracion()
 
 @export_group("Suelo")
-@export_range(0.0, 20.0, 0.1, "suffix:m") var relieve_suelo: float = 1.5:
+@export_range(0.0, 20.0, 0.1, "suffix:m") var relieve_suelo: float = 3.0:
 	set(v):
 		relieve_suelo = v
 		pedir_regeneracion()
@@ -78,6 +119,19 @@ const PUNTOS_POR_TROZO := 64
 	set(v):
 		ancho_talud = v
 		pedir_regeneracion()
+
+@export_group("Terrain3D")
+## Terreno de Terrain3D donde se volcó el borrador. Si está puesto, el mapa deja
+## de dibujar su propia malla y la navegación se lee de las alturas del terreno,
+## así lo que se esculpa a mano cuenta para el juego.
+@export var terreno: Node3D:
+	set(v):
+		terreno = v
+		pedir_regeneracion()
+## Metros entre vértices del terreno de Terrain3D (más fino que el borrador).
+@export_range(0.5, 20.0, 0.25, "suffix:m") var espaciado_terreno: float = 2.5
+## Por debajo de esta altura el fondo es navegable.
+@export_range(1.0, 200.0, 0.5, "suffix:m") var umbral_navegable: float = 25.0
 
 @export_group("Salida")
 @export var material_roca: Material = MATERIAL_ROCA:
@@ -91,6 +145,8 @@ const PUNTOS_POR_TROZO := 64
 
 ## Resultado de la última generación (navegabilidad, alturas, distancias).
 var relieve: GeneradorRelieve
+## Problemas encontrados en la última generación (vacío = todo bien).
+var avisos: PackedStringArray = []
 ## Milisegundos que tardó la última generación.
 var ultima_duracion_ms: int = 0
 
@@ -147,18 +203,182 @@ func generar_relieve() -> GeneradorRelieve:
 	g.altura_talud = altura_talud
 	g.ancho_talud = ancho_talud
 	g.semilla = semilla
-	g.preparar(tamano, resolucion)
+	var fondo := modo == Modo.FONDO_ABISAL
+	g.preparar(tamano, resolucion, fondo)
+	if fondo:
+		_levantar_paredes(g)
 	var al_mapa := global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
+	# Primero la roca, después lo que abre paso a través de ella.
 	for hijo in get_children():
-		if hijo.has_method(&"tallar"):
+		if hijo.has_method(&"tallar") and not _abre_paso(hijo):
+			hijo.tallar(g, al_mapa)
+	for hijo in get_children():
+		if hijo.has_method(&"tallar") and _abre_paso(hijo):
 			hijo.tallar(g, al_mapa)
 	g.calcular_distancias()
 	g.calcular_alturas()
+	avisos = validar(g)
 	return g
+
+
+## Comprueba que el mapa se pueda jugar: despliegues libres y conectados.
+func validar(g: GeneradorRelieve) -> PackedStringArray:
+	var r := PackedStringArray()
+	for k in despliegues.size():
+		if not g.es_navegable(despliegues[k]):
+			r.append("El despliegue %d está dentro de la roca." % (k + 1))
+	if despliegues.size() >= 2 and r.is_empty():
+		var region := g.region_conectada(despliegues[0])
+		for k in range(1, despliegues.size()):
+			var p := g.punto_de(despliegues[k])
+			if region[g.indice(p.x, p.y)] == 0:
+				r.append("No se puede llegar navegando del despliegue 1 al %d." % (k + 1))
+	var f := g.fraccion_navegable()
+	if f < 0.35:
+		r.append("Solo el %d %% del mapa es navegable: demasiado cerrado." % int(f * 100))
+	for a in r:
+		push_warning("[Abysmal] %s: %s" % [name, a])
+	return r
+
+
+static func _abre_paso(n: Node) -> bool:
+	return n is TallaTrinchera or n is TallaLlanura
+
+
+## Paredes de la trinchera gigantesca en los bordes, con el contorno irregular.
+func _levantar_paredes(g: GeneradorRelieve) -> void:
+	if paredes == Paredes.NINGUNA:
+		return
+	var ruido := FastNoiseLite.new()
+	ruido.seed = semilla + 101
+	ruido.frequency = 1.0 / 600.0
+	ruido.fractal_octaves = 4
+	var lados: Array[int] = []
+	match paredes:
+		Paredes.NORTE_Y_SUR: lados = [0, 1]
+		Paredes.ESTE_Y_OESTE: lados = [2, 3]
+		Paredes.NORTE: lados = [0]
+		Paredes.SUR: lados = [1]
+	var medio := tamano * 0.5
+	var paso := maxf(g.resolucion * 2.0, 20.0)
+	for lado in lados:
+		var largo := tamano.x if lado < 2 else tamano.y
+		var n := int(ceil(largo / paso))
+		for k in n + 1:
+			var t := -largo * 0.5 + k * paso
+			var entrada := ancho_paredes * (1.0 + 0.6 * ruido.get_noise_1d(t + lado * 5000.0))
+			var r := maxf(entrada, g.resolucion)
+			var p: Vector2
+			match lado:
+				0: p = Vector2(t, -medio.y)
+				1: p = Vector2(t, medio.y)
+				2: p = Vector2(medio.x, t)
+				3: p = Vector2(-medio.x, t)
+			g.estampar_roca_disco(p, r, altura_paredes, ancho_paredes)
+
+
+## Borra las formaciones del esbozo anterior y propone otras al azar. Respeta las
+## formaciones puestas a mano. Prueba varias semillas hasta que el mapa sea válido.
+func esbozar() -> void:
+	for hijo in get_children():
+		if hijo.is_in_group(&"esbozo"):
+			remove_child(hijo)
+			hijo.queue_free()
+	var duenio := owner if owner else self
+	if Engine.is_editor_hint() and is_inside_tree() and get_tree().edited_scene_root:
+		duenio = get_tree().edited_scene_root
+	for intento in 12:
+		var nuevas := _formaciones_al_azar(semilla_esbozo + intento * 1000)
+		for f in nuevas:
+			add_child(f)
+			f.owner = duenio
+			f.add_to_group(&"esbozo", true)
+		var g := generar_relieve()
+		if g.fraccion_navegable() > 0.0 and avisos.is_empty():
+			break
+		for f in nuevas:
+			remove_child(f)
+			f.free()
+	regenerar()
+
+
+func _formaciones_al_azar(s: int) -> Array[Node3D]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s
+	var medio := tamano * 0.5 - Vector2(300, 300)
+	var ocupados: Array[Vector3] = []  # x, z, radio
+	var lista: Array[Node3D] = []
+	var libre := func(p: Vector2, r: float) -> bool:
+		for d in despliegues:
+			if p.distance_to(d) < radio_despliegue + r:
+				return false
+		for o in ocupados:
+			if p.distance_to(Vector2(o.x, o.y)) < (r + o.z) * 0.85:
+				return false
+		return true
+	var colocar := func(r: float) -> Variant:
+		for _i in 40:
+			var p := Vector2(rng.randf_range(-medio.x, medio.x), rng.randf_range(-medio.y, medio.y))
+			if libre.call(p, r):
+				ocupados.append(Vector3(p.x, p.y, r))
+				return p
+		return null
+	for k in mesetas:
+		var r := rng.randf_range(250.0, 650.0)
+		var p = colocar.call(r)
+		if p == null:
+			continue
+		var m := FormacionMeseta.new()
+		m.name = "Meseta%d" % (k + 1)
+		m.radio = r
+		m.altura = rng.randf_range(110.0, 320.0)
+		m.alargamiento = rng.randf_range(1.0, 3.2)
+		m.irregularidad = rng.randf_range(0.3, 0.6)
+		m.semilla = rng.randi()
+		m.position = Vector3(p.x, 0, p.y)
+		m.rotation.y = rng.randf() * TAU
+		lista.append(m)
+	for k in grupos_agujas:
+		var r := rng.randf_range(120.0, 320.0)
+		var p = colocar.call(r)
+		if p == null:
+			continue
+		var a := FormacionAgujas.new()
+		a.name = "Agujas%d" % (k + 1)
+		a.radio_grupo = r
+		a.cantidad = rng.randi_range(4, 12)
+		a.semilla = rng.randi()
+		a.position = Vector3(p.x, 0, p.y)
+		lista.append(a)
+	for k in crestas:
+		var largo := rng.randf_range(900.0, 2200.0)
+		var p = colocar.call(largo * 0.35)
+		if p == null:
+			continue
+		var c := FormacionCresta.new()
+		c.name = "Cresta%d" % (k + 1)
+		c.semilla = rng.randi()
+		c.altura = rng.randf_range(100.0, 220.0)
+		c.ancho = rng.randf_range(110.0, 220.0)
+		c.pasos = rng.randf_range(0.2, 0.5)
+		var curva := Curve3D.new()
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		var normal := Vector2(-dir.y, dir.x)
+		for i in 4:
+			var t := (i / 3.0 - 0.5) * largo
+			var q: Vector2 = dir * t + normal * rng.randf_range(-0.15, 0.15) * largo
+			curva.add_point(Vector3(q.x, 0, q.y), Vector3(-dir.x, 0, -dir.y) * largo * 0.12, Vector3(dir.x, 0, dir.y) * largo * 0.12)
+		c.curve = curva
+		c.position = Vector3(p.x, 0, p.y)
+		lista.append(c)
+	return lista
 
 
 ## ¿Se puede navegar en este punto del mundo?
 func es_navegable(punto_mundo: Vector3) -> bool:
+	if _usa_terreno():
+		var h := PuenteTerrain3D.altura(terreno, punto_mundo)
+		return not is_nan(h) and h - global_position.y < umbral_navegable
 	if relieve == null:
 		return false
 	var l := global_transform.affine_inverse() * punto_mundo
@@ -167,10 +387,39 @@ func es_navegable(punto_mundo: Vector3) -> bool:
 
 ## Altura del relieve bajo un punto del mundo.
 func altura_en(punto_mundo: Vector3) -> float:
+	if _usa_terreno():
+		return PuenteTerrain3D.altura(terreno, punto_mundo)
 	if relieve == null:
 		return 0.0
 	var l := global_transform.affine_inverse() * punto_mundo
 	return relieve.altura_en(Vector2(l.x, l.z)) + global_position.y
+
+
+func _usa_terreno() -> bool:
+	return is_instance_valid(terreno) and PuenteTerrain3D.disponible()
+
+
+## Vuelca el borrador en un nodo Terrain3D hijo (lo crea si no existe) para
+## esculpirlo y pintarlo a mano. Sobrescribe el terreno: lo esculpido se pierde.
+## `directorio` vacío: res://escenas/mapas/terreno_<escena>.
+func volcar_a_terrain3d(directorio: String = "") -> void:
+	if not PuenteTerrain3D.disponible():
+		push_error("[Abysmal] Instala Terrain3D desde AssetLib para volcar el mapa.")
+		return
+	if not is_instance_valid(terreno):
+		var raiz := owner if owner else self
+		var dir := directorio
+		if dir.is_empty():
+			dir = "res://escenas/mapas/terreno_%s" % (raiz.name.to_snake_case() if raiz != self else name.to_snake_case())
+		var t := PuenteTerrain3D.crear_terreno("Terreno", dir, espaciado_terreno)
+		add_child(t)
+		t.owner = get_tree().edited_scene_root if Engine.is_editor_hint() and is_inside_tree() and get_tree().edited_scene_root else raiz
+		terreno = t
+	relieve = generar_relieve()
+	PuenteTerrain3D.volcar(self, terreno)
+	PuenteTerrain3D.guardar(terreno)
+	_construir()
+	print("[Abysmal] Mapa volcado a Terrain3D. Ya se puede esculpir y pintar.")
 
 
 func _construir() -> void:
@@ -179,6 +428,8 @@ func _construir() -> void:
 	_contenedor = Node3D.new()
 	_contenedor.name = "Relieve"
 	add_child(_contenedor, false, Node.INTERNAL_MODE_BACK)
+	if _usa_terreno():
+		return
 	var g := relieve
 	var trozos_x := int(ceil(float(g.puntos.x - 1) / PUNTOS_POR_TROZO))
 	var trozos_y := int(ceil(float(g.puntos.y - 1) / PUNTOS_POR_TROZO))

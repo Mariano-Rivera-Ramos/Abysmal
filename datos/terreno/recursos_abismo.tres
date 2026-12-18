@@ -1,0 +1,24 @@
+[gd_resource type="Terrain3DAssets" format=3]
+
+[ext_resource type="Texture2D" path="res://datos/terreno/texturas/sedimento_albedo_altura.png" id="1_a4iqt"]
+[ext_resource type="Texture2D" path="res://datos/terreno/texturas/sedimento_normal_rugosidad.png" id="2_2xalu"]
+[ext_resource type="Texture2D" path="res://datos/terreno/texturas/roca_albedo_altura.png" id="3_b2etb"]
+[ext_resource type="Texture2D" path="res://datos/terreno/texturas/roca_normal_rugosidad.png" id="4_p53om"]
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_gw1ei"]
+name = "Sedimento"
+albedo_texture = ExtResource("1_a4iqt")
+normal_texture = ExtResource("2_2xalu")
+uv_scale = 0.08
+detiling_rotation = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_j55rn"]
+name = "Roca"
+id = 1
+albedo_texture = ExtResource("3_b2etb")
+normal_texture = ExtResource("4_p53om")
+uv_scale = 0.05
+detiling_rotation = 0.3
+
+[resource]
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_gw1ei"), SubResource("Terrain3DTextureAsset_j55rn")])

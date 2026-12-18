@@ -23,6 +23,10 @@ var dist_a_abierto: PackedFloat32Array
 var dist_a_roca: PackedFloat32Array
 ## Altura final de cada punto.
 var alturas: PackedFloat32Array
+## Altura máxima de la roca en cada punto (la pone cada formación). 0 = usar altura_max.
+var altura_objetivo: PackedFloat32Array
+## Metros de roca en los que la formación llega a su altura máxima. 0 = usar fondo_repisas.
+var fondo_objetivo: PackedFloat32Array
 
 ## Altura de la primera repisa, justo en el borde.
 var altura_borde: float = 90.0
@@ -55,7 +59,9 @@ var _ruido_suelo: FastNoiseLite
 
 
 ## Prepara una rejilla de roca maciza que cubre `tamano` metros centrada en 0.
-func preparar(tamano: Vector2, resolucion_m: float) -> void:
+## Con `abierto_inicial` el mapa empieza como fondo navegable y las formaciones
+## ponen la roca encima (mapas de fondo abisal).
+func preparar(tamano: Vector2, resolucion_m: float, abierto_inicial: bool = false) -> void:
 	resolucion = maxf(resolucion_m, 0.5)
 	puntos = Vector2i(int(ceil(tamano.x / resolucion)) + 1, int(ceil(tamano.y / resolucion)) + 1)
 	origen = -Vector2(puntos.x - 1, puntos.y - 1) * resolucion * 0.5
@@ -66,6 +72,12 @@ func preparar(tamano: Vector2, resolucion_m: float) -> void:
 	veta.resize(n)
 	alturas = PackedFloat32Array()
 	alturas.resize(n)
+	altura_objetivo = PackedFloat32Array()
+	altura_objetivo.resize(n)
+	fondo_objetivo = PackedFloat32Array()
+	fondo_objetivo.resize(n)
+	if abierto_inicial:
+		abierto.fill(1)
 	dist_a_abierto = PackedFloat32Array()
 	dist_a_roca = PackedFloat32Array()
 
@@ -127,6 +139,94 @@ func estampar_radial(centro: Vector2, radios: PackedFloat32Array) -> void:
 				abierto[y * puntos.x + x] = 1
 
 
+## Levanta roca en una forma alrededor de `centro` cuyo radio cambia con el
+## ángulo (`radios` reparte la vuelta completa). `altura` es la de la cima y
+## `fondo` los metros desde el borde en los que llega a ella.
+func estampar_roca_radial(centro: Vector2, radios: PackedFloat32Array, altura: float, fondo: float) -> void:
+	if radios.is_empty():
+		return
+	var r_max := 0.0
+	for r in radios:
+		r_max = maxf(r_max, r)
+	var c := (centro - origen) / resolucion
+	var rc := r_max / resolucion
+	var n := radios.size()
+	for y in range(maxi(0, int(floor(c.y - rc))), mini(puntos.y - 1, int(ceil(c.y + rc))) + 1):
+		var dy := (origen.y + y * resolucion) - centro.y
+		for x in range(maxi(0, int(floor(c.x - rc))), mini(puntos.x - 1, int(ceil(c.x + rc))) + 1):
+			var dx := (origen.x + x * resolucion) - centro.x
+			var ang := fposmod(atan2(dy, dx), TAU) / TAU * n
+			var k := int(ang)
+			var r := lerpf(radios[k % n], radios[(k + 1) % n], ang - k)
+			if dx * dx + dy * dy <= r * r:
+				_poner_roca(y * puntos.x + x, altura, fondo)
+
+
+## Levanta roca en un disco.
+func estampar_roca_disco(centro: Vector2, radio: float, altura: float, fondo: float) -> void:
+	var c := (centro - origen) / resolucion
+	var rc := radio / resolucion
+	var r2 := radio * radio
+	for y in range(maxi(0, int(floor(c.y - rc))), mini(puntos.y - 1, int(ceil(c.y + rc))) + 1):
+		var dy := (origen.y + y * resolucion) - centro.y
+		for x in range(maxi(0, int(floor(c.x - rc))), mini(puntos.x - 1, int(ceil(c.x + rc))) + 1):
+			var dx := (origen.x + x * resolucion) - centro.x
+			if dx * dx + dy * dy <= r2:
+				_poner_roca(y * puntos.x + x, altura, fondo)
+
+
+## Levanta una cresta de roca entre dos puntos.
+func estampar_roca_tramo(a: Vector2, b: Vector2, r0: float, r1: float, h0: float, h1: float, fondo: float) -> void:
+	var largo := a.distance_to(b)
+	var paso := maxf(resolucion * 0.75, minf(r0, r1) * 0.35)
+	var n := maxi(1, int(ceil(largo / paso)))
+	for k in n + 1:
+		var t := float(k) / n
+		estampar_roca_disco(a.lerp(b, t), lerpf(r0, r1, t), lerpf(h0, h1, t), fondo)
+
+
+func _poner_roca(i: int, altura: float, fondo: float) -> void:
+	abierto[i] = 0
+	if altura > altura_objetivo[i]:
+		altura_objetivo[i] = altura
+		fondo_objetivo[i] = fondo
+
+
+## Puntos navegables conectados con `desde` (relleno por inundación, 4 vecinos).
+func region_conectada(desde: Vector2) -> PackedByteArray:
+	var marca := PackedByteArray()
+	marca.resize(abierto.size())
+	if not es_navegable(desde):
+		return marca
+	var p0 := punto_de(desde)
+	var pila := PackedInt32Array([indice(p0.x, p0.y)])
+	marca[pila[0]] = 1
+	var w := puntos.x
+	while not pila.is_empty():
+		var i := pila[pila.size() - 1]
+		pila.resize(pila.size() - 1)
+		var x := i % w
+		var vecinos := []
+		if x > 0: vecinos.append(i - 1)
+		if x < w - 1: vecinos.append(i + 1)
+		if i >= w: vecinos.append(i - w)
+		if i + w < abierto.size(): vecinos.append(i + w)
+		for v in vecinos:
+			if abierto[v] == 1 and marca[v] == 0:
+				marca[v] = 1
+				pila.append(v)
+	return marca
+
+
+## ¿Se puede ir navegando de `a` a `b`?
+func conectados(a: Vector2, b: Vector2) -> bool:
+	if not es_navegable(b):
+		return false
+	var marca := region_conectada(a)
+	var p := punto_de(b)
+	return marca[indice(p.x, p.y)] == 1
+
+
 ## Calcula las distancias al borde con una transformada de chaflán (8 vecinos).
 func calcular_distancias() -> void:
 	dist_a_abierto = _transformada(true)
@@ -145,7 +245,10 @@ func calcular_alturas() -> void:
 			if abierto[i] == 1:
 				alturas[i] = _altura_suelo(p, dist_a_roca[i])
 			else:
-				alturas[i] = _altura_roca(p, dist_a_abierto[i])
+				var h_obj := altura_objetivo[i]
+				var fondo := fondo_objetivo[i]
+				alturas[i] = _altura_roca(p, dist_a_abierto[i],
+					h_obj if h_obj > 0.0 else altura_max, fondo if fondo > 0.0 else fondo_repisas)
 
 
 func indice(x: int, y: int) -> int:
@@ -199,16 +302,18 @@ func imagen_navegable() -> Image:
 	return img
 
 
-func _altura_roca(p: Vector2, d: float) -> float:
+func _altura_roca(p: Vector2, d: float, h_max: float, fondo: float) -> float:
 	# El ruido mueve el borde: así la pared no sigue la curva perfecta.
 	d += _ruido_borde.get_noise_2dv(p) * rugosidad_borde
 	if d <= 0.0:
 		return _altura_suelo(p, 0.0)
 	var acantilado := smoothstep(0.0, maxf(ancho_acantilado, 0.01), d)
-	var t := clampf((d - ancho_acantilado) / maxf(fondo_repisas, 1.0), 0.0, 1.0)
+	var t := clampf((d - ancho_acantilado) / maxf(fondo, 1.0), 0.0, 1.0)
 	var escalones := _escalonar(t, repisas)
-	var h := lerpf(altura_borde, altura_max, escalones) * acantilado
-	h += _ruido_roca.get_noise_2dv(p) * rugosidad_roca * acantilado
+	# La primera repisa guarda la misma proporción que en las paredes de trinchera.
+	var h_borde := h_max * clampf(altura_borde / maxf(altura_max, 1.0), 0.05, 1.0)
+	var h := lerpf(h_borde, h_max, escalones) * acantilado
+	h += _ruido_roca.get_noise_2dv(p) * rugosidad_roca * acantilado * clampf(h_max / 100.0, 0.2, 1.0)
 	return maxf(h, altura_talud)
 
 
