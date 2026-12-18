@@ -126,7 +126,7 @@ def construir():
     p, _ = K.jaula_gema("motor_01", 0.2, (-1.72, -5.0, 0.36), (-1, 0, 0.25), casco)
     estat += p
     # El sensor va en la torre (zona de torre en la biblia).
-    p, _ = K.jaula_gema("sensor_01", 0.16, (0, -1.95, 1.75), (0, 1, 0.3), casco)
+    p, _ = K.jaula_gema("sensor_01", 0.16, (0, -2.25, 1.6), (0, 1, 0.3), casco)
     estat += p
 
     # Anclajes internos.
