@@ -29,6 +29,8 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (fijo, en la proa), 1 torreta triple de ráfagas, 6 antiproximidad (3 por lado), **sin torpedos** |
 
+Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
+
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 
 | Chasis | Torreta | Utilidad delantera | Defensa | Motor | Sensor | Utilidad trasera |

@@ -11,8 +11,9 @@ La **clase** de una nave es su **tonelaje**: ligera, media, pesada, capital o in
 ## Núcleo, módulos y huecos
 
 - Cada nave tiene un **núcleo** (su gema corazón). Su tamaño fija el tonelaje y el presupuesto de módulos.
-- Cada módulo canaliza la energía del núcleo con su **gema focal**. Si cargas mucho en armas, pierdes velocidad.
-- Si se daña una gema focal, cae ese módulo. Si se daña el núcleo, el jugador decide qué sistemas recortar con la energía que queda. No se redistribuye energía a voluntad.
+- Cada módulo canaliza la energía del núcleo con su **gema focal**.
+- **La energía cuenta al diseñar la nave.** Cada módulo, motor incluido, consume una parte fija de la potencia del núcleo. Un motor más grande gasta más y da más velocidad: si metes más armas, te toca bajar de motor.
+- **En batalla no se gestiona energía.** Si se daña una gema focal, cae ese módulo. Si se daña el núcleo y pierde potencia, el jugador puede desactivar secciones para mantener el resto.
 
 Cada **chasis** tiene **huecos fijos**, de seis tipos:
 
@@ -31,7 +32,9 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
 ## Escudos
 
-- **Todas las naves llevan escudo de serie**; no ocupa hueco. Los módulos de mejora pueden reforzarlo.
+- **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Los módulos de mejora pueden reforzarlo.
+- Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
+- Su reserva es **igual a la potencia del núcleo** de la nave.
 - El escudo tiene **reserva propia**, que se recarga **en el mapa general, entre batallas**. Dentro de una batalla no se recarga.
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**, y al encenderlo la nave se delata.
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
