@@ -11,7 +11,7 @@
 ##   + / -                más o menos separación
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 10 · 20
-##   P                    números de puesto sí / no      H  ocultar texto
+##   P                    números de puesto sí / no      L  luz de trabajo      H  ocultar texto
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
 ## Capturas: godot --path . res://escenas/prueba_movimiento.tscn -- --capturas=<carpeta>
@@ -53,6 +53,7 @@ var _lineas: MeshInstance3D
 var _mat_lineas: StandardMaterial3D
 var _fantasmas: Array[MeshInstance3D] = []
 var _arrastre_ancho := 0.0
+var _luz: DirectionalLight3D
 
 
 func _ready() -> void:
@@ -63,6 +64,12 @@ func _ready() -> void:
 	_mat_lineas.vertex_color_use_as_albedo = true
 	add_child(_lineas)
 	_recuadro.visible = false
+	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
+	_luz = DirectionalLight3D.new()
+	_luz.rotation_degrees = Vector3(-60, 30, 0)
+	_luz.light_energy = 1.2
+	_luz.light_color = Color(0.8, 0.9, 1.0)
+	add_child(_luz)
 	crear_flota(5)
 	_aplicar_zoom()
 	for a in OS.get_cmdline_user_args():
@@ -250,6 +257,17 @@ func _dibujar() -> void:
 			var atras := MotorNave.dir_de(vista.rumbo) * -35.0
 			_linea(puntos, colores, hasta, hasta + atras + lado, COLOR_SELECCION)
 			_linea(puntos, colores, hasta, hasta + atras - lado, COLOR_SELECCION)
+	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
+	for m in motores:
+		var c := COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
+		var proa := m.proa()
+		var lado := proa.cross(Vector3.UP)
+		var tam := maxf(m.radio, 22.0)
+		var p := m.nave.global_position
+		_linea(puntos, colores, p + proa * tam, p - proa * tam * 0.6 + lado * tam * 0.6, c)
+		_linea(puntos, colores, p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
+		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
 	for f in fantasmas:
 		_circulo(puntos, colores, f[0], f[1], Color(COLOR_PUESTO, f[2]))
 	if puntos.size() > 0:
@@ -333,7 +351,7 @@ func _actualizar_texto() -> void:
 			estado = "formando" if g_sel.velocidad < 0.5 and desorden > g_sel.separacion * 0.5 else "en marcha %.0f m/s" % g_sel.velocidad
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · P números · H texto · F ir a la selección" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · P números · L luz · H texto · F ir a la selección" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden]
 
@@ -387,6 +405,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				seleccion = motores.duplicate()
 			KEY_P:
 				_ver_numeros = not _ver_numeros
+			KEY_L:
+				_luz.visible = not _luz.visible
 			KEY_H:
 				_texto.visible = not _texto.visible
 			KEY_F:

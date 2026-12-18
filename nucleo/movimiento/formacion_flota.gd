@@ -102,8 +102,8 @@ static func _columna(n: int, s: float, largos: Array) -> Array[Vector3]:
 	var largo := func(i: int) -> float: return float(largos[i]) if i < largos.size() else s * 0.5
 	var hueco := s * 0.4
 	var lista: Array[Vector3] = [Vector3.ZERO]
-	var delante := largo.call(0) * 0.5
-	var detras := largo.call(0) * 0.5
+	var delante: float = largo.call(0) * 0.5
+	var detras: float = largo.call(0) * 0.5
 	var i := 1
 	while i < n:
 		var l: float = largo.call(i)
