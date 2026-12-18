@@ -418,7 +418,8 @@ def remaches(puntos, r, normal, padre=None, nombre="remaches"):
 
 # ---------------------------------------------------------------- zonas de impacto
 
-def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_proa, techo_popa, torre, padre=None):
+def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_proa, techo_popa, torre, padre=None,
+                lados=None, franja=0.75):
     """Cajas de impacto (biblia, naves.md, «Zonas del casco»). Godot las
     convierte en áreas invisibles: un disparo cae en la caja que toca.
       zona_proa      tubos, Aliento y torreta delantera
@@ -429,7 +430,11 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
       zona_vientre   solo daño de área desde abajo
     La ciudadela (puente y núcleo) no tiene caja: está dentro del casco.
     y_proa / y_popa: dónde empiezan la proa y la popa (las torretas de
-    proa y popa deben quedar dentro). torre = (centro_y, ancho, largo, z_base, z_techo)."""
+    proa y popa deben quedar dentro). torre = (centro_y, ancho, largo, z_base, z_techo).
+    lados = (y_delante, y_detras): los costados siguen por fuera de la proa y
+    la popa hasta ahí, en una franja exterior (|x| > franja * semiancho), para
+    que las antiproximidad repartidas por todo el costado sigan en babor y
+    estribor. Son cajas extra zona_babor_02, _03...; Godot les da prioridad."""
     m = 0.04 * largo  # margen para que las piezas salientes queden dentro
     w = semiancho + m
     z_v = z_quilla + 0.3 * (z_cubierta - z_quilla)
@@ -442,6 +447,17 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
     }
     cy, ancho, largo_t, z0, z1 = torre
     cajas["torre"] = ((-ancho / 2, cy - largo_t / 2, max(z0, z_cubierta + m)), (ancho / 2, cy + largo_t / 2, z1))
+    if lados:
+        y_del, y_det = lados
+        xf = franja * semiancho
+        z_lado = (z_v, z_cubierta + m)
+        for nombre, sg in (("babor", -1), ("estribor", 1)):
+            x0, x1 = sorted((sg * xf, sg * w))
+            k = 2
+            for ya, yb in ((y_proa, y_del), (y_det, y_popa)):
+                if yb > ya:
+                    cajas[f"{nombre}_{k:02d}"] = ((x0, ya, z_lado[0]), (x1, yb, z_lado[1]))
+                    k += 1
     mat = _material("zona_impacto", (1.0, 0.2, 0.1), 0.0, 1.0)
     objs = []
     for nombre, (a, b) in cajas.items():

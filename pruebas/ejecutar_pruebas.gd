@@ -420,6 +420,10 @@ func _prueba_modelo_martillo() -> void:
 	nave.free()
 
 
+func _casco_largo(casco: CascoDef) -> float:
+	return {"Ascua": 15.0, "Martillo": 60.0, "Crisol": 180.0}.get(casco.nombre, 1.0)
+
+
 func _prueba_zonas_forja() -> void:
 	print("Zonas de impacto de la Forja")
 	for nombre in ["ascua", "martillo", "crisol"]:
@@ -432,7 +436,7 @@ func _prueba_zonas_forja() -> void:
 		for n in CascoDef._todos_los_nodos(nave):
 			if n is Area3D and (n as Area3D).collision_layer == Tipos.CAPA_ZONAS:
 				areas += 1
-		_comprobar(areas == Tipos.ZONAS.size(), "%s: cada zona es un Area3D en su capa (%d)" % [nombre, areas])
+		_comprobar(areas >= Tipos.ZONAS.size(), "%s: cada caja de zona es un Area3D en su capa (%d)" % [nombre, areas])
 		nave.free()
 		var a := casco.anclajes
 		var ap_mal := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and not x.zona in ["babor", "estribor"])
@@ -440,6 +444,9 @@ func _prueba_zonas_forja() -> void:
 		var bab := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == "babor").size()
 		var est := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == "estribor").size()
 		_comprobar(bab == est, "%s: mismas antiproximidad a cada lado (%d/%d)" % [nombre, bab, est])
+		# Repartidas por el costado: de la mitad delantera a la trasera.
+		var zs := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX).map(func(x): return x.posicion.z)
+		_comprobar(zs.min() < -0.1 * _casco_largo(casco) and zs.max() > 0.2 * _casco_largo(casco), "%s: las antiproximidad cubren todo el costado" % nombre)
 		var nucleo: Array = a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.NUCLEO)
 		_comprobar(nucleo.size() == 1 and nucleo[0].zona == "ciudadela", "%s: el núcleo está en la ciudadela" % nombre)
 		var motores := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.MOTOR and x.zona != "popa")

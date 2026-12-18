@@ -57,32 +57,41 @@ static func leer_anclajes_de_escena(raiz: Node) -> Array[Anclaje]:
 	return resultado
 
 
-## Cajas de las zonas de impacto (zona_ en Blender), en el espacio del modelo.
+## Cajas de las zonas de impacto (zona_ en Blender), en el espacio del modelo:
+## nombre de zona -> Array de AABB (una zona puede tener varias cajas).
 static func leer_zonas_de_escena(raiz: Node) -> Dictionary:
 	var zonas := {}
 	for nodo in _todos_los_nodos(raiz):
 		if nodo is MeshInstance3D and nodo.has_meta(Tipos.META_ZONA):
 			var t := _transform_relativo(nodo, raiz)
-			zonas[nodo.get_meta(Tipos.META_ZONA)] = t * (nodo as MeshInstance3D).get_aabb()
+			var nombre: String = nodo.get_meta(Tipos.META_ZONA)
+			if not zonas.has(nombre):
+				zonas[nombre] = []
+			zonas[nombre].append(t * (nodo as MeshInstance3D).get_aabb())
 	return zonas
 
 
-## La zona que contiene el punto; si ninguna, la más cercana. La ciudadela
-## no tiene caja: el anclaje del núcleo se marca aparte.
+## La zona que contiene el punto; si ninguna, la más cercana. Los costados
+## ganan donde se solapan con la proa o la popa (su franja exterior). La
+## ciudadela no tiene caja: el anclaje del núcleo se marca aparte.
 static func zona_de_punto(zonas: Dictionary, punto: Vector3) -> String:
 	if zonas.is_empty():
 		return ""
 	var mejor := ""
 	var mejor_d := INF
+	var dentro: Array[String] = []
 	for nombre in zonas:
-		var caja: AABB = zonas[nombre]
-		if caja.has_point(punto):
-			return nombre
-		var d := punto.distance_to(punto.clamp(caja.position, caja.end))
-		if d < mejor_d:
-			mejor_d = d
-			mejor = nombre
-	return mejor
+		for caja: AABB in zonas[nombre]:
+			if caja.has_point(punto):
+				dentro.append(nombre)
+			var d := punto.distance_to(punto.clamp(caja.position, caja.end))
+			if d < mejor_d:
+				mejor_d = d
+				mejor = nombre
+	for lado in ["babor", "estribor"]:
+		if lado in dentro:
+			return lado
+	return dentro[0] if not dentro.is_empty() else mejor
 
 
 ## Llena `anclajes` a partir de `modelo`. Conserva arcos y tamaños ya editados.
