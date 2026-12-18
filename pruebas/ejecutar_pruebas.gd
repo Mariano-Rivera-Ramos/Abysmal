@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_prueba_armas_forja()
 	_prueba_perfiles()
 	await _prueba_niebla()
+	await _prueba_rejilla()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -222,6 +223,51 @@ func _prueba_niebla() -> void:
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame
+
+
+func _prueba_rejilla() -> void:
+	print("Rejilla de vecinos")
+	RejillaEspacial.vaciar()
+	var semilla := RandomNumberGenerator.new()
+	semilla.seed = 7
+	var cosas: Array[Node3D] = []
+	for i in 300:
+		var n := Node3D.new()
+		root.add_child(n)
+		n.global_position = Vector3(semilla.randf_range(-2500, 2500), 30, semilla.randf_range(-2500, 2500))
+		var radio := 90.0 if i % 50 == 0 else 8.0
+		RejillaEspacial.entrar(n, RejillaEspacial.Capa.NAVE if i % 2 == 0 else RejillaEspacial.Capa.CRIATURA, radio)
+		n.set_meta(&"radio", radio)
+		cosas.append(n)
+	RejillaEspacial.refrescar_ya()
+	var iguales := true
+	for k in 50:
+		var p := Vector3(semilla.randf_range(-2500, 2500), 0, semilla.randf_range(-2500, 2500))
+		var r := semilla.randf_range(20, 400)
+		var a := RejillaEspacial.cerca(p, r)
+		var b := cosas.filter(func(n): return Vector2(n.global_position.x - p.x, n.global_position.z - p.z).length() <= r + n.get_meta(&"radio"))
+		if a.size() != b.size():
+			iguales = false
+	_comprobar(iguales, "«cerca» encuentra lo mismo que recorrerlo todo (300 cosas, 50 consultas)")
+	var solo_naves := RejillaEspacial.cerca(Vector3.ZERO, 5000.0, RejillaEspacial.Capa.NAVE)
+	_comprobar(solo_naves.size() == 150, "las capas filtran: solo naves (%d)" % solo_naves.size())
+	var grande := cosas[0]
+	grande.global_position = Vector3(1000, 30, 1000)
+	RejillaEspacial.refrescar_ya()
+	_comprobar(grande in RejillaEspacial.en_segmento(Vector3(1080, 0, 950), Vector3(1080, 0, 1050)), "lo grande se encuentra desde las celdas vecinas que pisa")
+	var movida := cosas[1]
+	movida.global_position = Vector3(-2000, 30, 2000)
+	RejillaEspacial.refrescar_ya()
+	_comprobar(movida in RejillaEspacial.cerca(Vector3(-2000, 0, 2000), 5.0), "al moverse cambia de celda")
+	var cuantas := RejillaEspacial.cantidad()
+	cosas[2].free()
+	_comprobar(RejillaEspacial.cantidad() == cuantas - 1, "lo que sale de la escena sale de la rejilla")
+	for n in cosas.slice(3):
+		n.queue_free()
+	cosas[0].queue_free()
+	cosas[1].queue_free()
+	await process_frame
+	_comprobar(RejillaEspacial.cantidad() == 0, "y la rejilla queda vacía")
 
 
 func _prueba_atmosferas() -> void:

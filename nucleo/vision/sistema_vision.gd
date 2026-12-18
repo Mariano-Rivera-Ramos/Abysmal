@@ -585,8 +585,8 @@ func _actualizar_capa() -> void:
 
 ## La nave que dispara cerca de una luz hace ruido unos segundos.
 func _ruido_cerca(p: Vector3) -> void:
-	for u: Node3D in _enemigos:
-		if is_instance_valid(u) and u.global_position.distance_to(p) < 120.0:
+	for u in RejillaEspacial.cerca(p, 120.0, RejillaEspacial.Capa.NAVE):
+		if _enemigos.has(u):
 			_ruido[u] = periodo_barrido
 
 

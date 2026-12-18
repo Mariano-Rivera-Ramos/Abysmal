@@ -26,6 +26,7 @@ var _acabado := false
 
 func _ready() -> void:
 	add_to_group(GRUPO)
+	RejillaEspacial.entrar(self, RejillaEspacial.Capa.TORPEDO, 2.0)
 	look_at(global_position + direccion, Vector3.UP)
 	var p := arma.proyectil
 	var cuerpo := MeshInstance3D.new()
