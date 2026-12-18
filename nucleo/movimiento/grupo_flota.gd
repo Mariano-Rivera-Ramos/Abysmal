@@ -42,6 +42,8 @@ var _giro_max := 0.5
 var _giro_actual := 0.0
 ## Segundos esperando a naves que no llegan a su puesto (por ejemplo, tapado por roca).
 var _esperando := 0.0
+## Puestos del último paso (ya corridos fuera de la roca).
+var _ultimos: Array[Vector3] = []
 
 
 static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
@@ -95,13 +97,88 @@ func puestos_mundo(en := centro, rumbo_ := rumbo) -> Array[Vector3]:
 		var p := en + b * _locales[i]
 		p.y = motores[i].nave.global_position.y
 		lista.append(p)
+	if _mapa() != null:
+		ajustar_a_roca(lista, en, rumbo_, motores, _mapa())
 	return lista
 
 
+func _mapa() -> MapaAbismo:
+	return motores[0].mapa if not motores.is_empty() and is_instance_valid(motores[0]) else null
+
+
+## Los puestos que caen en roca se corren al hueco libre más cercano, del lado
+## del centro de la formación y sin pisar otro puesto.
+static func ajustar_a_roca(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo) -> void:
+	var ocupados: Array[int] = []
+	var tapados: Array[int] = []
+	for i in lista.size():
+		if _cabe(mapa, lista[i], rumbo_, naves[i]):
+			ocupados.append(i)
+		else:
+			tapados.append(i)
+	if tapados.is_empty():
+		return
+	var centro_libre := mapa.es_navegable(en)
+	for i in tapados:
+		var original := lista[i]
+		var hacia_centro := en - original
+		hacia_centro.y = 0.0
+		var mejor := original
+		var hallado := false
+		var r := 10.0
+		while r <= 500.0 and not hallado:
+			var candidatos: Array[Vector3] = []
+			for k in 16:
+				candidatos.append(original + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * r)
+			# Primero los que van hacia el centro.
+			if hacia_centro.length() > 1.0:
+				var dc := hacia_centro.normalized()
+				candidatos.sort_custom(func(a, b2): return (a - original).normalized().dot(dc) > (b2 - original).normalized().dot(dc))
+			for c in candidatos:
+				if not _cabe(mapa, c, rumbo_, naves[i]):
+					continue
+				if centro_libre and not _linea_libre(mapa, en, c):
+					continue
+				var choca := false
+				for j in ocupados:
+					if c.distance_to(lista[j]) < (naves[i].largo + naves[j].largo) * 0.35 + 10.0:
+						choca = true
+						break
+				if not choca:
+					mejor = c
+					hallado = true
+					break
+			r += 10.0
+		lista[i] = mejor
+		ocupados.append(i)
+
+
+## ¿Cabe el casco de la nave en ese punto, mirando a `rumbo_`?
+static func _cabe(mapa: MapaAbismo, p: Vector3, rumbo_: float, m: MotorNave) -> bool:
+	var proa := MotorNave.dir_de(rumbo_)
+	var lado := proa.cross(Vector3.UP) * m.ancho * 0.5
+	var medio := proa * m.largo * 0.5
+	for q in [p, p + medio, p - medio, p + lado, p - lado]:
+		if not mapa.es_navegable(q):
+			return false
+	return true
+
+
+static func _linea_libre(mapa: MapaAbismo, a: Vector3, b: Vector3) -> bool:
+	var d := a.distance_to(b)
+	var t := 15.0
+	while t < d:
+		if not mapa.es_navegable(a.lerp(b, t / d)):
+			return false
+		t += 15.0
+	return true
+
+
 ## Cuánto se ha alejado de su puesto la nave más desordenada (m).
-func desorden() -> float:
+func desorden(puestos: Array[Vector3] = []) -> float:
 	var peor := 0.0
-	var puestos := puestos_mundo()
+	if puestos.is_empty():
+		puestos = puestos_mundo()
 	for i in motores.size():
 		var d := motores[i].nave.global_position - puestos[i]
 		d.y = 0.0
@@ -180,7 +257,7 @@ func paso(delta: float) -> void:
 	# y no avanzar de lado mientras la formación gira hacia la marcha.
 	var objetivo := 0.0
 	if moviendo:
-		var espera := clampf(1.0 - (desorden() - separacion * 0.3) / separacion, 0.0, 1.0)
+		var espera := clampf(1.0 - (desorden(_ultimos) - separacion * 0.3) / separacion, 0.0, 1.0)
 		# Si una no puede llegar (roca en medio), a los 6 s se marcha sin ella.
 		_esperando = _esperando + delta if espera < 0.3 else 0.0
 		if _esperando > 6.0:
@@ -197,10 +274,10 @@ func paso(delta: float) -> void:
 			moviendo = false
 	var vel_centro := hacia.normalized() * velocidad if d > 0.01 else Vector3.ZERO
 	var b := Basis(Vector3.UP, rumbo)
+	_ultimos = puestos_mundo()
 	for i in motores.size():
 		var r := b * _locales[i]
-		var p := centro + r
-		p.y = motores[i].nave.global_position.y
+		var p := _ultimos[i]
 		# Velocidad del puesto: la del centro más la del giro (ω × r).
 		var v := vel_centro + Vector3(_giro_actual * r.z, 0.0, -_giro_actual * r.x)
 		motores[i].seguir(p, v, rumbo)

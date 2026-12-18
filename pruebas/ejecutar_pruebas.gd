@@ -722,6 +722,33 @@ func _prueba_movimiento() -> void:
 		c.paso(1.0 / 60.0)
 		b.paso(1.0 / 60.0)
 	_comprobar(c.holgura_con(b).holgura > -1.0, "dos cascos encimados se separan (holgura %.1f m)" % c.holgura_con(b).holgura)
+	# Un puesto que cae en roca se corre fuera de ella.
+	var mapa := MapaAbismo.new()
+	mapa.auto_regenerar = false
+	mapa.crear_colision = false
+	mapa.tamano = Vector2(2000, 2000)
+	mapa.resolucion = 20.0
+	mapa.paredes = MapaAbismo.Paredes.NORTE_Y_SUR
+	root.add_child(mapa)
+	mapa.regenerar()
+	# Justo dentro de la pared norte, bajando desde el borde.
+	var roca := Vector3.INF
+	var libre_antes := false
+	for z in range(0, -1000, -10):
+		var q := Vector3(0, 0, z)
+		if mapa.es_navegable(q):
+			libre_antes = true
+		elif libre_antes:
+			roca = q + Vector3(0, 0, -30)
+			break
+	if roca != Vector3.INF:
+		var lista: Array[Vector3] = [roca]
+		var una: Array[MotorNave] = [g.motores[2]]
+		GrupoFlota.ajustar_a_roca(lista, roca, 0.0, una, mapa)
+		_comprobar(mapa.es_navegable(lista[0]) and lista[0].distance_to(roca) < 500.0, "un puesto en la roca se corre al hueco libre más cercano (%.0f m)" % lista[0].distance_to(roca))
+	else:
+		_comprobar(false, "el mapa de prueba tiene roca donde probar")
+	mapa.free()
 	for m in g.motores:
 		m.nave.free()
 	g.free()

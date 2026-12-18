@@ -353,8 +353,11 @@ func _vista_arrastre() -> Dictionary:
 	var locales := FormacionFlota.puestos(tipo, ordenadas.size(), sep, largos)
 	var b := Basis(Vector3.UP, rumbo)
 	var puestos: Array[Vector3] = []
-	for l in locales:
-		puestos.append(medio + b * l)
+	for i in locales.size():
+		var q := medio + b * locales[i]
+		q.y = ordenadas[i].nave.global_position.y
+		puestos.append(q)
+	GrupoFlota.ajustar_a_roca(puestos, medio, rumbo, ordenadas, _mapa.get_node("Relieve"))
 	return {"motores": ordenadas, "rumbo": rumbo, "puestos": puestos, "separacion": sep, "centro": medio}
 
 
