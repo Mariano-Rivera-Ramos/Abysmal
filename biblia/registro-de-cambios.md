@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Nueva entrada Batallas: tablero plano sin cambio de profundidad, mapas interesantes para compensarlo; la duración de 10-15 min pasa ahí. |
 | 2026-12-18 | Crisol: 8 antiproximidad (4 por lado) y 8 huecos de defensa, por su tamaño a escala (180 m). El Aliento de Batis forma parte del frente de la proa. |
 | 2026-12-18 | Nota pendiente en electricidad: empate de alcance entre la torreta mediana del fuego y los rayos (750 m). |
 | 2026-12-18 | Aliento de Batis: espera de 60 s entre disparos (2 o 3 por batalla). Batallas de 10 a 15 minutos de media. La Forja no tiene modo silencio (solo es más silenciosa si no dispara y va despacio). Primeros módulos de la Forja: torreta lanza, motor forzado y sonar oído fino. |

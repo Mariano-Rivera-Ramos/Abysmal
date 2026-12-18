@@ -9,6 +9,4 @@
 - **Inicio:** el jugador empieza con **5 naves extrayendo recursos** de un titán caído. El primer recurso es la **coraza de titán**, lo único del cuerpo que resiste la presión del fondo.
 - Los escudos se recargan en el mapa general, entre batallas.
 
-## Batallas
-
-- **Duración objetivo: entre 10 y 15 minutos de media.** Los tiempos de armas (calor, recargas, el Aliento de Batis) se ajustan a esa duración.
+Las batallas en tiempo real tienen su propia entrada: [Batallas](batallas.md).

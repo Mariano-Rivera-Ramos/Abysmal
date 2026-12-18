@@ -58,6 +58,7 @@ Todo elemento nuevo (nave, criatura, arma, edificio) responde cuatro preguntas a
 - [Sonar y visión](juego/sonar-y-vision.md)
 - [Dificultad por sistemas](juego/dificultad.md)
 - [Campaña](juego/campana.md)
+- [Batallas](juego/batallas.md)
 
 **Referencia**
 - [Glosario](glosario.md)
