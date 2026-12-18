@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://nucleo/naves/casco_forja.gdshader" id="1"]
+
+[resource]
+resource_name = "forja_placa_blindaje"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color_pintura = Color(0.29, 0.28, 0.285, 1)
+shader_parameter/metalico_pintura = 0.35
+shader_parameter/rugosidad_pintura = 0.48
+shader_parameter/tam_placa = Vector2(2.6, 1.3)
+shader_parameter/desgaste = 0.5
+shader_parameter/suciedad = 0.5

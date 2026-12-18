@@ -248,7 +248,7 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     construir()
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_crisol.blend"),
-               os.path.join(RAIZ, "modelos", "forja", "crisol.glb"))
+               os.path.join(RAIZ, "modelos", "forja", "crisol.glb"), largo=LARGO)
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "crisol", LARGO,
                   vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"),

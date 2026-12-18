@@ -1,7 +1,11 @@
 ## Fogonazo: una esfera que suma luz y una luz puntual que se apagan rápido.
 ## Su tamaño no depende de la distancia al blanco (biblia: armas).
+## La esfera usa fogonazo.gdshader: núcleo blanco, halo del color del arma y
+## lenguas irregulares que se recogen al apagarse.
 class_name Destello
 extends Node3D
+
+const MATERIAL_FOGONAZO := preload("res://nucleo/combate/fogonazo_material.tres")
 
 var tamano := 1.0
 var color := Color(1.0, 0.4, 0.15)
@@ -22,7 +26,11 @@ func _ready() -> void:
 	esfera.radial_segments = 12
 	esfera.rings = 6
 	_malla.mesh = esfera
-	_malla.material_override = EfectosArmas.material_aditivo(color, 3.0)
+	_malla.material_override = MATERIAL_FOGONAZO
+	_malla.set_instance_shader_parameter(&"color_fogonazo", color)
+	_malla.set_instance_shader_parameter(&"energia", 3.0)
+	_malla.set_instance_shader_parameter(&"semilla", randf() * 100.0)
+	_malla.set_instance_shader_parameter(&"vida", 0.0)
 	_malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_malla.scale = Vector3.ONE * tamano
 	add_child(_malla)
@@ -40,7 +48,7 @@ func _process(delta: float) -> void:
 	var k := clampf(_t / duracion, 0.0, 1.0)
 	var queda := 1.0 - k
 	_malla.scale = Vector3.ONE * tamano * (0.6 + 0.6 * k)
-	_malla.transparency = k
+	_malla.set_instance_shader_parameter(&"vida", k)
 	_luz.light_energy = energia_luz * queda * queda
 	if k >= 1.0:
 		queue_free()

@@ -471,7 +471,46 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
 
 # ---------------------------------------------------------------- salida
 
-def exportar(ruta_blend, ruta_glb):
+# Piezas que no se biselan: las gemas conservan sus facetas (shader de gema)
+# y las zonas son cajas de impacto invisibles.
+_SIN_BISEL = ("gema_", "zona_")
+
+
+def detallar(largo, angulo=30.0):
+    """Pase de detalle antes de exportar, no destructivo (modificadores):
+    - sombreado suave con aristas vivas a partir de `angulo` grados,
+    - bisel de 2 segmentos en esas aristas, que atrapa la luz en los bordes
+      de placas, torretas y chimeneas (con normales endurecidas),
+    - normales ponderadas por área, para que las caras grandes queden planas
+      y el bisel no ensucie el sombreado.
+    El ancho del bisel crece con el tamaño de la nave (`largo` en metros).
+    El exportador aplica los modificadores (export_apply=True); en el .blend
+    quedan como modificadores para retocarlos a mano."""
+    ancho = max(0.012, largo * 0.0011)
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.name.lower().startswith(_SIN_BISEL):
+            continue
+        me = o.data
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(angulo))
+        if "bisel" not in o.modifiers:
+            b = o.modifiers.new("bisel", "BEVEL")
+            b.width = ancho
+            b.segments = 2
+            b.limit_method = "ANGLE"
+            b.angle_limit = math.radians(angulo)
+            b.harden_normals = True
+            b.use_clamp_overlap = True
+            b.miter_outer = "MITER_ARC"
+        if "normales" not in o.modifiers:
+            w = o.modifiers.new("normales", "WEIGHTED_NORMAL")
+            w.mode = "FACE_AREA"
+            w.keep_sharp = True
+
+
+def exportar(ruta_blend, ruta_glb, largo=None):
+    if largo:
+        detallar(largo)
     os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
     os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)

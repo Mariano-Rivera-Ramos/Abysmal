@@ -162,7 +162,7 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     construir()
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_ascua.blend"),
-               os.path.join(RAIZ, "modelos", "forja", "ascua.glb"))
+               os.path.join(RAIZ, "modelos", "forja", "ascua.glb"), largo=LARGO)
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "ascua", LARGO,
                   extra={"torreta": ((3.0, 4.5, 2.6), 40, (0, 1.4, 1.1)), "tubos": ((3.6, 9.5, 1.0), 40, (0, 4.0, -0.1))})

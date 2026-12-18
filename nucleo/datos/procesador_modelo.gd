@@ -4,6 +4,9 @@ class_name ProcesadorModelo
 extends RefCounted
 
 const MATERIAL_GEMA_RUTA := "res://nucleo/gemas/gema_material.tres"
+## Materiales de casco con shader propio: si un material de Blender se llama
+## como un archivo de esta carpeta, se sustituye por él (casco_forja.gdshader).
+const CARPETA_MATERIALES_CASCO := "res://nucleo/naves/materiales/"
 
 const GRUPOS_POR_PREFIJO := {
 	"mov_": &"moviles",
@@ -45,6 +48,8 @@ static func procesar(raiz: Node) -> Dictionary:
 			else:
 				informe.avisos.append("'%s' empieza con gema_ pero no es una malla." % nodo.name)
 		else:
+			if nodo is MeshInstance3D:
+				_materiales_de_casco(nodo)
 			for prefijo in GRUPOS_POR_PREFIJO:
 				if nombre.begins_with(prefijo):
 					nodo.add_to_group(GRUPOS_POR_PREFIJO[prefijo], true)
@@ -52,6 +57,22 @@ static func procesar(raiz: Node) -> Dictionary:
 	for aviso in informe.avisos:
 		push_warning("[Abysmal] " + aviso)
 	return informe
+
+
+## Cambia cada material de Blender que tenga versión con shader en
+## CARPETA_MATERIALES_CASCO (forja_placa_blindaje, forja_acero_oscuro...).
+## Los emisivos (luz_, brasa_, tobera_) no tienen versión y siguen siendo
+## StandardMaterial3D, que es lo que controla LucesNave.
+static func _materiales_de_casco(malla: MeshInstance3D) -> void:
+	if malla.mesh == null:
+		return
+	for i in malla.mesh.get_surface_count():
+		var original := malla.mesh.surface_get_material(i)
+		if original == null or original.resource_name.is_empty():
+			continue
+		var ruta := CARPETA_MATERIALES_CASCO + original.resource_name + ".tres"
+		if ResourceLoader.exists(ruta):
+			malla.set_surface_override_material(i, load(ruta))
 
 
 ## "zona_babor_02" -> "babor": una zona puede tener varias cajas.
