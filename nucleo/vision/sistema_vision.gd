@@ -1,0 +1,684 @@
+## Niebla de guerra de un jugador. Ver biblia/juego/sonar-y-vision.md y
+## biblia/juego/dificultad.md. El perfil de dificultad decide el modelo:
+##
+##   Couch General  niebla clásica: cada nave ve en un radio y lo explorado
+##                  queda en el mapa, en penumbra.
+##   Comandante     línea de visión: las paredes y el relieve más altos que la
+##                  nave tapan la vista.
+##   Abisal         visión casi nula: cada nave solo ve lo que alumbran sus
+##                  luces; de las naves enemigas que no ves solo se distinguen
+##                  sus gemas, menos cuanto más lejos.
+##
+## En los tres, toda luz del grupo GRUPO_LUZ (fogonazos, impactos, rayos,
+## bengalas) abre la niebla mientras brilla, para cualquier bando: disparar
+## delata, y un impacto deja ver un momento lo que hay alrededor.
+##
+## Uso:
+##   var vision := SistemaVision.new()
+##   vision.perfil = load("res://datos/dificultad/couch_general.tres")
+##   vision.mapa = $Mapa/Relieve          # opcional: tamaño y línea de visión
+##   add_child(vision)
+## Las naves con ArmamentoNave se registran solas (su bando es el del
+## armamento). Cualquier otro nodo entra con SistemaVision.registrar(nodo, bando).
+class_name SistemaVision
+extends Node3D
+
+const GRUPO_LUZ := &"luces_reveladoras"
+const GRUPO_UNIDADES := &"unidades_vision"
+const META_BANDO := &"abysmal_bando"
+const META_RADIO := &"abysmal_radio_vision"
+const SHADER := preload("res://nucleo/vision/niebla.gdshader")
+
+## Una unidad enemiga entra o sale de la vista del jugador.
+signal visibilidad_cambiada(unidad: Node3D, visible: bool)
+## Un barrido de sonar acaba de salir de tus naves.
+signal barrido
+
+## Un contacto de sonar: dónde se oyó algo y en qué barrido.
+class Contacto:
+	var unidad: Node3D
+	var posicion: Vector3
+	var barrido: int
+	## Segundos desde que sale la onda hasta que vuelve su eco (segundo latido):
+	## el doble de lo que la onda tarda en llegar a él.
+	var retraso: float
+
+@export var perfil: PerfilDificultad:
+	set(v):
+		perfil = v
+		_reiniciar_memoria()
+## Bando cuya vista se dibuja.
+@export var bando_jugador: int = 0
+## Relieve para la línea de visión. Si se da, la zona toma su tamaño.
+@export var mapa: MapaAbismo
+## Rectángulo del mundo (XZ) que cubre la niebla. Fuera de él, todo es oscuro.
+@export var zona: Rect2 = Rect2(-2500, -2500, 5000, 5000)
+@export_range(5.0, 100.0, 1.0, "suffix:m") var tamano_celda: float = 25.0
+## Segundos entre cálculos de visión.
+@export_range(0.02, 1.0, 0.01) var intervalo: float = 0.1
+## Apagarla muestra todo (para comparar).
+@export var activa: bool = true:
+	set(v):
+		activa = v
+		if _quad:
+			_quad.visible = v
+## Metros que una pared debe sobresalir por encima de la nave para tapar.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var margen_relieve: float = 15.0
+## Radio mínimo que abre cualquier luz reveladora (un fogonazo delata al que dispara).
+@export_range(0.0, 200.0, 1.0, "suffix:m") var radio_minimo_luz: float = 50.0
+## Huellas de línea de visión que se recalculan por cálculo como mucho; las
+## demás naves usan la anterior un momento. Reparte el coste y evita tirones.
+@export_range(1, 32, 1) var max_recalculos_linea: int = 2
+## Luz de lectura sobre cada nave que se ve: no existe en el mundo (no abre la
+## niebla ni delata), solo despega el casco oscuro del fondo. Regla de lo cool.
+@export_range(0.0, 20.0, 0.1) var energia_luz_lectura: float = 6.0
+@export var color_luz_lectura: Color = Color(0.62, 0.8, 0.9)
+## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
+@export var velocidad_aparecer: float = 6.0
+@export var velocidad_desvanecer: float = 1.5
+
+@export_group("Sonar")
+## Segundos entre barridos (biblia: 3 s).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 3.0
+## Escucha pasiva (biblia: ~1.500 m).
+@export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_escucha: float = 1500.0
+## Barridos que dura un punto antes de desaparecer (biblia: 5).
+@export_range(1, 20, 1) var barridos_por_punto: int = 5
+## Segundos que tarda la onda en llegar al alcance de escucha (solo visual).
+@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 1.4
+## Metros por segundo a partir de los que una nave hace ruido al moverse.
+@export var velocidad_ruidosa: float = 1.0
+
+var ancho := 0
+var alto := 0
+
+var _objetivo := PackedFloat32Array()
+## Celdas con algo que hacer este cálculo: las selladas ahora y las que aún se ven.
+var _tocadas := PackedInt32Array()
+var _activas := PackedInt32Array()
+var _marca := PackedByteArray()
+## nave -> [clave, celdas, valores]: huella de línea de visión ya calculada.
+var _huellas := {}
+var _recalculos := 0
+var _visible := PackedFloat32Array()
+var _explorado := PackedByteArray()
+var _alturas := PackedFloat32Array()
+var _datos := PackedByteArray()
+var _img: Image
+var _tex: ImageTexture
+var _quad: MeshInstance3D
+var _mat: ShaderMaterial
+var _reloj := 0.0
+var _listo := false
+## nodo -> {geos: Array[GeometryInstance3D], gemas: Array, v: float, visible: bool, senal: Node3D}
+var _enemigos := {}
+## Contactos vivos, del más viejo al más nuevo.
+var contactos: Array[Contacto] = []
+## Naves enemigas cuya identidad ya se conoce (se conserva, biblia).
+var identificadas := {}
+var numero_barrido := 0
+var _t_barrido := 0.0
+## nodo -> posición en el barrido anterior (para saber si se mueve).
+var _pos_previa := {}
+## nodo -> segundos de ruido que le quedan (disparos y luces cerca).
+var _ruido := {}
+
+
+static func registrar(nodo: Node3D, bando: int, radio := -1.0) -> void:
+	nodo.add_to_group(GRUPO_UNIDADES)
+	nodo.set_meta(META_BANDO, bando)
+	if radio >= 0.0:
+		nodo.set_meta(META_RADIO, radio)
+
+
+## Una luz que abre la niebla mientras brilla (fogonazo, impacto, bengala...).
+static func luz_reveladora(luz: Light3D) -> Light3D:
+	luz.add_to_group(GRUPO_LUZ)
+	return luz
+
+
+static func bando_de(n: Node) -> int:
+	if n.has_meta(META_BANDO):
+		return int(n.get_meta(META_BANDO))
+	var arm := ArmamentoNave.de(n)
+	return arm.bando if arm else -1
+
+
+func _ready() -> void:
+	if perfil == null:
+		perfil = PerfilDificultad.new()
+	if mapa:
+		zona = Rect2(mapa.global_position.x - mapa.tamano.x * 0.5, mapa.global_position.z - mapa.tamano.y * 0.5, mapa.tamano.x, mapa.tamano.y)
+	ancho = maxi(int(ceil(zona.size.x / tamano_celda)), 1)
+	alto = maxi(int(ceil(zona.size.y / tamano_celda)), 1)
+	var n := ancho * alto
+	_objetivo.resize(n)
+	_objetivo.fill(0.0)
+	_marca.resize(n)
+	_marca.fill(0)
+	_visible.resize(n)
+	_visible.fill(0.0)
+	_explorado.resize(n)
+	_explorado.fill(0)
+	_datos.resize(n * 2)
+	_datos.fill(0)
+	_img = Image.create_from_data(ancho, alto, false, Image.FORMAT_RG8, _datos)
+	_tex = ImageTexture.create_from_image(_img)
+	_leer_alturas()
+	_crear_capa()
+	_listo = true
+	_calcular(0.0)
+
+
+func _reiniciar_memoria() -> void:
+	if _explorado.size() > 0:
+		_explorado.fill(0)
+		for i in _explorado.size():
+			_datos[i * 2 + 1] = 0
+
+
+# --- Consultas ----------------------------------------------------------------
+
+## 0..1: cuánto ve el jugador ahora en ese punto.
+func visibilidad_en(p: Vector3) -> float:
+	var i := _celda(p)
+	return _visible[i] if i >= 0 else 0.0
+
+
+func explorado_en(p: Vector3) -> bool:
+	var i := _celda(p)
+	return i >= 0 and _explorado[i] > 127
+
+
+## 0..1: cuánto se ve una unidad enemiga (1 = del todo).
+func visibilidad_de(unidad: Node3D) -> float:
+	if not activa:
+		return 1.0
+	return _enemigos[unidad].v if _enemigos.has(unidad) else 0.0
+
+
+func textura() -> Texture2D:
+	return _tex
+
+
+func _celda(p: Vector3) -> int:
+	var x := int((p.x - zona.position.x) / tamano_celda)
+	var y := int((p.z - zona.position.y) / tamano_celda)
+	if x < 0 or y < 0 or x >= ancho or y >= alto:
+		return -1
+	return y * ancho + x
+
+
+# --- Cada fotograma -------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if not _listo:
+		return
+	_reloj += delta
+	if _reloj >= intervalo and activa:
+		_calcular(_reloj)
+		_reloj = 0.0
+	_actualizar_enemigos(delta)
+	_sonar(delta)
+	_actualizar_capa()
+
+
+func _calcular(dt: float) -> void:
+	_recalculos = 0
+	var linea := perfil.vision == Tipos.Vision.LINEA_DE_VISION and not _alturas.is_empty()
+	for u: Node3D in _unidades():
+		if bando_de(u) != bando_jugador:
+			continue
+		var r := float(u.get_meta(META_RADIO)) if u.has_meta(META_RADIO) else perfil.radio_vision
+		var arm := ArmamentoNave.de(u)
+		if perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+			r *= 0.3  # sin energía, sus luces se apagan
+		if arm:
+			# Nunca menos que la propia nave: el Crisol no se corta a sí mismo.
+			r = maxf(r, arm.caja.size.length() * 0.6 + tamano_celda)
+		var centro := arm.centro_global() if arm else u.global_position
+		if linea:
+			_estampar(_huella_linea(u, centro, r))
+		else:
+			_sellar_disco(centro, r, 1.0)
+	for l in get_tree().get_nodes_in_group(GRUPO_LUZ):
+		var luz := l as OmniLight3D
+		if luz == null or not luz.is_visible_in_tree() or luz.light_energy <= 0.01:
+			continue
+		var fuerza := clampf(luz.light_energy / 2.0, 0.0, 1.0)
+		_ruido_cerca(luz.global_position)
+		# Ni el fogonazo más pequeño pasa sin verse: disparar delata.
+		var r := maxf(luz.omni_range * perfil.revelado_por_luz, radio_minimo_luz) * sqrt(fuerza)
+		_sellar_disco(luz.global_position, r, 1.0)
+	# Mezcla con lo anterior: aparece rápido y se desvanece despacio.
+	var sube := velocidad_aparecer * dt
+	var baja := velocidad_desvanecer * dt
+	var recordar := perfil.recordar_explorado
+	# Solo se recorren las celdas selladas ahora y las que se veían: el resto
+	# del mapa sigue a cero y no cuesta nada.
+	var nuevas := PackedInt32Array()
+	for lista in [_tocadas, _activas]:
+		for i in lista:
+			if _marca[i] == 1:
+				continue
+			_marca[i] = 1
+			var o := _objetivo[i]
+			var v := _visible[i]
+			v = minf(v + sube, o) if o > v else maxf(v - baja, o)
+			_visible[i] = v
+			if recordar:
+				# Se guarda el máximo visto (no sí/no): el borde de lo explorado
+				# queda suave, sin escalones de celda.
+				_explorado[i] = maxi(_explorado[i], int(v * 255.0))
+			_datos[i * 2] = int(v * 255.0)
+			_datos[i * 2 + 1] = _explorado[i]
+			if v > 0.0:
+				nuevas.append(i)
+	for i in _tocadas:
+		_objetivo[i] = 0.0
+		_marca[i] = 0
+	for i in _activas:
+		_marca[i] = 0
+	_activas = nuevas
+	_tocadas.clear()
+	_img.set_data(ancho, alto, false, Image.FORMAT_RG8, _datos)
+	_tex.update(_img)
+
+
+func _unidades() -> Array:
+	var lista := get_tree().get_nodes_in_group(GRUPO_UNIDADES)
+	for n in get_tree().get_nodes_in_group(ArmamentoNave.GRUPO):
+		if not n in lista:
+			lista.append(n)
+	return lista
+
+
+## Marca un círculo como visible, con el borde suave.
+func _sellar_disco(c: Vector3, r: float, fuerza: float) -> void:
+	var cx := (c.x - zona.position.x) / tamano_celda
+	var cy := (c.z - zona.position.y) / tamano_celda
+	var rc := r / tamano_celda
+	var suave := maxf(rc * 0.15, 1.0)
+	var x0 := maxi(int(cx - rc), 0)
+	var x1 := mini(int(cx + rc) + 1, ancho - 1)
+	var y0 := maxi(int(cy - rc), 0)
+	var y1 := mini(int(cy + rc) + 1, alto - 1)
+	for y in range(y0, y1 + 1):
+		var dy := y + 0.5 - cy
+		for x in range(x0, x1 + 1):
+			var dx := x + 0.5 - cx
+			var d := sqrt(dx * dx + dy * dy)
+			if d > rc:
+				continue
+			var val := clampf((rc - d) / suave, 0.0, 1.0) * fuerza
+			var i := y * ancho + x
+			if val > _objetivo[i]:
+				if _objetivo[i] == 0.0:
+					_tocadas.append(i)
+				_objetivo[i] = val
+
+
+## Línea de visión: rayos desde la nave que se cortan contra el relieve que
+## sobresale por encima de ella. La pared que tapa sí se ve.
+## Es lo más caro de la niebla, así que la huella de cada nave se guarda y solo
+## se recalcula cuando la nave cambia de celda o de radio.
+func _huella_linea(u: Node3D, c: Vector3, r: float) -> Array:
+	var cx := (c.x - zona.position.x) / tamano_celda
+	var cy := (c.z - zona.position.y) / tamano_celda
+	var clave := Vector3i(int(cx), int(cy), int(r))
+	var guardada: Array = _huellas.get(u, [])
+	if not guardada.is_empty() and (guardada[0] == clave or _recalculos >= max_recalculos_linea):
+		return guardada
+	_recalculos += 1
+	var celdas := PackedInt32Array()
+	var valores := PackedFloat32Array()
+	var mejor := {}
+	var rc := r / tamano_celda
+	var techo := c.y + margen_relieve
+	var rayos := maxi(int(TAU * rc), 24)
+	var suave := maxf(rc * 0.15, 1.0)
+	for k in rayos:
+		var a := TAU * k / rayos
+		var dx := cos(a)
+		var dy := sin(a)
+		var s := 0.0
+		while s <= rc:
+			var x := int(cx + dx * s)
+			var y := int(cy + dy * s)
+			if x < 0 or y < 0 or x >= ancho or y >= alto:
+				break
+			var i := y * ancho + x
+			var val := clampf((rc - s) / suave, 0.0, 1.0)
+			if val > mejor.get(i, 0.0):
+				mejor[i] = val
+			if _alturas[i] > techo:
+				break
+			s += 0.75
+	for i in mejor:
+		celdas.append(i)
+		valores.append(mejor[i])
+	var h := [clave, celdas, valores]
+	_huellas[u] = h
+	return h
+
+
+func _estampar(h: Array) -> void:
+	var celdas: PackedInt32Array = h[1]
+	var valores: PackedFloat32Array = h[2]
+	for k in celdas.size():
+		var i := celdas[k]
+		var val := valores[k]
+		if val > _objetivo[i]:
+			if _objetivo[i] == 0.0:
+				_tocadas.append(i)
+			_objetivo[i] = val
+
+
+## Vuelve a leer el relieve (si el mapa se regenera después de crear la niebla).
+func releer_alturas() -> void:
+	_leer_alturas()
+
+
+func _leer_alturas() -> void:
+	_huellas.clear()
+	_alturas = PackedFloat32Array()
+	if mapa == null:
+		return
+	if mapa.relieve == null and not mapa._usa_terreno():
+		return
+	_alturas.resize(ancho * alto)
+	for y in alto:
+		for x in ancho:
+			var p := Vector3(zona.position.x + (x + 0.5) * tamano_celda, 0.0, zona.position.y + (y + 0.5) * tamano_celda)
+			var h := mapa.altura_en(p)
+			_alturas[y * ancho + x] = h if not is_nan(h) else -INF
+
+
+# --- Naves enemigas -----------------------------------------------------------------
+
+func _actualizar_enemigos(delta: float) -> void:
+	var propias: Array[Vector3] = []
+	var vivas := {}
+	for u: Node3D in _unidades():
+		var b := bando_de(u)
+		if b == bando_jugador:
+			propias.append(u.global_position)
+		elif b >= 0:
+			vivas[u] = true
+	for u in _enemigos.keys():
+		if not is_instance_valid(u) or not vivas.has(u):
+			_olvidar(u)
+	for u: Node3D in vivas:
+		if not _enemigos.has(u):
+			_conocer(u)
+		var e: Dictionary = _enemigos[u]
+		var objetivo := 1.0 if not activa else _muestra(u)
+		var v: float = e.v
+		v = move_toward(v, objetivo, delta * (velocidad_aparecer if objetivo > v else velocidad_desvanecer))
+		if not is_equal_approx(v, e.v) or e.get("primera", true):
+			e.primera = false
+			e.v = v
+			_aplicar_fundido(e, v)
+			var vis := v > 0.5
+			if vis:
+				identificadas[u] = true
+			if vis != e.visible:
+				e.visible = vis
+				visibilidad_cambiada.emit(u, vis)
+		_senal_luz(u, e, propias)
+	for u: Node3D in _unidades():
+		var b := bando_de(u)
+		if b == bando_jugador:
+			_luz_lectura(u, 1.0)
+		elif _enemigos.has(u):
+			_luz_lectura(u, _enemigos[u].v)
+	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
+	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		if t.bando != bando_jugador:
+			t.visible = not activa or visibilidad_en(t.global_position) > 0.3
+
+
+## La mejor visibilidad entre el centro y las puntas del casco: un fogonazo en
+## una torreta basta para ver la nave.
+func _muestra(u: Node3D) -> float:
+	var arm := ArmamentoNave.de(u)
+	if arm == null:
+		return visibilidad_en(u.global_position)
+	var caja := arm.caja
+	var c := caja.get_center()
+	var m := visibilidad_en(u.global_transform * c)
+	for p in [Vector3(caja.position.x, c.y, c.z), Vector3(caja.end.x, c.y, c.z), Vector3(c.x, c.y, caja.position.z), Vector3(c.x, c.y, caja.end.z)]:
+		m = maxf(m, visibilidad_en(u.global_transform * p))
+	return m
+
+
+func _conocer(u: Node3D) -> void:
+	var geos: Array[GeometryInstance3D] = []
+	_recoger_geometria(u, geos)
+	_enemigos[u] = {"geos": geos, "gemas": AplicadorGemas.buscar_gemas(u), "v": 0.0, "visible": false, "senal": null, "primera": true}
+
+
+func _olvidar(u: Node) -> void:
+	var e: Dictionary = _enemigos[u]
+	if is_instance_valid(e.senal):
+		e.senal.queue_free()
+	_enemigos.erase(u)
+
+
+func _recoger_geometria(n: Node, lista: Array[GeometryInstance3D]) -> void:
+	if n is GeometryInstance3D and not n is CPUParticles3D and not n is GPUParticles3D:
+		lista.append(n)
+	for h in n.get_children():
+		_recoger_geometria(h, lista)
+
+
+## Funde el casco: transparente a medias mientras aparece, oculto si no se ve.
+## Solo se ocultan las mallas: las luces de la nave siguen alumbrando (la carga
+## del Aliento se ve venir aunque la nave esté en la niebla).
+func _aplicar_fundido(e: Dictionary, v: float) -> void:
+	for g in e.geos:
+		if not is_instance_valid(g):
+			continue
+		g.visible = v > 0.01
+		g.transparency = 0.0 if v >= 0.99 else 1.0 - v
+
+
+## Abisal: de la nave que no ves solo se distinguen sus gemas, como puntos de
+## luz que se apagan con la distancia a tus naves.
+func _senal_luz(u: Node3D, e: Dictionary, propias: Array[Vector3]) -> void:
+	var alcance := perfil.alcance_luz_propia if activa else 0.0
+	var fuerza := 0.0
+	var arm := ArmamentoNave.de(u)
+	if alcance > 0.0 and not propias.is_empty() and not e.gemas.is_empty():
+		var d := INF
+		for p in propias:
+			d = minf(d, p.distance_to(u.global_position))
+		var k := clampf(1.0 - d / alcance, 0.0, 1.0)
+		fuerza = k * k * (1.0 - e.v)
+		if arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+			fuerza = 0.0
+	if fuerza <= 0.01:
+		if is_instance_valid(e.senal):
+			e.senal.visible = false
+		return
+	if not is_instance_valid(e.senal):
+		e.senal = _crear_senal(e.gemas.size(), arm.afinacion.color_emision if arm and arm.afinacion else Color(1.0, 0.4, 0.2))
+	e.senal.visible = true
+	var cam := get_viewport().get_camera_3d()
+	var i := 0
+	for g in e.gemas:
+		var punto: MeshInstance3D = e.senal.get_child(i)
+		i += 1
+		if not is_instance_valid(g):
+			punto.visible = false
+			continue
+		var pos: Vector3 = g.global_transform * g.get_aabb().get_center()
+		# Nunca menos de unos píxeles, para que se lea desde la cámara estratégica.
+		var minimo := cam.global_position.distance_to(pos) * 0.004 if cam else 1.0
+		var tam := maxf(g.get_aabb().size.length() * 1.5, minimo)
+		punto.global_position = pos
+		punto.scale = Vector3.ONE * tam
+		punto.transparency = 1.0 - fuerza
+
+
+func _crear_senal(n: int, color: Color) -> Node3D:
+	var raiz := Node3D.new()
+	raiz.name = "SenalLuz"
+	raiz.top_level = true
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.5
+	esfera.height = 1.0
+	esfera.radial_segments = 8
+	esfera.rings = 4
+	var mat := EfectosArmas.material_aditivo(color, 4.0)
+	for i in n:
+		var m := MeshInstance3D.new()
+		m.mesh = esfera
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(m)
+	add_child(raiz)
+	return raiz
+
+
+# --- Capa en pantalla ----------------------------------------------------------------
+
+func _crear_capa() -> void:
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	# Antes que cualquier otro transparente: los efectos de luz quedan encima.
+	_mat.render_priority = Material.RENDER_PRIORITY_MIN
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0, 2.0)
+	_quad = MeshInstance3D.new()
+	_quad.name = "CapaNiebla"
+	_quad.mesh = q
+	_quad.material_override = _mat
+	_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_quad.extra_cull_margin = 16384.0
+	_quad.custom_aabb = AABB(Vector3.ONE * -1e5, Vector3.ONE * 2e5)
+	_quad.visible = activa
+	add_child(_quad)
+
+
+func _actualizar_capa() -> void:
+	_mat.set_shader_parameter("vision", _tex)
+	_mat.set_shader_parameter("zona", Vector4(zona.position.x, zona.position.y, zona.size.x, zona.size.y))
+	_mat.set_shader_parameter("penumbra_explorado", perfil.penumbra_explorado if perfil.recordar_explorado else perfil.penumbra_sin_explorar)
+	_mat.set_shader_parameter("penumbra_sin_explorar", perfil.penumbra_sin_explorar)
+	_mat.set_shader_parameter("realce", perfil.realce_lectura)
+	# La onda del barrido sale de todas tus naves a la vez.
+	var naves := PackedVector4Array()
+	for u: Node3D in _unidades():
+		if bando_de(u) == bando_jugador and naves.size() < 32:
+			naves.append(Vector4(u.global_position.x, u.global_position.z, 0.0, 1.0))
+	var cantidad := naves.size()
+	naves.resize(32)
+	_mat.set_shader_parameter("naves", naves)
+	_mat.set_shader_parameter("cantidad_naves", cantidad)
+	var t := _t_barrido / duracion_onda
+	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
+	_mat.set_shader_parameter("alcance_pulso", alcance_escucha)
+
+
+# --- Sonar ---------------------------------------------------------------------------
+
+## La nave que dispara cerca de una luz hace ruido unos segundos.
+func _ruido_cerca(p: Vector3) -> void:
+	for u in RejillaEspacial.cerca(p, 120.0, RejillaEspacial.Capa.NAVE):
+		if _enemigos.has(u):
+			_ruido[u] = periodo_barrido
+
+
+func _sonar(delta: float) -> void:
+	for u in _ruido.keys():
+		_ruido[u] -= delta
+		if _ruido[u] <= 0.0:
+			_ruido.erase(u)
+	_t_barrido += delta
+	if _t_barrido < periodo_barrido and numero_barrido > 0:
+		return
+	_t_barrido = 0.0
+	numero_barrido += 1
+	var propias: Array[Vector3] = []
+	for u: Node3D in _unidades():
+		if bando_de(u) == bando_jugador:
+			propias.append(u.global_position)
+	for u: Node3D in _enemigos:
+		if not is_instance_valid(u):
+			continue
+		var previa: Vector3 = _pos_previa.get(u, u.global_position)
+		_pos_previa[u] = u.global_position
+		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
+		if not (se_mueve or _ruido.has(u)):
+			continue
+		var d := INF
+		for p in propias:
+			d = minf(d, p.distance_to(u.global_position))
+		if d <= alcance_escucha:
+			var c := Contacto.new()
+			c.unidad = u
+			c.posicion = u.global_position
+			c.barrido = numero_barrido
+			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
+			c.retraso = 2.0 * d / alcance_escucha * duracion_onda
+			contactos.append(c)
+			if not perfil.identificacion_progresiva:
+				identificadas[u] = true
+	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
+		contactos.pop_front()
+	barrido.emit()
+
+
+## Latido en dos tiempos: 1, sale la onda; 2, el punto aparece cuando vuelve
+## el eco (ida y vuelta: el doble de lo que tardó la onda en tocarlo). Segundos desde que apareció (negativo: la onda aún no llega).
+func desde_llegada(c: Contacto) -> float:
+	return (numero_barrido - c.barrido) * periodo_barrido + _t_barrido - c.retraso
+
+
+## 0..1: cuánto queda de un contacto (1 = recién aparecido, 0 = aún no o ya no).
+func frescura(c: Contacto) -> float:
+	var t := desde_llegada(c)
+	if t < 0.0:
+		return 0.0
+	return clampf(1.0 - t / (periodo_barrido * barridos_por_punto), 0.0, 1.0)
+
+
+## El último contacto de cada nave, solo de las que no se ven ahora.
+func contactos_actuales() -> Array[Contacto]:
+	var ultimo := {}
+	for c in contactos:
+		if is_instance_valid(c.unidad) and desde_llegada(c) >= 0.0:
+			ultimo[c.unidad] = c
+	var lista: Array[Contacto] = []
+	for u in ultimo:
+		if visibilidad_de(u) < 0.5:
+			lista.append(ultimo[u])
+	return lista
+
+
+# --- Luz de lectura ----------------------------------------------------------------------
+
+const META_LUZ_LECTURA := &"abysmal_luz_lectura"
+
+
+func _luz_lectura(u: Node3D, fuerza: float) -> void:
+	var arm := ArmamentoNave.de(u)
+	if arm == null:
+		return
+	var luz: OmniLight3D = u.get_meta(META_LUZ_LECTURA) if u.has_meta(META_LUZ_LECTURA) else null
+	if luz == null or not is_instance_valid(luz):
+		luz = OmniLight3D.new()
+		luz.name = "LuzLectura"
+		luz.shadow_enabled = false
+		luz.light_specular = 1.0
+		luz.omni_attenuation = 0.6
+		u.add_child(luz)
+		u.set_meta(META_LUZ_LECTURA, luz)
+	var caja := arm.caja
+	luz.position = caja.get_center() + Vector3(0.0, caja.size.y * 1.5 + caja.size.length() * 0.15, 0.0)
+	luz.omni_range = caja.size.length() * 0.9 + 15.0
+	luz.light_color = color_luz_lectura
+	var e := energia_luz_lectura * (0.4 + 0.6 * clampf(perfil.realce_lectura, 0.0, 1.5)) * fuerza
+	luz.light_energy = e
+	luz.visible = e > 0.01

@@ -81,7 +81,8 @@ static func de(n: Node) -> ArmamentoNave:
 static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary:
 	var mejor := {}
 	var mejor_d := INF
-	for n in arbol.get_nodes_in_group(GRUPO):
+	# Solo las naves de las celdas que cruza el disparo (rejilla de vecinos).
+	for n in RejillaEspacial.en_segmento(a, b, margen, RejillaEspacial.Capa.NAVE):
 		if n == excluir:
 			continue
 		var arm := de(n)
@@ -103,6 +104,7 @@ func _preparar() -> void:
 	nave.add_to_group(GRUPO)
 	nave.set_meta(META, self)
 	caja = _caja_local()
+	RejillaEspacial.entrar(nave, RejillaEspacial.Capa.NAVE, radio_en_planta())
 	_gemas = AplicadorGemas.buscar_gemas(nave)
 	for n in CascoDef._todos_los_nodos(nave):
 		if n.name.begins_with("anc_purga"):
@@ -151,6 +153,15 @@ func _caja_local() -> AABB:
 	var centro := resultado.get_center()
 	var tam := resultado.size * Vector3(0.85, 0.75, 0.95)
 	return AABB(centro - tam * 0.5, tam)
+
+
+## Radio en XZ, desde el origen de la nave, que abarca toda su caja.
+func radio_en_planta() -> float:
+	var r := 0.0
+	for i in 8:
+		var p := caja.get_endpoint(i)
+		r = maxf(r, Vector2(p.x, p.z).length())
+	return r
 
 
 func centro_global() -> Vector3:
@@ -407,9 +418,9 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 func _torpedo_cercano(a: Dictionary) -> Torpedo:
 	var mejor: Torpedo = null
 	var mejor_d := INF
-	for n in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+	for n in RejillaEspacial.cerca(a.anc.global_position, a.arma.alcance_max, RejillaEspacial.Capa.TORPEDO):
 		var tor := n as Torpedo
-		if tor.bando == bando:
+		if tor == null or tor.bando == bando:
 			continue
 		var d := tor.global_position.distance_to(a.anc.global_position)
 		if d < a.arma.alcance_max and d < mejor_d and _en_arco(a.anc, tor.global_position, a.arco):
@@ -432,6 +443,7 @@ func cargar_aliento(punto: Vector3) -> bool:
 	_carga_luz.light_color = Color(1.0, 0.45, 0.15)
 	_carga_luz.omni_range = 60.0
 	_carga_luz.light_energy = 0.0
+	SistemaVision.luz_reveladora(_carga_luz)
 	anc.add_child(_carga_luz)
 	# Chispas que la boca absorbe mientras carga.
 	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, Color(1.0, 0.5, 0.15))
@@ -531,7 +543,7 @@ func _disparar_aliento(def: AlientoDef) -> void:
 	rayo.duracion_luz = def.duracion_luz_a_distancia(distancia)
 	_mundo().add_child(rayo)
 	# Daño de paso a lo que el rayo atraviesa.
-	for n in get_tree().get_nodes_in_group(GRUPO):
+	for n in RejillaEspacial.en_segmento(boca, punto, def.ancho_haz * 0.5, RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
 		if n == nave or arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
@@ -546,7 +558,7 @@ func _disparar_aliento(def: AlientoDef) -> void:
 
 
 func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> void:
-	for n in get_tree().get_nodes_in_group(GRUPO):
+	for n in RejillaEspacial.cerca(punto, def.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
 		if arm == null or (arm.bando == bando and not fuego_amigo):
 			continue

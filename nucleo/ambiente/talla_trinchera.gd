@@ -69,7 +69,11 @@ func _enter_tree() -> void:
 func tallar(gen: GeneradorRelieve, al_mapa: Transform3D) -> void:
 	if curve == null or curve.point_count < 2:
 		return
-	curve.bake_interval = maxf(gen.resolucion, 2.0)
+	# Solo si cambia: asignarlo avisa de un cambio en la curva, el mapa se
+	# regenera y vuelve a tallar sin fin (tirones de más de 1 s).
+	var intervalo := maxf(gen.resolucion, 2.0)
+	if not is_equal_approx(curve.bake_interval, intervalo):
+		curve.bake_interval = intervalo
 	var pts := curve.get_baked_points()
 	if pts.size() < 2:
 		return

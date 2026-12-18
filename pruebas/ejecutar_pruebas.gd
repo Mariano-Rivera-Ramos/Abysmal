@@ -22,6 +22,8 @@ func _initialize() -> void:
 	_prueba_zonas_forja()
 	_prueba_armas_forja()
 	_prueba_perfiles()
+	await _prueba_niebla()
+	await _prueba_rejilla()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -150,6 +152,123 @@ func _prueba_perfiles() -> void:
 	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
 	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Couch General: niebla clásica y sin castigo por ping")
 	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Abisal: visión casi nula y todos los sistemas activos")
+
+
+func _prueba_niebla() -> void:
+	print("Niebla de guerra")
+	var mapa: MapaAbismo = load("res://escenas/mapas/mapa_prueba.tscn").instantiate().get_node("Relieve")
+	var raiz: Node = mapa.get_parent()
+	root.add_child(raiz)
+	await process_frame
+	var propia := Node3D.new()
+	root.add_child(propia)
+	propia.global_position = Vector3(-1300, 30, -650)
+	SistemaVision.registrar(propia, 0)
+	var enemiga := Node3D.new()
+	root.add_child(enemiga)
+	enemiga.global_position = Vector3(-700, 30, -650)
+	SistemaVision.registrar(enemiga, 1)
+	var v := SistemaVision.new()
+	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	v.mapa = mapa
+	v.velocidad_aparecer = 1000.0
+	v.velocidad_desvanecer = 1000.0
+	root.add_child(v)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Couch General: la nave ve a su alrededor")
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Couch General: a 600 m no ve")
+	v.perfil = load("res://datos/dificultad/comandante.tres")
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
+	luz.omni_range = 30.0
+	luz.light_energy = 3.0
+	root.add_child(luz)
+	luz.global_position = Vector3(-700, 30, -650)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) > 0.9, "un fogonazo abre la niebla donde brilla")
+	_comprobar(v.explorado_en(Vector3(-700, 0, -650)), "y lo que alumbró queda explorado")
+	v._actualizar_enemigos(1.0)
+	_comprobar(v.visibilidad_de(enemiga) > 0.9, "la nave enemiga que dispara se ve")
+	luz.light_energy = 0.0
+	v._calcular(1.0)
+	v._actualizar_enemigos(1.0)
+	_comprobar(v.visibilidad_de(enemiga) < 0.1, "al apagarse la luz vuelve a la niebla")
+	# Sonar: la nave quieta y callada no se oye; si se mueve, deja un punto por
+	# barrido y los puntos duran 5 barridos.
+	luz.queue_free()
+	v._ruido.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
+	for k in 3:
+		enemiga.global_position += Vector3(0, 0, 30)
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
+	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
+	var ultimo: SistemaVision.Contacto = v.contactos[-1]
+	_comprobar(ultimo.retraso > 0.0 and v.frescura(ultimo) == 0.0, "latido: el punto no aparece al salir la onda")
+	v._t_barrido = ultimo.retraso * 0.5 + 0.01
+	_comprobar(v.frescura(ultimo) == 0.0, "ni cuando la onda lo toca")
+	v._t_barrido = ultimo.retraso + 0.01
+	_comprobar(v.frescura(ultimo) > 0.9, "sino cuando vuelve el eco (el doble de tiempo)")
+	enemiga.global_position += Vector3(0, 0, 0)
+	for k in 6:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
+	_comprobar(v.identificadas.has(enemiga), "la identidad descubierta se conserva")
+	for n in [v, propia, enemiga, raiz]:
+		n.queue_free()
+	await process_frame
+
+
+func _prueba_rejilla() -> void:
+	print("Rejilla de vecinos")
+	RejillaEspacial.vaciar()
+	var semilla := RandomNumberGenerator.new()
+	semilla.seed = 7
+	var cosas: Array[Node3D] = []
+	for i in 300:
+		var n := Node3D.new()
+		root.add_child(n)
+		n.global_position = Vector3(semilla.randf_range(-2500, 2500), 30, semilla.randf_range(-2500, 2500))
+		var radio := 90.0 if i % 50 == 0 else 8.0
+		RejillaEspacial.entrar(n, RejillaEspacial.Capa.NAVE if i % 2 == 0 else RejillaEspacial.Capa.CRIATURA, radio)
+		n.set_meta(&"radio", radio)
+		cosas.append(n)
+	RejillaEspacial.refrescar_ya()
+	var iguales := true
+	for k in 50:
+		var p := Vector3(semilla.randf_range(-2500, 2500), 0, semilla.randf_range(-2500, 2500))
+		var r := semilla.randf_range(20, 400)
+		var a := RejillaEspacial.cerca(p, r)
+		var b := cosas.filter(func(n): return Vector2(n.global_position.x - p.x, n.global_position.z - p.z).length() <= r + n.get_meta(&"radio"))
+		if a.size() != b.size():
+			iguales = false
+	_comprobar(iguales, "«cerca» encuentra lo mismo que recorrerlo todo (300 cosas, 50 consultas)")
+	var solo_naves := RejillaEspacial.cerca(Vector3.ZERO, 5000.0, RejillaEspacial.Capa.NAVE)
+	_comprobar(solo_naves.size() == 150, "las capas filtran: solo naves (%d)" % solo_naves.size())
+	var grande := cosas[0]
+	grande.global_position = Vector3(1000, 30, 1000)
+	RejillaEspacial.refrescar_ya()
+	_comprobar(grande in RejillaEspacial.en_segmento(Vector3(1080, 0, 950), Vector3(1080, 0, 1050)), "lo grande se encuentra desde las celdas vecinas que pisa")
+	var movida := cosas[1]
+	movida.global_position = Vector3(-2000, 30, 2000)
+	RejillaEspacial.refrescar_ya()
+	_comprobar(movida in RejillaEspacial.cerca(Vector3(-2000, 0, 2000), 5.0), "al moverse cambia de celda")
+	var cuantas := RejillaEspacial.cantidad()
+	cosas[2].free()
+	_comprobar(RejillaEspacial.cantidad() == cuantas - 1, "lo que sale de la escena sale de la rejilla")
+	for n in cosas.slice(3):
+		n.queue_free()
+	cosas[0].queue_free()
+	cosas[1].queue_free()
+	await process_frame
+	_comprobar(RejillaEspacial.cantidad() == 0, "y la rejilla queda vacía")
 
 
 func _prueba_atmosferas() -> void:
