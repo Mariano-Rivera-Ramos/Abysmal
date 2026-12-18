@@ -48,6 +48,10 @@ var _esperando := 0.0
 ## Puestos del último paso (ya corridos fuera de la roca).
 var _ultimos: Array[Vector3] = []
 var _ruta_centro := PackedVector3Array()
+var _correcciones: Array[Vector3] = []
+var _t_ajuste := 0.0
+var _clave_finales := []
+var _finales: Array[Vector3] = []
 var _tramo_centro := 1
 
 
@@ -134,15 +138,31 @@ func mover_a(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
 
 ## Puesto de cada nave en el mundo, por orden (puesto 1 primero).
 func puestos_mundo(en := centro, rumbo_ := rumbo) -> Array[Vector3]:
+	var lista := _crudos(en, rumbo_)
+	if _mapa() != null:
+		ajustar_a_roca(lista, en, rumbo_, motores, _mapa())
+	return lista
+
+
+## Los puestos sin corregir por la roca.
+func _crudos(en: Vector3, rumbo_: float) -> Array[Vector3]:
 	var lista: Array[Vector3] = []
 	var b := Basis(Vector3.UP, rumbo_)
 	for i in motores.size():
 		var p := en + b * _locales[i]
 		p.y = motores[i].nave.global_position.y
 		lista.append(p)
-	if _mapa() != null:
-		ajustar_a_roca(lista, en, rumbo_, motores, _mapa())
 	return lista
+
+
+## Los puestos de llegada (para dibujar las sombras). Se guardan mientras no
+## cambie la orden, porque corregirlos por la roca cuesta.
+func puestos_finales() -> Array[Vector3]:
+	var clave := [destino, rumbo_final, tipo, separacion, motores.size()]
+	if clave != _clave_finales:
+		_clave_finales = clave
+		_finales = puestos_mundo(destino, rumbo_final)
+	return _finales
 
 
 func _mapa() -> MapaAbismo:
@@ -152,52 +172,69 @@ func _mapa() -> MapaAbismo:
 ## Los puestos que caen en roca se corren al hueco libre más cercano, del lado
 ## del centro de la formación y sin pisar otro puesto.
 static func ajustar_a_roca(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo) -> void:
+	var rutas := RutasMapa.de(mapa)
 	var ocupados: Array[int] = []
 	var tapados: Array[int] = []
 	for i in lista.size():
-		if _cabe(mapa, lista[i], rumbo_, naves[i]):
+		if _cabe(rutas, mapa, lista[i], rumbo_, naves[i]):
 			ocupados.append(i)
 		else:
 			tapados.append(i)
 	if tapados.is_empty():
 		return
-	var centro_libre := mapa.es_navegable(en)
+	var centro_libre := rutas.holgura_en(en) > 0.0
 	for i in tapados:
 		var original := lista[i]
 		var hacia_centro := en - original
 		hacia_centro.y = 0.0
-		var mejor := original
-		var hallado := false
-		var r := 10.0
-		while r <= 500.0 and not hallado:
-			var candidatos: Array[Vector3] = []
-			for k in 16:
-				candidatos.append(original + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * r)
-			# Primero los que van hacia el centro.
-			if hacia_centro.length() > 1.0:
-				var dc := hacia_centro.normalized()
-				candidatos.sort_custom(func(a, b2): return (a - original).normalized().dot(dc) > (b2 - original).normalized().dot(dc))
-			for c in candidatos:
-				if not _cabe(mapa, c, rumbo_, naves[i]):
-					continue
-				if centro_libre and not _linea_libre(mapa, en, c):
-					continue
-				var choca := false
-				for j in ocupados:
-					if c.distance_to(lista[j]) < (naves[i].largo + naves[j].largo) * 0.35 + 10.0:
-						choca = true
-						break
-				if not choca:
-					mejor = c
-					hallado = true
-					break
-			r += 10.0
-		lista[i] = mejor
+		var hallado: Variant = _buscar_hueco(rutas, mapa, original, hacia_centro, en if centro_libre else Vector3.INF, rumbo_, i, naves, lista, ocupados, 400.0)
+		if hallado == null:
+			# Sin hueco cerca de su puesto: el punto libre más cercano al centro
+			# de la formación (así nunca se queda con un puesto imposible).
+			hallado = _buscar_hueco(rutas, mapa, en, Vector3.ZERO, Vector3.INF, rumbo_, i, naves, lista, ocupados, 1000.0)
+		if hallado != null:
+			lista[i] = hallado
 		ocupados.append(i)
 
 
-## ¿Cabe el casco de la nave en ese punto, mirando a `rumbo_`?
-static func _cabe(mapa: MapaAbismo, p: Vector3, rumbo_: float, m: MotorNave) -> bool:
+## Anillos de 10 en 10 m alrededor de `desde`, primero hacia `preferida`.
+## Con `ver_desde` finito, solo puntos que se ven en línea recta desde ahí.
+static func _buscar_hueco(rutas: RutasMapa, mapa: MapaAbismo, desde: Vector3, preferida: Vector3, ver_desde: Vector3,
+		rumbo_: float, i: int, naves: Array[MotorNave], lista: Array[Vector3], ocupados: Array[int], radio: float) -> Variant:
+	# Direcciones del anillo: alrededor de la preferida (0, +1, −1, +2, −2…).
+	var base := atan2(preferida.x, preferida.z) if preferida.length() > 1.0 else 0.0
+	var angulos: Array[float] = []
+	for k in [0, 1, 15, 2, 14, 3, 13, 4, 12, 5, 11, 6, 10, 7, 9, 8]:
+		angulos.append(base + TAU * k / 16.0)
+	var r := 10.0
+	while r <= radio:
+		for ang in angulos:
+			var c := desde + Vector3(sin(ang), 0.0, cos(ang)) * r
+			c.y = lista[i].y
+			if not _cabe(rutas, mapa, c, rumbo_, naves[i]):
+				continue
+			if ver_desde != Vector3.INF and not _linea_libre(rutas, ver_desde, c):
+				continue
+			var choca := false
+			for j in ocupados:
+				if c.distance_to(lista[j]) < (naves[i].largo + naves[j].largo) * 0.35 + 10.0:
+					choca = true
+					break
+			if not choca:
+				return c
+		r += 10.0
+	return null
+
+
+## ¿Cabe el casco de la nave en ese punto, mirando a `rumbo_`? Primero lo
+## barato (la distancia a la roca de la rejilla de rutas) y solo en la duda,
+## punto por punto.
+static func _cabe(rutas: RutasMapa, mapa: MapaAbismo, p: Vector3, rumbo_: float, m: MotorNave) -> bool:
+	var h := rutas.holgura_en(p)
+	if h >= m.largo * 0.5 + RutasMapa.CELDA:
+		return true
+	if h < m.ancho * 0.5:
+		return false
 	var proa := MotorNave.dir_de(rumbo_)
 	var lado := proa.cross(Vector3.UP) * m.ancho * 0.5
 	var medio := proa * m.largo * 0.5
@@ -207,13 +244,13 @@ static func _cabe(mapa: MapaAbismo, p: Vector3, rumbo_: float, m: MotorNave) -> 
 	return true
 
 
-static func _linea_libre(mapa: MapaAbismo, a: Vector3, b: Vector3) -> bool:
+static func _linea_libre(rutas: RutasMapa, a: Vector3, b: Vector3) -> bool:
 	var d := a.distance_to(b)
-	var t := 15.0
+	var t := 0.0
 	while t < d:
-		if not mapa.es_navegable(a.lerp(b, t / d)):
+		if rutas.holgura_en(a.lerp(b, t / d)) <= 0.0:
 			return false
-		t += 15.0
+		t += RutasMapa.CELDA
 	return true
 
 
@@ -221,7 +258,7 @@ static func _linea_libre(mapa: MapaAbismo, a: Vector3, b: Vector3) -> bool:
 func desorden(puestos: Array[Vector3] = []) -> float:
 	var peor := 0.0
 	if puestos.is_empty():
-		puestos = puestos_mundo()
+		puestos = _ultimos if _ultimos.size() == motores.size() else puestos_mundo()
 	for i in motores.size():
 		var d := motores[i].nave.global_position - puestos[i]
 		d.y = 0.0
@@ -246,6 +283,9 @@ func quitar(m: MotorNave) -> void:
 
 func _recalcular() -> void:
 	motores.assign(motores.filter(func(m): return is_instance_valid(m)))
+	_ultimos.clear()
+	_correcciones.clear()
+	_clave_finales = []
 	var largos := motores.map(func(m: MotorNave) -> float: return m.largo)
 	_locales = FormacionFlota.puestos(tipo, motores.size(), separacion, largos)
 	_vel_max = INF
@@ -288,6 +328,8 @@ func _mandar_libres(rutas_naves := {}) -> void:
 	velocidad = 0.0
 	moviendo = false
 	_ruta_centro = PackedVector3Array()
+	_ultimos.clear()
+	_correcciones.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -347,7 +389,20 @@ func paso(delta: float) -> void:
 			moviendo = false
 	var vel_centro := hacia.normalized() * velocidad if d > 0.01 else Vector3.ZERO
 	var b := Basis(Vector3.UP, rumbo)
-	_ultimos = puestos_mundo()
+	# Corregir los puestos por la roca cuesta: se hace 5 veces por segundo y
+	# entre medias se reutiliza la corrección sobre los puestos que se mueven.
+	var crudos := _crudos(centro, rumbo)
+	_t_ajuste -= delta
+	if _t_ajuste <= 0.0 or _correcciones.size() != motores.size():
+		_t_ajuste = 0.2
+		_ultimos = puestos_mundo()
+		_correcciones.clear()
+		for i in motores.size():
+			_correcciones.append(_ultimos[i] - crudos[i])
+	else:
+		for i in motores.size():
+			crudos[i] += _correcciones[i]
+		_ultimos = crudos
 	for i in motores.size():
 		var r := b * _locales[i]
 		var p := _ultimos[i]
