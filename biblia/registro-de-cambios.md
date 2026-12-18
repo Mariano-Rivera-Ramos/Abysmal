@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Corrección: la torreta de popa del Crisol es doble, no triple. |
 | 2026-12-18 | Crisol: 2 torretas triples (delante del puente y en la popa, mirando atrás) y 2 huecos de torreta; proa ancha que acaba en la boca del Aliento. Todas las torretas de la Forja son torretas de bola. |
 | 2026-12-18 | Nueva entrada Batallas: tablero plano sin cambio de profundidad, mapas interesantes para compensarlo; la duración de 10-15 min pasa ahí. |
 | 2026-12-18 | Crisol: 8 antiproximidad (4 por lado) y 8 huecos de defensa, por su tamaño a escala (180 m). El Aliento de Batis forma parte del frente de la proa. |

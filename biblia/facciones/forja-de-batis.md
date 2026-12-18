@@ -27,7 +27,7 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 | --- | --- | --- | --- | --- |
 | **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
-| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 2 torretas triples de ráfagas (una delante del puente y otra en la popa, detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado; Mariano habló de 4-5), **sin torpedos** |
+| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante del puente y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado; Mariano habló de 4-5), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
 
@@ -141,6 +141,6 @@ La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-criso
 - Ritmo de luz: **constante**.
 - **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo; se lee como un punto con estela de motor. Sin pértiga.
 - **Martillo:** versión mediana, más ancha y robusta, con proa reforzada.
-- **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante del puente y otra en la popa, detrás de las chimeneas, mirando hacia atrás. La torre de mando más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
+- **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante del puente y una doble en la popa, detrás de las chimeneas, mirando hacia atrás. La torre de mando más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
 - Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
 - Sonido: martilleo, rugido de escapes, metal que se dilata.
