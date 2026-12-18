@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PerfilAtmosfera" format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/perfil_atmosfera.gd" id="1_83e1y"]
+
+[resource]
+script = ExtResource("1_83e1y")
+nombre = "Trinchera"
+zona = 1
+lore = "Paredes verticales que se pierden hacia arriba en la negrura. Algo más de vida que en la llanura (motas azul pálido pegadas a la roca), pero sigue siendo el lado oscuro."
+color_fondo = Color(0.025, 0.06, 0.075, 1)
+color_niebla = Color(0.045, 0.1, 0.12, 1)
+cantidad_motas = 35
+color_motas = Color(0.5, 0.8, 1, 1)

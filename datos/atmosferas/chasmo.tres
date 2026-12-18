@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PerfilAtmosfera" format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/perfil_atmosfera.gd" id="1_ncw6r"]
+
+[resource]
+script = ExtResource("1_ncw6r")
+nombre = "Chasmo"
+zona = 5
+lore = "Conexión estrecha entre sistemas de trincheras. El agua corre con fuerza por el paso y la niebla se cierra. Las vetas de cobre y bronce de las paredes son lo único que devuelve algo de luz."
+color_fondo = Color(0.02, 0.045, 0.06, 1)
+color_ambiente = Color(0.22, 0.3, 0.36, 1)
+energia_ambiente = 0.9
+energia_luz_lectura = 0.45
+vision_clara = 200.0
+alcance_niebla = 400.0
+color_niebla = Color(0.035, 0.075, 0.095, 1)
+densidad_volumetrica = 0.0008
+cantidad_nieve = 4000
+caida_nieve = 0.4
+corriente = Vector3(1.4, 0, 0.3)
+cantidad_motas = 25
+color_motas = Color(0.55, 0.75, 1, 1)
+energia_motas = 2.5

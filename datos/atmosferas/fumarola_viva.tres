@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PerfilAtmosfera" format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/perfil_atmosfera.gd" id="1_h4o3v"]
+
+[resource]
+script = ExtResource("1_h4o3v")
+nombre = "Fumarola viva"
+zona = 2
+lore = "Oasis del Abismo. La salmuera caliente arrastra minerales y energía mágica: el agua está turbia y brilla débilmente en verde enfermizo por los microorganismos. Mucha nieve orgánica y muchas motas vivas. Aun así no hay luz general: brilla la vida, no el agua."
+color_fondo = Color(0.03, 0.08, 0.05, 1)
+color_ambiente = Color(0.28, 0.42, 0.3, 1)
+energia_luz_lectura = 0.5
+vision_clara = 350.0
+alcance_niebla = 700.0
+color_niebla = Color(0.06, 0.14, 0.08, 1)
+densidad_volumetrica = 0.0012
+albedo_volumetrico = Color(0.55, 0.75, 0.5, 1)
+emision_volumetrica = Color(0.002, 0.008, 0.004, 1)
+anisotropia = 0.55
+cantidad_nieve = 6500
+color_nieve = Color(0.45, 0.6, 0.42, 0.4)
+caida_nieve = 0.35
+corriente = Vector3(0.1, 0, 0.05)
+cantidad_motas = 450
+color_motas = Color(0.45, 1, 0.35, 1)
+energia_motas = 4.0
+umbral_brillo = 0.75
+saturacion = 1.0

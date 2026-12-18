@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PerfilAtmosfera" format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/perfil_atmosfera.gd" id="1_r8qwa"]
+
+[resource]
+script = ExtResource("1_r8qwa")
+nombre = "Llanura abisal"
+lore = "El lado oscuro: fuera de las fumarolas no hay casi nada, ni luz. Es la atmósfera más negra. La niebla se traga la distancia y casi no hay motas vivas: lo poco que brilla, se nota."
+color_fondo = Color(0.015, 0.03, 0.04, 1)
+color_ambiente = Color(0.18, 0.25, 0.3, 1)
+energia_ambiente = 0.8
+energia_luz_lectura = 0.35
+vision_clara = 200.0
+alcance_niebla = 500.0
+color_niebla = Color(0.025, 0.05, 0.065, 1)
+densidad_volumetrica = 0.0004
+cantidad_nieve = 2500
+color_nieve = Color(0.4, 0.45, 0.47, 0.3)
+cantidad_motas = 15
+color_motas = Color(0.55, 0.75, 1, 1)
+energia_motas = 2.5
+saturacion = 0.7
