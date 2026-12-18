@@ -686,4 +686,20 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "13_flota_20_en_marcha")
 	r = await _hasta_llegar(g, 300.0)
 	print("Flota de 20, 850 m: %.1f s, peor desorden %.0f m" % [r.x, r.y])
+	# Órdenes en cola con la flota de 5: el camino de cada nave y las sombras.
+	crear_flota(5)
+	g = grupos[0]
+	var c0 := g.centro
+	ordenar(c0 + Vector3(700, 0, 0))
+	ordenar(c0 + Vector3(900, 0, 600), NAN, true)
+	ordenar(c0 + Vector3(300, 0, 900), NAN, true)
+	await _esperar(3.0)
+	_vista(c0 + Vector3(500, 0, 400), 1900.0, -75.0)
+	await _foto(carpeta, "14_cola_caminos_elegidas")
+	seleccion.clear()
+	await _esperar(0.2)
+	await _foto(carpeta, "15_cola_sin_elegir")
+	seleccion = motores.duplicate()
+	r = await _hasta_llegar(g, 400.0, false)
+	print("Tres órdenes en cola: cola vacía %s, %.1f s" % [g.cola.is_empty(), r.x])
 	get_tree().quit()
