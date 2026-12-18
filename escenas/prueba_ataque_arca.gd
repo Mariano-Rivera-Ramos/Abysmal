@@ -38,6 +38,8 @@ var marcas: MarcasContacto
 var arca: ArmamentoNave
 var _nivel := 2
 var _registro: Array[String] = []
+## tirador -> impactos en el Arca (para las capturas).
+var _impactos := {}
 
 
 func _ready() -> void:
@@ -89,6 +91,8 @@ func ordenar(punto: Vector3, rumbo := NAN) -> void:
 
 
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
+	if blanco == arca.nave:
+		_impactos[tirador] = _impactos.get(tirador, 0) + 1
 	_registro.push_front("%s → %s: %s %.0f (%.0f m)" % [tirador, blanco.name, arma, dano, distancia])
 	if _registro.size() > 6:
 		_registro.resize(6)
@@ -361,8 +365,12 @@ func _capturar(carpeta: String) -> void:
 	await _esperar(2.0)
 	await _foto(carpeta, "15_abisal_aliento_ilumina")
 	# 8. Comandante y Couch General: el mismo fuego libre en las otras nieblas.
-	for m in motores:
-		ArmamentoNave.de(m.nave).orientar = false
+	# Antes, la flota se acerca a unos 450 m para que todas las torretas lleguen
+	# (la mediana del Ascua alcanza 750 m y las del flanco lejano quedaban fuera).
+	var hacia := _centro_flota() - POS_ARCA
+	hacia.y = 0.0
+	ordenar(POS_ARCA + hacia.normalized() * 450.0, MotorNave.rumbo_de(-hacia))
+	await _hasta_llegar(grupos.back(), 90.0, false)
 	fuego_libre(true)
 	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1300.0, -60.0)
 	poner_nivel(1)
@@ -385,6 +393,7 @@ func _capturar(carpeta: String) -> void:
 	await _esperar(0.2)
 	await _foto(carpeta, "18_abisal_bengala")
 	print("Daño al Arca: %.0f   torpedos derribados por el Arca: %d" % [arca.dano_recibido, arca.torpedos_derribados])
+	print("Impactos por nave: ", _impactos)
 	for l in _registro:
 		print("  ", l)
 	get_tree().quit()
