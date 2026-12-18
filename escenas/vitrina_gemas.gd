@@ -6,12 +6,14 @@ extends Node3D
 
 @export var disenos: Array[DisenoNave] = [
 	preload("res://datos/cascos/forja/diseno_ascua.tres"),
+	preload("res://datos/cascos/forja/diseno_martillo.tres"),
 	preload("res://datos/cascos/forja/diseno_crisol.tres"),
 	preload("res://datos/cascos/diseno_vigia_carmesi.tres"),
 ]
 ## Diseños que se ponen uno al lado del otro en la vista de flota (tecla F).
 @export var flota: Array[DisenoNave] = [
 	preload("res://datos/cascos/forja/diseno_ascua.tres"),
+	preload("res://datos/cascos/forja/diseno_martillo.tres"),
 	preload("res://datos/cascos/forja/diseno_crisol.tres"),
 ]
 ## Segundos a oscuras tras disparar el Aliento de Batis (facciones 4.15).

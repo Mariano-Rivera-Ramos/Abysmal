@@ -8,7 +8,7 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 ## Abrir el proyecto
 
 1. Abre Godot 4.7.2 y elige **Importar** → selecciona `project.godot`.
-2. Pulsa **F5**: arranca la vitrina con la Ascua de la Forja (Tab pasa al Crisol y al Vigía provisional).
+2. Pulsa **F5**: arranca la vitrina con la Ascua de la Forja (Tab pasa al Martillo, al Crisol y al Vigía provisional).
    Teclas: `F` flota a escala, `1`-`4` estado de las gemas, `Q`/`E` afinación, `W`/`S` empuje, `L` modo silencio,
    `A` Aliento de Batis (el Crisol se queda 5 s sin energía), espacio pausa.
 
@@ -69,6 +69,7 @@ blender -b -P herramientas/blender/forja_ascua.py -- --render arte/renders
 # o con el módulo de Python (pip install bpy)
 python herramientas/blender/forja_ascua.py --render arte/renders
 python herramientas/blender/forja_crisol.py --render arte/renders
+python herramientas/blender/forja_martillo.py --render arte/renders
 # Después, en Godot
 godot --headless --path . --import
 godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
