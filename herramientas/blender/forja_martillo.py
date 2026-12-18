@@ -131,9 +131,9 @@ def construir():
             p, _ = K.jaula_gema(nombre, 0.42, (s * x_casco(y, 0.05), y, 0.9), (s, 0, 0.2), casco)
             est += p
             gemas_y.append(y)
-    p, _ = K.jaula_gema("sensor_01", 0.35, (0, -4.2, 7.4), (0, 1, 0.3), casco)
+    p, _ = K.jaula_gema("sensor_01", 0.35, (0, -5.65, 6.6), (0, 1, 0.3), casco)
     est += p
-    K.vacio("anc_sensor_01", (0, -3.5, 7.6), casco)
+    K.vacio("anc_sensor_01", (0, -5.4, 6.9), casco)
     K.vacio("anc_nucleo_01", (0, -4.0, -1.0), casco, tam=1.5)
     K.vacio("anc_escudo_01", (0, -2.0, 0.0), casco, tam=8)
 
