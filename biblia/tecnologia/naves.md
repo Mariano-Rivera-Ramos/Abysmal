@@ -95,7 +95,7 @@ Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué sec
 
 - El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre.)*
 - **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
-- La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). *(Propuesta, sin aprobar: protege igual con menos peso y además resiste los efectos de elemento, por ejemplo, el incendio dura menos.)*
+- La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud y el mismo ruido), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 
 ## Efectos sobre los módulos
 
@@ -105,7 +105,7 @@ Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ata
 | --- | --- |
 | Fuego | Motor con más probabilidad de estallar (en dificultad baja y media el motor solo falla un momento, sin romperse; en la alta puede destruirse y estallar); armas que se sobrecalientan y disparan más lento; incendio interno en el casco |
 | Hielo | Propulsión lenta hasta quitar la escarcha; torretas que giran más lento; blindaje agrietado |
-| Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo (en dificultad baja y media el núcleo solo pierde potencia un momento, sin daño permanente; el daño permanente es de la alta) *(propuesta)* |
+| Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo *(pendiente: qué hace en dificultad baja y media se decide al diseñar la facción de la electricidad)* |
 
 Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
 
