@@ -27,12 +27,12 @@ uniform float realce = 1.0;
 group_uniforms nebuloso;
 // Cuánto de la escena real se adivina tras la bruma.
 uniform float penumbra_explorado = 0.5;
-uniform vec3 color_bruma = vec3(0.022, 0.033, 0.04);
+uniform vec3 color_bruma = vec3(0.04, 0.058, 0.07);
 uniform float densidad_bruma = 0.5;
 
 group_uniforms opaco;
 uniform float penumbra_sin_explorar = 0.12;
-uniform vec3 color_opaco = vec3(0.006, 0.009, 0.012);
+uniform vec3 color_opaco = vec3(0.003, 0.004, 0.006);
 
 group_uniforms borde;
 uniform vec3 color_borde = vec3(0.35, 0.85, 1.0);

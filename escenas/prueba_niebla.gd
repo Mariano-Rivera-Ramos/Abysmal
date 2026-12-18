@@ -342,6 +342,9 @@ func _capturar(carpeta: String) -> void:
 	_vista(Vector3(-1100, 0, -100), 1500.0, -60.0)
 	enemigo_avanza()
 	await _esperar(9.5)
+	# Se olvida a quién se vio con la bengala (ya apagada): así se ven los
+	# contactos sin identificar, como saldrían en una partida nueva.
+	vision.identificadas.clear()
 	while vision._t_barrido < 0.5:
 		await get_tree().process_frame
 	await _foto(carpeta, "10_abisal_onda_sonar")

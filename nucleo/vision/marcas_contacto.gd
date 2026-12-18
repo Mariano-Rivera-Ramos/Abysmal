@@ -17,6 +17,8 @@ extends Control
 @export var lado_minimo: float = 18.0
 
 var _fuente: Font
+## Etiquetas ya dibujadas en este fotograma (para que no se pisen).
+var _ocupado: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -35,6 +37,7 @@ func _draw() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
+	_ocupado.clear()
 	for u: Node3D in vision._unidades():
 		var b := SistemaVision.bando_de(u)
 		if b < 0:
@@ -54,7 +57,7 @@ func _draw() -> void:
 		var c := Color(color, color.a * v)
 		_esquinas(r, c)
 		var texto := _descripcion(u)
-		draw_string(_fuente, r.position + Vector2(0, -5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, c)
+		_etiqueta(r.position + Vector2(0, -5), texto, 13, c)
 	_dibujar_sonar(cam)
 
 
@@ -82,8 +85,8 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 			draw_circle(s, 3.0, c)
 		else:
 			draw_arc(s, 3.5, 0.0, TAU, 12, c, 1.2)
-		var texto := _descripcion(k.unidad) if conocido else "objeto sumergible no identificado"
-		draw_string(_fuente, r.position + Vector2(0, -5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, c)
+		var texto := _descripcion(k.unidad) if conocido else "sin identificar"
+		_etiqueta(r.position + Vector2(0, -5), texto, 12, c)
 
 
 func _descripcion(u: Node3D) -> String:
@@ -119,3 +122,20 @@ func _esquinas(r: Rect2, c: Color) -> void:
 			[Vector2(a.x, b.y), Vector2(1, 0), Vector2(0, -1)], [b, Vector2(-1, 0), Vector2(0, -1)]]:
 		draw_line(p[0], p[0] + p[1] * l, c, 1.5)
 		draw_line(p[0], p[0] + p[2] * l, c, 1.5)
+
+
+## Escribe una etiqueta; si pisa otra, la baja hasta encontrar sitio.
+func _etiqueta(pos: Vector2, texto: String, tam: int, c: Color) -> void:
+	var medida := _fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam)
+	var caja := Rect2(pos - Vector2(0, medida.y * 0.8), medida)
+	for i in 8:
+		var libre := true
+		for o in _ocupado:
+			if o.intersects(caja):
+				libre = false
+				caja.position.y = o.end.y + 1.0
+				break
+		if libre:
+			break
+	_ocupado.append(caja)
+	draw_string(_fuente, caja.position + Vector2(0, medida.y * 0.8), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, c)

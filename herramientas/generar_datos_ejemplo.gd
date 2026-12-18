@@ -146,7 +146,7 @@ func _dificultades() -> void:
 	c.realce_lectura = 0.7
 	c.penumbra_sin_explorar = 0.3
 	c.revelado_por_luz = 1.0
-	c.alcance_luz_propia = 2200.0
+	c.alcance_luz_propia = 1000.0
 	_guardar(c, "res://datos/dificultad/abisal.tres")
 
 
