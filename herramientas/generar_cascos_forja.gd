@@ -99,9 +99,10 @@ func _casco_crisol() -> CascoDef:
 	c.blindaje_popa = 160.0
 	c.blindaje_arriba = 200.0
 	c.blindaje_abajo = 180.0
-	var torreta := c.buscar_anclaje("anc_torreta_01")
-	if torreta:
-		torreta.tamano_maximo = 3
+	for id_torreta in ["anc_torreta_01", "anc_torreta_02"]:
+		var torreta := c.buscar_anclaje(id_torreta)
+		if torreta:
+			torreta.tamano_maximo = 3
 	var aliento := c.buscar_anclaje("anc_aliento_01")
 	if aliento:
 		aliento.tamano_maximo = 5

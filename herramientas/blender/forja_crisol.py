@@ -6,7 +6,7 @@ Uso (desde la raíz del repositorio):
 Escribe arte/blender/forja_crisol.blend y modelos/forja/crisol.glb.
 Base: referencias/forja-crisol-y-ascuas.jpg y facciones 4.13 y 4.16.
 Dotación: Aliento de Batis (la propia proa es el arma), 1 torreta triple
-dorsal, 4 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
+delante del puente y 1 doble en la popa, 4 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
 Los conductos de purga del Aliento ocupan la mitad delantera del casco.
 """
 import math
@@ -164,15 +164,20 @@ def construir():
         brasas.append(b)
     # Bloques de cubierta y grúas.
     for k, (x, y, sx, sy, sz) in enumerate(((5.5, -27.0, 3.0, 10.0, 3.0), (-5.5, -27.0, 3.0, 10.0, 3.0),
-                                             (0, -44.0, 8.0, 8.0, 4.0), (5.5, -14.0, 3.0, 6.0, 2.5), (-5.5, -14.0, 3.0, 6.0, 2.5))):
+                                             (5.5, -14.0, 3.0, 6.0, 2.5), (-5.5, -14.0, 3.0, 6.0, 2.5))):
         est.append(K.caja(f"bloque_{k}", (sx, sy, sz), (x, y, 8.6 + sz / 2), K.M.ACERO, casco, 0.2))
         est.append(K.caja(f"bloque_{k}_techo", (sx * 0.8, sy * 0.8, 0.3), (x, y, 8.6 + sz + 0.15), K.M.BRONCE, casco))
-    for k, y in enumerate((-50.0, -36.0)):
+    for k, y in enumerate((-40.0,)):
         est.append(K.cilindro(f"grua_{k}", 0.35, 9.0, (0, y, 14.0), K.M.BRONCE, casco, seg=8))
         est.append(K.caja(f"grua_{k}_brazo", (0.4, 12.0, 0.4), (0, y + 4.0, 18.0), K.M.BRONCE, casco, rot=(0.25, 0, 0)))
 
     # ---- torreta triple dorsal, delante de la torre ----
     K.torreta(1, (0, 20.0, 11.7), escala=7.0, canones=3, padre=casco)
+    # Torreta doble en la popa, mirando hacia atrás (Mariano, 2026-12-18),
+    # sobre una barbeta, lejos del calor del Aliento.
+    est.append(K.cilindro("barbeta_popa", 5.2, 2.2, (0, -54.0, 8.7), K.M.PLACA, casco, seg=24, r2=4.6))
+    est.append(K.cilindro("barbeta_popa_aro", 4.75, 0.3, (0, -54.0, 9.85), K.M.BRONCE, casco, seg=24))
+    K.torreta(2, (0, -54.0, 9.8), escala=7.0, canones=2, padre=casco, rot_z=math.pi)
     # Antiproximidad: 3 por lado, a lo largo de la cintura.
     n = 0
     for s in (1, -1):

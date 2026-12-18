@@ -209,7 +209,7 @@ func _prueba_modelo_crisol() -> void:
 	var casco: CascoDef = load("res://datos/cascos/forja/crisol.tres")
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 1, "1 torreta (triple)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble en la popa)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 8, "8 antiproximidad (4 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 4, "varias salidas de purga")

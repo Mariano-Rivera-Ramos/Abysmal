@@ -186,15 +186,23 @@ posicion = Vector3(0, 11.7, -20)
 arco_grados = 300.0
 tamano_maximo = 3
 
-[sub_resource type="Curve" id="Curve_8iutr"]
+[sub_resource type="Resource" id="Resource_8iutr"]
+script = ExtResource("1_tl3sm")
+id = "anc_torreta_02"
+posicion = Vector3(0, 9.8, 54)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 300.0
+tamano_maximo = 3
+
+[sub_resource type="Curve" id="Curve_6m13y"]
 _limits = [0.0, 60.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 60), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_6m13y"]
+[sub_resource type="Resource" id="Resource_yci7o"]
 script = ExtResource("2_k4yr3")
 ruido_base = 30.0
-ruido_por_velocidad = SubResource("Curve_8iutr")
+ruido_por_velocidad = SubResource("Curve_6m13y")
 luz_base = 25.0
 eco_base = 12.0
 huella = PackedStringArray("casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia")
@@ -214,6 +222,6 @@ blindaje_costados = 320.0
 blindaje_popa = 160.0
 blindaje_arriba = 200.0
 blindaje_abajo = 180.0
-anclajes = Array[ExtResource("1_tl3sm")]([SubResource("Resource_mdurr"), SubResource("Resource_s7h3u"), SubResource("Resource_mtp6d"), SubResource("Resource_344gh"), SubResource("Resource_ukglb"), SubResource("Resource_n31ql"), SubResource("Resource_4cgeh"), SubResource("Resource_d5leg"), SubResource("Resource_tr6pe"), SubResource("Resource_wdvcg"), SubResource("Resource_cg0sv"), SubResource("Resource_yf2kd"), SubResource("Resource_01n6b"), SubResource("Resource_j1fej"), SubResource("Resource_cfexj"), SubResource("Resource_lgyy6"), SubResource("Resource_1cg5d"), SubResource("Resource_0jujy"), SubResource("Resource_oddbh"), SubResource("Resource_tdumc"), SubResource("Resource_0kw18"), SubResource("Resource_kaih1"), SubResource("Resource_il2n1"), SubResource("Resource_8c0ro")])
-firma = SubResource("Resource_6m13y")
+anclajes = Array[ExtResource("1_tl3sm")]([SubResource("Resource_mdurr"), SubResource("Resource_s7h3u"), SubResource("Resource_mtp6d"), SubResource("Resource_344gh"), SubResource("Resource_ukglb"), SubResource("Resource_n31ql"), SubResource("Resource_4cgeh"), SubResource("Resource_d5leg"), SubResource("Resource_tr6pe"), SubResource("Resource_wdvcg"), SubResource("Resource_cg0sv"), SubResource("Resource_yf2kd"), SubResource("Resource_01n6b"), SubResource("Resource_j1fej"), SubResource("Resource_cfexj"), SubResource("Resource_lgyy6"), SubResource("Resource_1cg5d"), SubResource("Resource_0jujy"), SubResource("Resource_oddbh"), SubResource("Resource_tdumc"), SubResource("Resource_0kw18"), SubResource("Resource_kaih1"), SubResource("Resource_il2n1"), SubResource("Resource_8c0ro"), SubResource("Resource_8iutr")])
+firma = SubResource("Resource_yci7o")
 lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s, con solo el escudo en pie."
