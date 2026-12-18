@@ -210,7 +210,7 @@ func _prueba_modelo_crisol() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 1, "1 torreta (triple)")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 6, "6 antiproximidad")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 8, "8 antiproximidad (4 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 4, "varias salidas de purga")
 	var aliento := casco.buscar_anclaje("anc_aliento_01")
