@@ -257,13 +257,30 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # --- Capturas: los ataques en distintos momentos -------------------------------------
 
+## Centro de la flota por las posiciones de las naves (los grupos se deshacen
+## cuando las naves salen de la formación para lanzar torpedos o el Aliento).
+func _centro_flota() -> Vector3:
+	var c := Vector3.ZERO
+	for m in motores:
+		c += m.nave.global_position
+	return c / maxf(motores.size(), 1)
+
+
+func _hasta_ver_arca(tope: float) -> void:
+	var t := 0.0
+	while t < tope and vision.visibilidad_de(arca.nave) < 0.8:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
 func _capturar(carpeta: String) -> void:
 	_automatico = true
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	_texto.visible = false
+	# Todas las capturas del mismo tamaño.
+	get_window().size = Vector2i(1920, 1080)
 	print("Arca en agua libre: ", (_mapa.get_node("Relieve") as MapaAbismo).es_navegable(POS_ARCA))
 	var g := grupos[0]
-	var medio := g.centro.lerp(POS_ARCA, 0.5)
+	var medio := _centro_flota().lerp(POS_ARCA, 0.5)
 	await _esperar(1.5)
 	# 1. Antes de disparar: en Abisal el Arca no se ve; sin niebla, sí.
 	_vista(medio, 1300.0, -60.0)
@@ -278,20 +295,23 @@ func _capturar(carpeta: String) -> void:
 	await _esperar(2.5)
 	await _foto(carpeta, "03_abisal_primeras_rafagas")
 	_vista(POS_ARCA, 520.0, -40.0)
-	await _esperar(1.5)
+	await _esperar(1.0)
+	# Cada foto, justo cuando un impacto deja ver el Arca.
+	await _hasta_ver_arca(6.0)
 	await _foto(carpeta, "04_abisal_impactos_en_el_arca")
-	await _esperar(0.7)
+	await _esperar(1.0)
+	await _hasta_ver_arca(6.0)
 	await _foto(carpeta, "05_abisal_impactos_b")
 	# 3. La flota avanza disparando (formación en marcha).
-	ordenar(g.centro + Vector3(250, 0, -350))
+	ordenar(_centro_flota() + Vector3(250, 0, -350))
 	await _esperar(7.0)
-	_vista(g.centro.lerp(POS_ARCA, 0.4), 1000.0, -55.0)
+	_vista(_centro_flota().lerp(POS_ARCA, 0.4), 1000.0, -55.0)
 	await _esperar(0.2)
 	await _foto(carpeta, "06_abisal_disparando_en_marcha")
 	await _hasta_llegar(g, 90.0, false)
 	# 4. Alto el fuego: la niebla vuelve a cerrarse.
 	fuego_libre(false)
-	_vista(g.centro.lerp(POS_ARCA, 0.5), 1100.0, -60.0)
+	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1100.0, -60.0)
 	await _esperar(3.0)
 	await _foto(carpeta, "07_abisal_alto_el_fuego")
 	# 5. Torpedos: no llevan luz; se ven donde estallan.
@@ -299,7 +319,7 @@ func _capturar(carpeta: String) -> void:
 		ArmamentoNave.de(m.nave).reiniciar_esperas()
 	torpedos()
 	await _esperar(5.0)
-	_vista(g.centro.lerp(POS_ARCA, 0.5), 800.0, -50.0)
+	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 800.0, -50.0)
 	await _esperar(0.1)
 	await _foto(carpeta, "08_abisal_torpedos_en_camino")
 	var t := 0.0
@@ -316,11 +336,8 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "10_abisal_torpedos_estallan")
 	# 6. El Arca responde: sus fogonazos la delatan desde la oscuridad.
 	arca_dispara(true)
-	_vista(g.centro.lerp(POS_ARCA, 0.5), 1000.0, -55.0)
-	t = 0.0
-	while t < 10.0 and vision.visibilidad_de(arca.nave) < 0.8:
-		await get_tree().process_frame
-		t += get_process_delta_time()
+	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1000.0, -55.0)
+	await _hasta_ver_arca(10.0)
 	await _foto(carpeta, "11_abisal_el_arca_responde")
 	arca_dispara(false)
 	await _esperar(3.0)
@@ -347,7 +364,7 @@ func _capturar(carpeta: String) -> void:
 	for m in motores:
 		ArmamentoNave.de(m.nave).orientar = false
 	fuego_libre(true)
-	_vista(g.centro.lerp(POS_ARCA, 0.5), 1300.0, -60.0)
+	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1300.0, -60.0)
 	poner_nivel(1)
 	await _esperar(3.0)
 	await _foto(carpeta, "16_comandante_fuego_libre")
