@@ -13,8 +13,8 @@ func _init() -> void:
 	laser.largo_trazo = 14.0
 	laser.grosor = 0.5
 	laser.burbujas_por_metro = 0.35
-	laser.radio_explosion = 4.0
-	laser.radio_luz_impacto = 40.0
+	laser.radio_explosion = 8.0
+	laser.radio_luz_impacto = 60.0
 	laser.duracion_luz_impacto = 0.9
 	laser.ruido_en_vuelo = 6.0
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
@@ -22,8 +22,8 @@ func _init() -> void:
 	laser_pesado.largo_trazo = 18.0
 	laser_pesado.grosor = 0.8
 	laser_pesado.burbujas_por_metro = 0.45
-	laser_pesado.radio_explosion = 6.0
-	laser_pesado.radio_luz_impacto = 60.0
+	laser_pesado.radio_explosion = 11.0
+	laser_pesado.radio_luz_impacto = 80.0
 	laser_pesado.duracion_luz_impacto = 1.1
 	laser_pesado.ruido_en_vuelo = 8.0
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
@@ -33,8 +33,8 @@ func _init() -> void:
 	torpedo.ruido_en_vuelo = 15.0
 	torpedo.grosor = 0.55
 	torpedo.burbujas_por_metro = 0.8
-	torpedo.radio_explosion = 14.0
-	torpedo.radio_luz_impacto = 90.0
+	torpedo.radio_explosion = 20.0
+	torpedo.radio_luz_impacto = 120.0
 	torpedo.duracion_luz_impacto = 2.5
 	_guardar(torpedo, DIR_PROY + "torpedo.tres")
 	var metralla := _proyectil("metralla_antiprox", "Metralla antiproximidad", 450.0, 4.0)

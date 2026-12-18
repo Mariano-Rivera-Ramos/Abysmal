@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 
-uniform float intensidad = 4.0;
+uniform float intensidad = 1.4;
 uniform float velocidad = 2.5;
 uniform float opacidad = 1.0;
 

@@ -11,7 +11,7 @@ uniform float progreso = 0.0;
 uniform float calor = 1.0;
 uniform float opacidad = 1.0;
 uniform float semilla = 0.0;
-uniform float rugosidad_forma = 0.16;
+uniform float rugosidad_forma = 0.3;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3) + semilla);
@@ -43,7 +43,7 @@ float fbm(vec3 p) {
 varying float v_bulto;
 
 void vertex() {
-	vec3 p = VERTEX * 2.2 + vec3(0.0, -TIME * 0.6, 0.0);
+	vec3 p = VERTEX * 3.0 + vec3(0.0, -TIME * 0.6, 0.0);
 	float b = fbm(p) - 0.5;
 	v_bulto = b;
 	// La bola se aplasta un poco al subir y se vuelve más grumosa al deshacerse.
@@ -58,8 +58,10 @@ void fragment() {
 	ALBEDO = color_espuma * (0.55 + espuma * 0.6) - puntos * 0.25;
 	ROUGHNESS = 0.6;
 	// El núcleo se ve a través de la espuma donde la bola mira a la cámara.
-	float centro = pow(1.0 - fresnel, 2.2);
-	vec3 brasa = mix(color_nucleo, vec3(1.0, 0.95, 0.85), centro * centro);
-	EMISSION = brasa * calor * (centro * 6.0 + espuma * 0.8) + color_espuma * calor * 0.35;
+	float centro = pow(1.0 - fresnel, 3.0);
+	vec3 brasa = mix(color_nucleo, vec3(1.0, 0.93, 0.8), centro);
+	// Espuma blanquecina por fuera; el núcleo de color solo asoma en el centro.
+	vec3 luz = mix(color_espuma * 0.45, brasa * 2.2, centro * (0.4 + espuma));
+	EMISSION = luz * calor * (0.35 + espuma * 0.9) - puntos * calor * 0.3;
 	ALPHA = opacidad * clamp(0.55 + fresnel * 0.6 + espuma * 0.2 - progreso * 0.3, 0.0, 1.0);
 }

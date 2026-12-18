@@ -37,6 +37,8 @@ var _foco := Vector3.ZERO
 var _yaw := 0.6
 var _pitch := -0.35
 var _dist_cam := 260.0
+## Nodo que sigue la cámara en la vista 4 (capturas: un torpedo).
+var _seguido: Node3D
 @onready var _camara: Camera3D = $Camara
 @onready var _texto: Label = $Interfaz/Texto
 
@@ -194,6 +196,9 @@ func _process(_delta: float) -> void:
 			_foco = _foco.lerp(_blancos[_i_blanco].centro_global(), 0.1)
 		2, 3:
 			_foco = _foco.lerp(Vector3(20.0, 0.0, -DISTANCIAS[_i_distancia] * 0.5), 0.1)
+		4:
+			if is_instance_valid(_seguido):
+				_foco = _seguido.global_position
 	var dir := Vector3(sin(_yaw) * cos(_pitch), -sin(_pitch), cos(_yaw) * cos(_pitch))
 	_camara.global_position = _foco + dir * _dist_cam
 	_camara.look_at(_foco, Vector3.UP)
@@ -254,7 +259,7 @@ func _secuencia_capturas(carpeta: String) -> void:
 	_tiradores[1].fuego_libre = true
 	_vista = 0
 	_aplicar_vista()
-	_dist_cam = 150.0
+	_dist_cam = 110.0
 	await _esperar(4.0)
 	await _captura(carpeta, "01_rafagas_martillo")
 	await _esperar(1.1)
@@ -262,10 +267,10 @@ func _secuencia_capturas(carpeta: String) -> void:
 	# 2. Impactos vistos desde el blanco.
 	_vista = 1
 	_aplicar_vista()
-	_dist_cam = 110.0
+	_dist_cam = 120.0
 	await _esperar(2.0)
 	await _captura(carpeta, "03_impactos")
-	await _esperar(0.6)
+	await _esperar(1.3)
 	await _captura(carpeta, "04_impactos_b")
 	_tiradores[1].fuego_libre = false
 	# 3. Las tres naves en fuego libre, vista estratégica.
@@ -283,12 +288,21 @@ func _secuencia_capturas(carpeta: String) -> void:
 	# 4. Torpedos del Martillo.
 	_sel = 1
 	_tiradores[1].lanzar_torpedos_al_apuntar()
-	_vista = 3
-	_aplicar_vista()
-	_dist_cam = 260.0
-	await _esperar(3.5)
+	await _esperar(1.5)
+	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		_seguido = t
+	_vista = 4
+	_yaw = 2.2
+	_pitch = -0.25
+	_dist_cam = 30.0
+	await _esperar(2.0)
 	await _captura(carpeta, "06_torpedos_estela")
-	await _esperar(5.0)
+	_vista = 1
+	_aplicar_vista()
+	_dist_cam = 220.0
+	while is_instance_valid(_seguido) and _seguido.is_in_group(Torpedo.GRUPO):
+		await get_tree().process_frame
+	await _esperar(0.15)
 	await _captura(carpeta, "07_torpedo_impacto")
 	# 5. Antiproximidad: los blancos lanzan contra el Martillo.
 	for b in _blancos:
@@ -315,26 +329,28 @@ func _secuencia_capturas(carpeta: String) -> void:
 	_aliento()
 	_vista = 0
 	_aplicar_vista()
-	_yaw = 2.4
-	_dist_cam = 330.0
+	_yaw = -2.6
+	_pitch = -0.2
+	_dist_cam = 240.0
 	await _esperar(8.0)
 	await _captura(carpeta, "11_aliento_carga_mitad")
 	await _esperar(6.6)
 	await _captura(carpeta, "12_aliento_carga_final")
 	_vista = 3
 	_aplicar_vista()
-	await _esperar(0.9)
+	await _esperar(1.2)
 	await _captura(carpeta, "13_aliento_rayo")
-	await _esperar(0.9)
+	await _esperar(1.05)
 	await _captura(carpeta, "14_aliento_colapso")
-	await _esperar(0.6)
+	await _esperar(0.5)
 	await _captura(carpeta, "15_aliento_explosion")
-	await _esperar(1.5)
+	await _esperar(1.8)
 	await _captura(carpeta, "16_aliento_bola_ilumina")
 	_vista = 0
 	_aplicar_vista()
-	_yaw = 2.4
-	_dist_cam = 300.0
+	_yaw = -2.6
+	_pitch = -0.2
+	_dist_cam = 240.0
 	await _esperar(0.5)
 	await _captura(carpeta, "17_crisol_apagon")
 	print("Capturas terminadas. Daño: ", _blancos.map(func(b): return b.dano_recibido))

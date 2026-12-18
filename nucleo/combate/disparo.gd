@@ -32,7 +32,7 @@ func _ready() -> void:
 		c.radial_segments = 8
 		c.rings = 2
 		_trazo.mesh = c
-		_trazo.material_override = EfectosArmas.material_aditivo(color.lerp(Color.WHITE, 0.25), 6.0)
+		_trazo.material_override = EfectosArmas.material_aditivo(color.lerp(Color.WHITE, 0.25), 3.5)
 		_trazo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_trazo.rotation_degrees.x = -90.0
 		_trazo.position.z = p.largo_trazo * 0.5
@@ -46,7 +46,7 @@ func _ready() -> void:
 	if p.burbujas_por_metro > 0.0:
 		# El láser hierve el agua: burbujas calientes que se enfrían y suben.
 		var vida := 2.6
-		_burbujas = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, p.grosor * 0.9, color * 0.9)
+		_burbujas = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, maxf(p.grosor * 1.8, 0.8), color * 0.9)
 		_burbujas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		_burbujas.emission_box_extents = Vector3(p.grosor * 0.3, p.grosor * 0.3, p.largo_trazo * 0.5)
 		_burbujas.position.z = p.largo_trazo * 0.5

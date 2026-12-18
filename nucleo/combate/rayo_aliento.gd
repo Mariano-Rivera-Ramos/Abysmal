@@ -37,7 +37,7 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER_LAVA
 	_haz = _cilindro(ancho * 0.5, _mat)
-	_alma = _cilindro(ancho * 0.18, EfectosArmas.material_aditivo(Color(1.0, 0.85, 0.6), 3.0))
+	_alma = _cilindro(ancho * 0.12, EfectosArmas.material_aditivo(Color(1.0, 0.6, 0.25), 0.8))
 	# Luces a lo largo del rayo: alumbra todo lo que pasa cerca.
 	for i in 6:
 		var l := OmniLight3D.new()
