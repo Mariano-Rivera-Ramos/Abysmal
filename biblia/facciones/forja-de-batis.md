@@ -39,12 +39,12 @@ Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.20
 | Martillo | 400 | 130 |
 | Crisol | 1.200 | 400 |
 
-| Arma | Daño por disparo a corta distancia | Cadencia |
-| --- | --- | --- |
-| Torreta mediana de ráfagas | 9 | cada 3 s |
-| Torreta doble de ráfagas | 18 | cada 3,5 s |
-| Torreta triple de ráfagas | 36 | cada 4 s |
-| Torpedo | 200 | — |
+| Arma | Daño por disparo a corta distancia | Cadencia | Alcance |
+| --- | --- | --- | --- |
+| Torreta mediana de ráfagas | 9 | cada 3 s | 750 m |
+| Torreta doble de ráfagas | 18 | cada 3,5 s | 800 m |
+| Torreta triple de ráfagas | 36 | cada 4 s | 850 m |
+| Torpedo | 200 | recarga 20 s por tubo | 500 m |
 
 | Chasis | Velocidad máxima (motor por defecto) | Tiempo hasta velocidad máxima | Media vuelta |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.20
 | Martillo | 25 m/s | 4 s | 4,5 s |
 | Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
 
-El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 50-60 s en tumbar el escudo** y **15-20 s en hundirlo** después. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos.
+El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 50-60 s en tumbar el escudo** y **15-20 s en hundirlo** después. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
 
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 

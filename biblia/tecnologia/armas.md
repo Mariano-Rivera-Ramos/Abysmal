@@ -22,7 +22,7 @@ Todas disparan en línea recta.
 | Elemento | Arma | Alcance base (ajustable) |
 | --- | --- | --- |
 | Electricidad | Rayos | 750 m |
-| Fuego | Láser en ráfagas, con trazo de burbujas | 800 m |
+| Fuego | Láser en ráfagas, con trazo de burbujas | 800 m (referencia: torreta doble; mediana 750, triple 850) |
 | Hielo | Carga tipo flak que explota y congela; su área o su fuerza bajan con la distancia | 950 m |
 | Todas | Torpedos | 500 m |
 
