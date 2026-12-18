@@ -47,9 +47,21 @@ anclaje_id = "anc_antiprox_02"
 modulo = ExtResource("8_kuryy")
 gema = ExtResource("6_kyri1")
 
+[sub_resource type="Resource" id="Resource_cjqmc"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_antiprox_03"
+modulo = ExtResource("8_kuryy")
+gema = ExtResource("6_kyri1")
+
+[sub_resource type="Resource" id="Resource_3ro3a"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_antiprox_04"
+modulo = ExtResource("8_kuryy")
+gema = ExtResource("6_kyri1")
+
 [resource]
 script = ExtResource("10_8xh5y")
 nombre = "Ascua de la Forja"
 casco = ExtResource("9_k4apl")
 afinacion = ExtResource("1_eqvy0")
-asignaciones = Array[ExtResource("2_smuys")]([SubResource("Resource_f6r67"), SubResource("Resource_16kwt"), SubResource("Resource_cirp5"), SubResource("Resource_xp3ii"), SubResource("Resource_hcm2l"), SubResource("Resource_ussv1")])
+asignaciones = Array[ExtResource("2_smuys")]([SubResource("Resource_f6r67"), SubResource("Resource_16kwt"), SubResource("Resource_cirp5"), SubResource("Resource_xp3ii"), SubResource("Resource_hcm2l"), SubResource("Resource_ussv1"), SubResource("Resource_cjqmc"), SubResource("Resource_3ro3a")])

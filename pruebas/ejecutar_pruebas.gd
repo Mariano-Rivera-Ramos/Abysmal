@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_prueba_modelo_ascua()
 	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
+	_prueba_zonas_forja()
 	_prueba_armas_forja()
 	_prueba_perfiles()
 	await _prueba_niebla()
@@ -409,7 +410,7 @@ func _prueba_modelo_ascua() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 1, "1 torreta")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 2, "2 tubos de torpedos")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 2, "2 antiproximidad")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 1, "al menos una salida de purga")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.NUCLEO) == 1 and _contar(a, Tipos.TipoAnclaje.ESCUDO) == 1, "núcleo y escudo")
 	var tubo := casco.buscar_anclaje("anc_tubo_01")
@@ -443,7 +444,7 @@ func _prueba_modelo_crisol() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble en la popa)")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 8, "8 antiproximidad (4 por lado)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 10, "10 antiproximidad (5 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 4, "varias salidas de purga")
 	var aliento := casco.buscar_anclaje("anc_aliento_01")
@@ -523,7 +524,7 @@ func _prueba_modelo_martillo() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas dobles")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 2, "2 tubos de torpedos")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 6, "6 antiproximidad (3 por lado)")
 	var t1 := casco.buscar_anclaje("anc_torreta_01")
 	var t2 := casco.buscar_anclaje("anc_torreta_02")
 	_comprobar(t1 != null and t2 != null and t1.posicion.z < 0.0 and t2.posicion.z > 0.0, "una torreta a proa y otra a popa")
@@ -536,6 +537,49 @@ func _prueba_modelo_martillo() -> void:
 			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
 	_comprobar(largo > 55.0 and largo < 70.0, "mide unos 60 m (%.0f)" % largo)
 	nave.free()
+
+
+func _casco_largo(casco: CascoDef) -> float:
+	return {"Ascua": 15.0, "Martillo": 60.0, "Crisol": 180.0}.get(casco.nombre, 1.0)
+
+
+func _prueba_zonas_forja() -> void:
+	print("Zonas de impacto de la Forja")
+	for nombre in ["ascua", "martillo", "crisol"]:
+		var casco: CascoDef = load("res://datos/cascos/forja/%s.tres" % nombre)
+		var nave := casco.modelo.instantiate()
+		var zonas := CascoDef.leer_zonas_de_escena(nave)
+		var faltan := Tipos.ZONAS.filter(func(z): return not zonas.has(z))
+		_comprobar(faltan.is_empty(), "%s: tiene las 6 zonas (faltan %s)" % [nombre, faltan])
+		var areas := 0
+		for n in CascoDef._todos_los_nodos(nave):
+			if n is Area3D and (n as Area3D).collision_layer == Tipos.CAPA_ZONAS:
+				areas += 1
+		_comprobar(areas >= Tipos.ZONAS.size(), "%s: cada caja de zona es un Area3D en su capa (%d)" % [nombre, areas])
+		nave.free()
+		var a := casco.anclajes
+		var ap_mal := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and not x.zona in ["babor", "estribor"])
+		_comprobar(ap_mal.is_empty(), "%s: las antiproximidad están en babor/estribor" % nombre)
+		var bab := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == "babor").size()
+		var est := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == "estribor").size()
+		_comprobar(bab == est, "%s: mismas antiproximidad a cada lado (%d/%d)" % [nombre, bab, est])
+		# Repartidas por el costado: de la mitad delantera a la trasera.
+		var zs := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX).map(func(x): return x.posicion.z)
+		_comprobar(zs.min() < -0.1 * _casco_largo(casco) and zs.max() > 0.2 * _casco_largo(casco), "%s: las antiproximidad cubren todo el costado" % nombre)
+		var nucleo: Array = a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.NUCLEO)
+		_comprobar(nucleo.size() == 1 and nucleo[0].zona == "ciudadela", "%s: el núcleo está en la ciudadela" % nombre)
+		var motores := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.MOTOR and x.zona != "popa")
+		_comprobar(motores.is_empty(), "%s: los motores están en la popa" % nombre)
+		var proa := a.filter(func(x): return x.tipo in [Tipos.TipoAnclaje.TUBO_PROA, Tipos.TipoAnclaje.ALIENTO] and x.zona != "proa")
+		_comprobar(proa.is_empty(), "%s: tubos y Aliento están en la proa" % nombre)
+		var sensor := casco.buscar_anclaje("anc_sensor_01")
+		_comprobar(sensor != null and sensor.zona == "torre", "%s: el sensor está en la torre" % nombre)
+	var m: CascoDef = load("res://datos/cascos/forja/martillo.tres")
+	_comprobar(m.buscar_anclaje("anc_torreta_01").zona == "proa" and m.buscar_anclaje("anc_torreta_02").zona == "popa", "martillo: una torreta en la zona de proa y otra en la de popa")
+	var c: CascoDef = load("res://datos/cascos/forja/crisol.tres")
+	_comprobar(c.buscar_anclaje("anc_torreta_01").zona == "proa" and c.buscar_anclaje("anc_torreta_02").zona == "popa", "crisol: torreta triple en la proa y doble en la popa")
+	var chim := c.anclajes.filter(func(x): return x.id in ["anc_purga_09", "anc_purga_10"] and x.zona == "torre")
+	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
 
 
 func _prueba_armas_forja() -> void:
@@ -565,4 +609,4 @@ func _prueba_armas_forja() -> void:
 		var errores := d.validar()
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
-		_comprobar(armas == {"ascua": 5, "martillo": 8, "crisol": 11}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])

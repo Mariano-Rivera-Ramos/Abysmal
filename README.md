@@ -47,6 +47,7 @@ Al importar un GLB, el plugin lee los nombres de los objetos:
 | --- | --- | --- |
 | `anc_<tipo>_NN` | Punto de anclaje (Empty). Tipos: `torreta`, `tubo`, `motor`, `sensor`, `popa`, `nucleo`, `organo`, `antiprox`, `aliento`, `purga`, `escudo` | Lo marca como anclaje; `CascoDef` lo lee con «actualizar anclajes» |
 | `gema_<nombre>` | Malla de una gema | Le pone el material de gema (color y estado por instancia) |
+| `zona_<nombre>` | Caja de una zona de impacto (`proa`, `babor`, `estribor`, `torre`, `popa`, `vientre`). Una zona puede tener varias cajas: `zona_babor_02` | Oculta la malla y le añade un `Area3D` en la capa de zonas (bit 5); cada anclaje guarda en `zona` dónde está montado (el núcleo, en la `ciudadela`) |
 | `mov_<nombre>` | Pieza móvil | Grupo `moviles` |
 | `dmg_`, `lod1_`, `col_` | Daño, nivel de detalle, colisión | Grupos `variantes_dano`, `lod1`, `colision` |
 | `brasa_`, `luz_`, `tobera_` | Juntas que brillan con el calor, ojos de buey y luces, brillo de motores | Grupos `brasas`, `luces`, `toberas`; `LucesNave.fijar()` cambia su brillo por nave |

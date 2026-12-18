@@ -6,7 +6,7 @@ Uso (desde la raíz del repositorio):
 Escribe arte/blender/forja_martillo.blend y modelos/forja/martillo.glb.
 Dotación (biblia, forja-de-batis.md): 2 torretas dobles de ráfagas (una delante
 del puente y otra en la popa), 2 tubos de torpedos a la vista en la proa,
-4 antiproximidad (2 por lado). Más ancho y robusto que la Ascua, con la proa
+6 antiproximidad (3 por lado). Más ancho y robusto que la Ascua, con la proa
 reforzada por un tajamar de bronce: de ahí el nombre.
 """
 import math
@@ -19,6 +19,7 @@ import kit_forja as K  # noqa: E402
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LARGO = 60.0
 ANCHO = 6.6  # semimanga: casco ancho para su tamaño
+AP_Y = (18.0, 4.5, -16.0)  # antiproximidad, de proa a popa (entre las gemas)
 
 
 def seccion_datos(t):
@@ -104,10 +105,10 @@ def construir():
     for k, s in enumerate((1, -1)):
         est += K.tubo_torpedo(k + 1, (s * 4.5, 22.5, -0.4), casco, r=0.5, largo=6.5)
 
-    # Antiproximidad: 2 por lado.
+    # Antiproximidad: 3 por lado, repartidas por todo el costado.
     n = 0
     for s in (1, -1):
-        for y in (14.0, -18.0):
+        for y in AP_Y:
             n += 1
             K.antiproximidad(n, (s * x_casco(y, 0.5), y, 1.3), s, casco, escala=2.0)
 
@@ -130,9 +131,9 @@ def construir():
             p, _ = K.jaula_gema(nombre, 0.42, (s * x_casco(y, 0.05), y, 0.9), (s, 0, 0.2), casco)
             est += p
             gemas_y.append(y)
-    p, _ = K.jaula_gema("sensor_01", 0.35, (0, -4.2, 7.4), (0, 1, 0.3), casco)
+    p, _ = K.jaula_gema("sensor_01", 0.35, (0, -5.65, 6.6), (0, 1, 0.3), casco)
     est += p
-    K.vacio("anc_sensor_01", (0, -3.5, 7.6), casco)
+    K.vacio("anc_sensor_01", (0, -5.4, 6.9), casco)
     K.vacio("anc_nucleo_01", (0, -4.0, -1.0), casco, tam=1.5)
     K.vacio("anc_escudo_01", (0, -2.0, 0.0), casco, tam=8)
 
@@ -142,10 +143,14 @@ def construir():
         for z, y0, y1 in ((-0.6, -24.0, 20.0), (1.7, -22.0, 18.0)):
             y = y0
             while y < y1:
-                if not any(abs(y - g) < 1.4 for g in gemas_y + [14.0, -18.0]):
+                if not any(abs(y - g) < 1.4 for g in gemas_y + list(AP_Y)):
                     ojos.append(((s * x_casco(y, 0.06 if z < 0 else -0.12), y, z), (s, 0, 0)))
                 y += 1.6
     luces += K.ojos_de_buey(ojos, 0.16, casco)
+
+    # Zonas de impacto.
+    K.zonas_casco(LARGO, ANCHO * 1.04, -3.7, 3.1, 5.0, -14.5, 7.5, 7.5, (-7.0, 3.6, 5.0, 3.7, 11.5), casco,
+                  lados=(22.0, -26.0))
 
     K.unir("casco_detalle", est).parent = casco
     K.unir("luz_casco", luces).parent = casco

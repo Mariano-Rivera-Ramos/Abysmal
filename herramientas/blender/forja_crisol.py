@@ -6,7 +6,7 @@ Uso (desde la raíz del repositorio):
 Escribe arte/blender/forja_crisol.blend y modelos/forja/crisol.glb.
 Base: referencias/forja-crisol-y-ascuas.jpg y facciones 4.13 y 4.16.
 Dotación: Aliento de Batis (la propia proa es el arma), 1 torreta triple
-delante del puente y 1 doble en la popa, 4 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
+delante del puente y 1 doble en la popa, 5 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
 Los conductos de purga del Aliento ocupan la mitad delantera del casco.
 """
 import math
@@ -19,6 +19,7 @@ import kit_forja as K  # noqa: E402
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LARGO = 180.0
 ANCHO = 13.0  # semimanga
+AP_Y = (66.0, 40.0, 12.0, -18.0, -48.0)  # antiproximidad, de proa a popa
 # Proa ancha: el casco no se estrecha; acaba en una cara de proa casi tan
 # grande como la sección maestra, y el Aliento de Batis es su boca.
 # Con PROA_ANCHA = False vuelve la proa afilada.
@@ -178,10 +179,10 @@ def construir():
     est.append(K.cilindro("barbeta_popa", 5.2, 2.2, (0, -54.0, 8.7), K.M.PLACA, casco, seg=24, r2=4.6))
     est.append(K.cilindro("barbeta_popa_aro", 4.75, 0.3, (0, -54.0, 9.85), K.M.BRONCE, casco, seg=24))
     K.torreta(2, (0, -54.0, 9.8), escala=7.0, canones=2, padre=casco, rot_z=math.pi)
-    # Antiproximidad: 3 por lado, a lo largo de la cintura.
+    # Antiproximidad: 5 por lado, repartidas por todo el costado.
     n = 0
     for s in (1, -1):
-        for y in (44.0, 14.0, -18.0, -50.0):
+        for y in AP_Y:
             n += 1
             w = seccion_datos((y + LARGO / 2) / LARGO)[0]
             K.antiproximidad(n, (s * (w * 1.03 + 0.9), y, 4.4), s, casco, escala=4.0)
@@ -211,9 +212,9 @@ def construir():
         for j, y in enumerate((-32.0, -14.0, 22.0)):
             p, _ = K.jaula_gema(f"escudo_{lado}{j + 1}", 0.9, (s * 13.4, y, 0.2), (s, 0, 0.2), casco)
             est += p
-    p, _ = K.jaula_gema("sensor_01", 0.8, (0, 6.5, 15.5), (0, 1, 0.3), casco)
+    p, _ = K.jaula_gema("sensor_01", 0.8, (0, 4.75, 15.5), (0, 1, 0.3), casco)
     est += p
-    K.vacio("anc_sensor_01", (0, 8.0, 16.0), casco, tam=2)
+    K.vacio("anc_sensor_01", (0, 5.5, 16.0), casco, tam=2)
     K.vacio("anc_nucleo_01", (0, -10.0, -2.0), casco, tam=3)
     K.vacio("anc_escudo_01", (0, -4.0, 0.0), casco, tam=20)
 
@@ -225,12 +226,16 @@ def construir():
             while y < y1:
                 w = seccion_datos((y + LARGO / 2) / LARGO)[0]
                 x = s * (w * 1.02 + 0.2 if fila < 2 else 9.55)
-                if not any(abs(y - g) < 3.0 for g in (-70.0, -58.0, -32.0, -14.0, 22.0, 44.0, 14.0, -18.0, -50.0)):
+                if not any(abs(y - g) < 3.0 for g in (-70.0, -58.0, -32.0, -14.0, 22.0) + AP_Y):
                     ojos.append(((x, y, z), (s, 0, 0)))
                 y += 2.6
     luces += K.ojos_de_buey(ojos, 0.32, casco)
     # Faroles rojos en la proa y el mástil.
     luces.append(K.cilindro("luz_farol_proa", 0.5, 0.5, (0, 71.0, 6.8), K.M.LUZ, casco, seg=8))
+
+    # Zonas de impacto. La torre cubre también las chimeneas grandes de detrás.
+    K.zonas_casco(LARGO, ANCHO * 1.04, -9.5, 7.6, 15.0, -42.0, 21.0, 18.0, (-14.5, 10.0, 43.0, 9.7, 32.0), casco,
+                  lados=(74.0, -56.0))
 
     K.unir("casco_detalle", est).parent = casco
     K.unir("luz_casco", luces).parent = casco

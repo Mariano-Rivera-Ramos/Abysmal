@@ -9,119 +9,150 @@
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(6.786886, 1.3, -14)
+posicion = Vector3(5.937018, 1.3, -18)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
+zona = "estribor"
 
 [sub_resource type="Resource" id="Resource_mi7yv"]
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_02"
 tipo = 7
-posicion = Vector3(7.364, 1.3, 18)
+posicion = Vector3(7.364, 1.3, -4.5)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
+zona = "estribor"
 
 [sub_resource type="Resource" id="Resource_i4wgj"]
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_03"
 tipo = 7
-posicion = Vector3(-6.786886, 1.3, -14)
-rotacion = Vector3(0, 1.5707964, 0)
+posicion = Vector3(7.364, 1.3, 16)
+rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
+zona = "estribor"
 
 [sub_resource type="Resource" id="Resource_aok1h"]
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_04"
 tipo = 7
-posicion = Vector3(-7.364, 1.3, 18)
+posicion = Vector3(-5.937018, 1.3, -18)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
+zona = "babor"
 
 [sub_resource type="Resource" id="Resource_1bnw0"]
+script = ExtResource("1_a1c35")
+id = "anc_antiprox_05"
+tipo = 7
+posicion = Vector3(-7.364, 1.3, -4.5)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_kumjf"]
+script = ExtResource("1_a1c35")
+id = "anc_antiprox_06"
+tipo = 7
+posicion = Vector3(-7.364, 1.3, 16)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_7lold"]
 script = ExtResource("1_a1c35")
 id = "anc_escudo_01"
 tipo = 10
 posicion = Vector3(0, 0, 2)
 arco_grados = 0.0
 
-[sub_resource type="Resource" id="Resource_kumjf"]
+[sub_resource type="Resource" id="Resource_mowni"]
 script = ExtResource("1_a1c35")
 id = "anc_motor_01"
 tipo = 2
 posicion = Vector3(0, -1, 34)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_7lold"]
+[sub_resource type="Resource" id="Resource_divta"]
 script = ExtResource("1_a1c35")
 id = "anc_nucleo_01"
 tipo = 5
 posicion = Vector3(0, -1, 4)
 arco_grados = 0.0
+zona = "ciudadela"
 
-[sub_resource type="Resource" id="Resource_mowni"]
+[sub_resource type="Resource" id="Resource_frstd"]
 script = ExtResource("1_a1c35")
 id = "anc_purga_01"
 tipo = 9
 posicion = Vector3(0, 6.95, 13.5)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_divta"]
+[sub_resource type="Resource" id="Resource_mqoah"]
 script = ExtResource("1_a1c35")
 id = "anc_purga_02"
 tipo = 9
 posicion = Vector3(0, 6.55, 16.5)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_frstd"]
+[sub_resource type="Resource" id="Resource_rh8ry"]
 script = ExtResource("1_a1c35")
 id = "anc_sensor_01"
 tipo = 3
-posicion = Vector3(0, 7.6, 3.5)
+posicion = Vector3(0, 6.9, 5.4)
 arco_grados = 360.0
+zona = "torre"
 
-[sub_resource type="Resource" id="Resource_mqoah"]
+[sub_resource type="Resource" id="Resource_0jgu3"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_01"
 posicion = Vector3(0, 3.95, -6)
 arco_grados = 300.0
 tamano_maximo = 2
+zona = "proa"
 
-[sub_resource type="Resource" id="Resource_rh8ry"]
+[sub_resource type="Resource" id="Resource_erc4n"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_02"
 posicion = Vector3(0, 3.95, 20)
 rotacion = Vector3(0, -3.1415925, 0)
 arco_grados = 300.0
 tamano_maximo = 2
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_0jgu3"]
+[sub_resource type="Resource" id="Resource_er7s1"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_01"
 tipo = 1
 posicion = Vector3(4.5, -0.4, -22.55)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "proa"
 
-[sub_resource type="Resource" id="Resource_erc4n"]
+[sub_resource type="Resource" id="Resource_h6jqa"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_02"
 tipo = 1
 posicion = Vector3(-4.5, -0.4, -22.55)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "proa"
 
-[sub_resource type="Curve" id="Curve_er7s1"]
+[sub_resource type="Curve" id="Curve_oksu5"]
 _limits = [0.0, 40.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 40), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_h6jqa"]
+[sub_resource type="Resource" id="Resource_kvdxe"]
 script = ExtResource("2_lwsto")
 ruido_base = 14.0
-ruido_por_velocidad = SubResource("Curve_er7s1")
+ruido_por_velocidad = SubResource("Curve_oksu5")
 luz_base = 8.0
 eco_base = 5.0
 huella = PackedStringArray("casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio")
@@ -141,6 +172,6 @@ blindaje_costados = 80.0
 blindaje_popa = 40.0
 blindaje_arriba = 50.0
 blindaje_abajo = 45.0
-anclajes = Array[ExtResource("1_a1c35")]([SubResource("Resource_aviwu"), SubResource("Resource_mi7yv"), SubResource("Resource_i4wgj"), SubResource("Resource_aok1h"), SubResource("Resource_1bnw0"), SubResource("Resource_kumjf"), SubResource("Resource_7lold"), SubResource("Resource_mowni"), SubResource("Resource_divta"), SubResource("Resource_frstd"), SubResource("Resource_mqoah"), SubResource("Resource_rh8ry"), SubResource("Resource_0jgu3"), SubResource("Resource_erc4n")])
-firma = SubResource("Resource_h6jqa")
+anclajes = Array[ExtResource("1_a1c35")]([SubResource("Resource_aviwu"), SubResource("Resource_mi7yv"), SubResource("Resource_i4wgj"), SubResource("Resource_aok1h"), SubResource("Resource_1bnw0"), SubResource("Resource_kumjf"), SubResource("Resource_7lold"), SubResource("Resource_mowni"), SubResource("Resource_divta"), SubResource("Resource_frstd"), SubResource("Resource_mqoah"), SubResource("Resource_rh8ry"), SubResource("Resource_0jgu3"), SubResource("Resource_erc4n"), SubResource("Resource_er7s1"), SubResource("Resource_h6jqa")])
+firma = SubResource("Resource_kvdxe")
 lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
