@@ -11,6 +11,7 @@
 | Batalla | El momento del juego en tiempo real, en un plano sin cambio de profundidad. | [Batallas](juego/batallas.md) |
 | Batis | Dios del fuego bajo la corteza del abismo, al que sigue la Forja. | [Dioses](mundo/dioses.md) |
 | Chimenea | El conducto por donde sube el agua caliente de una fumarola. | [El Abismo](mundo/abismo.md) |
+| Ciudadela | El interior protegido de una nave, con el puente de mando y el núcleo. Solo se alcanza con el casco por debajo de la mitad. | [Naves](tecnologia/naves.md#zonas-del-casco) |
 | Fumarola | Respiradero hidrotermal. El oasis del abismo y la fuente de las gemas en bruto. | [El Abismo](mundo/abismo.md) |
 | Gema focal | La gema pequeña de cada módulo, que canaliza la energía del núcleo. | [Gemas](mundo/gemas.md) |
 | Gema fósil | Gema gastada en las paredes de una fumarola muerta. | [Gemas](mundo/gemas.md) |
@@ -20,4 +21,5 @@
 | Núcleo | La gema corazón de cada nave. Da la energía y fija su tonelaje. | [Gemas](mundo/gemas.md) |
 | Tablero | El mapa general de la campaña: el momento del juego entre batallas (ciudades, economía, diseño de naves, flotas). | [Campaña](juego/campana.md) |
 | Tonelaje | La clase de una nave: ligera, media, pesada, capital o insignia. | [Naves](tecnologia/naves.md) |
+| Zona del casco | Parte física de una nave con su propio blindaje y sus módulos. Decide qué se rompe cuando el escudo ya cayó. | [Naves](tecnologia/naves.md#zonas-del-casco) |
 | Zona muerta | Una fumarola apagada por movimientos geotérmicos. | [Ecología](mundo/ecologia.md) |

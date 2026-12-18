@@ -64,6 +64,21 @@ Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defec
 
 **El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Por eso su segunda torreta va en la popa, lo más lejos posible del Aliento. Necesita coraza de titán.
 
+### Zonas del casco
+
+Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño](../tecnologia/naves.md#daño-al-casco)):
+
+| Zona | Qué lleva |
+| --- | --- |
+| Proa | Tubos de torpedos y utilidad delantera (en el Crisol, el Aliento de Batis), con la torreta delantera en su lomo |
+| Costado de babor | Las antiproximidad de ese lado |
+| Costado de estribor | Las antiproximidad de ese lado |
+| Torre | Sonar, sensores y comunicaciones. Alta, expuesta y con poco blindaje |
+| Popa | Motor, utilidad trasera y torreta trasera. Es el punto débil: el motor puede estallar con el fuego |
+| Ciudadela | Dentro del casco: puente de mando y núcleo. Sin superficie propia; solo se alcanza con el casco por debajo de la mitad |
+
+Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
+
 ### Módulos
 
 Habrá **muchos módulos por cada tipo de hueco**. Primeros ejemplos de la Forja:

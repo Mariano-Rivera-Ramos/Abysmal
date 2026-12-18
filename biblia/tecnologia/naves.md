@@ -28,7 +28,7 @@ Cada **chasis** tiene **huecos fijos**, de seis tipos:
 
 La utilidad delantera es para módulos **ofensivos** y la trasera para módulos **pasivos**.
 
-Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán. El escudo solo se mejora con el amplificador de la utilidad trasera.
+Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán (ver [Blindaje](#blindaje)). El escudo solo se mejora con el amplificador de la utilidad trasera.
 
 Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
@@ -52,9 +52,54 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
 - **Casco base = un tercio del escudo** (valor ajustable). Así el tiempo para matar es alto con escudo y bajo sin él. Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
 
+## Daño al casco
+
+Todo esto ocurre **cuando el escudo ya cayó**. Mientras hay escudo, ningún golpe llega al casco ni a los módulos.
+
+### Zonas del casco
+
+Cada chasis se divide en **zonas**: partes físicas del modelo, marcadas como cajas de impacto en Blender. Un disparo cae en la zona que de verdad toca, así que el ángulo desde el que llega importa sin necesidad de una regla aparte. Cada facción define las zonas de sus chasis; la de la Forja está en [su entrada](../facciones/forja-de-batis.md#zonas-del-casco).
+
+- Cada zona tiene **su propio blindaje** y contiene **los módulos que van montados en ella**.
+- La **vida del casco es una sola**: las zonas no tienen vida propia, solo deciden qué blindaje se aplica y qué módulos pueden romperse.
+- Como la batalla es un plano (ver [Batallas](../juego/batallas.md#plano-de-batalla)), no hay ataques desde abajo ni zona de vientre.
+- La **ciudadela** está dentro del casco, con el **puente de mando** y el **núcleo**. No tiene superficie propia: solo la alcanzan los golpes que llegan cuando el casco está **por debajo de la mitad**, o el ataque eléctrico, que daña el núcleo. El mando no está expuesto.
+
+### Capas según la dificultad
+
+Siguiendo la [dificultad por sistemas](../juego/dificultad.md), el daño tiene tres capas; cada una se suma a la anterior.
+
+| Dificultad | Qué se activa |
+| --- | --- |
+| Baja | **Casco en bloque**: escudo y luego casco, sin zonas. El blindaje reduce igual en toda la nave. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
+| Media | **Zonas**: cada zona aplica su blindaje y los efectos de facción caen en la zona golpeada (un golpe de fuego en popa afecta al motor; uno en la proa, a la torreta de esa zona). |
+| Alta | **Daño a módulos**: además, cada golpe puede alcanzar un módulo de su zona, con más probabilidad cuanto más fuerte es el golpe (los torpedos, sobre todo). El núcleo se puede dañar. |
+
+### Estado de un módulo (dificultad alta)
+
+El módulo sigue los [estados de su gema focal](../mundo/gemas.md#estados-de-una-gema):
+
+- **Funcionando.**
+- **Dañado:** su gema focal pasa a *dañada*. Rinde peor y hace ruido errático que delata la nave.
+- **Destruido:** la gema focal se rompe y el módulo cae para el resto de la batalla.
+
+Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué secciones apagar para mantener el resto (ver [Núcleo, módulos y huecos](#núcleo-módulos-y-huecos)).
+
+### Reparación
+
+- **En la fase de batalla nada se repara**: ni el casco, ni los módulos, ni el escudo. Solo los incendios se apagan solos con el tiempo.
+- Todo se arregla **en el tablero**, entre batallas. Así cada batalla desgasta de verdad.
+- El daño que la nave lleve al tablero tiene efecto allí. Por ejemplo, una nave con la torre dañada (sensores y comunicaciones) recibe peor las órdenes en el tablero; en batalla eso no cambia nada.
+
+## Blindaje
+
+- El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre.)*
+- **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
+- La **coraza de titán** protege igual con menos peso y además resiste los efectos de elemento (por ejemplo, el incendio dura menos). Ver [Economía](../civilizacion/economia.md).
+
 ## Efectos sobre los módulos
 
-Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ataque:
+Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baja, a la nave entera; desde la media, a la zona golpeada):
 
 | Ataque | Efectos |
 | --- | --- |
