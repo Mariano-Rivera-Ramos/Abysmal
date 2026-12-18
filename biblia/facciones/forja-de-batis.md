@@ -75,6 +75,7 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 | Costado de estribor | Las antiproximidad de ese lado |
 | Torre | Sonar, sensores y comunicaciones. Alta, expuesta y con poco blindaje |
 | Popa | Motor, utilidad trasera y torreta trasera. Es el punto débil: el motor puede estallar con el fuego (en dificultad alta) |
+| Vientre | Sin módulos y con poco blindaje. Solo lo alcanzan las explosiones por debajo del plano, como las minas |
 | Ciudadela | Dentro del casco: puente de mando y núcleo. Sin superficie propia; solo se alcanza con el casco por debajo de la mitad |
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.

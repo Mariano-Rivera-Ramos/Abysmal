@@ -62,7 +62,8 @@ Cada chasis se divide en **zonas**: partes físicas del modelo, marcadas como ca
 
 - Cada zona tiene **su propio blindaje** y contiene **los módulos que van montados en ella**.
 - La **vida del casco es una sola**: las zonas no tienen vida propia, solo deciden qué blindaje se aplica y qué módulos pueden romperse.
-- Como la batalla es un plano (ver [Batallas](../juego/batallas.md#plano-de-batalla)), no hay ataques desde abajo ni zona de vientre.
+- Las naves se mueven en un plano (ver [Batallas](../juego/batallas.md#plano-de-batalla)), pero **las explosiones son esferas**. Por eso existe la zona de **vientre**, con poco blindaje y sin módulos propios: solo la alcanza el **daño de área desde abajo**; los disparos directos nunca.
+- **Regla del daño de área:** se aplica a la zona que mira al centro de la explosión. El vientre recibe el golpe solo cuando ese centro está **por debajo del plano**: las minas siempre (flotan un poco por debajo), y el Aliento, el flak o un impacto solo si estallan bajo la nave.
 - La **ciudadela** está dentro del casco, con el **puente de mando** y el **núcleo**. No tiene superficie propia: solo la alcanzan los golpes que llegan cuando el casco está **por debajo de la mitad**, o el ataque eléctrico, que daña el núcleo. El mando no está expuesto.
 
 ### Capas según la dificultad
@@ -93,7 +94,7 @@ Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué sec
 
 ## Blindaje
 
-- El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre.)*
+- El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre, 5 % en el vientre.)*
 - **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
 - La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud y el mismo ruido), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 

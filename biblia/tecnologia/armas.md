@@ -10,7 +10,7 @@
 - **Torretas giratorias** con arcos de fuego.
 - **Torpedos** en tubos fijos de proa: hay que orientar toda la nave. No iluminan su trayectoria; se detectan sobre todo por el sonido. Funcionan igual para todas las facciones; solo cambia la estética.
 - **Armas cortas comunes** a todas las facciones (antiproximidad, defensa puntual, antitorpedo). Cambia solo la estética.
-- **Antiproximidad:** dispara sola, con esta prioridad: torpedos, minas, criaturas pequeñas del enjambre y naves enemigas muy cerca (unos 150 m). Cada antiproximidad que cubre un torpedo tiene una probabilidad de derribarlo, así que más antiproximidad por lado defiende mejor. El derribo ocurre a distancias distintas, para que parezca que el torpedo cae a medio camino. Al disparar hace ruido y fogonazos pequeños, así que delata. Se puede poner en "solo torpedos" o apagar.
+- **Antiproximidad:** dispara sola, con esta prioridad: torpedos, minas, criaturas pequeñas del enjambre y naves enemigas muy cerca (unos 150 m). Cada antiproximidad que cubre un torpedo tiene una probabilidad de derribarlo, así que más antiproximidad por lado defiende mejor. El derribo ocurre a distancias distintas, para que parezca que el torpedo cae a medio camino. Al disparar hace ruido y fogonazos pequeños, así que delata. Se puede poner en "solo torpedos" o apagar. Derriba las minas aunque floten por debajo del plano.
 - **Bengalas:** iluminan sin hacer daño.
 - Hay muchos tipos de armas y defensas: haz, ráfaga, proyectil, área, torpedo, mina, defensa...
 - No hay límite de munición. En dificultades altas habrá suministros.
