@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/vitrina_ambiente.gd" id="1_vit"]
+[ext_resource type="PackedScene" path="res://escenas/mapas/mapa_prueba.tscn" id="2_mapa"]
+[ext_resource type="Resource" path="res://datos/atmosferas/llanura_abisal.tres" id="3_a"]
+[ext_resource type="Resource" path="res://datos/atmosferas/trinchera.tres" id="4_b"]
+[ext_resource type="Resource" path="res://datos/atmosferas/fumarola_viva.tres" id="5_c"]
+[ext_resource type="Resource" path="res://datos/atmosferas/zona_muerta.tres" id="6_d"]
+[ext_resource type="Resource" path="res://datos/atmosferas/sima.tres" id="7_e"]
+[ext_resource type="Resource" path="res://datos/atmosferas/chasmo.tres" id="8_f"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_texto"]
+font_size = 16
+font_color = Color(0.75, 0.9, 0.95, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[node name="VitrinaAmbiente" type="Node3D"]
+script = ExtResource("1_vit")
+perfiles = Array[Resource]([ExtResource("3_a"), ExtResource("4_b"), ExtResource("5_c"), ExtResource("6_d"), ExtResource("7_e"), ExtResource("8_f")])
+
+[node name="MapaPrueba" parent="." instance=ExtResource("2_mapa")]
+
+[node name="Pivote" type="Node3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -20, 0, -170)
+
+[node name="Brazo" type="Node3D" parent="Pivote"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0)
+
+[node name="Camara" type="Camera3D" parent="Pivote/Brazo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 420)
+fov = 45.0
+far = 6000.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Interfaz"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 760.0
+offset_bottom = 260.0
+label_settings = SubResource("LabelSettings_texto")
+autowrap_mode = 3

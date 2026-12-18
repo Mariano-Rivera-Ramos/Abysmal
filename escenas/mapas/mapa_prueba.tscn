@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/atmosfera.gd" id="1_y37mb"]
+[ext_resource type="Resource" path="res://datos/atmosferas/trinchera.tres" id="2_w1i10"]
+[ext_resource type="Script" path="res://nucleo/ambiente/mapa_abismo.gd" id="3_6ctsr"]
+[ext_resource type="Script" path="res://nucleo/ambiente/formacion_meseta.gd" id="4_ghe5x"]
+[ext_resource type="Script" path="res://nucleo/ambiente/talla_trinchera.gd" id="5_lmvbj"]
+[ext_resource type="Script" path="res://nucleo/ambiente/formacion_cresta.gd" id="6_q2sf0"]
+[ext_resource type="Script" path="res://nucleo/ambiente/formacion_agujas.gd" id="7_yb8ps"]
+[ext_resource type="Script" path="res://nucleo/ambiente/zona_atmosfera.gd" id="8_gut3m"]
+[ext_resource type="Resource" path="res://datos/atmosferas/fumarola_viva.tres" id="9_e6x36"]
+[ext_resource type="Resource" path="res://datos/atmosferas/zona_muerta.tres" id="10_4ni4n"]
+[ext_resource type="Resource" path="res://datos/atmosferas/sima.tres" id="11_cyelg"]
+[ext_resource type="Resource" path="res://datos/atmosferas/chasmo.tres" id="12_6m5gg"]
+[ext_resource type="Material" path="res://nucleo/ambiente/roca_abismo.tres" id="13_u8xvx"]
+
+[sub_resource type="Curve3D" id="Curve3D_ns6qh"]
+_data = {
+"points": PackedVector3Array(-116.666664, 0, 23.333334, 116.666664, 0, -23.333334, -900, 0, 260, -191.66667, 0, 8.333333, 191.66667, 0, -8.333333, -200, 0, 120, -183.33333, 0, 10, 183.33333, 0, -10, 250, 0, 210, -108.333336, 0, 25, 108.333336, 0, -25, 900, 0, 60),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_lc3aj"]
+_data = {
+"points": PackedVector3Array(-58.333332, 0, -141.66667, 58.333332, 0, 141.66667, -1350, 0, -2000, -33.333332, 0, -291.66666, 33.333332, 0, 291.66666, -1000, 0, -1150, 25, 0, -150, -25, 0, 150, -1150, 0, -250),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_pwjfi"]
+_data = {
+"points": PackedVector3Array(-33.333332, 0, -75, 33.333332, 0, 75, 1500, 0, 450, -100, 0, -150, 100, 0, 150, 1700, 0, 900, -66.666664, 0, -75, 66.666664, 0, 75, 2100, 0, 1350),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bawop"]
+top_radius = 6.0
+bottom_radius = 28.0
+height = 40.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ga7ke"]
+shading_mode = 0
+albedo_color = Color(0.6, 1.6, 0.5, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_6ht1c"]
+radius = 5.0
+height = 6.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g2dtg"]
+shading_mode = 0
+albedo_color = Color(1.2, 0.5, 2.4, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_o2tsl"]
+size = Vector3(3, 9, 3)
+
+[node name="MapaPrueba" type="Node3D" unique_id=482133505]
+
+[node name="Atmosfera" type="Node3D" parent="." unique_id=771878983]
+script = ExtResource("1_y37mb")
+perfil_base = ExtResource("2_w1i10")
+
+[node name="Relieve" type="Node3D" parent="." unique_id=1209963222]
+script = ExtResource("3_6ctsr")
+despliegues = PackedVector2Array(-2000, 0, 2000, 0)
+
+[node name="MesetaCentral" type="Node3D" parent="Relieve" unique_id=215521549]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 150)
+script = ExtResource("4_ghe5x")
+radio = 700.0
+altura = 280.0
+alargamiento = 2.1
+semilla = 11
+
+[node name="ChasmoDelCentro" type="Path3D" parent="Relieve" unique_id=740380729]
+curve = SubResource("Curve3D_ns6qh")
+script = ExtResource("5_lmvbj")
+tipo = 1
+ancho = 70.0
+semilla = 3
+
+[node name="CrestaOeste" type="Path3D" parent="Relieve" unique_id=1396232711]
+curve = SubResource("Curve3D_lc3aj")
+script = ExtResource("6_q2sf0")
+ancho = 240.0
+altura = 170.0
+pasos = 0.45
+semilla = 21
+
+[node name="AgujasDelSur" type="Node3D" parent="Relieve" unique_id=2076005767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 850, 0, -1000)
+script = ExtResource("7_yb8ps")
+radio_grupo = 420.0
+cantidad = 16
+semilla = 31
+
+[node name="MesetaNoreste" type="Node3D" parent="Relieve" unique_id=1505926385]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 1250, 0, 1100)
+script = ExtResource("4_ghe5x")
+radio = 480.0
+altura = 190.0
+alargamiento = 1.5
+semilla = 41
+
+[node name="MesetaNoroeste" type="Node3D" parent="Relieve" unique_id=1579822270]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -1150, 0, 1050)
+script = ExtResource("4_ghe5x")
+radio = 520.0
+altura = 230.0
+alargamiento = 1.8
+semilla = 51
+
+[node name="AgujasDelNorte" type="Node3D" parent="Relieve" unique_id=2034522616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, 1550)
+script = ExtResource("7_yb8ps")
+radio_grupo = 320.0
+cantidad = 12
+semilla = 61
+
+[node name="MesetaSuroeste" type="Node3D" parent="Relieve" unique_id=366207115]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -450, 0, -1450)
+script = ExtResource("4_ghe5x")
+altura = 160.0
+alargamiento = 2.0
+semilla = 71
+
+[node name="MesetaSureste" type="Node3D" parent="Relieve" unique_id=1982008928]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 1750, 0, -1750)
+script = ExtResource("4_ghe5x")
+radio = 380.0
+altura = 200.0
+alargamiento = 1.7
+semilla = 81
+
+[node name="CrestaEste" type="Path3D" parent="Relieve" unique_id=1620507060]
+curve = SubResource("Curve3D_pwjfi")
+script = ExtResource("6_q2sf0")
+ancho = 200.0
+pasos = 0.4
+semilla = 91
+
+[node name="ZonaFumarolaViva" type="Node3D" parent="." unique_id=1250146021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, -1650)
+script = ExtResource("8_gut3m")
+perfil = ExtResource("9_e6x36")
+radio = 300.0
+borde = 300.0
+
+[node name="ZonaMuerta" type="Node3D" parent="." unique_id=594278798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1750, 0, 1550)
+script = ExtResource("8_gut3m")
+perfil = ExtResource("10_4ni4n")
+radio = 300.0
+borde = 300.0
+
+[node name="ZonaSima" type="Node3D" parent="." unique_id=1526397569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 450, 0, 1700)
+script = ExtResource("8_gut3m")
+perfil = ExtResource("11_cyelg")
+radio = 320.0
+borde = 300.0
+
+[node name="ZonaChasmo" type="Node3D" parent="." unique_id=1227413514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 160)
+script = ExtResource("8_gut3m")
+perfil = ExtResource("12_6m5gg")
+radio = 160.0
+borde = 160.0
+
+[node name="FumarolaProvisional" type="Node3D" parent="." unique_id=1286268467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, -1650)
+
+[node name="Cono" type="MeshInstance3D" parent="FumarolaProvisional" unique_id=991304477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+material_override = ExtResource("13_u8xvx")
+mesh = SubResource("CylinderMesh_bawop")
+
+[node name="Boca" type="MeshInstance3D" parent="FumarolaProvisional" unique_id=1263994555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+material_override = SubResource("StandardMaterial3D_ga7ke")
+mesh = SubResource("SphereMesh_6ht1c")
+
+[node name="Luz" type="OmniLight3D" parent="FumarolaProvisional" unique_id=1362831442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 45, 0)
+light_color = Color(0.45, 1, 0.4, 1)
+light_energy = 6.0
+light_volumetric_fog_energy = 2.0
+omni_range = 220.0
+
+[node name="GemasTitanProvisionales" type="Node3D" parent="." unique_id=812863993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 450, 0, 1700)
+
+[node name="Gema0" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1032191645]
+transform = Transform3D(0.9465479, 0.2962588, 0.12758432, -0.31466046, 0.93507636, 0.1631597, -0.070963584, -0.1945842, 0.9783155, 35.81644, 4, -68.55956)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema1" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=850067145]
+transform = Transform3D(0.19691226, -0.13144878, -0.97156924, 0.036357637, 0.99126875, -0.12674527, 0.9797467, -0.010366263, 0.19997215, -135.08138, 4, 19.247515)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema2" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1675888190]
+transform = Transform3D(-0.043241147, -0.2880284, -0.95664513, 0.199781, 0.9357078, -0.29075482, 0.97888595, -0.20369208, 0.017081516, -22.328436, 4, 57.733856)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema3" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1981906526]
+transform = Transform3D(0.55371374, -0.42965227, 0.7133022, 0.33884606, 0.8987358, 0.2783115, -0.7606474, 0.08759472, 0.64322835, 40.958126, 4, 84.259705)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema4" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1044468866]
+transform = Transform3D(0.97391325, 0.109422445, -0.19879568, -0.14467469, 0.9743318, -0.17247272, 0.17482054, 0.19673416, 0.96474534, 45.445885, 4, -26.200937)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema5" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1892614560]
+transform = Transform3D(0.49620908, 0.023751877, 0.8678781, -0.255808, 0.9592502, 0.12000563, -0.82966185, -0.281558, 0.4820646, -3.1730342, 4, -28.08565)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema6" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=1408648656]
+transform = Transform3D(-0.77426475, -0.123518474, 0.620691, -0.17031744, 0.9852529, -0.01639117, -0.609513, -0.11840561, -0.7838839, 2.7152393, 4, -48.58024)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema7" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=81401694]
+transform = Transform3D(-0.8479837, -0.21075457, 0.48631886, -0.3263425, 0.93060744, -0.16574183, -0.4176411, -0.29925287, -0.85791814, -10.873396, 4, 55.06236)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Gema8" type="MeshInstance3D" parent="GemasTitanProvisionales" unique_id=207292178]
+transform = Transform3D(-0.84153104, 0.03403059, -0.5391359, -0.0020415632, 0.9978064, 0.06616881, 0.54020494, 0.056783784, -0.8396155, -8.399605, 4, 97.46313)
+material_override = SubResource("StandardMaterial3D_g2dtg")
+mesh = SubResource("PrismMesh_o2tsl")
+
+[node name="Resplandor" type="OmniLight3D" parent="GemasTitanProvisionales" unique_id=1238316198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+light_color = Color(0.6, 0.35, 1, 1)
+light_energy = 3.0
+light_volumetric_fog_energy = 1.5
+omni_range = 200.0

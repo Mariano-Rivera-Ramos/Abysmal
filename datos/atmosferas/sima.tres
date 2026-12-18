@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PerfilAtmosfera" format=3]
+
+[ext_resource type="Script" path="res://nucleo/ambiente/perfil_atmosfera.gd" id="1_t0f2n"]
+
+[resource]
+script = ExtResource("1_t0f2n")
+nombre = "Sima"
+zona = 4
+lore = "Gran abertura por donde caen los cadáveres de titán. Lluvia constante de restos desde lo alto y agua cargada. Motas violetas: el brillo de las gemas de titán que se desprenden. Algo enorme pudo pasar por aquí."
+color_fondo = Color(0.04, 0.03, 0.08, 1)
+color_ambiente = Color(0.3, 0.27, 0.42, 1)
+color_luz_lectura = Color(0.55, 0.5, 0.75, 1)
+energia_luz_lectura = 0.45
+alcance_niebla = 700.0
+color_niebla = Color(0.07, 0.05, 0.12, 1)
+densidad_volumetrica = 0.001
+albedo_volumetrico = Color(0.6, 0.55, 0.75, 1)
+anisotropia = 0.6
+cantidad_nieve = 9000
+color_nieve = Color(0.5, 0.47, 0.55, 0.4)
+tamano_nieve = 0.35
+caida_nieve = 1.6
+corriente = Vector3(0.05, 0, 0.05)
+cantidad_motas = 140
+color_motas = Color(0.65, 0.35, 1, 1)
+energia_motas = 4.5
+saturacion = 0.95

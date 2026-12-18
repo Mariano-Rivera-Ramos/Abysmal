@@ -18,6 +18,7 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 | --- | --- |
 | `nucleo/datos/` | Resources del modelo de datos (`GemaDef`, `CascoDef`, `ModuloDef`, `ArmaDef`, `DisenoNave`, `PerfilDificultad`…) |
 | `nucleo/gemas/` | Shader y material de gema, y `AplicadorGemas` |
+| `nucleo/ambiente/` | Herramientas de ambiente: atmósfera por zonas y relieve de los mapas de batalla (ver su [LEEME](nucleo/ambiente/LEEME.md)) |
 | `addons/abysmal_herramientas/` | Plugin de editor: importador de modelos (y, más adelante, Astillero y demás herramientas) |
 | `datos/` | Datos de ejemplo (`.tres`), editables en el inspector |
 | `modelos/` | Modelos GLB (`modelos/forja/`: naves de la Forja de Batis) |
