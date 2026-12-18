@@ -10,3 +10,7 @@ Lo que ya está decidido:
 - Su ataque deja sensores ciegos, corta comunicaciones y daña el núcleo.
 
 En discusión: su nombre, que controlen los chasmos y las rutas entre trincheras, de dónde sacan la energía, sus cascos y su arte.
+
+## Notas para cuando se diseñe
+
+- **Pendiente:** la torreta mediana del fuego (750 m) empata con los rayos (750 m), y la biblia dice que la electricidad tiene el alcance más corto de las tres. *Propuesta, no decidida:* comparar por tamaño de torreta, y que cada torreta eléctrica tenga unos 50 m menos que la de fuego de su tamaño (700 / 750 / 800).
