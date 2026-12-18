@@ -63,6 +63,10 @@ var ancho := 0
 var alto := 0
 
 var _objetivo := PackedFloat32Array()
+## Celdas con algo que hacer este cálculo: las selladas ahora y las que aún se ven.
+var _tocadas := PackedInt32Array()
+var _activas := PackedInt32Array()
+var _marca := PackedByteArray()
 var _visible := PackedFloat32Array()
 var _explorado := PackedByteArray()
 var _alturas := PackedFloat32Array()
@@ -106,6 +110,9 @@ func _ready() -> void:
 	alto = maxi(int(ceil(zona.size.y / tamano_celda)), 1)
 	var n := ancho * alto
 	_objetivo.resize(n)
+	_objetivo.fill(0.0)
+	_marca.resize(n)
+	_marca.fill(0)
 	_visible.resize(n)
 	_visible.fill(0.0)
 	_explorado.resize(n)
@@ -123,6 +130,8 @@ func _ready() -> void:
 func _reiniciar_memoria() -> void:
 	if _explorado.size() > 0:
 		_explorado.fill(0)
+		for i in _explorado.size():
+			_datos[i * 2 + 1] = 0
 
 
 # --- Consultas ----------------------------------------------------------------
@@ -163,7 +172,7 @@ func _process(delta: float) -> void:
 	if not _listo:
 		return
 	_reloj += delta
-	if _reloj >= intervalo:
+	if _reloj >= intervalo and activa:
 		_calcular(_reloj)
 		_reloj = 0.0
 	_actualizar_enemigos(delta)
@@ -171,7 +180,6 @@ func _process(delta: float) -> void:
 
 
 func _calcular(dt: float) -> void:
-	_objetivo.fill(0.0)
 	var linea := perfil.vision == Tipos.Vision.LINEA_DE_VISION and not _alturas.is_empty()
 	for u: Node3D in _unidades():
 		if bando_de(u) != bando_jugador:
@@ -180,6 +188,9 @@ func _calcular(dt: float) -> void:
 		var arm := ArmamentoNave.de(u)
 		if perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
 			r *= 0.3  # sin energía, sus luces se apagan
+		if arm:
+			# Nunca menos que la propia nave: el Crisol no se corta a sí mismo.
+			r = maxf(r, arm.caja.size.length() * 0.6 + tamano_celda)
 		var centro := arm.centro_global() if arm else u.global_position
 		if linea:
 			_sellar_linea(centro, r)
@@ -197,15 +208,31 @@ func _calcular(dt: float) -> void:
 	var sube := velocidad_aparecer * dt
 	var baja := velocidad_desvanecer * dt
 	var recordar := perfil.recordar_explorado
-	for i in _objetivo.size():
-		var o := _objetivo[i]
-		var v := _visible[i]
-		v = minf(v + sube, o) if o > v else maxf(v - baja, o)
-		_visible[i] = v
-		if recordar and v > 0.5:
-			_explorado[i] = 255
-		_datos[i * 2] = int(v * 255.0)
-		_datos[i * 2 + 1] = _explorado[i]
+	# Solo se recorren las celdas selladas ahora y las que se veían: el resto
+	# del mapa sigue a cero y no cuesta nada.
+	var nuevas := PackedInt32Array()
+	for lista in [_tocadas, _activas]:
+		for i in lista:
+			if _marca[i] == 1:
+				continue
+			_marca[i] = 1
+			var o := _objetivo[i]
+			var v := _visible[i]
+			v = minf(v + sube, o) if o > v else maxf(v - baja, o)
+			_visible[i] = v
+			if recordar and v > 0.5:
+				_explorado[i] = 255
+			_datos[i * 2] = int(v * 255.0)
+			_datos[i * 2 + 1] = _explorado[i]
+			if v > 0.0:
+				nuevas.append(i)
+	for i in _tocadas:
+		_objetivo[i] = 0.0
+		_marca[i] = 0
+	for i in _activas:
+		_marca[i] = 0
+	_activas = nuevas
+	_tocadas.clear()
 	_img.set_data(ancho, alto, false, Image.FORMAT_RG8, _datos)
 	_tex.update(_img)
 
@@ -238,6 +265,8 @@ func _sellar_disco(c: Vector3, r: float, fuerza: float) -> void:
 			var val := clampf((rc - d) / suave, 0.0, 1.0) * fuerza
 			var i := y * ancho + x
 			if val > _objetivo[i]:
+				if _objetivo[i] == 0.0:
+					_tocadas.append(i)
 				_objetivo[i] = val
 
 
@@ -263,6 +292,8 @@ func _sellar_linea(c: Vector3, r: float) -> void:
 			var i := y * ancho + x
 			var val := clampf((rc - s) / suave, 0.0, 1.0)
 			if val > _objetivo[i]:
+				if _objetivo[i] == 0.0:
+					_tocadas.append(i)
 				_objetivo[i] = val
 			if _alturas[i] > techo:
 				break

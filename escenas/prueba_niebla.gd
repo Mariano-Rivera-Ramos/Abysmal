@@ -313,13 +313,18 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "05_abisal_con_realce")
 	# 3. Abisal: el enemigo dispara desde la oscuridad y sus fogonazos lo delatan.
 	enemigo_abre_fuego()
-	await _esperar(3.5)
+	# La foto, en el momento en que un fogonazo deja ver al que dispara.
+	var espera := 0.0
+	while espera < 10.0 and _enemigas.all(func(e): return vision.visibilidad_de(e.nave) < 0.8):
+		await get_tree().process_frame
+		espera += get_process_delta_time()
 	await _foto(carpeta, "06_abisal_fogonazos_delatan")
 	enemigo_abre_fuego()
 	# 4. Abisal: una bengala sobre el grupo enemigo.
 	await _esperar(2.0)
 	lanzar_bengala(Vector3(-800, 30, 180))
-	await _esperar(5.0)
+	# Vuela a 30 m/s unos 500 m antes de encenderse.
+	await _esperar(20.0)
 	await _foto(carpeta, "07_abisal_bengala")
 	# 5. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
 	# grupo del valle, que en Couch General sí se ve.

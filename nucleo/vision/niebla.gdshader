@@ -50,7 +50,11 @@ void fragment() {
 	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
 	float memoria = mix(penumbra_sin_explorar, penumbra_explorado, explorado);
 	vec3 recuerdo = mix(c, vec3(lum) * tinte_memoria, 0.65) * memoria;
-	vec3 realzado = c * (1.0 + realce);
+	// Realce de lectura: levanta las sombras más que las luces (una curva, no
+	// un multiplicador), así los cascos oscuros se despegan del fondo sin que
+	// las gemas y los fogonazos se quemen.
+	float gamma = 1.0 / (1.0 + 0.6 * realce);
+	vec3 realzado = pow(max(c, vec3(0.0)), vec3(gamma)) * (1.0 + 0.25 * realce);
 	vec3 color = mix(recuerdo, realzado, smoothstep(0.0, 1.0, visto));
 
 	// Borde de lo que ves: una línea tenue que dice hasta dónde llega tu vista.

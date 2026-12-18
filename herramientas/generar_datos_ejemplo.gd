@@ -115,7 +115,7 @@ func _dificultades() -> void:
 	a.vision = Tipos.Vision.NIEBLA_CLASICA
 	a.penalizacion_sin_arca = 0.2
 	a.radio_vision = 450.0
-	a.realce_lectura = 1.2
+	a.realce_lectura = 0.8
 	a.penumbra_explorado = 0.5
 	a.penumbra_sin_explorar = 0.18
 	_guardar(a, "res://datos/dificultad/couch_general.tres")
@@ -127,7 +127,7 @@ func _dificultades() -> void:
 	b.ping_delata = true
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 650.0
-	b.realce_lectura = 0.8
+	b.realce_lectura = 0.6
 	b.penumbra_explorado = 0.5
 	b.penumbra_sin_explorar = 0.18
 	_guardar(b, "res://datos/dificultad/comandante.tres")
