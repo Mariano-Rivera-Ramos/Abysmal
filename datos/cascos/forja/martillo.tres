@@ -105,7 +105,7 @@ zona = "popa"
 script = ExtResource("1_a1c35")
 id = "anc_sensor_01"
 tipo = 3
-posicion = Vector3(0, 7.6, 3.5)
+posicion = Vector3(0, 6.9, 5.4)
 arco_grados = 360.0
 zona = "torre"
 
