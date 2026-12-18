@@ -32,6 +32,17 @@ las naves a la formación.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
+## Escena de demostración (para enseñar el juego)
+
+Abre `escenas/demostracion.tscn` y pulsa **F6**. Un recorrido guiado que avanza solo, con rótulos: la portada a oscuras,
+las tres naves de la Forja de cerca y los estados de sus gemas, las cinco formaciones, rutas y órdenes en cola, la niebla
+(Abisal, Comandante, Couch General) con el sonar y la bengala, y el ataque al Arca enemiga (fuego libre, respuesta del
+Arca, torpedos y antiproximidad, Aliento de Batis). Al final queda en juego libre con todas las teclas de
+`prueba_ataque_arca`. Teclas del recorrido: `Intro` capítulo siguiente, `Retroceso` anterior, `M` parar o seguir el
+avance automático, `Fin` juego libre, `K` ocultar el rótulo. Mover la cámara suelta la cámara automática.
+
+Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capturas=arte/renders/demostracion`.
+
 ## Estructura
 
 | Carpeta | Contenido |
