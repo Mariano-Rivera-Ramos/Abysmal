@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/prueba_movimiento.gd" id="1_pm"]
+[ext_resource type="PackedScene" path="res://escenas/mapas/mapa_prueba.tscn" id="2_mapa"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_texto"]
+font_size = 15
+font_color = Color(0.75, 0.9, 0.95, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_recuadro"]
+bg_color = Color(1, 0.45, 0.2, 0.08)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.45, 0.2, 0.9)
+
+[node name="PruebaMovimiento" type="Node3D"]
+script = ExtResource("1_pm")
+
+[node name="MapaPrueba" parent="." instance=ExtResource("2_mapa")]
+
+[node name="Pivote" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1500, 0, 0)
+
+[node name="Brazo" type="Node3D" parent="Pivote"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0)
+
+[node name="Camara" type="Camera3D" parent="Pivote/Brazo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1400)
+fov = 45.0
+far = 8000.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Interfaz"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 1000.0
+offset_bottom = 300.0
+label_settings = SubResource("LabelSettings_texto")
+autowrap_mode = 3
+
+[node name="Recuadro" type="Panel" parent="Interfaz"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_recuadro")

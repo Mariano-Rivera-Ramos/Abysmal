@@ -14,3 +14,15 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 - Aun así, **las explosiones son esferas**: el daño de área alcanza también por debajo, y las minas flotan un poco por debajo del plano. Ver [zonas del casco](../tecnologia/naves.md#zonas-del-casco).
 - Para compensar esa falta, los **mapas de batalla tienen que ser interesantes**: el terreno del abismo (trincheras, chimeneas, fumarolas, zonas muertas, restos de titanes) es lo que da variedad táctica. Ver [El Abismo](../mundo/abismo.md).
 - Ver también [Sonar y visión](sonar-y-vision.md) y [Naves](../tecnologia/naves.md#movimiento).
+
+## Movimiento y formaciones
+
+**Estado: En prueba** (escena `escenas/prueba_movimiento.tscn`)
+
+- Las naves solo avanzan por la proa: giran, aceleran y frenan con los valores de su chasis. Tienen **marcha atrás lenta** (30 % de la velocidad), para retroceder poco o despegarse de la roca.
+- **Formaciones:** Escolta (X), Cuña, Línea, Columna y Despliegue. Los puestos se reparten **del más grande al más chico**: el puesto 1 es para la nave de más tonelaje. En la Escolta el 1 va en el centro y los demás en las diagonales; en la Cuña, el 1 en la punta.
+- La formación marcha a la velocidad de la nave más lenta y espera a que todas estén en su puesto antes de salir.
+- **Rutas según el tamaño:** antes de moverse, cada nave busca camino por donde cabe su casco; si hay un rodeo, lo toma. Si una nave no cabe por ningún camino, **se queda y se avisa**; las demás van.
+- Los puestos que caen en roca se corren al hueco libre más cercano: en un paso estrecho la formación se estrecha sola.
+- Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige el frente y el ancho.
+

@@ -12,6 +12,8 @@ extends Resource
 @export_range(1.0, 100000.0, 1.0) var masa_toneladas: float = 200.0
 @export_range(0.1, 100.0, 0.1) var velocidad_max: float = 10.0
 @export_range(1.0, 360.0, 1.0) var giro_grados_s: float = 30.0
+## Segundos para pasar de parado a la velocidad máxima (frenar es un poco más rápido).
+@export_range(0.1, 60.0, 0.1) var segundos_a_velocidad_max: float = 4.0
 @export_group("Blindaje")
 @export_range(0.0, 1000.0, 1.0) var blindaje_proa: float = 20.0
 @export_range(0.0, 1000.0, 1.0) var blindaje_costados: float = 15.0
