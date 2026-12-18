@@ -26,13 +26,15 @@ Cada **chasis** tiene **huecos fijos**, de seis tipos:
 | Utilidad delantera | Proa | Torpedos (los torpedos **solo** van aquí, en tubos fijos), torpedos guiados por sonar, bengalas... |
 | Utilidad trasera | Popa | Minas, antenas, señuelos, amplificador de escudo, refuerzo de motor... |
 
-Las **mejoras de casco** no ocupan hueco: blindaje, coraza de titán y refuerzo de escudo.
+La utilidad delantera es para módulos **ofensivos** y la trasera para módulos **pasivos**.
+
+Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán. El escudo solo se mejora con el amplificador de la utilidad trasera.
 
 Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
 ## Escudos
 
-- **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Los módulos de mejora pueden reforzarlo.
+- **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Solo se mejora con el amplificador de escudo de la utilidad trasera.
 - Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
 - Su reserva es **igual a la potencia del núcleo** de la nave.
 - El escudo tiene **reserva propia**, que se recarga **en el mapa general, entre batallas**. Dentro de una batalla no se recarga.
