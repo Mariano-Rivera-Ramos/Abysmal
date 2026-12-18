@@ -435,8 +435,8 @@ static func _linea_libre(rutas: RutasMapa, a: Vector3, b: Vector3) -> bool:
 	return true
 
 
-## Cada 0,2 s: la nave lejos de su puesto con roca en medio, o que lleva 3 s
-## sin acercarse, pasa a ir por su propia ruta; la que ya lo tiene a la vista
+## Cada 0,2 s: la nave lejos de su puesto con roca en medio, o que lleva 6 s
+## sin acercarse y casi parada, pasa a ir por su propia ruta; la que ya lo tiene a la vista
 ## y cerca vuelve a seguir la formación.
 func _vigilar_rezagadas() -> void:
 	var mapa := _mapa()
@@ -449,7 +449,7 @@ func _vigilar_rezagadas() -> void:
 		var d := Vector2(_ultimos[i].x - pos.x, _ultimos[i].z - pos.z).length()
 		var lejos := separacion * 0.5 + m.largo * 0.5 + 20.0
 		if _rezagadas.has(m):
-			if d < lejos * 0.6 and _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5):
+			if d < lejos and _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5):
 				_rezagadas.erase(m)
 				_progreso.erase(m)
 			continue
@@ -459,7 +459,9 @@ func _vigilar_rezagadas() -> void:
 		else:
 			p[1] += 0.2
 		_progreso[m] = p
-		if d > lejos and (p[1] > 3.0 or not _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5)):
+		# Sin acercarse durante 6 s y casi parada (no solo girando despacio).
+		var atascada: bool = p[1] > 6.0 and absf(m.velocidad) < 2.0
+		if d > lejos and (atascada or not _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5)):
 			_rezagadas[m] = 0.0
 			_progreso.erase(m)
 
