@@ -85,9 +85,21 @@ anclaje_id = "anc_antiprox_08"
 modulo = ExtResource("10_52141")
 gema = ExtResource("9_oj7yh")
 
+[sub_resource type="Resource" id="Resource_d7hsd"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_09"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
+[sub_resource type="Resource" id="Resource_f055a"]
+script = ExtResource("2_uyaxy")
+anclaje_id = "anc_antiprox_10"
+modulo = ExtResource("10_52141")
+gema = ExtResource("9_oj7yh")
+
 [resource]
 script = ExtResource("12_8u37o")
 nombre = "Crisol de la Forja"
 casco = ExtResource("11_8jgvq")
 afinacion = ExtResource("1_7eb2l")
-asignaciones = Array[ExtResource("2_uyaxy")]([SubResource("Resource_e8kaa"), SubResource("Resource_ibyjq"), SubResource("Resource_6d2jg"), SubResource("Resource_c8sch"), SubResource("Resource_nevaa"), SubResource("Resource_6xr14"), SubResource("Resource_xyvby"), SubResource("Resource_vui5f"), SubResource("Resource_jmovm"), SubResource("Resource_7jx35"), SubResource("Resource_aatg4"), SubResource("Resource_jr68w")])
+asignaciones = Array[ExtResource("2_uyaxy")]([SubResource("Resource_e8kaa"), SubResource("Resource_ibyjq"), SubResource("Resource_6d2jg"), SubResource("Resource_c8sch"), SubResource("Resource_nevaa"), SubResource("Resource_6xr14"), SubResource("Resource_xyvby"), SubResource("Resource_vui5f"), SubResource("Resource_jmovm"), SubResource("Resource_7jx35"), SubResource("Resource_aatg4"), SubResource("Resource_jr68w"), SubResource("Resource_d7hsd"), SubResource("Resource_f055a")])

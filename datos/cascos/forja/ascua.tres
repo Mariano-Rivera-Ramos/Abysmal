@@ -9,94 +9,122 @@
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(1.8, 0.42, -2.3)
+posicion = Vector3(1.8, 0.42, 0.2)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
+zona = "estribor"
 
 [sub_resource type="Resource" id="Resource_mcgjg"]
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_02"
 tipo = 7
-posicion = Vector3(-1.8, 0.42, -2.3)
-rotacion = Vector3(0, 1.5707964, 0)
+posicion = Vector3(1.8, 0.42, 3.2)
+rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
+zona = "estribor"
 
 [sub_resource type="Resource" id="Resource_egci8"]
+script = ExtResource("1_6k7md")
+id = "anc_antiprox_03"
+tipo = 7
+posicion = Vector3(-1.8, 0.42, 0.2)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_7sxoj"]
+script = ExtResource("1_6k7md")
+id = "anc_antiprox_04"
+tipo = 7
+posicion = Vector3(-1.8, 0.42, 3.2)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_6ohrm"]
 script = ExtResource("1_6k7md")
 id = "anc_escudo_01"
 tipo = 10
 posicion = Vector3(0, 0, 0.3)
 arco_grados = 0.0
 
-[sub_resource type="Resource" id="Resource_7sxoj"]
+[sub_resource type="Resource" id="Resource_r12ko"]
 script = ExtResource("1_6k7md")
 id = "anc_motor_01"
 tipo = 2
 posicion = Vector3(0, -0.12, 7.9)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_6ohrm"]
+[sub_resource type="Resource" id="Resource_p8lwl"]
 script = ExtResource("1_6k7md")
 id = "anc_nucleo_01"
 tipo = 5
 posicion = Vector3(0, -0.25, 1)
 arco_grados = 0.0
+zona = "ciudadela"
 
-[sub_resource type="Resource" id="Resource_r12ko"]
+[sub_resource type="Resource" id="Resource_evvtr"]
 script = ExtResource("1_6k7md")
 id = "anc_purga_01"
 tipo = 9
 posicion = Vector3(0, 1.6800001, 4.3)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_p8lwl"]
+[sub_resource type="Resource" id="Resource_ti6ny"]
 script = ExtResource("1_6k7md")
 id = "anc_purga_02"
 tipo = 9
 posicion = Vector3(0, 1.6800001, 5)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
-[sub_resource type="Resource" id="Resource_evvtr"]
+[sub_resource type="Resource" id="Resource_qeyt2"]
 script = ExtResource("1_6k7md")
 id = "anc_sensor_01"
 tipo = 3
-posicion = Vector3(0, 0.1, -7)
+posicion = Vector3(0, 2.3, 2.4)
 arco_grados = 360.0
+zona = "torre"
 
-[sub_resource type="Resource" id="Resource_ti6ny"]
+[sub_resource type="Resource" id="Resource_bcl5j"]
 script = ExtResource("1_6k7md")
 id = "anc_torreta_01"
 posicion = Vector3(0, 0.89, -1)
 arco_grados = 300.0
+zona = "proa"
 
-[sub_resource type="Resource" id="Resource_qeyt2"]
+[sub_resource type="Resource" id="Resource_babg6"]
 script = ExtResource("1_6k7md")
 id = "anc_tubo_01"
 tipo = 1
 posicion = Vector3(1.18, -0.12, -4.65)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "proa"
 
-[sub_resource type="Resource" id="Resource_bcl5j"]
+[sub_resource type="Resource" id="Resource_kx24y"]
 script = ExtResource("1_6k7md")
 id = "anc_tubo_02"
 tipo = 1
 posicion = Vector3(-1.18, -0.12, -4.65)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "proa"
 
-[sub_resource type="Curve" id="Curve_babg6"]
+[sub_resource type="Curve" id="Curve_msh2n"]
 _limits = [0.0, 28.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 28), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_kx24y"]
+[sub_resource type="Resource" id="Resource_gtn75"]
 script = ExtResource("2_uqt8b")
 ruido_base = 6.0
-ruido_por_velocidad = SubResource("Curve_babg6")
+ruido_por_velocidad = SubResource("Curve_msh2n")
 luz_base = 2.0
 eco_base = 1.5
 huella = PackedStringArray("casco largo y bajo", "proa en espolón", "dos chimeneas", "tonelaje ligero")
@@ -112,6 +140,6 @@ velocidad_max = 16.0
 giro_grados_s = 50.0
 blindaje_proa = 25.0
 blindaje_costados = 18.0
-anclajes = Array[ExtResource("1_6k7md")]([SubResource("Resource_qmn02"), SubResource("Resource_mcgjg"), SubResource("Resource_egci8"), SubResource("Resource_7sxoj"), SubResource("Resource_6ohrm"), SubResource("Resource_r12ko"), SubResource("Resource_p8lwl"), SubResource("Resource_evvtr"), SubResource("Resource_ti6ny"), SubResource("Resource_qeyt2"), SubResource("Resource_bcl5j")])
-firma = SubResource("Resource_kx24y")
+anclajes = Array[ExtResource("1_6k7md")]([SubResource("Resource_qmn02"), SubResource("Resource_mcgjg"), SubResource("Resource_egci8"), SubResource("Resource_7sxoj"), SubResource("Resource_6ohrm"), SubResource("Resource_r12ko"), SubResource("Resource_p8lwl"), SubResource("Resource_evvtr"), SubResource("Resource_ti6ny"), SubResource("Resource_qeyt2"), SubResource("Resource_bcl5j"), SubResource("Resource_babg6"), SubResource("Resource_kx24y")])
+firma = SubResource("Resource_gtn75")
 lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: como el fuego ya hace ruido, delatarse le cuesta poco."
