@@ -39,6 +39,9 @@ class Contacto:
 	var unidad: Node3D
 	var posicion: Vector3
 	var barrido: int
+	## Segundos desde que sale la onda hasta que vuelve su eco (segundo latido):
+	## el doble de lo que la onda tarda en llegar a él.
+	var retraso: float
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -63,6 +66,10 @@ class Contacto:
 @export_range(0.0, 200.0, 1.0, "suffix:m") var margen_relieve: float = 15.0
 ## Radio mínimo que abre cualquier luz reveladora (un fogonazo delata al que dispara).
 @export_range(0.0, 200.0, 1.0, "suffix:m") var radio_minimo_luz: float = 50.0
+## Luz de lectura sobre cada nave que se ve: no existe en el mundo (no abre la
+## niebla ni delata), solo despega el casco oscuro del fondo. Regla de lo cool.
+@export_range(0.0, 20.0, 0.1) var energia_luz_lectura: float = 6.0
+@export var color_luz_lectura: Color = Color(0.62, 0.8, 0.9)
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
@@ -385,6 +392,12 @@ func _actualizar_enemigos(delta: float) -> void:
 				e.visible = vis
 				visibilidad_cambiada.emit(u, vis)
 		_senal_luz(u, e, propias)
+	for u: Node3D in _unidades():
+		var b := bando_de(u)
+		if b == bando_jugador:
+			_luz_lectura(u, 1.0)
+		elif _enemigos.has(u):
+			_luz_lectura(u, _enemigos[u].v)
 	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
 	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
 		if t.bando != bando_jugador:
@@ -565,35 +578,73 @@ func _sonar(delta: float) -> void:
 		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
 		if not (se_mueve or _ruido.has(u)):
 			continue
+		var d := INF
 		for p in propias:
-			if p.distance_to(u.global_position) <= alcance_escucha:
-				var c := Contacto.new()
-				c.unidad = u
-				c.posicion = u.global_position
-				c.barrido = numero_barrido
-				contactos.append(c)
-				if not perfil.identificacion_progresiva:
-					identificadas[u] = true
-				break
+			d = minf(d, p.distance_to(u.global_position))
+		if d <= alcance_escucha:
+			var c := Contacto.new()
+			c.unidad = u
+			c.posicion = u.global_position
+			c.barrido = numero_barrido
+			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
+			c.retraso = 2.0 * d / alcance_escucha * duracion_onda
+			contactos.append(c)
+			if not perfil.identificacion_progresiva:
+				identificadas[u] = true
 	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
 		contactos.pop_front()
 	barrido.emit()
 
 
-## 0..1: cuánto queda de un contacto (1 = de este barrido).
+## Latido en dos tiempos: 1, sale la onda; 2, el punto aparece cuando vuelve
+## el eco (ida y vuelta: el doble de lo que tardó la onda en tocarlo). Segundos desde que apareció (negativo: la onda aún no llega).
+func desde_llegada(c: Contacto) -> float:
+	return (numero_barrido - c.barrido) * periodo_barrido + _t_barrido - c.retraso
+
+
+## 0..1: cuánto queda de un contacto (1 = recién aparecido, 0 = aún no o ya no).
 func frescura(c: Contacto) -> float:
-	var edad := numero_barrido - c.barrido + _t_barrido / periodo_barrido
-	return clampf(1.0 - edad / barridos_por_punto, 0.0, 1.0)
+	var t := desde_llegada(c)
+	if t < 0.0:
+		return 0.0
+	return clampf(1.0 - t / (periodo_barrido * barridos_por_punto), 0.0, 1.0)
 
 
 ## El último contacto de cada nave, solo de las que no se ven ahora.
 func contactos_actuales() -> Array[Contacto]:
 	var ultimo := {}
 	for c in contactos:
-		if is_instance_valid(c.unidad) and c.barrido == numero_barrido:
+		if is_instance_valid(c.unidad) and desde_llegada(c) >= 0.0:
 			ultimo[c.unidad] = c
 	var lista: Array[Contacto] = []
 	for u in ultimo:
 		if visibilidad_de(u) < 0.5:
 			lista.append(ultimo[u])
 	return lista
+
+
+# --- Luz de lectura ----------------------------------------------------------------------
+
+const META_LUZ_LECTURA := &"abysmal_luz_lectura"
+
+
+func _luz_lectura(u: Node3D, fuerza: float) -> void:
+	var arm := ArmamentoNave.de(u)
+	if arm == null:
+		return
+	var luz: OmniLight3D = u.get_meta(META_LUZ_LECTURA) if u.has_meta(META_LUZ_LECTURA) else null
+	if luz == null or not is_instance_valid(luz):
+		luz = OmniLight3D.new()
+		luz.name = "LuzLectura"
+		luz.shadow_enabled = false
+		luz.light_specular = 1.0
+		luz.omni_attenuation = 0.6
+		u.add_child(luz)
+		u.set_meta(META_LUZ_LECTURA, luz)
+	var caja := arm.caja
+	luz.position = caja.get_center() + Vector3(0.0, caja.size.y * 1.5 + caja.size.length() * 0.15, 0.0)
+	luz.omni_range = caja.size.length() * 0.9 + 15.0
+	luz.light_color = color_luz_lectura
+	var e := energia_luz_lectura * (0.4 + 0.6 * clampf(perfil.realce_lectura, 0.0, 1.5)) * fuerza
+	luz.light_energy = e
+	luz.visible = e > 0.01

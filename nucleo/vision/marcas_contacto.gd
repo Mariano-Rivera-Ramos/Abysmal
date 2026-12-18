@@ -73,6 +73,11 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 			continue
 		var s := cam.unproject_position(k.posicion)
 		draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
+		# Segundo latido: al llegar la onda, el punto se enciende con un aro.
+		var t := vision.desde_llegada(k)
+		if t < 0.5:
+			var a := 1.0 - t / 0.5
+			draw_arc(s, 4.0 + 14.0 * (1.0 - a), 0.0, TAU, 20, Color(color_sonar, color_sonar.a * a), 1.5)
 	for k in vision.contactos_actuales():
 		if cam.is_position_behind(k.posicion):
 			continue

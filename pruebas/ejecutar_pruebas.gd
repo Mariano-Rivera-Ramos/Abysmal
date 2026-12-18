@@ -207,6 +207,12 @@ func _prueba_niebla() -> void:
 		v._sonar(0.0)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
+	var ultimo: SistemaVision.Contacto = v.contactos[-1]
+	_comprobar(ultimo.retraso > 0.0 and v.frescura(ultimo) == 0.0, "latido: el punto no aparece al salir la onda")
+	v._t_barrido = ultimo.retraso * 0.5 + 0.01
+	_comprobar(v.frescura(ultimo) == 0.0, "ni cuando la onda lo toca")
+	v._t_barrido = ultimo.retraso + 0.01
+	_comprobar(v.frescura(ultimo) > 0.9, "sino cuando vuelve el eco (el doble de tiempo)")
 	enemiga.global_position += Vector3(0, 0, 0)
 	for k in 6:
 		v._t_barrido = v.periodo_barrido
