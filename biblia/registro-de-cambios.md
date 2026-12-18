@@ -4,6 +4,9 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Sonar: si una nave deja de oírse, su recuadro se difumina un escalón en cada barrido hasta perder el contacto. |
+| 2026-12-18 | Sonar más rápido: el barrido pulsa cada 2 s (antes 3 s); los puntos siguen durando 5 barridos, ahora 10 s. Contactos sin identificar con el punto hueco [o] y etiquetas que no tapan el recuadro de otro contacto. |
+| 2026-12-18 | Sonar: el recuadro del contacto y su información siguen sobre el último punto hasta perder el contacto (5 barridos sin oír ni ver la nave); si una nave visible se pierde de vista, el recuadro se queda donde se la vio por última vez. |
 | 2026-12-18 | Movimiento y formaciones en prueba (Batallas): solo por la proa con marcha atrás lenta, formaciones Escolta (X), Cuña, Línea, Columna y Despliegue con puestos del más grande al más chico, rutas según el tamaño de la nave (toma rodeos; la que no cabe se queda y avisa), sombras de destino en flecha. Movimiento de la Forja en los datos: media vuelta Ascua 2 s, Martillo 4,5 s, Crisol 15 s. |
 | 2026-12-18 | Antiproximidad de la Forja repartidas por todo el costado (antes juntas en el centro), para no dejar el frente sin protección. Los costados siguen por fuera de la proa y la popa en una franja exterior. |
 | 2026-12-18 | Antiproximidad de la Forja: +2 en cada chasis. Ascua 4 (2 por lado), Martillo 6 (3 por lado), Crisol 10 (5 por lado), con los mismos huecos de defensa. Las zonas del casco se marcan en los modelos con cajas `zona_` de Blender. |

@@ -61,7 +61,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Campaña y tablero | canon | Total War / Bannerlord; eventos; inicio con 5 naves | `biblia/juego/campana.md` |
 | Batallas | canon | 10-15 min, plano sin profundidad | `biblia/juego/batallas.md` |
 | Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
-| Sonar y visión | canon | Barrido 3 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m) | `biblia/juego/sonar-y-vision.md` |
+| Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m) | `biblia/juego/sonar-y-vision.md` |
 | Niebla de guerra | prueba | Tres niveles; disparos y bengalas la abren; falta el sonar como fuente | `nucleo/vision/` · `escenas/prueba_niebla.tscn` · PF: `vision/capturas/` |
 | Dificultad por sistemas | canon | Couch General, Comandante, Abisal | `biblia/juego/dificultad.md` · `datos/dificultad/` |
 

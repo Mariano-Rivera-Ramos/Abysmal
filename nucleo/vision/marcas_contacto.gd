@@ -63,8 +63,17 @@ func _draw() -> void:
 
 ## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en
 ## 5 barridos y dejan ver dirección y velocidad. El contacto actual lleva su
-## recuadro: [o] sin identificar, [•] con su identidad.
+## recuadro: [o] sin identificar, [•] con su identidad. El recuadro y su
+## información siguen ahí hasta que se pierde el contacto (5 barridos sin oír
+## ni ver la nave), y se difuminan un escalón en cada barrido sin oírla; si la nave se veía y se pierde de vista, el recuadro se
+## queda donde se la vio por última vez.
 func _dibujar_sonar(cam: Camera3D) -> void:
+	var actuales := vision.contactos_actuales()
+	# Los recuadros ocupan su sitio antes que las etiquetas, para que ningún
+	# texto tape el recuadro de otro contacto.
+	for k in actuales:
+		if not cam.is_position_behind(k.posicion):
+			_ocupado.append(Rect2(cam.unproject_position(k.posicion) - Vector2(11, 11), Vector2(22, 22)))
 	for k in vision.contactos:
 		if cam.is_position_behind(k.posicion):
 			continue
@@ -72,24 +81,29 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		if f <= 0.0:
 			continue
 		var s := cam.unproject_position(k.posicion)
-		draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
+		# El punto del contacto actual lo dibuja su recuadro: [o] hueco si no
+		# se sabe quién es, [•] relleno si sí.
+		if not actuales.has(k):
+			draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
 		# Segundo latido: al llegar la onda, el punto se enciende con un aro.
 		var t := vision.desde_llegada(k)
-		if t < 0.5:
+		if t < 0.5 and not k.vista:
 			var a := 1.0 - t / 0.5
 			draw_arc(s, 4.0 + 14.0 * (1.0 - a), 0.0, TAU, 20, Color(color_sonar, color_sonar.a * a), 1.5)
-	for k in vision.contactos_actuales():
+	# El recuadro y su información siguen sobre el último contacto hasta que se
+	# pierde. Si la nave deja de oírse, se difuminan un escalón en cada bip.
+	for k in actuales:
 		if cam.is_position_behind(k.posicion):
 			continue
 		var s := cam.unproject_position(k.posicion)
-		var r := Rect2(s - Vector2(9, 9), Vector2(18, 18))
-		var c := Color(color_sonar, color_sonar.a * maxf(vision.frescura(k), 0.4))
-		_esquinas(r, c)
+		var r := Rect2(s - Vector2(11, 11), Vector2(22, 22))
+		var c := Color(color_sonar, color_sonar.a * vision.presencia(k.unidad))
+		_esquinas(r, c, 2.0)
 		var conocido: bool = vision.identificadas.has(k.unidad)
 		if conocido:
-			draw_circle(s, 3.0, c)
+			draw_circle(s, 3.5, c)
 		else:
-			draw_arc(s, 3.5, 0.0, TAU, 12, c, 1.2)
+			draw_arc(s, 4.0, 0.0, TAU, 12, c, 1.5)
 		var texto := _descripcion(k.unidad) if conocido else "sin identificar"
 		_etiqueta(r.position + Vector2(0, -5), texto, 12, c)
 
@@ -119,14 +133,14 @@ func _rect_en_pantalla(cam: Camera3D, u: Node3D) -> Rect2:
 	return Rect2(centro - Vector2(lado, lado) * 0.5 - Vector2(4, 4), Vector2(lado, lado) + Vector2(8, 8))
 
 
-func _esquinas(r: Rect2, c: Color) -> void:
+func _esquinas(r: Rect2, c: Color, grosor := 1.5) -> void:
 	var l := r.size.x * 0.25
 	var a := r.position
 	var b := r.end
 	for p in [[a, Vector2(1, 0), Vector2(0, 1)], [Vector2(b.x, a.y), Vector2(-1, 0), Vector2(0, 1)],
 			[Vector2(a.x, b.y), Vector2(1, 0), Vector2(0, -1)], [b, Vector2(-1, 0), Vector2(0, -1)]]:
-		draw_line(p[0], p[0] + p[1] * l, c, 1.5)
-		draw_line(p[0], p[0] + p[2] * l, c, 1.5)
+		draw_line(p[0], p[0] + p[1] * l, c, grosor)
+		draw_line(p[0], p[0] + p[2] * l, c, grosor)
 
 
 ## Escribe una etiqueta; si pisa otra, la baja hasta encontrar sitio.

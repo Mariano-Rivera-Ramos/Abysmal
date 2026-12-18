@@ -198,6 +198,10 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	v._actualizar_enemigos(1.0)
 	_comprobar(v.visibilidad_de(enemiga) < 0.1, "al apagarse la luz vuelve a la niebla")
+	var act := v.contactos_actuales()
+	_comprobar(act.size() == 1 and act[0].vista and act[0].posicion == enemiga.global_position,
+			"y su recuadro se queda donde se la vio por última vez")
+	v.contactos.clear()
 	# Sonar: la nave quieta y callada no se oye; si se mueve, deja un punto por
 	# barrido y los puntos duran 5 barridos.
 	luz.queue_free()
@@ -217,6 +221,13 @@ func _prueba_niebla() -> void:
 	_comprobar(v.frescura(ultimo) == 0.0, "ni cuando la onda lo toca")
 	v._t_barrido = ultimo.retraso + 0.01
 	_comprobar(v.frescura(ultimo) > 0.9, "sino cuando vuelve el eco (el doble de tiempo)")
+	for k in 3:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+		v._t_barrido = v.periodo_barrido - 0.01
+	_comprobar(v.contactos_actuales().size() == 1 and v.contactos_actuales()[0] == ultimo,
+			"el recuadro sigue sobre el último punto aunque deje de oírse (hasta perderlo)")
+	_comprobar(is_equal_approx(v.presencia(enemiga), 0.4), "y se difumina un escalón por barrido sin oírla (%.2f)" % v.presencia(enemiga))
 	enemiga.global_position += Vector3(0, 0, 0)
 	for k in 6:
 		v._t_barrido = v.periodo_barrido

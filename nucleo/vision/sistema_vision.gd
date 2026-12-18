@@ -42,6 +42,9 @@ class Contacto:
 	## Segundos desde que sale la onda hasta que vuelve su eco (segundo latido):
 	## el doble de lo que la onda tarda en llegar a él.
 	var retraso: float
+	## Último avistamiento: la nave se veía y se acaba de perder de vista. No
+	## viene de un eco, así que no lleva el aro del latido.
+	var vista := false
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -78,14 +81,14 @@ class Contacto:
 @export var velocidad_desvanecer: float = 1.5
 
 @export_group("Sonar")
-## Segundos entre barridos (biblia: 3 s).
-@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 3.0
+## Segundos entre barridos (biblia: 2 s).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 2.0
 ## Escucha pasiva (biblia: ~1.500 m).
 @export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_escucha: float = 1500.0
 ## Barridos que dura un punto antes de desaparecer (biblia: 5).
 @export_range(1, 20, 1) var barridos_por_punto: int = 5
 ## Segundos que tarda la onda en llegar al alcance de escucha (solo visual).
-@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 1.4
+@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 0.95
 ## Metros por segundo a partir de los que una nave hace ruido al moverse.
 @export var velocidad_ruidosa: float = 1.0
 
@@ -429,6 +432,8 @@ func _actualizar_enemigos(delta: float) -> void:
 			if vis != e.visible:
 				e.visible = vis
 				visibilidad_cambiada.emit(u, vis)
+				if not vis and activa:
+					_avistamiento(u)
 		_senal_luz(u, e, propias)
 	for u: Node3D in _unidades():
 		var b := bando_de(u)
@@ -636,6 +641,19 @@ func _sonar(delta: float) -> void:
 	barrido.emit()
 
 
+## La nave se acaba de perder de vista: su recuadro se queda donde se la vio
+## por última vez (como un contacto recién llegado) hasta que el sonar la
+## vuelva a oír o se pierda el contacto.
+func _avistamiento(u: Node3D) -> void:
+	var c := Contacto.new()
+	c.unidad = u
+	c.posicion = u.global_position
+	c.barrido = numero_barrido
+	c.retraso = _t_barrido
+	c.vista = true
+	contactos.append(c)
+
+
 ## Latido en dos tiempos: 1, sale la onda; 2, el punto aparece cuando vuelve
 ## el eco (ida y vuelta: el doble de lo que tardó la onda en tocarlo). Segundos desde que apareció (negativo: la onda aún no llega).
 func desde_llegada(c: Contacto) -> float:
@@ -650,11 +668,33 @@ func frescura(c: Contacto) -> float:
 	return clampf(1.0 - t / (periodo_barrido * barridos_por_punto), 0.0, 1.0)
 
 
-## El último contacto de cada nave, solo de las que no se ven ahora.
+## 1 mientras se la sigue oyendo; baja un escalón en cada barrido (cada bip)
+## que pasa sin oírla ni verla, hasta 0 cuando se pierde el contacto. El
+## escalón se funde en un instante al salir la onda.
+func presencia(u: Node3D) -> float:
+	var ultimo := -1
+	for c in contactos:
+		if c.unidad == u:
+			ultimo = maxi(ultimo, c.barrido)
+	if ultimo < 0:
+		return 0.0
+	var sin_oir := numero_barrido - ultimo
+	var ahora := 1.0 - float(sin_oir) / barridos_por_punto
+	var antes := 1.0 - float(maxi(sin_oir - 1, 0)) / barridos_por_punto
+	return clampf(lerpf(antes, ahora, clampf(_t_barrido / 0.3, 0.0, 1.0)), 0.0, 1.0)
+
+
+## El último contacto de cada nave, solo de las que no se ven ahora. Dura
+## hasta que se pierde: 5 barridos sin volver a oírla ni verla.
 func contactos_actuales() -> Array[Contacto]:
 	var ultimo := {}
 	for c in contactos:
-		if is_instance_valid(c.unidad) and desde_llegada(c) >= 0.0:
+		if not is_instance_valid(c.unidad) or frescura(c) <= 0.0:
+			continue
+		# El más reciente en llegar (un avistamiento puede llegar antes que el
+		# eco del mismo barrido).
+		var previo: Contacto = ultimo.get(c.unidad)
+		if previo == null or desde_llegada(c) <= desde_llegada(previo):
 			ultimo[c.unidad] = c
 	var lista: Array[Contacto] = []
 	for u in ultimo:
