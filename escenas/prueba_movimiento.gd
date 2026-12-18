@@ -52,6 +52,8 @@ var _mat_lineas: StandardMaterial3D
 var _fantasmas: Array[MeshInstance3D] = []
 var _arrastre_ancho := 0.0
 var _luz: DirectionalLight3D
+## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
+var _automatico := false
 
 
 func _ready() -> void:
@@ -163,6 +165,8 @@ func _grupo_de_seleccion() -> GrupoFlota:
 
 
 func ordenar(punto: Vector3, rumbo := NAN) -> void:
+	if _automatico:
+		seleccion = motores.duplicate()
 	if seleccion.is_empty():
 		return
 	var g := _grupo_de_seleccion()
@@ -174,6 +178,8 @@ func ordenar(punto: Vector3, rumbo := NAN) -> void:
 
 func poner_formacion(t: FormacionFlota.Tipo) -> void:
 	tipo = t
+	if _automatico:
+		seleccion = motores.duplicate()
 	if seleccion.is_empty():
 		return
 	var g := _grupo_de_seleccion()
@@ -375,6 +381,8 @@ func _actualizar_texto() -> void:
 # --- Entrada --------------------------------------------------------------------
 
 func _unhandled_input(e: InputEvent) -> void:
+	if _automatico:
+		return
 	if e is InputEventMouseButton:
 		match e.button_index:
 			MOUSE_BUTTON_WHEEL_UP when e.pressed:
@@ -531,6 +539,7 @@ func _hasta_llegar(g: GrupoFlota, tope: float, seguir_camara := true) -> Vector2
 
 
 func _capturar(carpeta: String) -> void:
+	_automatico = true
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	_texto.visible = false
 	var g := grupos[0]
