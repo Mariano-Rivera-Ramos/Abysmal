@@ -80,7 +80,7 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
 
-En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van todas en el tramo central para caer en los costados, y las torretas delantera y trasera en la proa y la popa. En el Crisol, las chimeneas de purga del Aliento van en la proa (son sus conductos), y las dos chimeneas grandes, en la torre.
+En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad se reparten por todo el costado, de cerca de la proa a cerca de la popa, para que ningún tramo quede sin cubrir. Por eso los costados siguen por fuera de la proa y la popa en una franja exterior del casco: un impacto en esa franja cuenta como costado. Las torretas delantera y trasera, en el centro, quedan en la proa y la popa. En el Crisol, las chimeneas de purga del Aliento van en la proa (son sus conductos), y las dos chimeneas grandes, en la torre.
 
 ### Módulos
 

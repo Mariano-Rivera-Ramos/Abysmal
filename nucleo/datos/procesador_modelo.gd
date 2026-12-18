@@ -32,7 +32,7 @@ static func procesar(raiz: Node) -> Dictionary:
 				informe.avisos.append("Anclaje con tipo desconocido: %s" % nodo.name)
 		elif nombre.begins_with("zona_"):
 			if nodo is MeshInstance3D:
-				_crear_zona(nodo, nombre.trim_prefix("zona_"))
+				_crear_zona(nodo, nombre_de_zona(nombre))
 				informe.zonas += 1
 			else:
 				informe.avisos.append("'%s' empieza con zona_ pero no es una malla." % nodo.name)
@@ -52,6 +52,15 @@ static func procesar(raiz: Node) -> Dictionary:
 	for aviso in informe.avisos:
 		push_warning("[Abysmal] " + aviso)
 	return informe
+
+
+## "zona_babor_02" -> "babor": una zona puede tener varias cajas.
+static func nombre_de_zona(nombre_nodo: String) -> String:
+	var z := nombre_nodo.to_lower().trim_prefix("zona_")
+	var partes := z.split("_")
+	if partes.size() > 1 and partes[-1].is_valid_int():
+		partes.remove_at(partes.size() - 1)
+	return "_".join(partes)
 
 
 ## Una zona_ de Blender es una caja de impacto: se oculta la malla y se le

@@ -18,6 +18,7 @@ from mathutils import Vector  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LARGO = 15.0
+AP_Y = (2.6, -3.9)  # antiproximidad, de proa a popa
 
 
 def seccion_datos(t):
@@ -107,12 +108,13 @@ def construir():
         estat += K.tubo_torpedo(k + 1, (s * 1.18, 4.6, -0.12), casco, r=0.17, largo=2.4)
 
     # Antiproximidad, una por lado, sobre la cintura.
-    # Antiproximidad: 2 por lado (Mariano, 2026-12-18).
+    # Antiproximidad: 2 por lado, repartidas por todo el costado (Mariano, 2026-12-18).
     n = 0
     for s in (1, -1):
-        for y in (-0.2, -3.2):
+        for y in AP_Y:
             n += 1
-            K.antiproximidad(n, (s * 1.8, y, 0.42), s, casco)
+            w = seccion_datos((y + LARGO / 2) / LARGO)[0]
+            K.antiproximidad(n, (s * w * 1.06, y, 0.42), s, casco)
 
     # Motores de popa.
     toberas = []
@@ -139,13 +141,14 @@ def construir():
     for s in (1, -1):
         for j in range(10):
             y = -5.2 + j * 0.85
-            if abs(y + 0.2) < 0.4 or abs(y + 3.2) < 0.4:
+            if any(abs(y - g) < 0.4 for g in AP_Y):
                 continue
             ojos.append(((s * 1.8, y, -0.28), (s, 0, 0)))
     luces += K.ojos_de_buey(ojos, 0.06, casco)
 
     # Zonas de impacto.
-    K.zonas_casco(LARGO, 1.8, -0.9, 0.8, 0.5, -4.0, 2.0, 2.0, (-2.6, 1.3, 2.0, 0.9, 3.6), casco)
+    K.zonas_casco(LARGO, 1.8, -0.9, 0.8, 0.5, -4.0, 2.0, 2.0, (-2.6, 1.3, 2.0, 0.9, 3.6), casco,
+                  lados=(3.4, -6.0))
 
     # Unir lo estático para que Godot reciba pocas piezas.
     K.unir("casco_detalle", estat).parent = casco
