@@ -68,6 +68,12 @@ func _draw() -> void:
 ## ni ver la nave); si la nave se veía y se pierde de vista, el recuadro se
 ## queda donde se la vio por última vez.
 func _dibujar_sonar(cam: Camera3D) -> void:
+	var actuales := vision.contactos_actuales()
+	# Los recuadros ocupan su sitio antes que las etiquetas, para que ningún
+	# texto tape el recuadro de otro contacto.
+	for k in actuales:
+		if not cam.is_position_behind(k.posicion):
+			_ocupado.append(Rect2(cam.unproject_position(k.posicion) - Vector2(11, 11), Vector2(22, 22)))
 	for k in vision.contactos:
 		if cam.is_position_behind(k.posicion):
 			continue
@@ -75,7 +81,10 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		if f <= 0.0:
 			continue
 		var s := cam.unproject_position(k.posicion)
-		draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
+		# El punto del contacto actual lo dibuja su recuadro: [o] hueco si no
+		# se sabe quién es, [•] relleno si sí.
+		if not actuales.has(k):
+			draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
 		# Segundo latido: al llegar la onda, el punto se enciende con un aro.
 		var t := vision.desde_llegada(k)
 		if t < 0.5 and not k.vista:
@@ -84,7 +93,7 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 	# El recuadro y su información se quedan enteros sobre el último contacto
 	# hasta que se pierde; solo se apagan durante el último barrido.
 	var ultimo_barrido := 1.0 / vision.barridos_por_punto
-	for k in vision.contactos_actuales():
+	for k in actuales:
 		if cam.is_position_behind(k.posicion):
 			continue
 		var s := cam.unproject_position(k.posicion)

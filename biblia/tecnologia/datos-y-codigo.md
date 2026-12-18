@@ -14,6 +14,6 @@
 | Rejilla de vecinos para todo lo que se mueve (naves, torpedos, minas, drones, criaturas, enjambre, titanes) | `RejillaEspacial`: impactos, antiproximidad, Aliento y ruido ya la usan | Criaturas, minas y drones aún no existen; colisiones entre naves |
 | Daño al casco | — | Zonas como cajas de impacto por chasis, blindaje por zona (peso y ruido), estados de módulo, ciudadela, capas por dificultad |
 | Dificultad por sistemas | `PerfilDificultad` (incluye los parámetros de visión y el realce de lectura) | Quitar `penalizacion_sin_arca` (coordinación aparcada); población y suministros |
-| Sonar | — | Barrido de 3 s, puntos que duran 5 barridos |
+| Sonar | — | Barrido de 2 s, puntos que duran 5 barridos (10 s) |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
 | Forja de Batis | Ascua, Martillo y Crisol con sus armas de serie | Escudo, calor, efectos sobre módulos |
