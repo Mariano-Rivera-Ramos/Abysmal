@@ -33,6 +33,12 @@ enum Vision { NIEBLA_CLASICA, LINEA_DE_VISION, CASI_NULA }
 ## Metadatos que el importador deja en los nodos del modelo.
 const META_ANCLAJE := &"abysmal_anclaje"
 const META_GEMA := &"abysmal_gema"
+## Nombre de la zona de impacto ("proa", "babor"...) en el área de una zona_.
+const META_ZONA := &"abysmal_zona"
+## Capa de física de las zonas de impacto (bit 5).
+const CAPA_ZONAS := 1 << 4
+## Zonas de impacto de un casco (biblia, naves.md). La ciudadela no tiene caja.
+const ZONAS := ["proa", "babor", "estribor", "torre", "popa", "vientre"]
 
 ## Nombres legibles para los prefijos de anclaje usados en Blender.
 const PREFIJOS_ANCLAJE := {

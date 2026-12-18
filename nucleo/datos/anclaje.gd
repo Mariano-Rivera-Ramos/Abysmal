@@ -12,3 +12,6 @@ extends Resource
 @export_range(0.0, 360.0, 1.0) var arco_grados: float = 180.0
 ## Tamaño máximo de módulo que acepta (1 = pequeño).
 @export_range(1, 5) var tamano_maximo: int = 1
+## Zona de impacto donde está montado ("proa", "babor"...). Vacía si el
+## modelo no tiene zonas. Se calcula al leer el modelo.
+@export var zona: String = ""

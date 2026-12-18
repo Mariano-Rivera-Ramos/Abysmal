@@ -416,6 +416,43 @@ def remaches(puntos, r, normal, padre=None, nombre="remaches"):
     return [cilindro(f"{nombre}_{i}", r, r * 0.8, p, M.BRONCE, padre, rot=rot, seg=6) for i, p in enumerate(puntos)]
 
 
+# ---------------------------------------------------------------- zonas de impacto
+
+def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_proa, techo_popa, torre, padre=None):
+    """Cajas de impacto (biblia, naves.md, «Zonas del casco»). Godot las
+    convierte en áreas invisibles: un disparo cae en la caja que toca.
+      zona_proa      tubos, Aliento y torreta delantera
+      zona_babor     antiproximidad de babor
+      zona_estribor  antiproximidad de estribor
+      zona_torre     sonar, sensores y comunicaciones
+      zona_popa      motor y torreta trasera
+      zona_vientre   solo daño de área desde abajo
+    La ciudadela (puente y núcleo) no tiene caja: está dentro del casco.
+    y_proa / y_popa: dónde empiezan la proa y la popa (las torretas de
+    proa y popa deben quedar dentro). torre = (centro_y, ancho, largo, z_base, z_techo)."""
+    m = 0.04 * largo  # margen para que las piezas salientes queden dentro
+    w = semiancho + m
+    z_v = z_quilla + 0.3 * (z_cubierta - z_quilla)
+    cajas = {
+        "vientre": ((-w, -largo / 2 - m, z_quilla - m), (w, largo / 2 + m, z_v)),
+        "proa": ((-w, y_proa, z_v), (w, largo / 2 + m, techo_proa)),
+        "popa": ((-w, -largo / 2 - m, z_v), (w, y_popa, techo_popa)),
+        "babor": ((-w, y_popa, z_v), (0.0, y_proa, z_cubierta + m)),
+        "estribor": ((0.0, y_popa, z_v), (w, y_proa, z_cubierta + m)),
+    }
+    cy, ancho, largo_t, z0, z1 = torre
+    cajas["torre"] = ((-ancho / 2, cy - largo_t / 2, max(z0, z_cubierta + m)), (ancho / 2, cy + largo_t / 2, z1))
+    mat = _material("zona_impacto", (1.0, 0.2, 0.1), 0.0, 1.0)
+    objs = []
+    for nombre, (a, b) in cajas.items():
+        a, b = Vector(a), Vector(b)
+        o = caja(f"zona_{nombre}", tuple(b - a), tuple((a + b) / 2), mat, padre)
+        o.display_type = "WIRE"
+        o.hide_render = True
+        objs.append(o)
+    return objs
+
+
 # ---------------------------------------------------------------- salida
 
 def exportar(ruta_blend, ruta_glb):
