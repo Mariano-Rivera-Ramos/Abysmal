@@ -1,0 +1,637 @@
+## Las armas de una nave en escena. Lee el diseño (qué arma va en cada
+## anclaje) y el modelo (dónde están los anclajes y las piezas mov_), y se
+## encarga de apuntar, disparar, recargar, purgar y del Aliento de Batis.
+##
+##   var arm := ArmamentoNave.montar(nave, diseno, bando)
+##   arm.objetivo = otra_nave
+##   arm.fuego_libre = true        # las torretas disparan solas
+##   arm.lanzar_torpedos()         # tubos fijos: hay que orientar la nave
+##   arm.cargar_aliento(punto)     # 15 s de carga, rayo, explosión, apagón
+class_name ArmamentoNave
+extends Node
+
+## blanco recibe `dano` de `arma` disparada a `distancia` metros.
+signal impacto(blanco: Node3D, dano: float, distancia: float, arma: String)
+
+const GRUPO := &"naves_combate"
+const META := &"abysmal_armamento"
+## Grados por segundo a los que giran las torretas y las antiproximidades.
+const GIRO_TORRETA := 70.0
+const GIRO_ANTIPROX := 400.0
+
+enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
+
+## Con fuego amigo (desde dificultad media) los disparos y el Aliento
+## dañan también a las naves del propio bando.
+static var fuego_amigo := true
+
+var nave: Node3D
+var diseno: DisenoNave
+var afinacion: Afinacion
+var bando := 0
+## Nave a la que apuntan las torretas y hacia la que se orienta.
+var objetivo: Node3D
+## Las torretas disparan solas al objetivo si está a tiro.
+var fuego_libre := false
+## Gira la nave hacia el objetivo a su velocidad de giro.
+var orientar := false
+var giro_grados_s := 30.0
+## Caja del casco en coordenadas de la nave (sirve de blanco).
+var caja := AABB()
+var dano_recibido := 0.0
+## Torpedos enemigos que su antiproximidad ha derribado.
+var torpedos_derribados := 0
+var estado_aliento := EstadoAliento.SIN_ALIENTO
+
+var torretas: Array[Dictionary] = []
+var tubos: Array[Dictionary] = []
+var antiprox: Array[Dictionary] = []
+var _aliento := {}
+var _t_aliento := 0.0
+var _punto_aliento := Vector3.ZERO
+var _carga_luz: OmniLight3D
+var _carga_chispas: CPUParticles3D
+var _gemas: Array[MeshInstance3D] = []
+var _purgas: Array[Node3D] = []
+var _torpedos_al_apuntar := false
+var _estados := {
+	"apagada": preload("res://datos/estados_gema/apagada.tres"),
+	"funcionando": preload("res://datos/estados_gema/funcionando.tres"),
+}
+
+
+static func montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: Afinacion = null) -> ArmamentoNave:
+	var a := ArmamentoNave.new()
+	a.name = "Armamento"
+	a.nave = nave_
+	a.diseno = diseno_
+	a.bando = bando_
+	a.afinacion = afinacion_ if afinacion_ else diseno_.afinacion
+	nave_.add_child(a)
+	a._preparar()
+	return a
+
+
+static func de(n: Node) -> ArmamentoNave:
+	return n.get_meta(META) if n != null and n.has_meta(META) else null
+
+
+## La primera nave cuyo casco corta el segmento a-b, sin contar `excluir`
+## ni, sin fuego amigo, las del mismo bando. {} si no corta ninguna.
+static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary:
+	var mejor := {}
+	var mejor_d := INF
+	for n in arbol.get_nodes_in_group(GRUPO):
+		if n == excluir:
+			continue
+		var arm := de(n)
+		if arm == null or (arm.bando == bando_ and not fuego_amigo):
+			continue
+		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
+		var corte = arm.caja.grow(margen).intersects_segment(inv * a, inv * b)
+		if corte == null:
+			continue
+		var punto: Vector3 = (n as Node3D).global_transform * (corte as Vector3)
+		var d := a.distance_to(punto)
+		if d < mejor_d:
+			mejor_d = d
+			mejor = {"nave": n, "punto": punto}
+	return mejor
+
+
+func _preparar() -> void:
+	nave.add_to_group(GRUPO)
+	nave.set_meta(META, self)
+	caja = _caja_local()
+	_gemas = AplicadorGemas.buscar_gemas(nave)
+	for n in CascoDef._todos_los_nodos(nave):
+		if n.name.begins_with("anc_purga"):
+			_purgas.append(n)
+	for asig in diseno.asignaciones:
+		if not asig.modulo is ArmaDef:
+			continue
+		var arma: ArmaDef = asig.modulo
+		var anc := nave.find_child(asig.anclaje_id, true, false) as Node3D
+		if anc == null:
+			push_warning("%s: falta el anclaje %s en el modelo" % [diseno.nombre, asig.anclaje_id])
+			continue
+		var def_anc := diseno.casco.buscar_anclaje(asig.anclaje_id) if diseno.casco else null
+		var arco := def_anc.arco_grados if def_anc else arma.arco_grados
+		var pieza := nave.find_child(asig.anclaje_id.replace("anc_", "mov_"), true, false) as Node3D
+		var m := {"arma": arma, "anc": anc, "pieza": pieza, "arco": arco, "espera": 0.0,
+			"reposo": pieza.transform.basis if pieza else Basis(), "id": asig.anclaje_id}
+		if arma is AlientoDef:
+			_aliento = m
+			estado_aliento = EstadoAliento.LISTO
+		elif arma.montaje == Tipos.Montaje.TUBO_FIJO:
+			tubos.append(m)
+		elif arma.anclaje_compatible == Tipos.TipoAnclaje.ANTIPROX:
+			antiprox.append(m)
+		else:
+			m["purga"] = 0.0
+			m["pendientes"] = 0
+			m["punto"] = Vector3.ZERO
+			m["brillo"] = 0.0
+			m["gemas"] = AplicadorGemas.buscar_gemas(pieza) if pieza else []
+			m["espera"] = randf() * arma.segundos_por_ciclo()
+			torretas.append(m)
+	_luces_normales()
+
+
+func _caja_local() -> AABB:
+	var resultado := AABB()
+	var primera := true
+	var inv := nave.global_transform.affine_inverse()
+	for n in CascoDef._todos_los_nodos(nave):
+		if n is MeshInstance3D:
+			var c: AABB = inv * (n as MeshInstance3D).global_transform * (n as MeshInstance3D).get_aabb()
+			resultado = c if primera else resultado.merge(c)
+			primera = false
+	# La caja abraza torretas y mástiles: se encoge para que el blanco sea el casco.
+	var centro := resultado.get_center()
+	var tam := resultado.size * Vector3(0.85, 0.75, 0.95)
+	return AABB(centro - tam * 0.5, tam)
+
+
+func centro_global() -> Vector3:
+	return nave.global_transform * caja.get_center()
+
+
+## Un punto al azar del casco, para repartir los impactos.
+func punto_en_casco() -> Vector3:
+	var p := caja.position + caja.size * Vector3(randf_range(0.2, 0.8), randf_range(0.3, 0.8), randf_range(0.15, 0.85))
+	return nave.global_transform * p
+
+
+func _color() -> Color:
+	return afinacion.color_emision if afinacion else Color(1.0, 0.3, 0.1)
+
+
+func _sin_energia() -> bool:
+	return estado_aliento == EstadoAliento.APAGON
+
+
+# --- Cada fotograma ---------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if objetivo != null and not is_instance_valid(objetivo):
+		objetivo = null
+	if orientar and objetivo and not _sin_energia():
+		_girar_nave(delta)
+	for t in torretas:
+		_torreta(t, delta)
+	for t in tubos:
+		t.espera = maxf(t.espera - delta, 0.0)
+	if _torpedos_al_apuntar and objetivo and absf(angulo_a_objetivo()) < 2.0:
+		_torpedos_al_apuntar = false
+		lanzar_torpedos()
+	for a in antiprox:
+		_antiprox(a, delta)
+	_proceso_aliento(delta)
+
+
+func _girar_nave(delta: float) -> void:
+	var ang := angulo_a_objetivo()
+	var paso := giro_grados_s * delta
+	nave.rotate_y(deg_to_rad(clampf(ang, -paso, paso)))
+
+
+## Grados que le faltan a la proa para mirar al objetivo (+ a babor).
+func angulo_a_objetivo() -> float:
+	if objetivo == null:
+		return 0.0
+	var proa := -nave.global_basis.z
+	var hacia := centro_global_de(objetivo) - nave.global_position
+	proa.y = 0.0
+	hacia.y = 0.0
+	return rad_to_deg(proa.signed_angle_to(hacia, Vector3.UP))
+
+
+static func centro_global_de(n: Node3D) -> Vector3:
+	var arm := de(n)
+	return arm.centro_global() if arm else n.global_position
+
+
+# --- Torretas de ráfagas -----------------------------------------------------
+
+func _torreta(t: Dictionary, delta: float) -> void:
+	var arma: ArmaDef = t.arma
+	var pieza: Node3D = t.pieza
+	t.espera = maxf(t.espera - delta, 0.0)
+	t.brillo = maxf(t.brillo - delta * 3.0, 0.0)
+	for g in t.gemas:
+		g.set_instance_shader_parameter("intensidad", 2.0 + t.brillo * 6.0)
+	if t.purga > 0.0:
+		t.purga -= delta
+		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
+		return
+	var en_tiro := false
+	if objetivo and fuego_libre and not _sin_energia() and pieza:
+		var c := centro_global_de(objetivo)
+		var d := pieza.global_position.distance_to(c)
+		en_tiro = d <= arma.alcance_max and _en_arco(t.anc, c, t.arco)
+	if not en_tiro:
+		t.pendientes = 0
+		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
+		return
+	if t.pendientes == 0 and t.espera <= 0.0:
+		t.punto = de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
+	var alineada := _apuntar_pieza(pieza, t.punto, t.reposo, GIRO_TORRETA, delta) < 2.0
+	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
+		t.pendientes = arma.disparos_por_rafaga
+		t.espera = arma.segundos_por_ciclo()
+		t["siguiente"] = 0.0
+	if t.pendientes > 0:
+		t.siguiente -= delta
+		if t.siguiente <= 0.0:
+			t.siguiente = arma.segundos_entre_disparos
+			t.pendientes -= 1
+			_disparar_torreta(t)
+
+
+func _disparar_torreta(t: Dictionary) -> void:
+	var arma: ArmaDef = t.arma
+	var pieza: Node3D = t.pieza
+	var r := (pieza as MeshInstance3D).get_aabb().size.x * 0.5 if pieza is MeshInstance3D else 1.0
+	t.brillo = 1.0
+	for c in arma.canones:
+		var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
+		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
+		var dir := _dispersar((t.punto - boca).normalized(), arma.dispersion_grados)
+		_disparo(arma, boca, dir, false)
+		EfectosArmas.destello(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0)
+
+
+func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> DisparoArma:
+	var d := DisparoArma.new()
+	d.arma = arma
+	d.direccion = dir
+	d.color = _color()
+	d.bando = bando
+	d.tirador = nave
+	d.solo_visual = solo_visual
+	_mundo().add_child(d)
+	d.global_position = boca
+	if not solo_visual:
+		d.impacto.connect(_al_impactar.bind(arma))
+	return d
+
+
+func _al_impactar(blanco: Node3D, _punto: Vector3, distancia: float, arma: ArmaDef) -> void:
+	_herir(blanco, arma.dano_a_distancia(distancia), distancia, arma.nombre)
+
+
+func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String) -> void:
+	var arm := de(blanco)
+	if arm:
+		arm.dano_recibido += dano
+	impacto.emit(blanco, dano, distancia, nombre)
+
+
+## Manda calor fuera: la torreta calla `segundos_purga` y su chimenea suelta
+## una columna de burbujas muy ruidosa.
+func purgar() -> void:
+	for t in torretas:
+		if t.arma.segundos_purga <= 0.0 or t.purga > 0.0:
+			continue
+		t.purga = t.arma.segundos_purga
+		t.pendientes = 0
+		var chimenea := _purga_cercana(t.anc.global_position)
+		if chimenea:
+			_columna_purga(chimenea, t.arma.segundos_purga)
+
+
+func _purga_cercana(pos: Vector3) -> Node3D:
+	var mejor: Node3D = null
+	for p in _purgas:
+		if mejor == null or p.global_position.distance_to(pos) < mejor.global_position.distance_to(pos):
+			mejor = p
+	return mejor
+
+
+func _columna_purga(chimenea: Node3D, segundos: float) -> void:
+	var escala := clampf(caja.size.z / 60.0, 0.3, 3.0)
+	var vida := 6.0
+	var b := EfectosArmas.burbujas(int(260 * vida / 3.0), vida, 0.9 * escala, Color(0.9, 0.3, 0.08))
+	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	b.emission_sphere_radius = 0.6 * escala
+	b.direction = Vector3.UP
+	b.spread = 12.0
+	b.initial_velocity_min = 6.0 * escala
+	b.initial_velocity_max = 12.0 * escala
+	b.gravity = Vector3(0.0, 3.0 * escala, 0.0)
+	b.damping_min = 0.5
+	b.damping_max = 1.5
+	chimenea.add_child(b)
+	b.emitting = true
+	get_tree().create_timer(segundos).timeout.connect(func(): if is_instance_valid(b): EfectosArmas.soltar_y_borrar(b, vida + 0.2))
+
+
+# --- Torpedos ----------------------------------------------------------------
+
+## Dispara los tubos cargados, recto por la proa.
+func lanzar_torpedos() -> int:
+	if _sin_energia():
+		return 0
+	var n := 0
+	for t in tubos:
+		if t.espera > 0.0:
+			continue
+		t.espera = t.arma.segundos_por_ciclo()
+		get_tree().create_timer(0.35 * n).timeout.connect(_lanzar_torpedo.bind(t))
+		n += 1
+	return n
+
+
+## Gira hacia el objetivo y lanza en cuanto la proa lo mira.
+func lanzar_torpedos_al_apuntar() -> void:
+	orientar = true
+	_torpedos_al_apuntar = true
+
+
+func _lanzar_torpedo(t: Dictionary) -> void:
+	var tor := Torpedo.new()
+	tor.arma = t.arma
+	var proa := -nave.global_basis.z
+	proa.y = 0.0
+	tor.direccion = proa.normalized()
+	tor.color = _color()
+	tor.bando = bando
+	tor.tirador = nave
+	_mundo().add_child(tor)
+	tor.global_position = t.anc.global_position
+	tor.impacto.connect(func(blanco, _p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre))
+	# Bocanada de burbujas frías al salir del tubo.
+	var b := EfectosArmas.burbujas(40, 2.5, t.arma.proyectil.grosor * 1.2)
+	b.one_shot = true
+	b.explosiveness = 0.9
+	b.spread = 60.0
+	_mundo().add_child(b)
+	b.global_position = t.anc.global_position
+	b.emitting = true
+	get_tree().create_timer(3.0).timeout.connect(b.queue_free)
+
+
+func torpedos_listos() -> int:
+	return tubos.filter(func(t): return t.espera <= 0.0).size()
+
+
+# --- Antiproximidad -----------------------------------------------------------
+
+func _antiprox(a: Dictionary, delta: float) -> void:
+	var arma: ArmaDef = a.arma
+	a.espera = maxf(a.espera - delta, 0.0)
+	var blanco: Torpedo = null if _sin_energia() else _torpedo_cercano(a)
+	if blanco == null:
+		_apuntar_pieza(a.pieza, null, a.reposo, GIRO_ANTIPROX, delta, a.anc)
+		return
+	# Cada antiproximidad que cubre el torpedo tira una vez.
+	var clave := get_instance_id() * 100 + antiprox.find(a)
+	if not blanco.tiradas.has(clave):
+		blanco.tiradas[clave] = true
+		if randf() < arma.prob_derribo_torpedo:
+			var actual := blanco.global_position.distance_to(nave.global_position)
+			blanco.programar_derribo(nave, randf_range(caja.size.z * 0.5 + 10.0, maxf(actual - 5.0, caja.size.z * 0.5 + 15.0)))
+	var tiempo: float = a.anc.global_position.distance_to(blanco.global_position) / arma.proyectil.velocidad
+	var punto: Vector3 = blanco.global_position + blanco.velocidad() * tiempo
+	_apuntar_pieza(a.pieza, punto, a.reposo, GIRO_ANTIPROX, delta, a.anc)
+	if a.espera <= 0.0:
+		a.espera = 60.0 / arma.cadencia
+		var boca: Vector3 = a.pieza.global_position if a.pieza else a.anc.global_position
+		var dir := _dispersar((punto - boca).normalized(), arma.dispersion_grados)
+		boca += dir * 0.8 * clampf(caja.size.z / 60.0, 0.3, 3.0)
+		_disparo(arma, boca, dir, true)
+		EfectosArmas.destello(_mundo(), boca, 0.6, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.06, 1.5)
+
+
+func _torpedo_cercano(a: Dictionary) -> Torpedo:
+	var mejor: Torpedo = null
+	var mejor_d := INF
+	for n in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		var tor := n as Torpedo
+		if tor.bando == bando:
+			continue
+		var d := tor.global_position.distance_to(a.anc.global_position)
+		if d < a.arma.alcance_max and d < mejor_d and _en_arco(a.anc, tor.global_position, a.arco):
+			mejor = tor
+			mejor_d = d
+	return mejor
+
+
+# --- Aliento de Batis ----------------------------------------------------------
+
+## Empieza a cargar. El rayo irá recto por la proa hasta la distancia de `punto`.
+func cargar_aliento(punto: Vector3) -> bool:
+	if estado_aliento != EstadoAliento.LISTO:
+		return false
+	estado_aliento = EstadoAliento.CARGANDO
+	_t_aliento = 0.0
+	_punto_aliento = punto
+	var anc: Node3D = _aliento.anc
+	_carga_luz = OmniLight3D.new()
+	_carga_luz.light_color = Color(1.0, 0.45, 0.15)
+	_carga_luz.omni_range = 60.0
+	_carga_luz.light_energy = 0.0
+	anc.add_child(_carga_luz)
+	# Chispas que la boca absorbe mientras carga.
+	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, Color(1.0, 0.5, 0.15))
+	_carga_chispas.one_shot = false
+	_carga_chispas.explosiveness = 0.0
+	_carga_chispas.local_coords = true
+	_carga_chispas.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	_carga_chispas.emission_sphere_radius = 14.0
+	_carga_chispas.radial_accel_min = -30.0
+	_carga_chispas.radial_accel_max = -20.0
+	_carga_chispas.initial_velocity_min = 0.0
+	_carga_chispas.initial_velocity_max = 0.0
+	_carga_chispas.damping_min = 0.0
+	_carga_chispas.damping_max = 0.0
+	anc.add_child(_carga_chispas)
+	_carga_chispas.emitting = true
+	return true
+
+
+func cancelar_aliento() -> void:
+	if estado_aliento != EstadoAliento.CARGANDO:
+		return
+	estado_aliento = EstadoAliento.LISTO
+	_quitar_carga()
+	_luces_normales()
+
+
+func punto_objetivo_aliento() -> Vector3:
+	return _punto_aliento
+
+
+## Segundos que faltan del paso actual del Aliento (carga, apagón o espera).
+func segundos_aliento() -> float:
+	if _aliento.is_empty():
+		return 0.0
+	var def: AlientoDef = _aliento.arma
+	match estado_aliento:
+		EstadoAliento.CARGANDO:
+			return def.segundos_carga - _t_aliento
+		EstadoAliento.APAGON:
+			return def.segundos_apagon - _t_aliento
+		EstadoAliento.ESPERA:
+			return def.segundos_espera - _t_aliento
+	return 0.0
+
+
+## Solo para pruebas: deja el Aliento y los tubos listos.
+func reiniciar_esperas() -> void:
+	if estado_aliento == EstadoAliento.ESPERA:
+		estado_aliento = EstadoAliento.LISTO
+	for t in tubos:
+		t.espera = 0.0
+	for t in torretas:
+		t.purga = 0.0
+
+
+func _proceso_aliento(delta: float) -> void:
+	if _aliento.is_empty():
+		return
+	var def: AlientoDef = _aliento.arma
+	_t_aliento += delta
+	match estado_aliento:
+		EstadoAliento.CARGANDO:
+			var k := clampf(_t_aliento / def.segundos_carga, 0.0, 1.0)
+			# Las gemas brillan cada vez más y el metal se calienta.
+			for g in _gemas:
+				g.set_instance_shader_parameter("intensidad", lerpf(2.0, 14.0, k * k))
+				g.set_instance_shader_parameter("velocidad_pulso", lerpf(0.5, 6.0, k))
+			LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, lerpf(0.6, 3.0, k))
+			_carga_luz.light_energy = lerpf(0.5, 16.0, k * k)
+			_carga_luz.omni_range = lerpf(30.0, 160.0, k)
+			if _t_aliento >= def.segundos_carga:
+				_disparar_aliento(def)
+		EstadoAliento.APAGON:
+			if _t_aliento >= def.segundos_apagon:
+				estado_aliento = EstadoAliento.ESPERA
+				_luces_normales()
+		EstadoAliento.ESPERA:
+			if _t_aliento >= def.segundos_espera:
+				estado_aliento = EstadoAliento.LISTO
+
+
+func _disparar_aliento(def: AlientoDef) -> void:
+	_quitar_carga()
+	var boca: Vector3 = _aliento.anc.global_position
+	var proa := -nave.global_basis.z
+	# Hay que orientar toda la nave: el rayo va recto por la proa.
+	var distancia := clampf((_punto_aliento - boca).dot(proa), 30.0, def.alcance_max)
+	var punto := boca + proa * distancia
+	_punto_aliento = punto
+	var rayo := RayoAliento.new()
+	rayo.desde = boca
+	rayo.hasta = punto
+	rayo.ancho = def.ancho_haz
+	rayo.radio_explosion = def.radio_explosion_a(distancia)
+	rayo.radio_luz = def.radio_luz_a_distancia(distancia)
+	rayo.duracion_luz = def.duracion_luz_a_distancia(distancia)
+	_mundo().add_child(rayo)
+	# Daño de paso a lo que el rayo atraviesa.
+	for n in get_tree().get_nodes_in_group(GRUPO):
+		var arm := de(n)
+		if n == nave or arm == null or (arm.bando == bando and not fuego_amigo):
+			continue
+		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
+		if arm.caja.grow(def.ancho_haz * 0.5).intersects_segment(inv * boca, inv * punto) != null:
+			var d := boca.distance_to(arm.centro_global())
+			_herir(n, def.dano_trayecto * def._muestra(def.caida_dano, d), d, def.nombre + " (rayo)")
+	rayo.llego.connect(_explosion_aliento.bind(def, distancia))
+	estado_aliento = EstadoAliento.APAGON
+	_t_aliento = 0.0
+	_apagar_todo()
+
+
+func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> void:
+	for n in get_tree().get_nodes_in_group(GRUPO):
+		var arm := de(n)
+		if arm == null or (arm.bando == bando and not fuego_amigo):
+			continue
+		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
+		var cercano := local.clamp(arm.caja.position, arm.caja.end)
+		var dano := def.dano_explosion(distancia, local.distance_to(cercano))
+		if dano > 0.0:
+			_herir(n, dano, distancia, def.nombre)
+
+
+func _quitar_carga() -> void:
+	if is_instance_valid(_carga_luz):
+		_carga_luz.queue_free()
+	if is_instance_valid(_carga_chispas):
+		_carga_chispas.queue_free()
+
+
+## Apagón: el núcleo queda vacío. Todo a oscuras menos el escudo y el metal
+## caliente de las chimeneas.
+func _apagar_todo() -> void:
+	AplicadorGemas.aplicar_a_todas(nave, afinacion, _estados.apagada)
+	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 0.0)
+	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.0)
+	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 1.5)
+	for t in torretas:
+		t.pendientes = 0
+
+
+func _luces_normales() -> void:
+	AplicadorGemas.aplicar_a_todas(nave, afinacion, _estados.funcionando)
+	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 1.0)
+	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.4)
+	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 0.6)
+
+
+# --- Utilidades -------------------------------------------------------------------
+
+func _mundo() -> Node:
+	return nave.get_parent()
+
+
+func _en_arco(anc: Node3D, punto: Vector3, arco: float) -> bool:
+	if arco >= 359.0:
+		return true
+	var frente := -anc.global_basis.z
+	var hacia := punto - anc.global_position
+	frente.y = 0.0
+	hacia.y = 0.0
+	if hacia.length() < 0.01:
+		return true
+	return rad_to_deg(frente.angle_to(hacia)) <= arco * 0.5
+
+
+## Gira una pieza hacia `punto` (o a su reposo si es null). `anc` corrige
+## piezas cuyos cañones no miran a -Z (la antiproximidad mira al costado).
+## Devuelve los grados que le faltan.
+func _apuntar_pieza(pieza: Node3D, punto, reposo: Basis, grados_s: float, delta: float, anc: Node3D = null) -> float:
+	if pieza == null:
+		return 0.0
+	var padre := pieza.get_parent() as Node3D
+	var actual := pieza.transform.basis.get_rotation_quaternion()
+	var deseada: Quaternion
+	if punto == null:
+		deseada = reposo.get_rotation_quaternion()
+	else:
+		var dir: Vector3 = (punto as Vector3) - pieza.global_position
+		var dir_local := padre.global_basis.inverse() * dir if padre else dir
+		if dir_local.length() < 0.001:
+			return 0.0
+		var mirar := Basis.looking_at(dir_local.normalized(), Vector3.UP)
+		if anc:
+			# Los cañones apuntan al frente del anclaje cuando la pieza está en reposo.
+			var giro_anc := anc.transform.basis.get_rotation_quaternion()
+			mirar = mirar * Basis(reposo.get_rotation_quaternion().inverse() * giro_anc).inverse()
+		deseada = mirar.get_rotation_quaternion()
+	var ang := actual.angle_to(deseada)
+	var paso := deg_to_rad(grados_s) * delta
+	var nueva := actual.slerp(deseada, 1.0 if ang <= paso else paso / ang)
+	pieza.transform.basis = Basis(nueva).scaled(pieza.transform.basis.get_scale())
+	return rad_to_deg(maxf(ang - paso, 0.0))
+
+
+func _dispersar(dir: Vector3, grados: float) -> Vector3:
+	if grados <= 0.0:
+		return dir
+	var eje := dir.cross(Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT).normalized()
+	dir = dir.rotated(eje, deg_to_rad(randf_range(-grados, grados)))
+	return dir.rotated(Vector3.UP, deg_to_rad(randf_range(-grados, grados))).normalized()

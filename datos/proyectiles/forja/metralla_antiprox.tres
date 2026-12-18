@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_m3e8w"]
+
+[resource]
+script = ExtResource("1_m3e8w")
+nombre = "Metralla antiproximidad"
+velocidad = 450.0
+dano = 4.0
+radio_luz_impacto = 8.0
+duracion_luz_impacto = 0.25
+largo_trazo = 3.0
+grosor = 0.15
+radio_explosion = 1.2

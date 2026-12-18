@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
+
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_rafaga.tres" id="1_aerr0"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_dly0p"]
+
+[sub_resource type="Curve" id="Curve_ae5hi"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_vm03o"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_rdwt6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("2_dly0p")
+arco_grados = 300.0
+alcance_max = 750.0
+cadencia = 20.0
+proyectil = ExtResource("1_aerr0")
+disparos_por_rafaga = 3
+segundos_entre_disparos = 0.14
+dispersion_grados = 0.35
+segundos_purga = 15.0
+caida_dano = SubResource("Curve_ae5hi")
+caida_radio_luz = SubResource("Curve_rdwt6")
+caida_duracion_luz = SubResource("Curve_vm03o")
+nombre = "Torreta mediana de ráfagas"
+tipo = 6
+anclaje_compatible = 0
+lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."

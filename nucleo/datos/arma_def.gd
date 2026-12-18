@@ -7,12 +7,25 @@ extends ModuloDef
 @export var montaje: Tipos.Montaje = Tipos.Montaje.TORRETA_GIRATORIA
 @export_range(0.0, 360.0, 1.0) var arco_grados: float = 180.0
 @export_range(1.0, 10000.0, 1.0) var alcance_max: float = 800.0
-## Disparos por minuto.
+## Disparos por minuto. En las armas de ráfagas, ráfagas por minuto.
 @export_range(0.1, 600.0, 0.1) var cadencia: float = 6.0
 @export var proyectil: ProyectilDef
 @export_range(0.0, 1000.0, 0.1) var ruido_disparo: float = 40.0
 ## Luz del fogonazo en el lugar de disparo. Siempre igual de grande.
 @export_range(0.0, 1000.0, 0.1) var luz_fogonazo: float = 30.0
+@export_group("Ráfaga")
+## Cañones que disparan a la vez (torreta doble = 2).
+@export_range(1, 8) var canones: int = 1
+## Disparos de cada cañón en una ráfaga.
+@export_range(1, 30) var disparos_por_rafaga: int = 1
+@export_range(0.0, 2.0, 0.01) var segundos_entre_disparos: float = 0.15
+## Desvío aleatorio de cada disparo, en grados.
+@export_range(0.0, 10.0, 0.05) var dispersion_grados: float = 0.3
+@export_group("Purga y defensa")
+## Segundos que el arma calla mientras purga su calor (0 = no purga).
+@export_range(0.0, 60.0, 0.5) var segundos_purga: float = 0.0
+## Antiproximidad: probabilidad de derribar un torpedo que cubre.
+@export_range(0.0, 1.0, 0.01) var prob_derribo_torpedo: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve
@@ -23,6 +36,16 @@ extends ModuloDef
 func _init() -> void:
 	tipo = Tipos.TipoModulo.ARMA
 	anclaje_compatible = Tipos.TipoAnclaje.TORRETA
+
+
+## Segundos entre el comienzo de una ráfaga (o disparo) y el siguiente.
+func segundos_por_ciclo() -> float:
+	return 60.0 / cadencia
+
+
+## Daño de una ráfaga completa a corta distancia.
+func dano_por_rafaga() -> float:
+	return (proyectil.dano if proyectil else 0.0) * canones * disparos_por_rafaga
 
 
 func distancia_normalizada(distancia: float) -> float:

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
+
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_rafaga_pesado.tres" id="1_8qjew"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_saxut"]
+
+[sub_resource type="Curve" id="Curve_20pp2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_afnsm"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_x4f46"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("2_saxut")
+arco_grados = 300.0
+alcance_max = 850.0
+cadencia = 15.0
+proyectil = ExtResource("1_8qjew")
+ruido_disparo = 60.0
+luz_fogonazo = 50.0
+canones = 3
+disparos_por_rafaga = 3
+segundos_entre_disparos = 0.14
+dispersion_grados = 0.35
+segundos_purga = 15.0
+caida_dano = SubResource("Curve_20pp2")
+caida_radio_luz = SubResource("Curve_x4f46")
+caida_duracion_luz = SubResource("Curve_afnsm")
+nombre = "Torreta triple de ráfagas"
+tipo = 6
+anclaje_compatible = 0
+tamano = 3
+lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."

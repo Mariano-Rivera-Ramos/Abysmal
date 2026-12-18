@@ -7,7 +7,7 @@ extends SceneTree
 ## Arco de giro o de fuego por tipo de anclaje (grados).
 const ARCOS := {
 	Tipos.TipoAnclaje.TORRETA: 300.0,
-	Tipos.TipoAnclaje.ANTIPROX: 180.0,
+	Tipos.TipoAnclaje.ANTIPROX: 240.0,
 	Tipos.TipoAnclaje.TUBO_PROA: 0.0,
 	Tipos.TipoAnclaje.ALIENTO: 0.0,
 	Tipos.TipoAnclaje.SENSOR: 360.0,
@@ -162,17 +162,31 @@ func _asig(id: String, modulo: ModuloDef, gema: GemaDef) -> AsignacionModulo:
 	return a
 
 
+const ARMAS := "res://datos/armas/forja/"
+const GEMAS := "res://datos/gemas/"
+
+
+## Armas de serie de la biblia. Necesita generar_armas_forja.gd.
+func _armas(torretas: Array, tubos: int, antiprox: int) -> Array[AsignacionModulo]:
+	var lista: Array[AsignacionModulo] = []
+	for i in torretas.size():
+		lista.append(_asig("anc_torreta_%02d" % (i + 1), load(ARMAS + torretas[i] + ".tres"), load(GEMAS + "gema_fumarola.tres")))
+	for i in tubos:
+		lista.append(_asig("anc_tubo_%02d" % (i + 1), load(ARMAS + "tubo_torpedos.tres"), load(GEMAS + "esquirla_fumarola.tres")))
+	for i in antiprox:
+		lista.append(_asig("anc_antiprox_%02d" % (i + 1), load(ARMAS + "antiproximidad.tres"), load(GEMAS + "esquirla_fumarola.tres")))
+	return lista
+
+
 func _diseno_ascua(casco: CascoDef) -> void:
 	var d := DisenoNave.new()
 	d.nombre = "Ascua de la Forja"
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
-	# Provisional: el láser de ráfagas, la antiproximidad y los torpedos de
-	# la Forja todavía no tienen datos. Se usa el cañón ligero de ejemplo.
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load("res://datos/gemas/gema_fumarola.tres")),
-		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/esquirla_fumarola.tres")),
+		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
+	d.asignaciones.append_array(_armas(["torreta_mediana"], 2, 2))
 	_guardar(d, "res://datos/cascos/forja/diseno_ascua.tres")
 
 
@@ -181,12 +195,11 @@ func _diseno_crisol(casco: CascoDef) -> void:
 	d.nombre = "Crisol de la Forja"
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
-	# Provisional, como en la Ascua: el Aliento de Batis y la torreta triple
-	# todavía no tienen datos de arma.
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load("res://datos/gemas/gema_titan.tres")),
-		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_titan.tres")),
+		_asig("anc_aliento_01", load(ARMAS + "aliento_batis.tres"), load(GEMAS + "gema_titan.tres")),
 	]
+	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble"], 0, 8))
 	_guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
 
 
@@ -195,10 +208,8 @@ func _diseno_martillo(casco: CascoDef) -> void:
 	d.nombre = "Martillo de la Forja"
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
-	# Provisional, como en la Ascua: las torretas dobles aún no tienen datos.
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load("res://datos/gemas/gema_fumarola.tres")),
-		_asig("anc_torreta_01", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
-		_asig("anc_torreta_02", load("res://datos/armas/canon_ligero.tres"), load("res://datos/gemas/gema_fumarola.tres")),
+		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
+	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 2, 4))
 	_guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

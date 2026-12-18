@@ -1,29 +1,55 @@
 [gd_resource type="Resource" script_class="DisenoNave" format=3]
 
-[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_sxah5"]
-[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_c5ukc"]
-[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_eqvy0"]
-[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_smuys"]
-[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="5_ryhwj"]
-[ext_resource type="Resource" path="res://datos/armas/canon_ligero.tres" id="6_a7obf"]
-[ext_resource type="Resource" path="res://datos/cascos/forja/ascua.tres" id="7_vuvo5"]
-[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="8_kyri1"]
+[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_eqvy0"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_smuys"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_ryhwj"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_a7obf"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_mediana.tres" id="5_vuvo5"]
+[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="6_kyri1"]
+[ext_resource type="Resource" path="res://datos/armas/forja/tubo_torpedos.tres" id="7_ns213"]
+[ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="8_kuryy"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/ascua.tres" id="9_k4apl"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="10_8xh5y"]
 
-[sub_resource type="Resource" id="Resource_ns213"]
-script = ExtResource("2_c5ukc")
+[sub_resource type="Resource" id="Resource_f6r67"]
+script = ExtResource("2_smuys")
 anclaje_id = "anc_motor_01"
-modulo = ExtResource("4_smuys")
-gema = ExtResource("3_eqvy0")
+modulo = ExtResource("4_a7obf")
+gema = ExtResource("3_ryhwj")
 
-[sub_resource type="Resource" id="Resource_kuryy"]
-script = ExtResource("2_c5ukc")
+[sub_resource type="Resource" id="Resource_16kwt"]
+script = ExtResource("2_smuys")
 anclaje_id = "anc_torreta_01"
-modulo = ExtResource("6_a7obf")
-gema = ExtResource("5_ryhwj")
+modulo = ExtResource("5_vuvo5")
+gema = ExtResource("3_ryhwj")
+
+[sub_resource type="Resource" id="Resource_cirp5"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_tubo_01"
+modulo = ExtResource("7_ns213")
+gema = ExtResource("6_kyri1")
+
+[sub_resource type="Resource" id="Resource_xp3ii"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_tubo_02"
+modulo = ExtResource("7_ns213")
+gema = ExtResource("6_kyri1")
+
+[sub_resource type="Resource" id="Resource_hcm2l"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_antiprox_01"
+modulo = ExtResource("8_kuryy")
+gema = ExtResource("6_kyri1")
+
+[sub_resource type="Resource" id="Resource_ussv1"]
+script = ExtResource("2_smuys")
+anclaje_id = "anc_antiprox_02"
+modulo = ExtResource("8_kuryy")
+gema = ExtResource("6_kyri1")
 
 [resource]
-script = ExtResource("8_kyri1")
+script = ExtResource("10_8xh5y")
 nombre = "Ascua de la Forja"
-casco = ExtResource("7_vuvo5")
-afinacion = ExtResource("1_sxah5")
-asignaciones = Array[ExtResource("2_c5ukc")]([SubResource("Resource_ns213"), SubResource("Resource_kuryy")])
+casco = ExtResource("9_k4apl")
+afinacion = ExtResource("1_eqvy0")
+asignaciones = Array[ExtResource("2_smuys")]([SubResource("Resource_f6r67"), SubResource("Resource_16kwt"), SubResource("Resource_cirp5"), SubResource("Resource_xp3ii"), SubResource("Resource_hcm2l"), SubResource("Resource_ussv1")])
