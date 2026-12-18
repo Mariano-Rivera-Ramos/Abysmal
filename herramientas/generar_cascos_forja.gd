@@ -71,8 +71,9 @@ func _casco_ascua() -> CascoDef:
 	c.tonelaje = Tipos.Tonelaje.LIGERA
 	c.subclase = "exploración"
 	c.masa_toneladas = 220.0
-	c.velocidad_max = 16.0
-	c.giro_grados_s = 50.0
+	c.velocidad_max = 40.0
+	c.giro_grados_s = 90.0  # media vuelta en 2 s
+	c.segundos_a_velocidad_max = 2.0
 	c.blindaje_proa = 25.0
 	c.blindaje_costados = 18.0
 	c.blindaje_popa = 10.0
@@ -98,7 +99,8 @@ func _casco_martillo() -> CascoDef:
 	c.subclase = "línea"
 	c.masa_toneladas = 3200.0
 	c.velocidad_max = 25.0
-	c.giro_grados_s = 22.0
+	c.giro_grados_s = 40.0  # media vuelta en 4,5 s
+	c.segundos_a_velocidad_max = 4.0
 	c.blindaje_proa = 120.0
 	c.blindaje_costados = 80.0
 	c.blindaje_popa = 40.0
@@ -128,8 +130,9 @@ func _casco_crisol() -> CascoDef:
 	c.tonelaje = Tipos.Tonelaje.INSIGNIA
 	c.subclase = "arca"
 	c.masa_toneladas = 42000.0
-	c.velocidad_max = 6.0
-	c.giro_grados_s = 6.0
+	c.velocidad_max = 10.0
+	c.giro_grados_s = 12.0  # media vuelta en 15 s
+	c.segundos_a_velocidad_max = 10.0
 	c.blindaje_proa = 400.0
 	c.blindaje_costados = 320.0
 	c.blindaje_popa = 160.0

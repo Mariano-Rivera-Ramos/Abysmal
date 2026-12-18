@@ -24,6 +24,8 @@ func _initialize() -> void:
 	_prueba_perfiles()
 	await _prueba_niebla()
 	await _prueba_rejilla()
+	_prueba_formaciones()
+	await _prueba_movimiento()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -617,3 +619,102 @@ func _prueba_armas_forja() -> void:
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
 		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+
+
+func _prueba_formaciones() -> void:
+	print("Formaciones")
+	for t in FormacionFlota.NOMBRES:
+		for n in [1, 5, 20]:
+			var p := FormacionFlota.puestos(t, n, 160.0, [])
+			var juntas := false
+			for i in p.size():
+				for j in range(i + 1, p.size()):
+					if p[i].distance_to(p[j]) < 50.0:
+						juntas = true
+			_comprobar(p.size() == n and p[0] == Vector3.ZERO and not juntas, "%s con %d naves: %d puestos, el 1 en el centro, ninguno encima de otro" % [FormacionFlota.NOMBRES[t], n, p.size()])
+	var x := FormacionFlota.puestos(FormacionFlota.Tipo.ESCOLTA, 5, 100.0)
+	_comprobar(x[1].x > 0 and x[1].z < 0 and x[2].x < 0 and x[2].z < 0 and x[3].z > 0 and x[4].x < 0 and x[4].z > 0, "Escolta: 2 y 3 delante, 4 y 5 detrás, como en el dibujo")
+	var c := FormacionFlota.puestos(FormacionFlota.Tipo.CUNA, 5, 100.0)
+	_comprobar(c[1].z > 0 and c[3].z > c[1].z and c[1].x == -c[2].x, "Cuña: el 1 en la punta y las filas abren hacia atrás")
+	var col := FormacionFlota.puestos(FormacionFlota.Tipo.COLUMNA, 3, 100.0, [180.0, 60.0, 15.0])
+	_comprobar(absf(col[1].z) > 90.0 + 30.0 and col[2].z > 90.0 + 7.5, "Columna: deja sitio al largo del Crisol")
+
+
+## Naves sin modelo con el casco de la Forja, movidas a mano a 60 pasos por segundo.
+func _prueba_movimiento() -> void:
+	print("Movimiento de naves y grupos")
+	var cascos := {}
+	for nombre in ["ascua", "martillo", "crisol"]:
+		cascos[nombre] = load("res://datos/cascos/forja/%s.tres" % nombre)
+	var nueva := func(casco: CascoDef, pos: Vector3) -> MotorNave:
+		var n := Node3D.new()
+		root.add_child(n)
+		n.global_position = pos
+		n.rotation.y = -PI * 0.5
+		var m := MotorNave.montar(n, casco)
+		m.set_physics_process(false)
+		return m
+	# Un Ascua sola: llega, frena y gira al rumbo pedido.
+	var a: MotorNave = nueva.call(cascos.ascua, Vector3.ZERO)
+	a.ir_a(Vector3(400, 0, 0), 0.0)
+	var t := 0.0
+	var tope := 0.0
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and a.velocidad < 0.1 and absf(wrapf(a.nave.rotation.y, -PI, PI)) < 0.02):
+		a.paso(1.0 / 60.0)
+		tope = maxf(tope, a.velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 20.0, "un Ascua recorre 400 m y se queda mirando al norte en %.1f s" % t)
+	_comprobar(tope <= 40.01 and tope > 35.0, "sin pasar de su velocidad máxima (%.1f m/s)" % tope)
+	# Destino detrás: gira sin dar vueltas alrededor del punto.
+	a.ir_a(a.nave.global_position + Vector3(-60, 0, 0))
+	t = 0.0
+	while t < 30.0 and a.falta() >= MotorNave.LLEGADA:
+		a.paso(1.0 / 60.0)
+		t += 1.0 / 60.0
+	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
+	a.nave.free()
+	# Grupo de cinco en Escolta: marcha 900 m sin deshacer la formación.
+	var lista: Array[MotorNave] = []
+	var dis := [cascos.crisol, cascos.martillo, cascos.ascua, cascos.ascua, cascos.ascua]
+	for i in dis.size():
+		lista.append(nueva.call(dis[i], Vector3(i * 10.0, 0, i * 7.0)))
+	var g := GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	g.formar(lista, FormacionFlota.Tipo.ESCOLTA, 160.0)
+	_comprobar(g.motores[0].tamano > g.motores[1].tamano and g.motores[1].tamano > g.motores[4].tamano, "los puestos van del más grande al más chico")
+	var puestos := g.puestos_mundo()
+	for i in g.motores.size():
+		g.motores[i].nave.global_position = puestos[i]
+	g.mover_a(g.centro + Vector3(900, 0, 0))
+	t = 0.0
+	var peor := 0.0
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return m.velocidad > 0.5)):
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		if g.velocidad > 1.0:
+			peor = maxf(peor, g.desorden())
+		t += 1.0 / 60.0
+	# La más lenta (Crisol, 10 m/s) marca el paso: 900 m a 8,5 m/s son unos 106 s.
+	_comprobar(t > 95.0 and t < 160.0, "la Escolta recorre 900 m a la velocidad del Crisol (%.0f s)" % t)
+	_comprobar(peor < 60.0, "y no se deshace en la marcha (peor desorden %.0f m)" % peor)
+	_comprobar(g.desorden() < 15.0, "al llegar cada una está en su puesto (%.0f m)" % g.desorden())
+	# Media vuelta: la formación gira y vuelve sin chocar.
+	g.mover_a(g.centro + Vector3(-500, 0, 0))
+	t = 0.0
+	var choque := INF
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return m.velocidad > 0.5)):
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		for i in g.motores.size():
+			for j in range(i + 1, g.motores.size()):
+				var d := g.motores[i].nave.global_position.distance_to(g.motores[j].nave.global_position)
+				choque = minf(choque, d - g.motores[i].radio - g.motores[j].radio)
+		t += 1.0 / 60.0
+	_comprobar(t < 300.0 and g.desorden() < 15.0, "media vuelta y 500 m de vuelta en %.0f s, en formación" % t)
+	_comprobar(choque > -5.0, "sin meterse una dentro de otra (holgura mínima %.0f m)" % choque)
+	for m in g.motores:
+		m.nave.free()
+	g.free()
