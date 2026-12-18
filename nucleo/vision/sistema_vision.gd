@@ -31,6 +31,14 @@ const SHADER := preload("res://nucleo/vision/niebla.gdshader")
 
 ## Una unidad enemiga entra o sale de la vista del jugador.
 signal visibilidad_cambiada(unidad: Node3D, visible: bool)
+## Un barrido de sonar acaba de salir de tus naves.
+signal barrido
+
+## Un contacto de sonar: dónde se oyó algo y en qué barrido.
+class Contacto:
+	var unidad: Node3D
+	var posicion: Vector3
+	var barrido: int
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -59,6 +67,18 @@ signal visibilidad_cambiada(unidad: Node3D, visible: bool)
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
 
+@export_group("Sonar")
+## Segundos entre barridos (biblia: 3 s).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var periodo_barrido: float = 3.0
+## Escucha pasiva (biblia: ~1.500 m).
+@export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_escucha: float = 1500.0
+## Barridos que dura un punto antes de desaparecer (biblia: 5).
+@export_range(1, 20, 1) var barridos_por_punto: int = 5
+## Segundos que tarda la onda en llegar al alcance de escucha (solo visual).
+@export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 1.4
+## Metros por segundo a partir de los que una nave hace ruido al moverse.
+@export var velocidad_ruidosa: float = 1.0
+
 var ancho := 0
 var alto := 0
 
@@ -79,6 +99,16 @@ var _reloj := 0.0
 var _listo := false
 ## nodo -> {geos: Array[GeometryInstance3D], gemas: Array, v: float, visible: bool, senal: Node3D}
 var _enemigos := {}
+## Contactos vivos, del más viejo al más nuevo.
+var contactos: Array[Contacto] = []
+## Naves enemigas cuya identidad ya se conoce (se conserva, biblia).
+var identificadas := {}
+var numero_barrido := 0
+var _t_barrido := 0.0
+## nodo -> posición en el barrido anterior (para saber si se mueve).
+var _pos_previa := {}
+## nodo -> segundos de ruido que le quedan (disparos y luces cerca).
+var _ruido := {}
 
 
 static func registrar(nodo: Node3D, bando: int, radio := -1.0) -> void:
@@ -144,7 +174,7 @@ func visibilidad_en(p: Vector3) -> float:
 
 func explorado_en(p: Vector3) -> bool:
 	var i := _celda(p)
-	return i >= 0 and _explorado[i] > 0
+	return i >= 0 and _explorado[i] > 127
 
 
 ## 0..1: cuánto se ve una unidad enemiga (1 = del todo).
@@ -176,6 +206,7 @@ func _process(delta: float) -> void:
 		_calcular(_reloj)
 		_reloj = 0.0
 	_actualizar_enemigos(delta)
+	_sonar(delta)
 	_actualizar_capa()
 
 
@@ -201,6 +232,7 @@ func _calcular(dt: float) -> void:
 		if luz == null or not luz.is_visible_in_tree() or luz.light_energy <= 0.01:
 			continue
 		var fuerza := clampf(luz.light_energy / 2.0, 0.0, 1.0)
+		_ruido_cerca(luz.global_position)
 		# Ni el fogonazo más pequeño pasa sin verse: disparar delata.
 		var r := maxf(luz.omni_range * perfil.revelado_por_luz, radio_minimo_luz) * sqrt(fuerza)
 		_sellar_disco(luz.global_position, r, 1.0)
@@ -220,8 +252,10 @@ func _calcular(dt: float) -> void:
 			var v := _visible[i]
 			v = minf(v + sube, o) if o > v else maxf(v - baja, o)
 			_visible[i] = v
-			if recordar and v > 0.5:
-				_explorado[i] = 255
+			if recordar:
+				# Se guarda el máximo visto (no sí/no): el borde de lo explorado
+				# queda suave, sin escalones de celda.
+				_explorado[i] = maxi(_explorado[i], int(v * 255.0))
 			_datos[i * 2] = int(v * 255.0)
 			_datos[i * 2 + 1] = _explorado[i]
 			if v > 0.0:
@@ -345,6 +379,8 @@ func _actualizar_enemigos(delta: float) -> void:
 			e.v = v
 			_aplicar_fundido(e, v)
 			var vis := v > 0.5
+			if vis:
+				identificadas[u] = true
 			if vis != e.visible:
 				e.visible = vis
 				visibilidad_cambiada.emit(u, vis)
@@ -484,3 +520,80 @@ func _actualizar_capa() -> void:
 	_mat.set_shader_parameter("penumbra_explorado", perfil.penumbra_explorado if perfil.recordar_explorado else perfil.penumbra_sin_explorar)
 	_mat.set_shader_parameter("penumbra_sin_explorar", perfil.penumbra_sin_explorar)
 	_mat.set_shader_parameter("realce", perfil.realce_lectura)
+	# La onda del barrido sale de todas tus naves a la vez.
+	var naves := PackedVector4Array()
+	for u: Node3D in _unidades():
+		if bando_de(u) == bando_jugador and naves.size() < 32:
+			naves.append(Vector4(u.global_position.x, u.global_position.z, 0.0, 1.0))
+	var cantidad := naves.size()
+	naves.resize(32)
+	_mat.set_shader_parameter("naves", naves)
+	_mat.set_shader_parameter("cantidad_naves", cantidad)
+	var t := _t_barrido / duracion_onda
+	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
+	_mat.set_shader_parameter("alcance_pulso", alcance_escucha)
+
+
+# --- Sonar ---------------------------------------------------------------------------
+
+## La nave que dispara cerca de una luz hace ruido unos segundos.
+func _ruido_cerca(p: Vector3) -> void:
+	for u: Node3D in _enemigos:
+		if is_instance_valid(u) and u.global_position.distance_to(p) < 120.0:
+			_ruido[u] = periodo_barrido
+
+
+func _sonar(delta: float) -> void:
+	for u in _ruido.keys():
+		_ruido[u] -= delta
+		if _ruido[u] <= 0.0:
+			_ruido.erase(u)
+	_t_barrido += delta
+	if _t_barrido < periodo_barrido and numero_barrido > 0:
+		return
+	_t_barrido = 0.0
+	numero_barrido += 1
+	var propias: Array[Vector3] = []
+	for u: Node3D in _unidades():
+		if bando_de(u) == bando_jugador:
+			propias.append(u.global_position)
+	for u: Node3D in _enemigos:
+		if not is_instance_valid(u):
+			continue
+		var previa: Vector3 = _pos_previa.get(u, u.global_position)
+		_pos_previa[u] = u.global_position
+		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
+		if not (se_mueve or _ruido.has(u)):
+			continue
+		for p in propias:
+			if p.distance_to(u.global_position) <= alcance_escucha:
+				var c := Contacto.new()
+				c.unidad = u
+				c.posicion = u.global_position
+				c.barrido = numero_barrido
+				contactos.append(c)
+				if not perfil.identificacion_progresiva:
+					identificadas[u] = true
+				break
+	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
+		contactos.pop_front()
+	barrido.emit()
+
+
+## 0..1: cuánto queda de un contacto (1 = de este barrido).
+func frescura(c: Contacto) -> float:
+	var edad := numero_barrido - c.barrido + _t_barrido / periodo_barrido
+	return clampf(1.0 - edad / barridos_por_punto, 0.0, 1.0)
+
+
+## El último contacto de cada nave, solo de las que no se ven ahora.
+func contactos_actuales() -> Array[Contacto]:
+	var ultimo := {}
+	for c in contactos:
+		if is_instance_valid(c.unidad) and c.barrido == numero_barrido:
+			ultimo[c.unidad] = c
+	var lista: Array[Contacto] = []
+	for u in ultimo:
+		if visibilidad_de(u) < 0.5:
+			lista.append(ultimo[u])
+	return lista

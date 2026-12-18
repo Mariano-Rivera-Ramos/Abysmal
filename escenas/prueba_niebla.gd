@@ -6,6 +6,7 @@
 ##   1 Couch General · 2 Comandante · 3 Abisal       nivel de visión
 ##   Clic derecho   mover la flota             Espacio  fuego libre (a lo que ves)
 ##   X   el enemigo abre fuego (sus fogonazos lo delatan)
+##   M   el grupo enemigo a campo abierto se mueve (el sonar lo oye)
 ##   B   bengala donde apunta el ratón         A        Aliento de Batis
 ##   N   niebla sí / no (comparar)             L        realce de lectura sí / no
 ##   C   recuadros de contacto sí / no         H        ocultar texto
@@ -117,7 +118,7 @@ func _camara_wasd(delta: float) -> void:
 
 
 func _mover_flota(delta: float) -> void:
-	for arm in _propias:
+	for arm in _propias + _enemigas:
 		var n := arm.nave
 		var r: Dictionary = _rumbo[n]
 		var falta: Vector3 = r.destino - n.global_position
@@ -174,6 +175,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				_fuego = not _fuego
 			KEY_X:
 				enemigo_abre_fuego()
+			KEY_M:
+				enemigo_avanza()
 			KEY_B:
 				var p: Variant = _punto_bajo_raton(get_viewport().get_mouse_position())
 				if p != null:
@@ -225,6 +228,14 @@ func enemigo_abre_fuego() -> void:
 		e.fuego_libre = not e.fuego_libre
 
 
+## El grupo a campo abierto cruza hacia el norte: hace ruido y el sonar lo
+## marca en cada barrido aunque no se vea.
+func enemigo_avanza() -> void:
+	for e in _enemigas.slice(0, 2):
+		var d: Vector3 = _rumbo[e.nave].destino
+		_rumbo[e.nave].destino = d + Vector3(-150, 0, -700) if d.z > -100.0 else e.nave.global_position + Vector3(150, 0, 700)
+
+
 func lanzar_bengala(p: Vector3) -> void:
 	var desde := _propias[0].centro_global()
 	var mejor := INF
@@ -263,7 +274,7 @@ func _aplicar_zoom() -> void:
 func _actualizar_texto() -> void:
 	var p := vision.perfil
 	var vistos := _enemigas.filter(func(e): return vision.visibilidad_de(e.nave) > 0.5).size()
-	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Couch General · 2 Comandante · 3 Abisal · clic derecho mover · Espacio fuego · X el enemigo dispara · B bengala · A Aliento · N niebla · L realce · C recuadros · H texto" % [
+	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Couch General · 2 Comandante · 3 Abisal · clic derecho mover · Espacio fuego · X el enemigo dispara · M el enemigo se mueve · B bengala · A Aliento · N niebla · L realce · C recuadros · H texto" % [
 		p.nombre, p.descripcion, vistos, _enemigas.size(), "sí" if _fuego else "no",
 		"sí" if vision.activa else "no", "sí" if p.realce_lectura > 0.0 else "no"]
 
@@ -326,7 +337,19 @@ func _capturar(carpeta: String) -> void:
 	# Vuela a 30 m/s unos 500 m antes de encenderse.
 	await _esperar(20.0)
 	await _foto(carpeta, "07_abisal_bengala")
-	# 5. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
+	# 5. Abisal: el grupo enemigo se mueve en la oscuridad. El sonar lo oye en
+	# cada barrido y deja su estela de puntos; la onda sale de todas tus naves.
+	_vista(Vector3(-1100, 0, -100), 1500.0, -60.0)
+	enemigo_avanza()
+	await _esperar(9.5)
+	while vision._t_barrido < 0.5:
+		await get_tree().process_frame
+	await _foto(carpeta, "10_abisal_onda_sonar")
+	await _esperar(4.0)
+	await _foto(carpeta, "11_abisal_contactos_sonar")
+	for e in _enemigas.slice(0, 2):
+		_rumbo[e.nave].destino = e.nave.global_position
+	# 6. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
 	# grupo del valle, que en Couch General sí se ve.
 	poner_nivel(1)
 	for arm in _propias:

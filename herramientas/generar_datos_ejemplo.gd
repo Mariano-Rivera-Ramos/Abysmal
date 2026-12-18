@@ -115,9 +115,9 @@ func _dificultades() -> void:
 	a.vision = Tipos.Vision.NIEBLA_CLASICA
 	a.penalizacion_sin_arca = 0.2
 	a.radio_vision = 450.0
-	a.realce_lectura = 0.8
+	a.realce_lectura = 1.0
 	a.penumbra_explorado = 0.5
-	a.penumbra_sin_explorar = 0.18
+	a.penumbra_sin_explorar = 0.12
 	_guardar(a, "res://datos/dificultad/couch_general.tres")
 	var b := PerfilDificultad.new()
 	b.nombre = "Comandante"
@@ -127,9 +127,9 @@ func _dificultades() -> void:
 	b.ping_delata = true
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 650.0
-	b.realce_lectura = 0.6
+	b.realce_lectura = 0.9
 	b.penumbra_explorado = 0.5
-	b.penumbra_sin_explorar = 0.18
+	b.penumbra_sin_explorar = 0.12
 	_guardar(b, "res://datos/dificultad/comandante.tres")
 	var c := PerfilDificultad.new()
 	c.nombre = "Abisal"
@@ -143,7 +143,7 @@ func _dificultades() -> void:
 	# Visión casi nula: cada nave ve lo que alumbran sus luces; nada se recuerda.
 	c.radio_vision = 90.0
 	c.recordar_explorado = false
-	c.realce_lectura = 0.3
+	c.realce_lectura = 0.7
 	c.penumbra_sin_explorar = 0.3
 	c.revelado_por_luz = 1.0
 	c.alcance_luz_propia = 2200.0

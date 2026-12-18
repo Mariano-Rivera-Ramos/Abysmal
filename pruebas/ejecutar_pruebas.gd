@@ -194,7 +194,26 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	v._actualizar_enemigos(1.0)
 	_comprobar(v.visibilidad_de(enemiga) < 0.1, "al apagarse la luz vuelve a la niebla")
-	for n in [v, luz, propia, enemiga, raiz]:
+	# Sonar: la nave quieta y callada no se oye; si se mueve, deja un punto por
+	# barrido y los puntos duran 5 barridos.
+	luz.queue_free()
+	v._ruido.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
+	for k in 3:
+		enemiga.global_position += Vector3(0, 0, 30)
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
+	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
+	enemiga.global_position += Vector3(0, 0, 0)
+	for k in 6:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
+	_comprobar(v.identificadas.has(enemiga), "la identidad descubierta se conserva")
+	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame
 

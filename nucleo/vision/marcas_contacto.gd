@@ -11,6 +11,8 @@ extends Control
 ## se pierda contra el fondo.
 @export var color_propio: Color = Color(0.4, 0.85, 1.0, 0.55)
 @export var marcar_propias: bool = true
+## Color de los puntos y recuadros del sonar.
+@export var color_sonar: Color = Color(0.45, 1.0, 0.85, 0.85)
 ## Lado mínimo del recuadro en píxeles.
 @export var lado_minimo: float = 18.0
 
@@ -53,6 +55,35 @@ func _draw() -> void:
 		_esquinas(r, c)
 		var texto := _descripcion(u)
 		draw_string(_fuente, r.position + Vector2(0, -5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, c)
+	_dibujar_sonar(cam)
+
+
+## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en
+## 5 barridos y dejan ver dirección y velocidad. El contacto actual lleva su
+## recuadro: [o] sin identificar, [•] con su identidad.
+func _dibujar_sonar(cam: Camera3D) -> void:
+	for k in vision.contactos:
+		if cam.is_position_behind(k.posicion):
+			continue
+		var f := vision.frescura(k)
+		if f <= 0.0:
+			continue
+		var s := cam.unproject_position(k.posicion)
+		draw_circle(s, 2.0 + 1.5 * f, Color(color_sonar, color_sonar.a * f))
+	for k in vision.contactos_actuales():
+		if cam.is_position_behind(k.posicion):
+			continue
+		var s := cam.unproject_position(k.posicion)
+		var r := Rect2(s - Vector2(9, 9), Vector2(18, 18))
+		var c := Color(color_sonar, color_sonar.a * maxf(vision.frescura(k), 0.4))
+		_esquinas(r, c)
+		var conocido: bool = vision.identificadas.has(k.unidad)
+		if conocido:
+			draw_circle(s, 3.0, c)
+		else:
+			draw_arc(s, 3.5, 0.0, TAU, 12, c, 1.2)
+		var texto := _descripcion(k.unidad) if conocido else "objeto sumergible no identificado"
+		draw_string(_fuente, r.position + Vector2(0, -5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, c)
 
 
 func _descripcion(u: Node3D) -> String:
