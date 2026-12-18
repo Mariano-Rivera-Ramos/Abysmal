@@ -29,6 +29,14 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (fijo, en la proa), 1 torreta triple de ráfagas, 6 antiproximidad (3 por lado), **sin torpedos** |
 
+Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
+
+| Chasis | Torreta | Utilidad delantera | Defensa | Motor | Sensor | Utilidad trasera |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ascua | 1 | 1 | 2 | 1 | 1 | 1 |
+| Martillo | 2 | 1 | 4 | 1 | 1 | 2 |
+| Crisol | 1 | 1 (solo el Aliento de Batis) | 6 | 2 | 1 | 3 |
+
 **El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Necesita coraza de titán.
 
 ## Armas y mecánicas

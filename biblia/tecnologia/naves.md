@@ -11,9 +11,21 @@ La **clase** de una nave es su **tonelaje**: ligera, media, pesada, capital o in
 ## Núcleo, módulos y huecos
 
 - Cada nave tiene un **núcleo** (su gema corazón). Su tamaño fija el tonelaje y el presupuesto de módulos.
-- Cada **chasis** tiene **huecos fijos**. En cada hueco va un módulo: torretas, armas grandes, minas, motores, sensores, comunicaciones.
 - Cada módulo canaliza la energía del núcleo con su **gema focal**. Si cargas mucho en armas, pierdes velocidad.
 - Si se daña una gema focal, cae ese módulo. Si se daña el núcleo, el jugador decide qué sistemas recortar con la energía que queda. No se redistribuye energía a voluntad.
+
+Cada **chasis** tiene **huecos fijos**, de seis tipos:
+
+| Hueco | Dónde | Qué módulos acepta |
+| --- | --- | --- |
+| Torreta | Lomo o costados | Armas principales en torretas giratorias |
+| Defensa | Costados | Armas cortas comunes: antiproximidad, defensa puntual, antitorpedo |
+| Motor | Popa | Propulsión |
+| Sensor | Variable | Sonar y sensores |
+| Utilidad delantera | Proa | Torpedos (los torpedos **solo** van aquí, en tubos fijos), torpedos guiados por sonar, bengalas... |
+| Utilidad trasera | Popa | Minas, antenas, señuelos, amplificador de escudo, refuerzo de motor... |
+
+Las **mejoras de casco** no ocupan hueco: blindaje, coraza de titán y refuerzo de escudo.
 
 Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
