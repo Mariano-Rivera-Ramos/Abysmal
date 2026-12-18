@@ -118,8 +118,10 @@ func cabe(p: Vector3, holgura: float) -> bool:
 func ruta(desde: Vector3, hasta: Vector3, holgura: float) -> PackedVector3Array:
 	var h := _redondear(holgura)
 	var g := _rejilla(h)
-	var a: Variant = _celda_valida(celda_de(desde), h, 80.0)
-	var b: Variant = _celda_valida(celda_de(hasta), h, 60.0)
+	# Si la nave está pegada a la pared o su puesto cae en un hueco estrecho,
+	# se busca la celda donde sí cabe más cercana.
+	var a: Variant = _celda_valida(celda_de(desde), h, 150.0)
+	var b: Variant = _celda_valida(celda_de(hasta), h, 200.0)
 	if a == null or b == null:
 		return PackedVector3Array()
 	var celdas_ruta := g.get_id_path(a, b)
@@ -135,6 +137,13 @@ func ruta(desde: Vector3, hasta: Vector3, holgura: float) -> PackedVector3Array:
 	if cabe(hasta, h):
 		puntos[puntos.size() - 1] = fin
 	return _alisar(puntos, h)
+
+
+## Prepara de antemano la rejilla de A* de cada holgura (para que la primera
+## orden no dé un tirón).
+func preparar_holguras(holguras: Array) -> void:
+	for h in holguras:
+		_rejilla(_redondear(h))
 
 
 func _redondear(holgura: float) -> float:

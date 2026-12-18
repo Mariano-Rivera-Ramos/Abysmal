@@ -117,6 +117,7 @@ func crear_flota(n: int) -> void:
 		var p := SALIDA + Vector3(rng.randf_range(-250, 250), 0, rng.randf_range(-300, 300))
 		motores.append(_nave(disenos[i], p))
 	seleccion = motores.duplicate()
+	RutasMapa.de(_mapa.get_node("Relieve")).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))
 	var g := _nuevo_grupo(motores)
 	g.formar(motores, tipo, separacion)
 	# Que empiecen ya en su puesto.
@@ -568,6 +569,10 @@ func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
 func _hasta_llegar(g: GrupoFlota, tope: float, seguir_camara := true) -> Vector2:
 	var t := 0.0
 	var peor := 0.0
+	# Unos pasos para que las naves reciban su puesto nuevo antes de mirar si llegaron.
+	for k in 5:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
 	while t < tope:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
