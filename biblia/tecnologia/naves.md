@@ -42,6 +42,7 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**.
 - Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo y puede dañar módulos.
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
+- **Casco base = un tercio del escudo** (valor ajustable). Así el tiempo para matar es alto con escudo y bajo sin él. Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
 
 ## Efectos sobre los módulos
 

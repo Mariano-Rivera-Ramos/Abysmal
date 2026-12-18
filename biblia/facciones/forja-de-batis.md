@@ -31,6 +31,23 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
 
+### Vida y daño base (ajustables para el balance)
+
+| Chasis | Escudo (= potencia del núcleo) | Casco (un tercio del escudo) |
+| --- | --- | --- |
+| Ascua | 100 | 35 |
+| Martillo | 400 | 130 |
+| Crisol | 1.200 | 400 |
+
+| Arma | Daño por disparo a corta distancia | Cadencia |
+| --- | --- | --- |
+| Torreta mediana de ráfagas | 9 | cada 3 s |
+| Torreta doble de ráfagas | 18 | cada 3,5 s |
+| Torreta triple de ráfagas | 36 | cada 4 s |
+| Torpedo | 200 | — |
+
+El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 50-60 s en tumbar el escudo** y **15-20 s en hundirlo** después. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos.
+
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 
 | Chasis | Torreta | Utilidad delantera | Defensa | Motor | Sensor | Utilidad trasera |
