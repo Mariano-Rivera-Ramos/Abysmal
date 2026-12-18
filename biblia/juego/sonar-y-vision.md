@@ -9,7 +9,7 @@ El sonido es el principal medio de detección. Acelerar, disparar, comunicarse, 
 - Un **barrido de sonar pulsa cada 2 segundos** y marca dónde se produjo ruido.
 - Cada pulso deja un **punto** donde detectó algo. El punto se **desvanece en 5 barridos** (10 segundos). La estela de puntos viejos permite deducir dirección y velocidad.
 - El **contacto actual** se muestra como en un radar de la Segunda Guerra Mundial: con un **recuadro pequeño** alrededor y la información que se tenga de él.
-- El recuadro y su información **siguen sobre el último punto hasta que se pierde el contacto** (5 barridos, 10 s, sin oír ni ver la nave); al moverse, el recuadro salta al punto nuevo y deja detrás los anteriores. Si una nave que se veía se pierde de vista, el recuadro se queda donde se la vio por última vez.
+- El recuadro y su información **siguen sobre el último punto hasta que se pierde el contacto** (5 barridos, 10 s, sin oír ni ver la nave). Si la nave deja de oírse, el recuadro **se difumina un escalón en cada barrido** para avisar de que el contacto se está perdiendo; al moverse, el recuadro salta al punto nuevo y deja detrás los anteriores. Si una nave que se veía se pierde de vista, el recuadro se queda donde se la vio por última vez.
 
 ## Identificación
 

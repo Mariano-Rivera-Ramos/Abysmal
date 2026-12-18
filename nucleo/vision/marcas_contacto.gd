@@ -65,7 +65,7 @@ func _draw() -> void:
 ## 5 barridos y dejan ver dirección y velocidad. El contacto actual lleva su
 ## recuadro: [o] sin identificar, [•] con su identidad. El recuadro y su
 ## información siguen ahí hasta que se pierde el contacto (5 barridos sin oír
-## ni ver la nave); si la nave se veía y se pierde de vista, el recuadro se
+## ni ver la nave), y se difuminan un escalón en cada barrido sin oírla; si la nave se veía y se pierde de vista, el recuadro se
 ## queda donde se la vio por última vez.
 func _dibujar_sonar(cam: Camera3D) -> void:
 	var actuales := vision.contactos_actuales()
@@ -90,15 +90,14 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		if t < 0.5 and not k.vista:
 			var a := 1.0 - t / 0.5
 			draw_arc(s, 4.0 + 14.0 * (1.0 - a), 0.0, TAU, 20, Color(color_sonar, color_sonar.a * a), 1.5)
-	# El recuadro y su información se quedan enteros sobre el último contacto
-	# hasta que se pierde; solo se apagan durante el último barrido.
-	var ultimo_barrido := 1.0 / vision.barridos_por_punto
+	# El recuadro y su información siguen sobre el último contacto hasta que se
+	# pierde. Si la nave deja de oírse, se difuminan un escalón en cada bip.
 	for k in actuales:
 		if cam.is_position_behind(k.posicion):
 			continue
 		var s := cam.unproject_position(k.posicion)
 		var r := Rect2(s - Vector2(11, 11), Vector2(22, 22))
-		var c := Color(color_sonar, color_sonar.a * clampf(vision.frescura(k) / ultimo_barrido, 0.0, 1.0))
+		var c := Color(color_sonar, color_sonar.a * vision.presencia(k.unidad))
 		_esquinas(r, c, 2.0)
 		var conocido: bool = vision.identificadas.has(k.unidad)
 		if conocido:
