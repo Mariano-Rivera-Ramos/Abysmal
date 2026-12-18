@@ -42,6 +42,7 @@ func _ready() -> void:
 			_luz.light_color = color
 			_luz.omni_range = p.largo_trazo * 1.2
 			_luz.light_energy = 1.5
+			SistemaVision.luz_reveladora(_luz)
 			add_child(_luz)
 	if p.burbujas_por_metro > 0.0:
 		# El láser hierve el agua: burbujas calientes que se enfrían y suben.

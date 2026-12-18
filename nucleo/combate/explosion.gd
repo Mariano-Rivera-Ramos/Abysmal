@@ -44,6 +44,7 @@ func _ready() -> void:
 	_luz.shadow_enabled = false
 	_energia = 6.0 + minf(radio, 40.0) * 0.2
 	_luz.light_energy = _energia
+	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
 	# Burbujas que escapan de la bola y se quedan subiendo.
 	var cantidad := clampi(int(radio * 18.0), 24, 600)

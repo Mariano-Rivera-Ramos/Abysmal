@@ -31,6 +31,7 @@ func _ready() -> void:
 	_luz.omni_range = alcance_luz
 	_luz.light_energy = energia_luz
 	_luz.shadow_enabled = false
+	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
 
 

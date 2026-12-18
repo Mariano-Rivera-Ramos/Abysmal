@@ -114,6 +114,9 @@ func _dificultades() -> void:
 	a.descripcion = "Niebla de guerra clásica: cada unidad ve en un radio y lo explorado queda en el mapa."
 	a.vision = Tipos.Vision.NIEBLA_CLASICA
 	a.penalizacion_sin_arca = 0.2
+	a.radio_vision = 450.0
+	a.realce_lectura = 1.2
+	a.penumbra_explorado = 0.4
 	_guardar(a, "res://datos/dificultad/couch_general.tres")
 	var b := PerfilDificultad.new()
 	b.nombre = "Comandante"
@@ -122,6 +125,10 @@ func _dificultades() -> void:
 	b.identificacion_progresiva = true
 	b.ping_delata = true
 	b.penalizacion_sin_arca = 0.5
+	b.radio_vision = 650.0
+	b.realce_lectura = 0.8
+	b.penumbra_explorado = 0.3
+	b.penumbra_sin_explorar = 0.04
 	_guardar(b, "res://datos/dificultad/comandante.tres")
 	var c := PerfilDificultad.new()
 	c.nombre = "Abisal"
@@ -132,6 +139,13 @@ func _dificultades() -> void:
 	c.gemas_pueden_fracturarse = true
 	c.criaturas_reaccionan_al_ruido = true
 	c.penalizacion_sin_arca = 1.0
+	# Visión casi nula: cada nave ve lo que alumbran sus luces; nada se recuerda.
+	c.radio_vision = 90.0
+	c.recordar_explorado = false
+	c.realce_lectura = 0.3
+	c.penumbra_sin_explorar = 0.3
+	c.revelado_por_luz = 1.0
+	c.alcance_luz_propia = 2200.0
 	_guardar(c, "res://datos/dificultad/abisal.tres")
 
 

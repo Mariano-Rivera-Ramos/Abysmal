@@ -432,6 +432,7 @@ func cargar_aliento(punto: Vector3) -> bool:
 	_carga_luz.light_color = Color(1.0, 0.45, 0.15)
 	_carga_luz.omni_range = 60.0
 	_carga_luz.light_energy = 0.0
+	SistemaVision.luz_reveladora(_carga_luz)
 	anc.add_child(_carga_luz)
 	# Chispas que la boca absorbe mientras carga.
 	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, Color(1.0, 0.5, 0.15))

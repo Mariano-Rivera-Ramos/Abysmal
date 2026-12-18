@@ -1,0 +1,80 @@
+## Recuadros de contacto, como en un radar de la Segunda Guerra Mundial
+## (biblia: sonar-y-vision.md): cuatro esquinas alrededor de cada nave enemiga
+## que se ve y una línea con lo que se sabe de ella. Ayudan a leer la batalla
+## desde la cámara estratégica sin tener que iluminar la escena.
+class_name MarcasContacto
+extends Control
+
+@export var vision: SistemaVision
+@export var color: Color = Color(1.0, 0.72, 0.3, 0.9)
+## Lado mínimo del recuadro en píxeles.
+@export var lado_minimo: float = 18.0
+
+var _fuente: Font
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fuente = ThemeDB.fallback_font
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if vision == null or not vision.is_inside_tree():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for u: Node3D in vision._unidades():
+		var b := SistemaVision.bando_de(u)
+		if b == vision.bando_jugador or b < 0:
+			continue
+		var v := vision.visibilidad_de(u)
+		if v < 0.5:
+			continue
+		var r := _rect_en_pantalla(cam, u)
+		if r.size == Vector2.ZERO:
+			continue
+		var c := Color(color, color.a * v)
+		_esquinas(r, c)
+		var texto := _descripcion(u)
+		draw_string(_fuente, r.position + Vector2(0, -5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, c)
+
+
+func _descripcion(u: Node3D) -> String:
+	var arm := ArmamentoNave.de(u)
+	if arm and arm.diseno and arm.diseno.casco:
+		var ton: String = Tipos.Tonelaje.keys()[arm.diseno.casco.tonelaje].to_lower()
+		return "%s · %s" % [arm.diseno.casco.nombre, ton]
+	return String(u.name)
+
+
+func _rect_en_pantalla(cam: Camera3D, u: Node3D) -> Rect2:
+	var arm := ArmamentoNave.de(u)
+	var caja := arm.caja if arm else AABB(Vector3(-5, -5, -5), Vector3(10, 10, 10))
+	var r := Rect2()
+	var primera := true
+	for i in 8:
+		var p := u.global_transform * caja.get_endpoint(i)
+		if cam.is_position_behind(p):
+			return Rect2()
+		var s := cam.unproject_position(p)
+		r = Rect2(s, Vector2.ZERO) if primera else r.expand(s)
+		primera = false
+	var lado := maxf(maxf(r.size.x, r.size.y), lado_minimo)
+	var centro := r.get_center()
+	return Rect2(centro - Vector2(lado, lado) * 0.5 - Vector2(4, 4), Vector2(lado, lado) + Vector2(8, 8))
+
+
+func _esquinas(r: Rect2, c: Color) -> void:
+	var l := r.size.x * 0.25
+	var a := r.position
+	var b := r.end
+	for p in [[a, Vector2(1, 0), Vector2(0, 1)], [Vector2(b.x, a.y), Vector2(-1, 0), Vector2(0, 1)],
+			[Vector2(a.x, b.y), Vector2(1, 0), Vector2(0, -1)], [b, Vector2(-1, 0), Vector2(0, -1)]]:
+		draw_line(p[0], p[0] + p[1] * l, c, 1.5)
+		draw_line(p[0], p[0] + p[2] * l, c, 1.5)

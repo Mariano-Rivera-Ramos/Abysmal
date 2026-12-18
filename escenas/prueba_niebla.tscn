@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/prueba_niebla.gd" id="1_pn"]
+[ext_resource type="PackedScene" path="res://escenas/mapas/mapa_prueba.tscn" id="2_mapa"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_texto"]
+font_size = 15
+font_color = Color(0.75, 0.9, 0.95, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[node name="PruebaNiebla" type="Node3D"]
+script = ExtResource("1_pn")
+
+[node name="MapaPrueba" parent="." instance=ExtResource("2_mapa")]
+
+[node name="Pivote" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1250, 0, 0)
+
+[node name="Brazo" type="Node3D" parent="Pivote"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0)
+
+[node name="Camara" type="Camera3D" parent="Pivote/Brazo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1400)
+fov = 45.0
+far = 8000.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Interfaz"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 900.0
+offset_bottom = 300.0
+label_settings = SubResource("LabelSettings_texto")
+autowrap_mode = 3

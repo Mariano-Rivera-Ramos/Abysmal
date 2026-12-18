@@ -45,6 +45,7 @@ func _ready() -> void:
 		l.omni_range = ancho * 4.0
 		l.light_energy = 0.0
 		l.position.z = -_largo * (i + 0.5) / 6.0
+		SistemaVision.luz_reveladora(l)
 		add_child(l)
 		_luces.append(l)
 	# El agua hierve a lo largo del rayo.
