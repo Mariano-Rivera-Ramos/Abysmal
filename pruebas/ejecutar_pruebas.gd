@@ -446,12 +446,14 @@ func _prueba_zonas_forja() -> void:
 		_comprobar(motores.is_empty(), "%s: los motores están en la popa" % nombre)
 		var proa := a.filter(func(x): return x.tipo in [Tipos.TipoAnclaje.TUBO_PROA, Tipos.TipoAnclaje.ALIENTO] and x.zona != "proa")
 		_comprobar(proa.is_empty(), "%s: tubos y Aliento están en la proa" % nombre)
+		var sensor := casco.buscar_anclaje("anc_sensor_01")
+		_comprobar(sensor != null and sensor.zona == "torre", "%s: el sensor está en la torre" % nombre)
 	var m: CascoDef = load("res://datos/cascos/forja/martillo.tres")
 	_comprobar(m.buscar_anclaje("anc_torreta_01").zona == "proa" and m.buscar_anclaje("anc_torreta_02").zona == "popa", "martillo: una torreta en la zona de proa y otra en la de popa")
 	var c: CascoDef = load("res://datos/cascos/forja/crisol.tres")
 	_comprobar(c.buscar_anclaje("anc_torreta_01").zona == "proa" and c.buscar_anclaje("anc_torreta_02").zona == "popa", "crisol: torreta triple en la proa y doble en la popa")
-	var asc: CascoDef = load("res://datos/cascos/forja/ascua.tres")
-	_comprobar(asc.buscar_anclaje("anc_sensor_01").zona == "torre", "ascua: el sensor está en la torre")
+	var chim := c.anclajes.filter(func(x): return x.id in ["anc_purga_09", "anc_purga_10"] and x.zona == "torre")
+	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
 
 
 func _prueba_armas_forja() -> void:

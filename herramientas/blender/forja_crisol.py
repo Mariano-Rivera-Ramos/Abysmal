@@ -211,9 +211,9 @@ def construir():
         for j, y in enumerate((-32.0, -14.0, 22.0)):
             p, _ = K.jaula_gema(f"escudo_{lado}{j + 1}", 0.9, (s * 13.4, y, 0.2), (s, 0, 0.2), casco)
             est += p
-    p, _ = K.jaula_gema("sensor_01", 0.8, (0, 6.5, 15.5), (0, 1, 0.3), casco)
+    p, _ = K.jaula_gema("sensor_01", 0.8, (0, 4.75, 15.5), (0, 1, 0.3), casco)
     est += p
-    K.vacio("anc_sensor_01", (0, 8.0, 16.0), casco, tam=2)
+    K.vacio("anc_sensor_01", (0, 5.5, 16.0), casco, tam=2)
     K.vacio("anc_nucleo_01", (0, -10.0, -2.0), casco, tam=3)
     K.vacio("anc_escudo_01", (0, -4.0, 0.0), casco, tam=20)
 
@@ -232,8 +232,8 @@ def construir():
     # Faroles rojos en la proa y el mástil.
     luces.append(K.cilindro("luz_farol_proa", 0.5, 0.5, (0, 71.0, 6.8), K.M.LUZ, casco, seg=8))
 
-    # Zonas de impacto.
-    K.zonas_casco(LARGO, ANCHO * 1.04, -9.5, 7.6, 15.0, -42.0, 21.0, 18.0, (-2.0, 10.0, 14.0, 9.7, 32.0), casco)
+    # Zonas de impacto. La torre cubre también las chimeneas grandes de detrás.
+    K.zonas_casco(LARGO, ANCHO * 1.04, -9.5, 7.6, 15.0, -42.0, 21.0, 18.0, (-14.5, 10.0, 43.0, 9.7, 32.0), casco)
 
     K.unir("casco_detalle", est).parent = casco
     K.unir("luz_casco", luces).parent = casco

@@ -25,7 +25,7 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
-| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
+| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
@@ -80,7 +80,7 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
 
-En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van todas en el tramo central para caer en los costados, y las torretas delantera y trasera en la proa y la popa.
+En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van todas en el tramo central para caer en los costados, y las torretas delantera y trasera en la proa y la popa. En el Crisol, las chimeneas de purga del Aliento van en la proa (son sus conductos), y las dos chimeneas grandes, en la torre.
 
 ### Módulos
 
