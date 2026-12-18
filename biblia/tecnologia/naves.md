@@ -46,15 +46,15 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 - Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
 - Su reserva es **igual a la potencia del núcleo** de la nave.
 - El escudo tiene **reserva propia**, que se recarga **en el tablero (el mapa general), entre batallas**. Dentro de una batalla no se recarga.
-- Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla, y **el daño que sobra del golpe que lo tumba pasa al casco**. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco, que puede dañar módulos.
+- Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla, y **el daño que sobra del golpe que lo tumba pasa al casco**. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco (en dificultad alta, esa mitad puede dañar módulos).
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**.
-- Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo y puede dañar módulos.
+- Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo al casco (en dificultad alta, puede dañar módulos).
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
 - **Casco base = un tercio del escudo** (valor ajustable). Así el tiempo para matar es alto con escudo y bajo sin él. Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
 
 ## Daño al casco
 
-Todo esto ocurre **cuando el escudo ya cayó**. Mientras hay escudo, ningún golpe llega al casco ni a los módulos.
+Todo esto ocurre **cuando el escudo ya cayó**. Mientras hay escudo, ningún golpe llega al casco ni a los módulos, con dos excepciones que siguen estas mismas reglas: el torpedo perforante que atraviesa el escudo y el primer golpe a una nave que iba con el escudo apagado (ver [Escudos](#escudos)).
 
 ### Zonas del casco
 
@@ -73,7 +73,7 @@ Siguiendo la [dificultad por sistemas](../juego/dificultad.md), el daño tiene t
 | --- | --- |
 | Baja | **Casco en bloque**: escudo y luego casco, sin zonas. El blindaje reduce igual en toda la nave. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
 | Media | **Zonas**: cada zona aplica su blindaje y los efectos de facción caen en la zona golpeada (un golpe de fuego en popa afecta al motor; uno en la proa, a la torreta de esa zona). |
-| Alta | **Daño a módulos**: además, cada golpe puede alcanzar un módulo de su zona, con más probabilidad cuanto más fuerte es el golpe (los torpedos, sobre todo). El núcleo se puede dañar. |
+| Alta | **Daño a módulos**: además, cada golpe puede alcanzar un módulo de su zona, con más probabilidad cuanto más fuerte es el golpe (los torpedos, sobre todo). El núcleo se puede dañar de forma permanente. |
 
 ### Estado de un módulo (dificultad alta)
 
@@ -95,7 +95,7 @@ Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué sec
 
 - El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre.)*
 - **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
-- La **coraza de titán** protege igual con menos peso y además resiste los efectos de elemento (por ejemplo, el incendio dura menos). Ver [Economía](../civilizacion/economia.md).
+- La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). *(Propuesta, sin aprobar: protege igual con menos peso y además resiste los efectos de elemento, por ejemplo, el incendio dura menos.)*
 
 ## Efectos sobre los módulos
 
@@ -103,9 +103,9 @@ Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ata
 
 | Ataque | Efectos |
 | --- | --- |
-| Fuego | Motor con más probabilidad de estallar; armas que se sobrecalientan y disparan más lento; incendio interno en el casco |
+| Fuego | Motor con más probabilidad de estallar (en dificultad baja y media el motor solo falla un momento, sin romperse; en la alta puede destruirse y estallar); armas que se sobrecalientan y disparan más lento; incendio interno en el casco |
 | Hielo | Propulsión lenta hasta quitar la escarcha; torretas que giran más lento; blindaje agrietado |
-| Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo |
+| Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo (en dificultad baja y media el núcleo solo pierde potencia un momento, sin daño permanente; el daño permanente es de la alta) *(propuesta)* |
 
 Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
 

@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-18 | Daño al casco: zonas físicas por chasis (en la Forja: proa, costados, torre técnica, popa y ciudadela interior con mando y núcleo), vida única, tres capas por dificultad (casco en bloque, zonas, daño a módulos). El blindaje se paga con lentitud y ruido. En la fase de batalla nada se repara; el daño de la torre afecta a las órdenes solo en el tablero. |
+| 2026-12-18 | Daño al casco: zonas físicas por chasis (en la Forja: proa, costados, torre técnica, popa y ciudadela interior con mando y núcleo), vida única, tres capas por dificultad (casco en bloque, zonas, daño a módulos). El blindaje se paga con lentitud y ruido. En la fase de batalla nada se repara; el daño de la torre afecta a las órdenes solo en el tablero. La torre visible de la Forja es la torre técnica; el mando va dentro. Fuego en baja y media: el motor solo falla un momento. Electricidad en baja y media: el núcleo pierde potencia un momento *(propuesta)*. Coraza de titán ligera y resistente a efectos: *(propuesta)*. |
 | 2026-12-18 | El juego tiene dos momentos: el **tablero** (mapa general) y las **batallas**. "Tablero" pasa a ser el nombre del mapa general; el terreno de combate se llama "plano de batalla". |
 | 2026-12-18 | Arte: el Martillo lleva sus torretas en la línea central (delante del puente y en la popa), como el Crisol. Ascua y Martillo muestran un tubo de torpedos a cada lado de la proa. |
 | 2026-12-18 | Corrección: la torreta de popa del Crisol es doble, no triple. |
