@@ -372,7 +372,7 @@ func _niebla(id: int) -> void:
 	var medio := PUESTO_ATAQUE.lerp(POS_ARCA, 0.5)
 	_niebla_en(2, true, false)
 	_encuadrar(medio, 1250.0, -60.0)
-	_rotulo("Abisal: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 3 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 15 s y su estela delata rumbo y velocidad.")
+	_rotulo("Abisal: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
 		return
 	await _foto_si("04_abisal")
