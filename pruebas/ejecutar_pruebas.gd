@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_prueba_modelo_crisol()
 	_prueba_armas_forja()
 	_prueba_perfiles()
+	await _prueba_niebla()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -149,6 +150,53 @@ func _prueba_perfiles() -> void:
 	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
 	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Couch General: niebla clásica y sin castigo por ping")
 	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Abisal: visión casi nula y todos los sistemas activos")
+
+
+func _prueba_niebla() -> void:
+	print("Niebla de guerra")
+	var mapa: MapaAbismo = load("res://escenas/mapas/mapa_prueba.tscn").instantiate().get_node("Relieve")
+	var raiz: Node = mapa.get_parent()
+	root.add_child(raiz)
+	await process_frame
+	var propia := Node3D.new()
+	root.add_child(propia)
+	propia.global_position = Vector3(-1300, 30, -650)
+	SistemaVision.registrar(propia, 0)
+	var enemiga := Node3D.new()
+	root.add_child(enemiga)
+	enemiga.global_position = Vector3(-700, 30, -650)
+	SistemaVision.registrar(enemiga, 1)
+	var v := SistemaVision.new()
+	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	v.mapa = mapa
+	v.velocidad_aparecer = 1000.0
+	v.velocidad_desvanecer = 1000.0
+	root.add_child(v)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Couch General: la nave ve a su alrededor")
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Couch General: a 600 m no ve")
+	v.perfil = load("res://datos/dificultad/comandante.tres")
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
+	luz.omni_range = 30.0
+	luz.light_energy = 3.0
+	root.add_child(luz)
+	luz.global_position = Vector3(-700, 30, -650)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) > 0.9, "un fogonazo abre la niebla donde brilla")
+	_comprobar(v.explorado_en(Vector3(-700, 0, -650)), "y lo que alumbró queda explorado")
+	v._actualizar_enemigos(1.0)
+	_comprobar(v.visibilidad_de(enemiga) > 0.9, "la nave enemiga que dispara se ve")
+	luz.light_energy = 0.0
+	v._calcular(1.0)
+	v._actualizar_enemigos(1.0)
+	_comprobar(v.visibilidad_de(enemiga) < 0.1, "al apagarse la luz vuelve a la niebla")
+	for n in [v, luz, propia, enemiga, raiz]:
+		n.queue_free()
+	await process_frame
 
 
 func _prueba_atmosferas() -> void:
