@@ -34,7 +34,8 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 ## Armas y mecánicas
 
 - **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que hace ruido y señala al tirador. Pierde fuerza con la distancia.
-- **Calor:** cada ráfaga calienta las gemas del arma. Con calor alto la gema pasa a **sobrecargada**: más daño, pero riesgo de dañarse. Para enfriar, la nave **purga**: suelta una columna de burbujas muy ruidosa y el arma deja de disparar unos segundos. La decisión constante es apretar o enfriar.
+- **Calor:** cada ráfaga calienta un poco las gemas del arma, pero el calor sube muy despacio. Disparando sin parar, el arma pasa a **sobrecargada** (más daño y riesgo de dañar su gema focal) hacia los **7 minutos de batalla**. Con pausas normales se enfría y casi nunca llega: sobrecalentarse es algo que normalmente no pasa. Solo lo aceleran causas externas: los impactos del fuego enemigo cuando ya no hay escudo y la sobrecarga a propósito con krill mágico. En dificultad baja no hay daño a la gema (ver [Dificultad](../juego/dificultad.md)).
+- **Purga:** como es rara, es larga y espectacular. Durante **unos 15 segundos** esa arma calla y la nave suelta una columna de burbujas muy ruidosa que el enemigo oye.
 - **Aliento de Batis:** la superarma del Crisol. Carga lenta, una ráfaga devastadora y el fogonazo más brillante del juego. Hay que orientar toda la nave. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte.
 - **Escudo, "manto de vapor":** una capa de agua hirviendo alrededor del casco.
 
