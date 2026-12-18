@@ -11,6 +11,7 @@ Para verlas: abre `escenas/vitrina_ambiente.tscn` y pulsa **F6**.
 | Botón central + ratón | Girar |
 | `0` | Atmósfera por zonas (lo normal) |
 | `1`-`6` | Forzar un perfil: llanura, trinchera, fumarola viva, zona muerta, sima, chasmo |
+| `F` | Volver a la flota (escala: Crisol 180 m, Martillo 60 m, Ascua 15 m) |
 | `7` / `8` / `9` | Ir a la fumarola, la sima o la zona muerta |
 
 Con Terrain3D instalado, `godot --path . res://escenas/vitrina_ambiente.tscn -- --terrain3d` vuelca el mapa a un terreno temporal (en `user://`) para verlo con Terrain3D.
@@ -97,5 +98,5 @@ Los datos de Terrain3D de un mapa de 5 km ocupan decenas de MB. Conviene guardar
 ## Provisional
 
 - La fumarola y las gemas de titán del mapa de ejemplo son marcadores. Las piezas de bioma de verdad son la siguiente herramienta.
-- La vitrina coloca el Crisol y cinco Ascuas junto al despliegue oeste para ver la escala.
+- La vitrina tiene un nodo `Flota` con el Crisol, el Martillo y cuatro Ascuas junto al despliegue oeste. Se ve también en el editor: selecciónalo y pulsa F para centrar la vista.
 - Las texturas de sedimento y roca son procedurales (`herramientas/generar_texturas_terreno.gd`). Se sustituyen por texturas pintadas o escaneadas cuando las haya.

@@ -1,7 +1,7 @@
 ## Vitrina de ambiente: el mapa de prueba con su atmósfera y unas naves.
 ## Ratón: rueda = zoom, botón central = girar. WASD o flechas = mover.
 ## 0 = atmósfera por zonas (normal). 1-6 = forzar un perfil. H = ocultar texto.
-## 7-9 = saltar a la fumarola, la sima y la zona muerta.
+## F = volver a la flota. 7-9 = saltar a la fumarola, la sima y la zona muerta.
 ##
 ## Capturas: godot --path . res://escenas/vitrina_ambiente.tscn -- --capturas=<carpeta>
 ## Con Terrain3D instalado, `-- --terrain3d` vuelca el mapa a un terreno de Terrain3D.
@@ -11,6 +11,7 @@ extends Node3D
 @export var velocidad_camara: float = 600.0
 
 const PUNTOS := {
+	KEY_F: Vector3(-1420, 0, -100),
 	KEY_7: Vector3(250, 0, -1650),
 	KEY_8: Vector3(450, 0, 1700),
 	KEY_9: Vector3(-1750, 0, 1550),
@@ -23,7 +24,7 @@ const PUNTOS := {
 @onready var _texto: Label = $Interfaz/Texto
 
 var _atm: Atmosfera
-var _distancia := 420.0
+var _distancia := 520.0
 var _girando := false
 
 
@@ -98,33 +99,18 @@ func _actualizar_texto() -> void:
 	if p == null:
 		return
 	var modo := "forzado" if _atm.perfil_forzado else "por zonas"
-	_texto.text = "%s (%s)\n%s\n\n0 zonas · 1-6 perfiles · 7 fumarola · 8 sima · 9 zona muerta · H texto" % [
+	_texto.text = "%s (%s)\n%s\n\n0 zonas · 1-6 perfiles · F flota · 7 fumarola · 8 sima · 9 zona muerta · H texto" % [
 		p.nombre, modo, p.lore]
 
 
-## La flota cerca del despliegue oeste, para ver la escala. Con los modelos de la
-## Forja: el Crisol (180 m) escoltado por Ascuas (15 m). Si no, el Vigía provisional.
+## La flota (nodo Flota, visible también en el editor) junto al despliegue oeste,
+## para ver la escala: Crisol (180 m), Martillo (60 m) y cuatro Ascuas (15 m).
+## Aquí solo se encienden sus gemas con el carmesí de la Forja.
 func _colocar_flota() -> void:
-	var provisional: PackedScene = load("res://modelos/vigia_provisional.glb")
-	var grande := _cargar_si_existe("res://modelos/forja/crisol.glb", provisional)
-	var pequena := _cargar_si_existe("res://modelos/forja/ascua.glb", provisional)
 	var afin: Afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
 	var estado: EstadoGemaDef = load("res://datos/estados_gema/funcionando.tres")
-	var flota := Node3D.new()
-	flota.name = "Flota"
-	add_child(flota)
-	var posiciones := [Vector3(-1500, 40, -100), Vector3(-1360, 30, -40), Vector3(-1370, 30, -170),
-		Vector3(-1280, 30, -100), Vector3(-1640, 30, 20), Vector3(-1630, 30, -220)]
-	for k in posiciones.size():
-		var nave: Node3D = (grande if k == 0 else pequena).instantiate()
-		nave.position = posiciones[k]
-		nave.rotation.y = deg_to_rad(-90)
-		flota.add_child(nave)
+	for nave in $Flota.get_children():
 		AplicadorGemas.aplicar_a_todas(nave, afin, estado)
-
-
-func _cargar_si_existe(ruta: String, alternativa: PackedScene) -> PackedScene:
-	return load(ruta) if ResourceLoader.exists(ruta) else alternativa
 
 
 ## Recorre puntos y perfiles, guarda una captura de cada uno y sale.

@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://datos/atmosferas/zona_muerta.tres" id="6_d"]
 [ext_resource type="Resource" path="res://datos/atmosferas/sima.tres" id="7_e"]
 [ext_resource type="Resource" path="res://datos/atmosferas/chasmo.tres" id="8_f"]
+[ext_resource type="PackedScene" path="res://modelos/forja/crisol.glb" id="9_crisol"]
+[ext_resource type="PackedScene" path="res://modelos/forja/martillo.glb" id="10_martillo"]
+[ext_resource type="PackedScene" path="res://modelos/forja/ascua.glb" id="11_ascua"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_texto"]
 font_size = 16
@@ -21,14 +24,34 @@ perfiles = Array[Resource]([ExtResource("3_a"), ExtResource("4_b"), ExtResource(
 
 [node name="MapaPrueba" parent="." instance=ExtResource("2_mapa")]
 
+[node name="Flota" type="Node3D" parent="."]
+
+[node name="Crisol" parent="Flota" instance=ExtResource("9_crisol")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1500, 40, -100)
+
+[node name="Martillo" parent="Flota" instance=ExtResource("10_martillo")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1330, 30, -240)
+
+[node name="Ascua1" parent="Flota" instance=ExtResource("11_ascua")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1360, 30, -40)
+
+[node name="Ascua2" parent="Flota" instance=ExtResource("11_ascua")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1280, 30, -100)
+
+[node name="Ascua3" parent="Flota" instance=ExtResource("11_ascua")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1640, 30, 20)
+
+[node name="Ascua4" parent="Flota" instance=ExtResource("11_ascua")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1630, 30, -220)
+
 [node name="Pivote" type="Node3D" parent="."]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -20, 0, -170)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1420, 0, -100)
 
 [node name="Brazo" type="Node3D" parent="Pivote"]
 transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0)
 
 [node name="Camara" type="Camera3D" parent="Pivote/Brazo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 420)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 520)
 fov = 45.0
 far = 6000.0
 
