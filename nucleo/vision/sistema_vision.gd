@@ -124,8 +124,12 @@ var _pos_previa := {}
 var _ruido := {}
 
 
-static func registrar(nodo: Node3D, bando: int, radio := -1.0) -> void:
+## `capa` y `tamano` la apuntan en la rejilla de vecinos (así hace ruido al
+## disparar cerca de ella y los disparos la encuentran).
+static func registrar(nodo: Node3D, bando: int, radio := -1.0, capa: int = RejillaEspacial.Capa.NAVE, tamano := 10.0) -> void:
 	nodo.add_to_group(GRUPO_UNIDADES)
+	if not RejillaEspacial.contiene(nodo):
+		RejillaEspacial.entrar(nodo, capa, tamano)
 	nodo.set_meta(META_BANDO, bando)
 	if radio >= 0.0:
 		nodo.set_meta(META_RADIO, radio)
@@ -585,7 +589,7 @@ func _actualizar_capa() -> void:
 
 ## La nave que dispara cerca de una luz hace ruido unos segundos.
 func _ruido_cerca(p: Vector3) -> void:
-	for u in RejillaEspacial.cerca(p, 120.0, RejillaEspacial.Capa.NAVE):
+	for u in RejillaEspacial.cerca(p, 120.0):
 		if _enemigos.has(u):
 			_ruido[u] = periodo_barrido
 

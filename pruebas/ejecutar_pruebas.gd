@@ -260,6 +260,12 @@ func _prueba_rejilla() -> void:
 	movida.global_position = Vector3(-2000, 30, 2000)
 	RejillaEspacial.refrescar_ya()
 	_comprobar(movida in RejillaEspacial.cerca(Vector3(-2000, 0, 2000), 5.0), "al moverse cambia de celda")
+	var padre := Node3D.new()
+	root.add_child(padre)
+	movida.reparent(padre)
+	RejillaEspacial.refrescar_ya()
+	_comprobar(movida in RejillaEspacial.cerca(Vector3(-2000, 0, 2000), 5.0), "cambiar de padre no la saca de la rejilla")
+	_comprobar(RejillaEspacial.cantidad(RejillaEspacial.Capa.TORPEDO) == 0 and RejillaEspacial.cantidad(RejillaEspacial.Capa.CRIATURA) == 150, "cuenta por capas (sin torpedos no hace falta buscarlos)")
 	var cuantas := RejillaEspacial.cantidad()
 	cosas[2].free()
 	_comprobar(RejillaEspacial.cantidad() == cuantas - 1, "lo que sale de la escena sale de la rejilla")
@@ -267,6 +273,7 @@ func _prueba_rejilla() -> void:
 		n.queue_free()
 	cosas[0].queue_free()
 	cosas[1].queue_free()
+	padre.queue_free()
 	await process_frame
 	_comprobar(RejillaEspacial.cantidad() == 0, "y la rejilla queda vacía")
 

@@ -36,6 +36,8 @@ static var _celdas := {}
 ## nodo -> {capa: int, radio: float, desde: Vector2i, hasta: Vector2i}
 static var _entradas := {}
 static var _fotograma := -1
+## capa -> cuántas cosas de esa capa hay en escena.
+static var _por_capa := {}
 
 
 ## Apunta `n` en la rejilla. `radio` es su tamaño en XZ: lo grande (un Crisol,
@@ -43,29 +45,64 @@ static var _fotograma := -1
 static func entrar(n: Node3D, capa: int, radio: float = 0.0) -> void:
 	if _entradas.has(n):
 		salir(n)
-	var e := {"capa": capa, "radio": radio, "desde": Vector2i.ZERO, "hasta": Vector2i(-1, -1)}
+	var e := {"capa": capa, "radio": radio, "desde": Vector2i.ZERO, "hasta": Vector2i(-1, -1), "dentro": false}
 	_entradas[n] = e
 	if n.is_inside_tree():
-		_colocar(n, e)
-	if not n.tree_exiting.is_connected(salir):
-		n.tree_exiting.connect(salir.bind(n))
+		_al_entrar(n)
+	# Sale de las celdas al salir del árbol y vuelve al entrar: cambiarla de
+	# padre no la deja fuera. Al liberarla, se borra.
+	n.tree_exiting.connect(_al_salir.bind(n))
+	n.tree_entered.connect(_al_entrar.bind(n))
+	n.tree_exited.connect(_si_se_libera.bind(n))
 
 
+## Saca `n` de la rejilla del todo.
 static func salir(n: Node3D) -> void:
 	if not _entradas.has(n):
 		return
-	_quitar(n, _entradas[n])
+	_al_salir(n)
 	_entradas.erase(n)
-	if is_instance_valid(n) and n.tree_exiting.is_connected(salir):
-		n.tree_exiting.disconnect(salir)
+	if is_instance_valid(n):
+		for s in [[n.tree_exiting, _al_salir], [n.tree_entered, _al_entrar], [n.tree_exited, _si_se_libera]]:
+			for c in s[0].get_connections():
+				if c.callable.get_method() == s[1].get_method():
+					s[0].disconnect(c.callable)
+
+
+static func _al_entrar(n: Node3D) -> void:
+	var e: Dictionary = _entradas.get(n, {})
+	if e.is_empty() or e.dentro:
+		return
+	e.dentro = true
+	_por_capa[e.capa] = _por_capa.get(e.capa, 0) + 1
+	_colocar(n, e)
+
+
+static func _al_salir(n: Node3D) -> void:
+	var e: Dictionary = _entradas.get(n, {})
+	if e.is_empty() or not e.dentro:
+		return
+	e.dentro = false
+	_por_capa[e.capa] = _por_capa.get(e.capa, 1) - 1
+	_quitar(n, e)
+
+
+static func _si_se_libera(n: Node3D) -> void:
+	if is_instance_valid(n) and n.is_queued_for_deletion():
+		salir(n)
 
 
 static func contiene(n: Node3D) -> bool:
 	return _entradas.has(n)
 
 
-static func cantidad() -> int:
-	return _entradas.size()
+## Cuántas cosas hay en escena, de `capas` (todas si no se dice).
+static func cantidad(capas: int = Capa.TODAS) -> int:
+	var total := 0
+	for capa in _por_capa:
+		if capa & capas:
+			total += _por_capa[capa]
+	return total
 
 
 ## Todo lo de `capas` cuyo círculo toca el círculo de radio `radio` en `p` (XZ).
@@ -120,10 +157,11 @@ static func en_segmento(a: Vector3, b: Vector3, margen: float = 0.0, capas: int 
 ## Vacía la rejilla (al cambiar de escena o en las pruebas).
 static func vaciar() -> void:
 	for n in _entradas.keys():
-		if is_instance_valid(n) and n.tree_exiting.is_connected(salir):
-			n.tree_exiting.disconnect(salir)
+		if is_instance_valid(n):
+			salir(n)
 	_celdas.clear()
 	_entradas.clear()
+	_por_capa.clear()
 	_fotograma = -1
 
 
@@ -145,6 +183,8 @@ static func _refrescar() -> void:
 			_entradas.erase(n)
 			continue
 		var e: Dictionary = _entradas[n]
+		if not e.dentro:
+			continue
 		var p: Vector3 = n.global_position
 		var desde := _celda(Vector2(p.x - e.radio, p.z - e.radio))
 		var hasta := _celda(Vector2(p.x + e.radio, p.z + e.radio))

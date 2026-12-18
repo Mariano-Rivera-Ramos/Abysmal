@@ -415,10 +415,30 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 		EfectosArmas.destello(_mundo(), boca, 0.6, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.06, 1.5)
 
 
+## Torpedos alrededor de la nave, buscados una sola vez por paso de física y
+## repartidos entre todas sus antiproximidades. Sin torpedos en el mapa no se
+## busca nada.
+var _torpedos_paso := -1
+var _torpedos_vistos: Array[Node3D] = []
+
+
+func _torpedos_cerca() -> Array[Node3D]:
+	var f := Engine.get_physics_frames()
+	if f != _torpedos_paso:
+		_torpedos_paso = f
+		_torpedos_vistos.clear()
+		if RejillaEspacial.cantidad(RejillaEspacial.Capa.TORPEDO) > 0:
+			var alcance := 0.0
+			for a in antiprox:
+				alcance = maxf(alcance, a.arma.alcance_max)
+			_torpedos_vistos = RejillaEspacial.cerca(nave.global_position, alcance + radio_en_planta(), RejillaEspacial.Capa.TORPEDO)
+	return _torpedos_vistos
+
+
 func _torpedo_cercano(a: Dictionary) -> Torpedo:
 	var mejor: Torpedo = null
 	var mejor_d := INF
-	for n in RejillaEspacial.cerca(a.anc.global_position, a.arma.alcance_max, RejillaEspacial.Capa.TORPEDO):
+	for n in _torpedos_cerca():
 		var tor := n as Torpedo
 		if tor == null or tor.bando == bando:
 			continue
