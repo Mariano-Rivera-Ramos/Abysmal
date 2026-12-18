@@ -1,0 +1,29 @@
+# Sonar y visión
+
+**Estado: Canon**
+
+El sonido es el principal medio de detección. Acelerar, disparar, comunicarse, usar el escudo y purgar calor hacen ruido; cada acción puede revelar tu posición.
+
+## El barrido
+
+- Un **barrido de sonar pulsa cada 3 segundos** y marca dónde se produjo ruido.
+- Cada pulso deja un **punto** donde detectó algo. El punto se **desvanece en 5 barridos** (15 segundos). La estela de puntos viejos permite deducir dirección y velocidad.
+- El **contacto actual** se muestra como en un radar de la Segunda Guerra Mundial: con un **recuadro pequeño** alrededor y la información que se tenga de él.
+
+## Identificación
+
+Con identificación progresiva (dificultades altas), los contactos empiezan como **"objeto sumergible no identificado"** y se identifican poco a poco, sobre todo por el **eco de resonancia** de sus gemas. La identidad descubierta se conserva.
+
+## Pasivo y activo
+
+- **Pasivo:** escucha sin delatar.
+- **Activo:** un ping hace resonar todas las gemas a su alcance, revela e identifica contactos cercanos, pero todo el que escucha sabe dónde estás.
+
+## Luz
+
+- La oscuridad domina el mundo. La tecnología solo aporta puntos de luz.
+- Las naves con luz propia **se ven menos cuanto más lejos están**.
+- Las gemas brillan más cuanto más trabajan; en modo silencio se atenúan.
+- Los disparos, impactos y bengalas iluminan un momento. Los torpedos no iluminan su trayectoria.
+
+Lo que el jugador ve depende de la [dificultad](dificultad.md).

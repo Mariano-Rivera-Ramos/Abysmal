@@ -1,0 +1,25 @@
+# Dificultad por sistemas
+
+**Estado: Canon**
+
+La dificultad **no cambia estadísticas: activa sistemas**. Cada nivel suma una capa de reglas, así el jugador aprende el juego poco a poco, y el modo más difícil es el juego completo, no uno inflado.
+
+| Nivel | Visión | Qué ve el jugador |
+| --- | --- | --- |
+| **Couch General** | Niebla de guerra clásica | Cada unidad ve en un radio; lo explorado queda en el mapa |
+| **Comandante** *(nombre provisional)* | Línea de visión, como Company of Heroes | Las paredes de las trincheras y el relieve tapan la vista |
+| **Abisal** *(nombre provisional)* | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos) |
+
+Otros sistemas que escalan igual:
+
+| Sistema | Nivel bajo | Niveles altos |
+| --- | --- | --- |
+| Identificación de contactos | Inmediata | Progresiva, por eco de resonancia |
+| Sonar activo | Sin coste | El ping delata tu posición |
+| Gemas | Sin sobrecarga ni daño | Riesgo real |
+| Criaturas | Pasivas | Las que cazan por sonido reaccionan al ruido |
+| Efectos de estado genéricos | No | Sí (los propios de cada facción, siempre) |
+| Población | No se gestiona; todo tarda X turnos | Se gestiona por niveles |
+| Suministros | Sin límite | Hay que llevarlos |
+
+**Aparcado:** el sistema "coordinación del Arca" que figuraba aquí.

@@ -1,0 +1,29 @@
+# Armas
+
+**Estado: Canon.** La tipología completa sigue abierta.
+
+## Reglas comunes
+
+- **El ataque pierde fuerza con la distancia:** baja el daño, el área que ilumina el impacto y la intensidad y duración de esa luz. El agua frena el proyectil y la energía de la gema se disipa.
+- **El fogonazo de disparo siempre es igual de grande.** Disparar de lejos delata igual, pero casi no revela al blanco: quedarse atrás no es gratis.
+- Disparar genera ruido y luz. Los disparos generan fogonazos, estelas e impactos que iluminan un momento.
+- **Torretas giratorias** con arcos de fuego.
+- **Torpedos** en tubos fijos de proa: hay que orientar toda la nave. No iluminan su trayectoria; se detectan sobre todo por el sonido. Funcionan igual para todas las facciones; solo cambia la estética.
+- **Armas cortas comunes** a todas las facciones (antiproximidad, defensa puntual, antitorpedo). Cambia solo la estética.
+- **Bengalas:** iluminan sin hacer daño.
+- Hay muchos tipos de armas y defensas: haz, ráfaga, proyectil, área, torpedo, mina, defensa...
+- No hay límite de munición. En dificultades altas habrá suministros.
+
+## Arma principal por elemento
+
+Todas disparan en línea recta.
+
+| Elemento | Arma | Alcance |
+| --- | --- | --- |
+| Electricidad | Rayos | Corto |
+| Fuego | Láser en ráfagas, con trazo de burbujas | Medio |
+| Hielo | Carga tipo flak que explota y congela; su área o su fuerza bajan con la distancia | Largo |
+
+El combate está pensado sobre todo **a larga distancia**. El corto alcance de la electricidad es su rasgo de facción.
+
+Ver las armas de [la Forja de Batis](../facciones/forja-de-batis.md#armas-y-mecánicas).

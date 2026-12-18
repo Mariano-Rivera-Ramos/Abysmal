@@ -1,0 +1,99 @@
+# La Forja de Batis
+
+**Estado: Canon.** Lo marcado *(propuesta)* es dirección aceptada con detalles por cerrar.
+
+![Crisol escoltado por Ascuas](../referencias/forja-crisol-y-ascuas.jpg)
+
+**Elemento:** fuego · **Color:** carmesí · **Estilo:** el choque · **Dios:** Batis
+
+La Forja de Batis es la civilización de las **fumarolas vivas**: industrial, de ciudades grandes, ruidosas y brillantes. Es **autosuficiente** y no depende en nada de las otras facciones.
+
+## Fe y gobierno
+
+- Sigue a [Batis](../mundo/dioses.md), el fuego bajo la corteza del abismo. Las fumarolas son su aliento y la Forja se ve como su taller.
+- **Dogma:** forjar es rezar. Afinar una gema para el fuego es liberar el aliento de Batis que lleva dentro.
+- **El silencio es cobardía:** esconderse en la oscuridad es vivir como los abandonados. Por eso la Forja combate ruidosa y a la vista; su fe explica su estilo de juego.
+- Se siente superior a la gente del hielo, porque cree que Batis la abandonó.
+- **Gobierno:** un consejo de maestros forjadores que también son sacerdotes. Jerarquía: el **Consejo de la Llama** (maestros sacerdotes), los **capitanes de Arca** y los **aprendices**.
+- **Rito de consagración:** al capturar una fumarola se consagra, lo que da una bonificación a la ciudad o la producción.
+- **Herejes:** forjadores que adoptan el silencio. Gancho de historia.
+- Para la Forja, una fumarola viva es prueba del favor de Batis y una que se apaga es una condena *(propuesta)*.
+
+## Cascos
+
+La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tres usan como base la nave de la imagen de referencia. El tonelaje da el tamaño y la facción da la forma.
+
+| Casco | Tonelaje | Papel | Tamaño relativo | Armas |
+| --- | --- | --- | --- | --- |
+| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo (como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
+| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
+| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (fijo, en la proa), 1 torreta triple de ráfagas, 6 antiproximidad (3 por lado), **sin torpedos** |
+
+**El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Necesita coraza de titán.
+
+## Armas y mecánicas
+
+- **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que hace ruido y señala al tirador. Pierde fuerza con la distancia.
+- **Calor:** cada ráfaga calienta las gemas del arma. Con calor alto la gema pasa a **sobrecargada**: más daño, pero riesgo de dañarse. Para enfriar, la nave **purga**: suelta una columna de burbujas muy ruidosa y el arma deja de disparar unos segundos. La decisión constante es apretar o enfriar.
+- **Aliento de Batis:** la superarma del Crisol. Carga lenta, una ráfaga devastadora y el fogonazo más brillante del juego. Hay que orientar toda la nave. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte.
+- **Escudo, "manto de vapor":** una capa de agua hirviendo alrededor del casco.
+
+**Efectos del fuego sobre los módulos del blanco:** el motor tiene más probabilidad de estallar, las armas se calientan (el blanco tiene que purgar antes) y el casco sufre un incendio interno que daña con el tiempo hasta que se apaga.
+
+**Puntos débiles:** el ruido, el trazo de burbujas que delata al tirador y el motor, que puede estallar si le pega el fuego.
+
+## Ciudades y economía
+
+Las ciudades de la Forja son cavernas junto a fumarolas vivas (ver [Ciudades](../civilizacion/ciudades.md)). Son las más ruidosas y visibles del mapa, y cada fumarola consagrada da más producción.
+
+Distritos *(propuesta)*:
+- **Gran Fragua** (templo y refinería): afina las gemas a carmesí, con tubos que traen el calor de la fumarola.
+- **Minas de gemas**: fuera, en el campo de la fumarola.
+- **Astillero y hangares**: en la boca de la caverna.
+- **Barrios y Sala del Consejo**: al fondo, lo más protegido.
+- **Escuela de Forja**: forma herreros.
+
+Guarnición *(propuesta)*: Martillos viejos reforzados con blindaje fijo, más lentos pero más duros.
+
+## Población y tripulación
+
+Niveles de población *(propuesta)*:
+- **Comunes**: crecen en los barrios si hay alimento. Granjas, minas, construcción.
+- **Herreros**: se forman en la Escuela de Forja. Astilleros, armas, mantenimiento.
+- **Sacerdotes de la Llama**: se forman en la Gran Fragua y afinan las gemas, así que toda nave necesita al menos uno. **Son escasos a propósito**: compiten entre tripular naves, consagrar fumarolas, investigar y hacer ritos temporales.
+
+Tripulación por casco *(orientativa)*:
+
+| Casco | Comunes | Herreros | Sacerdotes |
+| --- | --- | --- | --- |
+| Ascua | 50 | 10 | 1 |
+| Martillo | 200 | 50 | 5 |
+| Crisol | 800 | 200 | 30 |
+
+Perder una nave es perder gente formada, no solo metal. Al desmantelar una nave, su tripulación vuelve a la ciudad.
+
+## Investigación
+
+Ver las reglas generales en [Investigación](../civilizacion/investigacion.md). En la Forja investigan los sacerdotes asignados a la Sala del Consejo. Ramas *(propuesta)*:
+- **Fragua:** armas, calor, Aliento de Batis.
+- **Casco:** chasis, núcleos, módulos, escudos.
+- **Comunidad:** alimento, población, educación, ritos.
+
+Revelaciones de Batis *(propuesta de ejemplos)*: llegar por primera vez a una caída de titán (rama Casco), descubrir un recurso especial nuevo (la rama que lo usa), consagrar una fumarola de un tipo nuevo (Comunidad), retirar una nave veterana cuya tripulación enseña lo aprendido (Fragua).
+
+## Arte y sonido
+
+La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-crisol-y-ascuas.jpg). Su mástil, chimeneas y cubiertas valen; no se aplica la vieja regla de "no parecer barcos históricos".
+
+- Casco largo, bajo y afilado, con proa en punta y cubiertas superpuestas.
+- Torre de mando con mástil en la mitad trasera.
+- Gemas conductoras (focales) carmesí repartidas por los costados, una por módulo. El núcleo **no** se ve.
+- Motores muy brillantes en la popa y pequeñas luces de ojos de buey a lo largo del casco.
+- Metal oscuro y bronce ennegrecido, aspecto de acorazado industrial.
+- La purga de calor suelta columnas de burbujas desde las chimeneas.
+- Ritmo de luz: **constante**.
+- **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo; se lee como un punto con estela de motor. Sin pértiga.
+- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada.
+- **Crisol:** la nave de la imagen. El Aliento sale por la punta de la proa. La torre de mando más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
+- Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
+- Sonido: martilleo, rugido de escapes, metal que se dilata.

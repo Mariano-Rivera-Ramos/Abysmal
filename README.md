@@ -2,7 +2,7 @@
 
 RTS de combate submarino en un océano alienígena abismal. Proyecto de **Godot 4.7.2**.
 
-La biblia de lore y el diseño de las herramientas están en el documento del proyecto
+La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia oficial. El diseño de las herramientas está en el documento del proyecto
 «Abysmal: biblia de lore y arquitectura de herramientas».
 
 ## Abrir el proyecto

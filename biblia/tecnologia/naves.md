@@ -1,0 +1,47 @@
+# Naves
+
+**Estado: Canon**
+
+Las naves son máquinas industriales movidas por gemas. Una flota tiene hasta 20 submarinos.
+
+## Tonelaje
+
+La **clase** de una nave es su **tonelaje**: ligera, media, pesada, capital o insignia. El tonelaje da el tamaño; la **facción** da la forma. Ya no hay firmas de luz por clase. Las "cinco clases" del concepto original (Vigía, Arponero, Silente, Bombarda, Arca) quedan como ideas de rol, no como clases.
+
+## Núcleo, módulos y huecos
+
+- Cada nave tiene un **núcleo** (su gema corazón). Su tamaño fija el tonelaje y el presupuesto de módulos.
+- Cada **chasis** tiene **huecos fijos**. En cada hueco va un módulo: torretas, armas grandes, minas, motores, sensores, comunicaciones.
+- Cada módulo canaliza la energía del núcleo con su **gema focal**. Si cargas mucho en armas, pierdes velocidad.
+- Si se daña una gema focal, cae ese módulo. Si se daña el núcleo, el jugador decide qué sistemas recortar con la energía que queda. No se redistribuye energía a voluntad.
+
+Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
+
+## Escudos
+
+- **Todas las naves llevan escudo de serie**; no ocupa hueco. Los módulos de mejora pueden reforzarlo.
+- El escudo tiene **reserva propia**, que se recarga **en el mapa general, entre batallas**. Dentro de una batalla no se recarga.
+- Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**, y al encenderlo la nave se delata.
+- Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
+
+## Efectos sobre los módulos
+
+Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ataque:
+
+| Ataque | Efectos |
+| --- | --- |
+| Fuego | Motor con más probabilidad de estallar; armas que se sobrecalientan y disparan más lento; incendio interno en el casco |
+| Hielo | Propulsión lenta hasta quitar la escarcha; torretas que giran más lento; blindaje agrietado |
+| Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo |
+
+Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
+
+## El Arca
+
+El **Arca** es la **nave insignia** de una flota: la más imponente y la del mejor arma. La de la Forja es el **Crisol**.
+
+**Aparcado:** la idea de que el Arca coordina la flota y que perderla la desordena. Qué es "coordinar" no está definido por ahora.
+
+## Modo silencio
+
+Baja la salida del núcleo: menos potencia, menos ruido, gemas atenuadas.
