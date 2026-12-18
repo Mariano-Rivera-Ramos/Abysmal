@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_dweo1"]
+
+[resource]
+script = ExtResource("1_dweo1")
+nombre = "Bengala"
+velocidad = 30.0
+dano = 0.0
+radio_luz_impacto = 120.0
+duracion_luz_impacto = 12.0
+es_bengala = true

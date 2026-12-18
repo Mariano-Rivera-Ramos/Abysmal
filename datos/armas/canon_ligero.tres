@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
+
+[ext_resource type="Resource" path="res://datos/proyectiles/obus_ligero.tres" id="1_2ey5c"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_ugbue"]
+
+[sub_resource type="Curve" id="Curve_2i0wh"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_7wx28"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_msbs7"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("2_ugbue")
+arco_grados = 270.0
+alcance_max = 900.0
+cadencia = 8.0
+proyectil = ExtResource("1_2ey5c")
+ruido_disparo = 35.0
+luz_fogonazo = 25.0
+caida_dano = SubResource("Curve_2i0wh")
+caida_radio_luz = SubResource("Curve_msbs7")
+caida_duracion_luz = SubResource("Curve_7wx28")
+nombre = "Cañón ligero"
+tipo = 6
+anclaje_compatible = 0

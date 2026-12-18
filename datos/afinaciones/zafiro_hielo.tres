@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Afinacion" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/afinacion.gd" id="1_cfd2x"]
+
+[resource]
+script = ExtResource("1_cfd2x")
+nombre = "Zafiro"
+elemento = 2
+color_emision = Color(0.15, 0.4, 1, 1)
+color_secundario = Color(0.05, 0.12, 0.35, 1)
+mult_pulso = 0.7
+filosofia = "Hielo: control y desgaste. Frena y agrieta el blindaje con poca luz."

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Afinacion" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/afinacion.gd" id="1_l1h08"]
+
+[resource]
+script = ExtResource("1_l1h08")
+nombre = "Carmesí"
+elemento = 1
+color_emision = Color(0.95, 0.12, 0.08, 1)
+color_secundario = Color(0.35, 0.05, 0.03, 1)
+mult_pulso = 1.3
+filosofia = "Fuego: asalto y daño rápido. Sus fogonazos brillan y delatan."

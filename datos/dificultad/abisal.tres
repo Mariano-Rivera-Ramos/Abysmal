@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerfilDificultad" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/perfil_dificultad.gd" id="1_4f02g"]
+
+[resource]
+script = ExtResource("1_4f02g")
+nombre = "Abisal"
+descripcion = "Visión casi nula: solo el sonar, las bengalas y los disparos muestran algo."
+vision = 2
+identificacion_progresiva = true
+ping_delata = true
+gemas_pueden_fracturarse = true
+criaturas_reaccionan_al_ruido = true
+penalizacion_sin_arca = 1.0

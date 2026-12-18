@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_ts5if"]
+
+[resource]
+script = ExtResource("1_ts5if")
+nombre = "Obús ligero"
+velocidad = 60.0
+dano = 40.0
+radio_luz_impacto = 25.0
+duracion_luz_impacto = 1.2

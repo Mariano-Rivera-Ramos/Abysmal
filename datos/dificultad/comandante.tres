@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PerfilDificultad" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/perfil_dificultad.gd" id="1_n5e4k"]
+
+[resource]
+script = ExtResource("1_n5e4k")
+nombre = "Comandante"
+descripcion = "Línea de visión: las paredes de las trincheras y el relieve tapan la vista."
+vision = 1
+identificacion_progresiva = true
+ping_delata = true
+penalizacion_sin_arca = 0.5

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_4pgg6"]
+
+[resource]
+script = ExtResource("1_4pgg6")
+nombre = "Gema-faro"
+tipo = 1
+anclaje_compatible = 3
+grado_gema_minimo = 1
+luz_mecanica = 1.0
+lore = "Emisor de sonar en la punta de la pértiga. Si hace ping, resuena y brilla."

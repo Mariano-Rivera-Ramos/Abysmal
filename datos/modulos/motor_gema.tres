@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_3t0rw"]
+
+[resource]
+script = ExtResource("1_3t0rw")
+nombre = "Motor de gema"
+ruido_mecanico = 2.0

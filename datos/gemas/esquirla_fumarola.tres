@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GemaDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/gema_def.gd" id="1_qdbad"]
+
+[resource]
+script = ExtResource("1_qdbad")
+nombre = "Esquirla de fumarola"
+grado = 0
+potencia_base = 4.0
+luz_por_potencia = 0.8
+eco_resonancia = 0.6
+lore = "Fragmento arrancado de las paredes de una fumarola."

@@ -1,0 +1,44 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://escenas/vitrina_gemas.gd" id="1_vit"]
+
+[sub_resource type="Environment" id="Environment_abismo"]
+background_mode = 1
+background_color = Color(0.005, 0.01, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.08, 0.12, 0.16, 1)
+ambient_light_energy = 0.6
+glow_enabled = true
+glow_intensity = 1.2
+glow_bloom = 0.2
+fog_enabled = true
+fog_light_color = Color(0.02, 0.05, 0.07, 1)
+fog_density = 0.02
+
+[sub_resource type="LabelSettings" id="LabelSettings_texto"]
+font_size = 18
+font_color = Color(0.75, 0.9, 0.95, 1)
+
+[node name="VitrinaGemas" type="Node3D"]
+script = ExtResource("1_vit")
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_abismo")
+
+[node name="Camara" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.298836, 0.640856, 0, 0.906308, 0.422618, -0.707107, -0.298836, 0.640856, 7.5, 4.5, 7.5)
+fov = 50.0
+
+[node name="LuzTenue" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 6, 0)
+light_color = Color(0.4, 0.6, 0.7, 1)
+light_energy = 0.25
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Interfaz"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 700.0
+offset_bottom = 200.0
+label_settings = SubResource("LabelSettings_texto")

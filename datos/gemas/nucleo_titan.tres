@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GemaDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/gema_def.gd" id="1_cixhr"]
+
+[resource]
+script = ExtResource("1_cixhr")
+nombre = "Núcleo de titán"
+grado = 3
+potencia_base = 100.0
+ruido_por_potencia = 1.5
+luz_por_potencia = 1.5
+eco_resonancia = 6.0
+lore = "Tallado del corazón de un titán. Solo el Arca puede usarlo."

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CascoDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_juiso"]
+[ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_rcmpj"]
+[ext_resource type="PackedScene" path="res://modelos/vigia_provisional.glb" id="3_l7kcx"]
+[ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_vwdk6"]
+
+[sub_resource type="Resource" id="Resource_w5lgu"]
+script = ExtResource("1_juiso")
+id = "anc_sensor_01"
+tipo = 3
+posicion = Vector3(0, 0.4, -5.6)
+arco_grados = 360.0
+
+[sub_resource type="Resource" id="Resource_ckh56"]
+script = ExtResource("1_juiso")
+id = "anc_motor_01"
+tipo = 2
+posicion = Vector3(0, 0, 2.1)
+arco_grados = 0.0
+
+[sub_resource type="Resource" id="Resource_rvasu"]
+script = ExtResource("1_juiso")
+id = "anc_torreta_01"
+posicion = Vector3(0, 1.3, 0.3)
+arco_grados = 270.0
+
+[sub_resource type="Curve" id="Curve_4ms5v"]
+_limits = [0.0, 20.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 20), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_6h7qv"]
+script = ExtResource("2_rcmpj")
+ruido_base = 3.0
+ruido_por_velocidad = SubResource("Curve_4ms5v")
+eco_base = 1.5
+huella = PackedStringArray("casco circular", "pértiga frontal", "tonelaje ligero")
+tamano_silueta = 18.0
+
+[resource]
+script = ExtResource("4_vwdk6")
+nombre = "Vigía (provisional)"
+subclase = "explorador"
+modelo = ExtResource("3_l7kcx")
+masa_toneladas = 180.0
+velocidad_max = 14.0
+giro_grados_s = 60.0
+anclajes = Array[ExtResource("1_juiso")]([SubResource("Resource_w5lgu"), SubResource("Resource_ckh56"), SubResource("Resource_rvasu")])
+firma = SubResource("Resource_6h7qv")
+lore = "Explorador pequeño y circular con una pértiga frontal que sostiene la gema-faro."

@@ -1,0 +1,45 @@
+## Enumeraciones compartidas por todos los datos de Abysmal.
+class_name Tipos
+extends RefCounted
+
+## Grado de una gema, de menor a mayor.
+enum GradoGema { ESQUIRLA, GEMA, GEMA_TITAN, NUCLEO }
+
+## Estado de trabajo de una gema.
+enum EstadoGema { APAGADA, FUNCIONANDO, SOBRECARGADA, DANADA }
+
+## Elemento que libera una gema según su afinación.
+enum Elemento { NINGUNO, FUEGO, HIELO }
+
+## Tonelaje (clase) de una nave. Provisional.
+enum Tonelaje { LIGERA, MEDIA, PESADA, CAPITAL, INSIGNIA }
+
+## Tipo de punto de anclaje de un casco o cuerpo.
+enum TipoAnclaje { TORRETA, TUBO_PROA, MOTOR, SENSOR, POPA, NUCLEO, ORGANO }
+
+## Tipo de módulo montable.
+enum TipoModulo { MOTOR, SONAR, COMUNICACIONES, BLINDAJE, MINAS, NUCLEO, ARMA }
+
+## Cómo se guía un proyectil.
+enum Guiado { NINGUNO, POR_SONIDO, POR_MARCA }
+
+## Tipo de montaje de un arma.
+enum Montaje { TORRETA_GIRATORIA, TUBO_FIJO }
+
+## Modelo de visión de un perfil de dificultad.
+enum Vision { NIEBLA_CLASICA, LINEA_DE_VISION, CASI_NULA }
+
+## Metadatos que el importador deja en los nodos del modelo.
+const META_ANCLAJE := &"abysmal_anclaje"
+const META_GEMA := &"abysmal_gema"
+
+## Nombres legibles para los prefijos de anclaje usados en Blender.
+const PREFIJOS_ANCLAJE := {
+	"torreta": TipoAnclaje.TORRETA,
+	"tubo": TipoAnclaje.TUBO_PROA,
+	"motor": TipoAnclaje.MOTOR,
+	"sensor": TipoAnclaje.SENSOR,
+	"popa": TipoAnclaje.POPA,
+	"nucleo": TipoAnclaje.NUCLEO,
+	"organo": TipoAnclaje.ORGANO,
+}

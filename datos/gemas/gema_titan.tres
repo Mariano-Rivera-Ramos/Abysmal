@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GemaDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/gema_def.gd" id="1_f4khl"]
+
+[resource]
+script = ExtResource("1_f4khl")
+nombre = "Gema de titán"
+grado = 2
+potencia_base = 25.0
+ruido_por_potencia = 0.8
+luz_por_potencia = 1.2
+eco_resonancia = 2.5
+lore = "Gema de fumarola que un titán acumuló y transformó durante siglos, como una perla."

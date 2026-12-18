@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GemaDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/gema_def.gd" id="1_0sinm"]
+
+[resource]
+script = ExtResource("1_0sinm")
+nombre = "Gema de fumarola"
+lore = "Gema en bruto de una fumarola madura. Las gemas en bruto solo nacen en las fumarolas."

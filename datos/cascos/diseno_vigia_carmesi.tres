@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DisenoNave" format=3]
+
+[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_ik7s0"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_2o8c2"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_vd25h"]
+[ext_resource type="Resource" path="res://datos/modulos/gema_faro.tres" id="4_ho22v"]
+[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="5_veoe8"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="6_npfd4"]
+[ext_resource type="Resource" path="res://datos/armas/canon_ligero.tres" id="7_vab0s"]
+[ext_resource type="Resource" path="res://datos/cascos/vigia_provisional.tres" id="8_la3xo"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="9_pmtk5"]
+
+[sub_resource type="Resource" id="Resource_mc71a"]
+script = ExtResource("2_2o8c2")
+anclaje_id = "anc_sensor_01"
+modulo = ExtResource("4_ho22v")
+gema = ExtResource("3_vd25h")
+
+[sub_resource type="Resource" id="Resource_2aii2"]
+script = ExtResource("2_2o8c2")
+anclaje_id = "anc_motor_01"
+modulo = ExtResource("6_npfd4")
+gema = ExtResource("5_veoe8")
+
+[sub_resource type="Resource" id="Resource_e6chw"]
+script = ExtResource("2_2o8c2")
+anclaje_id = "anc_torreta_01"
+modulo = ExtResource("7_vab0s")
+gema = ExtResource("5_veoe8")
+
+[resource]
+script = ExtResource("9_pmtk5")
+nombre = "Vigía carmesí"
+casco = ExtResource("8_la3xo")
+afinacion = ExtResource("1_ik7s0")
+asignaciones = Array[ExtResource("2_2o8c2")]([SubResource("Resource_mc71a"), SubResource("Resource_2aii2"), SubResource("Resource_e6chw")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EstadoGemaDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/estado_gema_def.gd" id="1_hh5q1"]
+
+[resource]
+script = ExtResource("1_hh5q1")
+estado = 3
+mult_potencia = 0.6
+mult_ruido = 1.8
+mult_luz = 0.8
+intensidad_emision = 1.2
+velocidad_pulso = 0.8
+parpadeo = 0.9
+grietas = 0.8
