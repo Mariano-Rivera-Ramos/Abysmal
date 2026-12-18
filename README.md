@@ -8,8 +8,9 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 ## Abrir el proyecto
 
 1. Abre Godot 4.7.2 y elige **Importar** → selecciona `project.godot`.
-2. Pulsa **F5**: arranca la vitrina de gemas con el Vigía provisional.
-   Teclas: `1`-`4` cambian el estado de las gemas, `Q`/`E` la afinación, espacio pausa.
+2. Pulsa **F5**: arranca la vitrina con la Ascua de la Forja (Tab pasa al Crisol y al Vigía provisional).
+   Teclas: `F` flota a escala, `1`-`4` estado de las gemas, `Q`/`E` afinación, `W`/`S` empuje, `L` modo silencio,
+   `A` Aliento de Batis (el Crisol se queda 5 s sin energía), espacio pausa.
 
 ## Estructura
 
@@ -19,9 +20,12 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 | `nucleo/gemas/` | Shader y material de gema, y `AplicadorGemas` |
 | `addons/abysmal_herramientas/` | Plugin de editor: importador de modelos (y, más adelante, Astillero y demás herramientas) |
 | `datos/` | Datos de ejemplo (`.tres`), editables en el inspector |
-| `modelos/` | Modelos GLB |
+| `modelos/` | Modelos GLB (`modelos/forja/`: naves de la Forja de Batis) |
+| `nucleo/naves/` | Utilidades de naves en escena (`LucesNave`: luces, brasas y toberas) |
+| `arte/` | Archivos `.blend` y renders de revisión (Godot no los importa) |
 | `escenas/` | Escenas de prueba |
 | `herramientas/` | Scripts que generan datos y modelos de ejemplo |
+| `herramientas/blender/` | Scripts de Blender que construyen las naves (`kit_forja.py` + uno por casco) |
 | `pruebas/` | Pruebas automáticas |
 
 ## Convención de nombres en Blender
@@ -30,10 +34,13 @@ Al importar un GLB, el plugin lee los nombres de los objetos:
 
 | Prefijo | Qué es | Qué hace Godot |
 | --- | --- | --- |
-| `anc_<tipo>_NN` | Punto de anclaje (Empty). Tipos: `torreta`, `tubo`, `motor`, `sensor`, `popa`, `nucleo`, `organo` | Lo marca como anclaje; `CascoDef` lo lee con «actualizar anclajes» |
+| `anc_<tipo>_NN` | Punto de anclaje (Empty). Tipos: `torreta`, `tubo`, `motor`, `sensor`, `popa`, `nucleo`, `organo`, `antiprox`, `aliento`, `purga`, `escudo` | Lo marca como anclaje; `CascoDef` lo lee con «actualizar anclajes» |
 | `gema_<nombre>` | Malla de una gema | Le pone el material de gema (color y estado por instancia) |
 | `mov_<nombre>` | Pieza móvil | Grupo `moviles` |
 | `dmg_`, `lod1_`, `col_` | Daño, nivel de detalle, colisión | Grupos `variantes_dano`, `lod1`, `colision` |
+| `brasa_`, `luz_`, `tobera_` | Juntas que brillan con el calor, ojos de buey y luces, brillo de motores | Grupos `brasas`, `luces`, `toberas`; `LucesNave.fijar()` cambia su brillo por nave |
+
+Ejes: 1 unidad de Blender = 1 m, Z arriba y proa hacia +Y. El GLB llega a Godot con Y arriba y la proa hacia −Z.
 
 ## Cómo se calcula la firma
 
@@ -48,4 +55,21 @@ godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 godot --headless --path . -s res://herramientas/generar_modelo_provisional.gd
 godot --headless --path . --import
 godot --headless --path . -s res://herramientas/generar_datos_ejemplo.gd
+```
+
+## Modelos de la Forja de Batis
+
+Cada nave sale de un script de Blender 5.x que escribe el `.blend` en `arte/blender/` y el GLB en `modelos/forja/`.
+Las torretas son de bola (una esfera blindada en un aro que gira hacia cualquier lado); `ESTILO_TORRETA = "casamata"` en `kit_forja.py` vuelve a la torreta clásica.
+El `.blend` se puede abrir y retocar a mano; si se retoca, ya no conviene volver a ejecutar el script.
+
+```sh
+# Con Blender instalado
+blender -b -P herramientas/blender/forja_ascua.py -- --render arte/renders
+# o con el módulo de Python (pip install bpy)
+python herramientas/blender/forja_ascua.py --render arte/renders
+python herramientas/blender/forja_crisol.py --render arte/renders
+# Después, en Godot
+godot --headless --path . --import
+godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
 ```
