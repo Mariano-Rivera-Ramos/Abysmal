@@ -5,6 +5,8 @@
 ##   Clic izquierdo       elegir nave (Mayús suma) · arrastrar = recuadro
 ##   Tab                  elegir toda la flota
 ##   Clic derecho         mover (al llegar mira hacia donde iba)
+##   Mayús + clic derecho otra orden en cola: la hace al terminar las que tiene
+##                        (también con el arrastre)
 ##   Arrastrar derecho    mover eligiendo hacia dónde mira al llegar; lo largo
 ##                        del arrastre es el ancho de la formación
 ##   1-5                  Escolta (X) · Cuña · Línea · Columna · Despliegue (la de antes)
@@ -13,6 +15,9 @@
 ##   T                    tamaño de flota: 5 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
+##
+## Las sombras de llegada y el camino de cada nave (con sus recodos y las
+## órdenes en cola) solo se dibujan para las naves elegidas.
 ##
 ## Capturas: godot --path . res://escenas/prueba_movimiento.tscn -- --capturas=<carpeta>
 extends Node3D
@@ -161,22 +166,33 @@ func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
 			g.queue_free()
 	var g := GrupoFlota.new()
 	g.en_formacion = en_formacion
+	g.sin_ruta.connect(_avisar_sin_ruta)
 	add_child(g)
 	grupos.append(g)
 	return g
 
 
-## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas.
-func _grupo_de_seleccion() -> GrupoFlota:
+## El grupo que tiene exactamente las naves elegidas, si lo hay.
+func _grupo_exacto() -> GrupoFlota:
 	for g in grupos:
 		if g.motores.size() == seleccion.size() and seleccion.all(func(m): return m in g.motores):
 			return g
+	return null
+
+
+## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas.
+func _grupo_de_seleccion() -> GrupoFlota:
+	var exacto := _grupo_exacto()
+	if exacto:
+		return exacto
 	var g := _nuevo_grupo(seleccion)
 	g.formar(seleccion, tipo, separacion)
 	return g
 
 
-func ordenar(punto: Vector3, rumbo := NAN) -> void:
+## Manda la selección a `punto`. Con `en_cola`, la orden va detrás de las que
+## ya tiene el grupo (Mayús); sin ella, las borra y sale ya.
+func ordenar(punto: Vector3, rumbo := NAN, en_cola := false) -> void:
 	if _automatico:
 		seleccion = motores.duplicate()
 	if seleccion.is_empty():
@@ -185,7 +201,15 @@ func ordenar(punto: Vector3, rumbo := NAN) -> void:
 	g.en_formacion = en_formacion
 	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
 		g.cambiar(tipo, separacion)
-	var fuera := g.mover_a(punto, rumbo)
+	if en_cola:
+		g.encolar(punto, rumbo)
+	else:
+		g.cola.clear()
+		g.mover_a(punto, rumbo)
+
+
+## Aviso de las naves que no caben por ningún camino (salen del grupo).
+func _avisar_sin_ruta(fuera: Array[MotorNave]) -> void:
 	if not fuera.is_empty():
 		var nombres := fuera.map(func(m: MotorNave) -> String: return m.nave.name.get_slice(" ", 0))
 		_aviso = "%s no %s por ningún camino: se %s donde %s." % [
@@ -250,26 +274,33 @@ func _dibujar() -> void:
 	im.clear_surfaces()
 	var puntos := PackedVector3Array()
 	var colores := PackedColorArray()
-	# Destino de cada grupo que se mueve: sus puestos finales y la línea de marcha.
+	# Solo de las naves elegidas: sus sombras de llegada (las de las órdenes en
+	# cola, más tenues) y el camino de cada una, con sus recodos.
 	var fantasmas: Array = []
 	for g in grupos:
-		if not g.moviendo and (g.en_formacion or g.motores.all(func(m): return m.falta() < MotorNave.LLEGADA * 2)):
+		var elegidas: Array[int] = []
+		for i in g.motores.size():
+			if g.motores[i] in seleccion:
+				elegidas.append(i)
+		if elegidas.is_empty():
+			continue
+		var activo := g.ocupado() or not g.cola.is_empty() \
+				or g.motores.any(func(m): return m.falta() > MotorNave.LLEGADA * 2)
+		if not activo:
 			continue
 		var finales := g.puestos_finales()
-		for i in finales.size():
+		var trazos := g.trazos()
+		for i in elegidas:
 			fantasmas.append([finales[i], g.rumbo_final, g.motores[i], 0.22])
-		# La ruta: la del centro en formación, la de cada una si van por su cuenta.
-		var rutas_dibujo: Array[PackedVector3Array] = []
-		if g.en_formacion and g.moviendo:
-			rutas_dibujo.append(g.ruta_pendiente())
-		else:
-			for m in g.motores:
-				var r := PackedVector3Array([m.nave.global_position])
-				r.append_array(m.ruta_pendiente() if m.ruta_pendiente().size() > 0 else PackedVector3Array([m.destino()]))
-				rutas_dibujo.append(r)
-		for r in rutas_dibujo:
+			for orden in g.cola:
+				if orden.puestos.size() == g.motores.size():
+					fantasmas.append([orden.puestos[i], orden.rumbo, g.motores[i], 0.12])
+			var r: PackedVector3Array = trazos[i]
 			for k in range(1, r.size()):
-				_linea(puntos, colores, r[k - 1], r[k], Color(COLOR_PUESTO, 0.5))
+				_linea(puntos, colores, r[k - 1], r[k], Color(COLOR_PUESTO, 0.55))
+			# Un punto en cada recodo, para leer por dónde gira.
+			for k in range(1, r.size() - 1):
+				_circulo(puntos, colores, r[k], 4.0, Color(COLOR_PUESTO, 0.55))
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
 		var vista := _vista_arrastre()
@@ -376,6 +407,11 @@ func _vista_arrastre() -> Dictionary:
 	for m in seleccion:
 		centro += m.nave.global_position
 	centro /= seleccion.size()
+	# En cola (Mayús), la flota estará en su último destino, no donde está ahora.
+	if Input.is_key_pressed(KEY_SHIFT):
+		var g := _grupo_exacto()
+		if g and (g.ocupado() or not g.cola.is_empty()):
+			centro = g.destino if g.cola.is_empty() else g.cola[-1].destino
 	var medio := desde + arrastre * 0.5
 	var hacia_flota := centro - medio
 	hacia_flota.y = 0.0
@@ -415,7 +451,7 @@ func _actualizar_texto() -> void:
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
 	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -445,7 +481,7 @@ func _unhandled_input(e: InputEvent) -> void:
 					_der_desde = _punto_bajo_raton(e.position)
 					_der_pantalla = e.position
 				else:
-					_soltar_derecho(e.position)
+					_soltar_derecho(e.position, e.shift_pressed)
 	elif e is InputEventMouseMotion:
 		if _girando:
 			_pivote.rotate_y(-e.relative.x * 0.005)
@@ -509,17 +545,17 @@ func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
 		seleccion.append(mejor)
 
 
-func _soltar_derecho(pos: Vector2) -> void:
+func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 	if _der_desde == null:
 		return
 	var vista := _vista_arrastre()
 	var desde: Vector3 = _der_desde
 	_der_desde = null
 	if vista.is_empty():
-		ordenar(desde)
+		ordenar(desde, NAN, en_cola)
 		return
 	separacion = vista.separacion
-	ordenar(vista.centro, vista.rumbo)
+	ordenar(vista.centro, vista.rumbo, en_cola)
 
 
 # --- Utilidades -----------------------------------------------------------------
@@ -650,4 +686,20 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "13_flota_20_en_marcha")
 	r = await _hasta_llegar(g, 300.0)
 	print("Flota de 20, 850 m: %.1f s, peor desorden %.0f m" % [r.x, r.y])
+	# Órdenes en cola con la flota de 5: el camino de cada nave y las sombras.
+	crear_flota(5)
+	g = grupos[0]
+	var c0 := g.centro
+	ordenar(c0 + Vector3(700, 0, 0))
+	ordenar(c0 + Vector3(900, 0, 600), NAN, true)
+	ordenar(c0 + Vector3(300, 0, 900), NAN, true)
+	await _esperar(3.0)
+	_vista(c0 + Vector3(500, 0, 400), 1900.0, -75.0)
+	await _foto(carpeta, "14_cola_caminos_elegidas")
+	seleccion.clear()
+	await _esperar(0.2)
+	await _foto(carpeta, "15_cola_sin_elegir")
+	seleccion = motores.duplicate()
+	r = await _hasta_llegar(g, 400.0, false)
+	print("Tres órdenes en cola: cola vacía %s, %.1f s" % [g.cola.is_empty(), r.x])
 	get_tree().quit()

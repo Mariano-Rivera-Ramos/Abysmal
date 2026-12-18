@@ -714,6 +714,24 @@ func _prueba_movimiento() -> void:
 		t += 1.0 / 60.0
 	_comprobar(t < 300.0 and g.desorden() < 15.0, "media vuelta y 500 m de vuelta en %.0f s, en formación" % t)
 	_comprobar(choque > -5.0, "sin meterse una dentro de otra (holgura mínima %.0f m)" % choque)
+	# Órdenes en cola: 300 m al este y después 300 m al sur, sin parar entre medias.
+	var inicio := g.centro
+	g.mover_a(inicio + Vector3(300, 0, 0))
+	g.encolar(inicio + Vector3(300, 0, 300))
+	_comprobar(g.cola.size() == 1 and absf(wrapf(g.cola[0].rumbo - MotorNave.rumbo_de(Vector3(0, 0, 1)), -PI, PI)) < 0.01, "la segunda orden espera en la cola mirando hacia su marcha")
+	var trazo: PackedVector3Array = g.trazos()[0]
+	_comprobar(trazo.size() >= 3 and trazo[trazo.size() - 1].distance_to(g.cola[0].puestos[0]) < 0.1, "el camino dibujado de cada nave sigue hasta su puesto de la orden en cola (%d puntos)" % trazo.size())
+	t = 0.0
+	while t < 300.0 and (not g.cola.is_empty() or g.ocupado() or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):
+		g.paso(1.0 / 60.0)
+		g.atender_cola(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		t += 1.0 / 60.0
+	var fin := g.centro - (inicio + Vector3(300, 0, 300))
+	fin.y = 0.0
+	_comprobar(g.cola.is_empty() and fin.length() < 5.0, "hace las dos órdenes seguidas y acaba en la segunda (%.0f s, a %.0f m)" % [t, fin.length()])
+	_comprobar(g.desorden() < 15.0, "y llega en formación (%.0f m)" % g.desorden())
 	# Dos naves empujadas una dentro de otra se separan.
 	var c: MotorNave = g.motores[0]
 	var b: MotorNave = g.motores[4]
