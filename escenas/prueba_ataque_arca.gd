@@ -270,6 +270,20 @@ func _centro_flota() -> Vector3:
 	return c / maxf(motores.size(), 1)
 
 
+## Espera a que haya disparos de al menos `n` naves distintas en el agua.
+func _hasta_varios_disparando(n: int, tope: float) -> void:
+	var t := 0.0
+	while t < tope:
+		var tiradores := {}
+		for d in get_children():
+			if d is DisparoArma and is_instance_valid(d.tirador) and d.tirador != arca.nave:
+				tiradores[d.tirador] = true
+		if tiradores.size() >= n:
+			return
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
+
 func _hasta_ver_arca(tope: float) -> void:
 	var t := 0.0
 	while t < tope and vision.visibilidad_de(arca.nave) < 0.8:
@@ -371,14 +385,18 @@ func _capturar(carpeta: String) -> void:
 	hacia.y = 0.0
 	ordenar(POS_ARCA + hacia.normalized() * 450.0, MotorNave.rumbo_de(-hacia))
 	await _hasta_llegar(grupos.back(), 90.0, false)
+	_impactos.clear()
 	fuego_libre(true)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1300.0, -60.0)
+	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 850.0, -55.0)
 	poner_nivel(1)
-	await _esperar(3.0)
+	await _esperar(2.0)
+	await _hasta_varios_disparando(3, 10.0)
 	await _foto(carpeta, "16_comandante_fuego_libre")
 	poner_nivel(0)
-	await _esperar(3.0)
+	await _esperar(2.0)
+	await _hasta_varios_disparando(3, 10.0)
 	await _foto(carpeta, "17_couch_fuego_libre")
+	print("Impactos por nave en las capturas 16 y 17: ", _impactos)
 	# 9. Abisal, bengala sobre el Arca.
 	fuego_libre(false)
 	poner_nivel(2)
