@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DisenoNave" format=3]
+
+[ext_resource type="Resource" path="res://datos/afinaciones/carmesi_fuego.tres" id="1_m3gc1"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_kknc2"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_4h621"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_gwed5"]
+[ext_resource type="Resource" path="res://datos/armas/canon_ligero.tres" id="5_6iamu"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/martillo.tres" id="6_i228c"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="7_gf0ij"]
+
+[sub_resource type="Resource" id="Resource_l6b6q"]
+script = ExtResource("2_kknc2")
+anclaje_id = "anc_motor_01"
+modulo = ExtResource("4_gwed5")
+gema = ExtResource("3_4h621")
+
+[sub_resource type="Resource" id="Resource_5ljjx"]
+script = ExtResource("2_kknc2")
+anclaje_id = "anc_torreta_01"
+modulo = ExtResource("5_6iamu")
+gema = ExtResource("3_4h621")
+
+[sub_resource type="Resource" id="Resource_np3f5"]
+script = ExtResource("2_kknc2")
+anclaje_id = "anc_torreta_02"
+modulo = ExtResource("5_6iamu")
+gema = ExtResource("3_4h621")
+
+[resource]
+script = ExtResource("7_gf0ij")
+nombre = "Martillo de la Forja"
+casco = ExtResource("6_i228c")
+afinacion = ExtResource("1_m3gc1")
+asignaciones = Array[ExtResource("2_kknc2")]([SubResource("Resource_l6b6q"), SubResource("Resource_5ljjx"), SubResource("Resource_np3f5")])

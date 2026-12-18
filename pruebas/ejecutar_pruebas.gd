@@ -15,6 +15,7 @@ func _init() -> void:
 	_prueba_procesador_modelo()
 	_prueba_prefijos_forja()
 	_prueba_modelo_ascua()
+	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
 	_prueba_perfiles()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
@@ -226,4 +227,25 @@ func _prueba_modelo_crisol() -> void:
 		if n is MeshInstance3D:
 			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
 	_comprobar(largo > 170.0 and largo < 200.0, "mide unos 180 m (%.0f)" % largo)
+	nave.free()
+
+
+func _prueba_modelo_martillo() -> void:
+	print("Modelo del Martillo")
+	var casco: CascoDef = load("res://datos/cascos/forja/martillo.tres")
+	var a := casco.anclajes
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas dobles")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 2, "2 tubos de torpedos")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
+	var t1 := casco.buscar_anclaje("anc_torreta_01")
+	var t2 := casco.buscar_anclaje("anc_torreta_02")
+	_comprobar(t1 != null and t2 != null and signf(t1.posicion.x) != signf(t2.posicion.x), "una torreta en cada costado")
+	var errores := (load("res://datos/cascos/forja/diseno_martillo.tres") as DisenoNave).validar()
+	_comprobar(errores.is_empty(), "el diseño por defecto es válido %s" % [errores])
+	var nave := casco.modelo.instantiate()
+	var largo := 0.0
+	for n in CascoDef._todos_los_nodos(nave):
+		if n is MeshInstance3D:
+			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
+	_comprobar(largo > 55.0 and largo < 70.0, "mide unos 60 m (%.0f)" % largo)
 	nave.free()
