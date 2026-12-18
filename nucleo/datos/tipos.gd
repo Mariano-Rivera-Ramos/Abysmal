@@ -15,7 +15,8 @@ enum Elemento { NINGUNO, FUEGO, HIELO }
 enum Tonelaje { LIGERA, MEDIA, PESADA, CAPITAL, INSIGNIA }
 
 ## Tipo de punto de anclaje de un casco o cuerpo.
-enum TipoAnclaje { TORRETA, TUBO_PROA, MOTOR, SENSOR, POPA, NUCLEO, ORGANO }
+## Los nuevos van al final para no cambiar los valores ya guardados en .tres.
+enum TipoAnclaje { TORRETA, TUBO_PROA, MOTOR, SENSOR, POPA, NUCLEO, ORGANO, ANTIPROX, ALIENTO, PURGA, ESCUDO }
 
 ## Tipo de módulo montable.
 enum TipoModulo { MOTOR, SONAR, COMUNICACIONES, BLINDAJE, MINAS, NUCLEO, ARMA }
@@ -42,4 +43,8 @@ const PREFIJOS_ANCLAJE := {
 	"popa": TipoAnclaje.POPA,
 	"nucleo": TipoAnclaje.NUCLEO,
 	"organo": TipoAnclaje.ORGANO,
+	"antiprox": TipoAnclaje.ANTIPROX,
+	"aliento": TipoAnclaje.ALIENTO,
+	"purga": TipoAnclaje.PURGA,
+	"escudo": TipoAnclaje.ESCUDO,
 }
