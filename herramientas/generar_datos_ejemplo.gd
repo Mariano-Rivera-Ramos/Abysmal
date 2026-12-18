@@ -116,7 +116,8 @@ func _dificultades() -> void:
 	a.penalizacion_sin_arca = 0.2
 	a.radio_vision = 450.0
 	a.realce_lectura = 1.2
-	a.penumbra_explorado = 0.4
+	a.penumbra_explorado = 0.5
+	a.penumbra_sin_explorar = 0.18
 	_guardar(a, "res://datos/dificultad/couch_general.tres")
 	var b := PerfilDificultad.new()
 	b.nombre = "Comandante"
@@ -127,8 +128,8 @@ func _dificultades() -> void:
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 650.0
 	b.realce_lectura = 0.8
-	b.penumbra_explorado = 0.3
-	b.penumbra_sin_explorar = 0.04
+	b.penumbra_explorado = 0.5
+	b.penumbra_sin_explorar = 0.18
 	_guardar(b, "res://datos/dificultad/comandante.tres")
 	var c := PerfilDificultad.new()
 	c.nombre = "Abisal"

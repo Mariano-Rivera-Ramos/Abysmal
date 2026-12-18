@@ -1,4 +1,4 @@
-## Recuadros de contacto, como en un radar de la Segunda Guerra Mundial
+## Recuadros de contacto (y una marca discreta en las naves propias), como en un radar de la Segunda Guerra Mundial
 ## (biblia: sonar-y-vision.md): cuatro esquinas alrededor de cada nave enemiga
 ## que se ve y una línea con lo que se sabe de ella. Ayudan a leer la batalla
 ## desde la cámara estratégica sin tener que iluminar la escena.
@@ -7,6 +7,10 @@ extends Control
 
 @export var vision: SistemaVision
 @export var color: Color = Color(1.0, 0.72, 0.3, 0.9)
+## Tus naves llevan una marca discreta: se encuentran aunque su casco oscuro
+## se pierda contra el fondo.
+@export var color_propio: Color = Color(0.4, 0.85, 1.0, 0.55)
+@export var marcar_propias: bool = true
 ## Lado mínimo del recuadro en píxeles.
 @export var lado_minimo: float = 18.0
 
@@ -31,7 +35,13 @@ func _draw() -> void:
 		return
 	for u: Node3D in vision._unidades():
 		var b := SistemaVision.bando_de(u)
-		if b == vision.bando_jugador or b < 0:
+		if b < 0:
+			continue
+		if b == vision.bando_jugador:
+			if marcar_propias:
+				var rp := _rect_en_pantalla(cam, u)
+				if rp.size != Vector2.ZERO:
+					_esquinas(rp, color_propio)
 			continue
 		var v := vision.visibilidad_de(u)
 		if v < 0.5:

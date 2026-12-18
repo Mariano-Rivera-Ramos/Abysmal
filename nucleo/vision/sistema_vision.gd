@@ -53,6 +53,8 @@ signal visibilidad_cambiada(unidad: Node3D, visible: bool)
 			_quad.visible = v
 ## Metros que una pared debe sobresalir por encima de la nave para tapar.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var margen_relieve: float = 15.0
+## Radio mínimo que abre cualquier luz reveladora (un fogonazo delata al que dispara).
+@export_range(0.0, 200.0, 1.0, "suffix:m") var radio_minimo_luz: float = 50.0
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
@@ -188,9 +190,9 @@ func _calcular(dt: float) -> void:
 		if luz == null or not luz.is_visible_in_tree() or luz.light_energy <= 0.01:
 			continue
 		var fuerza := clampf(luz.light_energy / 2.0, 0.0, 1.0)
-		var r := luz.omni_range * perfil.revelado_por_luz * sqrt(fuerza)
-		if r > tamano_celda * 0.5:
-			_sellar_disco(luz.global_position, r, 1.0)
+		# Ni el fogonazo más pequeño pasa sin verse: disparar delata.
+		var r := maxf(luz.omni_range * perfil.revelado_por_luz, radio_minimo_luz) * sqrt(fuerza)
+		_sellar_disco(luz.global_position, r, 1.0)
 	# Mezcla con lo anterior: aparece rápido y se desvanece despacio.
 	var sube := velocidad_aparecer * dt
 	var baja := velocidad_desvanecer * dt
@@ -306,7 +308,7 @@ func _actualizar_enemigos(delta: float) -> void:
 		var e: Dictionary = _enemigos[u]
 		var objetivo := 1.0 if not activa else _muestra(u)
 		var v: float = e.v
-		v = move_toward(v, objetivo, delta * (velocidad_aparecer if objetivo > v else velocidad_desvanecer * 2.0))
+		v = move_toward(v, objetivo, delta * (velocidad_aparecer if objetivo > v else velocidad_desvanecer))
 		if not is_equal_approx(v, e.v) or e.get("primera", true):
 			e.primera = false
 			e.v = v

@@ -54,8 +54,8 @@ void fragment() {
 	vec3 color = mix(recuerdo, realzado, smoothstep(0.0, 1.0, visto));
 
 	// Borde de lo que ves: una línea tenue que dice hasta dónde llega tu vista.
-	float borde = smoothstep(0.18, 0.45, visto) * (1.0 - smoothstep(0.45, 0.72, visto));
-	color += color_borde * borde * 0.05 * intensidad_borde;
+	float borde = smoothstep(0.3, 0.5, visto) * (1.0 - smoothstep(0.5, 0.65, visto));
+	color += color_borde * borde * 0.025 * intensidad_borde;
 
 	ALBEDO = color;
 	ALPHA = 1.0;
