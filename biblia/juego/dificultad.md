@@ -18,6 +18,7 @@ Otros sistemas que escalan igual:
 | Sonar activo | Sin coste | El ping delata tu posición |
 | Gemas | Sin sobrecarga ni daño | Riesgo real |
 | Criaturas | Pasivas | Las que cazan por sonido reaccionan al ruido |
+| Fuego amigo | No | Desde dificultad media (por ejemplo, el Aliento de Batis daña a las naves propias) |
 | Efectos de estado genéricos | No | Sí (los propios de cada facción, siempre) |
 | Población | No se gestiona; todo tarda X turnos | Se gestiona por niveles |
 | Suministros | Sin límite | Hay que llevarlos |
