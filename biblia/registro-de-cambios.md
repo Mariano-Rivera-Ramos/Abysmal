@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Escudo: para el 100 % del daño mientras tiene reserva y no vuelve al caer; se enciende al instante pero delata nave y tonelaje; se activa solo al recibir un golpe. |
 | 2026-12-18 | Energía: cuenta al diseñar (cada módulo consume una parte fija); en batalla solo se desactivan secciones. Escudo de serie, independiente del núcleo, con reserva igual a su potencia. Núcleos de la Forja: 100, 400 y 1.200. |
 | 2026-12-18 | Huecos de módulo: seis tipos (torreta, defensa, motor, sensor, utilidad delantera y trasera), mejoras de casco sin hueco, y huecos por chasis de la Forja. |
 | 2026-12-18 | Forja: el calor sube muy despacio (sobrecarga hacia los 7 minutos disparando sin parar, acelerada solo por fuego enemigo sin escudo o krill); la purga dura unos 15 s. |
