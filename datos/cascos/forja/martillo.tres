@@ -81,14 +81,15 @@ arco_grados = 360.0
 [sub_resource type="Resource" id="Resource_mqoah"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_01"
-posicion = Vector3(5.148, 3.2, -4)
+posicion = Vector3(0, 3.95, -6)
 arco_grados = 300.0
 tamano_maximo = 2
 
 [sub_resource type="Resource" id="Resource_rh8ry"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_02"
-posicion = Vector3(-5.148, 3.2, -4)
+posicion = Vector3(0, 3.95, 20)
+rotacion = Vector3(0, -3.1415925, 0)
 arco_grados = 300.0
 tamano_maximo = 2
 
@@ -96,7 +97,7 @@ tamano_maximo = 2
 script = ExtResource("1_a1c35")
 id = "anc_tubo_01"
 tipo = 1
-posicion = Vector3(1.3, -0.6, -26.85)
+posicion = Vector3(4.5, -0.4, -22.55)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 
@@ -104,7 +105,7 @@ arco_grados = 0.0
 script = ExtResource("1_a1c35")
 id = "anc_tubo_02"
 tipo = 1
-posicion = Vector3(-1.3, -0.6, -26.85)
+posicion = Vector3(-4.5, -0.4, -22.55)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 
@@ -119,7 +120,7 @@ ruido_base = 14.0
 ruido_por_velocidad = SubResource("Curve_er7s1")
 luz_base = 8.0
 eco_base = 5.0
-huella = PackedStringArray("casco ancho", "proa de martillo", "torretas a los costados", "tonelaje medio")
+huella = PackedStringArray("casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio")
 tamano_silueta = 60.0
 
 [resource]
@@ -138,4 +139,4 @@ blindaje_arriba = 50.0
 blindaje_abajo = 45.0
 anclajes = Array[ExtResource("1_a1c35")]([SubResource("Resource_aviwu"), SubResource("Resource_mi7yv"), SubResource("Resource_i4wgj"), SubResource("Resource_aok1h"), SubResource("Resource_1bnw0"), SubResource("Resource_kumjf"), SubResource("Resource_7lold"), SubResource("Resource_mowni"), SubResource("Resource_divta"), SubResource("Resource_frstd"), SubResource("Resource_mqoah"), SubResource("Resource_rh8ry"), SubResource("Resource_0jgu3"), SubResource("Resource_erc4n")])
 firma = SubResource("Resource_h6jqa")
-lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble en cada costado."
+lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
