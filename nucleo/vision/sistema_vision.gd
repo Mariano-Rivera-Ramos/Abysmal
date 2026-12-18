@@ -470,7 +470,9 @@ func _olvidar(u: Node) -> void:
 
 
 func _recoger_geometria(n: Node, lista: Array[GeometryInstance3D]) -> void:
-	if n is GeometryInstance3D and not n is CPUParticles3D and not n is GPUParticles3D:
+	# Las cajas de impacto (zona_) están ocultas y deben seguir así.
+	if n is GeometryInstance3D and not n is CPUParticles3D and not n is GPUParticles3D \
+			and not n.has_meta(Tipos.META_ZONA) and not n.is_in_group(&"zonas"):
 		lista.append(n)
 	for h in n.get_children():
 		_recoger_geometria(h, lista)

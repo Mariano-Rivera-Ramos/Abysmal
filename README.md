@@ -21,6 +21,17 @@ Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre d
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
 
+## Ataques contra un Arca enemiga (con niebla)
+
+Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con el movimiento y las formaciones de
+`prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
+donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
+giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
+`N` niebla sí / no, `C` recuadros, `B` bengala, `Z` cámara al Arca, `R` reinicia daño y esperas. Una orden de movimiento devuelve
+las naves a la formación.
+
+Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
+
 ## Estructura
 
 | Carpeta | Contenido |

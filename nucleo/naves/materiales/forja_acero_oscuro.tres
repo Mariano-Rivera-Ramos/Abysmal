@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://nucleo/naves/casco_forja.gdshader" id="1"]
+
+[resource]
+resource_name = "forja_acero_oscuro"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color_pintura = Color(0.22, 0.22, 0.235, 1)
+shader_parameter/metalico_pintura = 0.45
+shader_parameter/rugosidad_pintura = 0.55
+shader_parameter/tam_placa = Vector2(1.6, 0.9)
+shader_parameter/ancho_junta = 0.02
+shader_parameter/profundidad_junta = 0.012
+shader_parameter/paso_remache = 0.24
+shader_parameter/radio_remache = 0.025
+shader_parameter/desgaste = 0.4
+shader_parameter/suciedad = 0.55
