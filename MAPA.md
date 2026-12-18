@@ -1,0 +1,82 @@
+# Mapa sinóptico de Abysmal
+
+Índice compacto de dónde vive cada cosa. **Léelo antes de buscar o leer archivos**: ve directo a la ruta que toca en vez de
+explorar el repositorio. Versión visual (misma información): https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD
+
+- **Estados:** `canon` decidido · `disc` en discusión · `prueba` en código o en prueba · `ref` referencia.
+- **Fuentes:** rutas sin prefijo = repositorio. `PF:` = archivos del proyecto (`/mnt/project-files/`), son borradores:
+  lo aprobado pasa a la biblia. Si dos fuentes se contradicen, manda la biblia.
+- Todo elemento nuevo responde cuatro preguntas: qué gema usa, qué ruido hace, qué luz emite y cómo se reconoce desde la
+  cámara estratégica.
+
+## Mundo
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| El Abismo | canon | Trincheras sin techo de roca, Límite de Presión, fumarolas, chimeneas, simas, llanuras, chasmos | `biblia/mundo/abismo.md` |
+| Ecología | canon | Fumarolas → tapetes → krill y fauna → depredadores → titanes; zonas muertas | `biblia/mundo/ecologia.md` |
+| Gemas | canon | Grados, Ley de Resonancia, núcleo y focales, afinación, estados | `biblia/mundo/gemas.md` · `nucleo/gemas/` · `datos/gemas/` · `datos/estados_gema/` · `datos/afinaciones/` · `escenas/vitrina_gemas.tscn` |
+| Dioses | canon | Dioses lovecraftianos; Batis (fuego) | `biblia/mundo/dioses.md` |
+| Ambiente visual | prueba | Atmósfera por zonas y relieve de mapas | `nucleo/ambiente/LEEME.md` · `datos/atmosferas/` · `datos/terreno/` · `escenas/vitrina_ambiente.tscn` · `escenas/mapas/` · PF: `ambiente/capturas/` |
+
+## Bestiario
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Titanes | canon | Ciclo del cadáver, coraza y gemas de titán, filtrador y carroñeros | `biblia/bestiario/titanes.md` |
+| Filtrador y tipos de titán | disc | ¿Se espanta con ruido o luz? Dioses según facción | PF: `bestiario/titanes-discusion.txt` |
+| Enjambre | canon | 3 a 5 tipos, nidos, migraciones, oleadas (criaturas pendientes) | `biblia/bestiario/enjambre.md` |
+
+## Facciones
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Resumen y reglas comunes | canon | Misma gema, tres afinaciones; ritmo de luz; torpedos iguales | `biblia/facciones/README.md` |
+| La Forja de Batis | canon | Fuego/carmesí: Ascua, Martillo, Crisol (Arca), torretas de bola, antiproximidad, purga, Aliento | `biblia/facciones/forja-de-batis.md` · PF: `facciones/facciones-discusion.txt` (sección 4), `facciones/forja-combate-discusion.txt` |
+| Revisiones del guardián | ref | Choques de coherencia y soluciones | PF: `facciones/revision-guardian-2.md`, `-3.md`, `-4.md` |
+| Hielo | disc | Flak que congela, fumarolas muertas, gemas fósiles | `biblia/facciones/hielo.md` · PF: `facciones/facciones-discusion.txt` |
+| Electricidad | disc | Ámbar, rayos a 750 m, casi muda, ciega sensores | `biblia/facciones/electricidad.md` · PF: `facciones/facciones-discusion.txt` |
+| Orden del Titán | canon | Nómadas no jugables sobre cadáveres de titán | `biblia/facciones/orden-del-titan.md` |
+
+## Civilización
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Ciudades | canon | Cavernas junto a fumarolas, huecos de edificios, asedio por turnos | `biblia/civilizacion/ciudades.md` |
+| Economía y población | canon | Alimento, construcción, energía; recursos especiales | `biblia/civilizacion/economia.md` |
+| Investigación | canon | Árbol visible, revelaciones, veteranía | `biblia/civilizacion/investigacion.md` |
+
+## Tecnología
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
+| Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
+| Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
+
+## Juego
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Campaña y tablero | canon | Total War / Bannerlord; eventos; inicio con 5 naves | `biblia/juego/campana.md` |
+| Batallas | canon | 10-15 min, plano sin profundidad | `biblia/juego/batallas.md` |
+| Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
+| Sonar y visión | canon | Barrido 3 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m) | `biblia/juego/sonar-y-vision.md` |
+| Niebla de guerra | prueba | Tres niveles; disparos y bengalas la abren; falta el sonar como fuente | `nucleo/vision/` · `escenas/prueba_niebla.tscn` · PF: `vision/capturas/` |
+| Dificultad por sistemas | canon | Couch General, Comandante, Abisal | `biblia/juego/dificultad.md` · `datos/dificultad/` |
+
+## Producción
+
+| Tema | Estado | Qué hay | Dónde |
+| --- | --- | --- | --- |
+| Modelos 3D de la Forja | prueba | Un script de Blender por nave sobre `kit_forja.py`; escribe .blend y GLB | `herramientas/blender/` · `arte/blender/` · `modelos/forja/` · PF: `modelos/forja-plan-modelos.txt`, `modelos/forja/renders/` |
+| Importador y prefijos de Blender | ref | `anc_`, `gema_`, `zona_`, `mov_`, `dmg_`, `lod1_`, `col_`, `brasa_`, `luz_`, `tobera_` | `README.md` (Convención de nombres) · `addons/abysmal_herramientas/` |
+| Escenas de prueba y teclas | prueba | Vitrina (F5, escena principal), polígono de tiro, ataque al Arca, movimiento, niebla, ambiente | `README.md` · `escenas/` |
+| Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` |
+| PC y pruebas | ref | Godot 4.7.2 y Blender 5.3.1 en el PC Venator; clon en `C:\Users\maria\Godot\Abysmal` | `pruebas/ejecutar_pruebas.gd` |
+| Coherencia y registro | ref | Regla de las cuatro preguntas, estados, registro con fecha, glosario | `biblia/README.md` · `biblia/registro-de-cambios.md` · `biblia/glosario.md` |
+| Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
+| Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
+
+_Actualizado el 18 de diciembre de 2026 a partir de `main`. Si cambias la arquitectura, la biblia o la ubicación de archivos,
+actualiza este mapa (y la versión visual) en el mismo PR._
