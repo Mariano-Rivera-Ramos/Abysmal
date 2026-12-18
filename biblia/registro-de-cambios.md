@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | El Aliento de Batis también pierde fuerza con la distancia (sin excepciones a la regla común). |
 | 2026-12-18 | Sobrecalentamiento: primero falla y luego daña la gema. Antiproximidad: prioridades, derribo de torpedos, delata al disparar, modos "solo torpedos" y apagado. |
 | 2026-12-18 | Forma del Aliento de Batis (rayo de lava hasta un punto y explosión en área). Nuevo sistema de dificultad: fuego amigo desde dificultad media. |
 | 2026-12-18 | Forja: purga por arma y a mano; sobrecalentada hace daño extra pero puede fallar. Aliento de Batis: 15 s de carga ruidosa y visible, cancelable. |
