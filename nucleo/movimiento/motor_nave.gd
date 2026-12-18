@@ -153,13 +153,21 @@ func paso(delta: float) -> void:
 	elif _activo and not is_nan(_rumbo):
 		giro = wrapf(_rumbo - nave.rotation.y, -PI, PI)
 	var max_giro := deg_to_rad(giro_grados_s) * delta
-	nave.rotate_y(clampf(giro, -max_giro, max_giro))
+	var giro_paso := clampf(giro, -max_giro, max_giro)
+	# No gira si con el giro la proa o la popa entran en la roca.
+	if mapa and giro_paso != 0.0:
+		var medio := proa() * largo * 0.5
+		var girado := medio.rotated(Vector3.UP, giro_paso)
+		var p0 := nave.global_position
+		if (_libre(p0 + medio) and not _libre(p0 + girado)) or (_libre(p0 - medio) and not _libre(p0 - girado)):
+			giro_paso = 0.0
+	nave.rotate_y(giro_paso)
 	var acel := aceleracion if objetivo_vel > velocidad else aceleracion * FRENO
 	velocidad = move_toward(velocidad, minf(objetivo_vel, velocidad_max), acel * delta)
 	var siguiente := nave.global_position + proa() * velocidad * delta
-	var morro := nave.global_position + proa() * largo * 0.5
-	# Solo frena al entrar en roca: si ya estaba dentro (mal colocada), puede salir.
-	if mapa and velocidad > 0.0 and _libre(morro) and not _libre(siguiente + proa() * largo * 0.5):
+	# No avanza si la proa entra (o sigue) en la roca; solo si la nave entera
+	# está mal colocada dentro de la roca la deja salir.
+	if mapa and velocidad > 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5):
 		# La proa toca roca: se para en seco (y el freno de verdad lo da _esquivar_roca).
 		velocidad = 0.0
 	else:

@@ -742,10 +742,10 @@ func _prueba_movimiento() -> void:
 			roca = q + Vector3(0, 0, -30)
 			break
 	if roca != Vector3.INF:
-		var lista: Array[Vector3] = [roca]
+		var puestos_roca: Array[Vector3] = [roca]
 		var una: Array[MotorNave] = [g.motores[2]]
-		GrupoFlota.ajustar_a_roca(lista, roca, 0.0, una, mapa)
-		_comprobar(mapa.es_navegable(lista[0]) and lista[0].distance_to(roca) < 500.0, "un puesto en la roca se corre al hueco libre más cercano (%.0f m)" % lista[0].distance_to(roca))
+		GrupoFlota.ajustar_a_roca(puestos_roca, roca, 0.0, una, mapa)
+		_comprobar(mapa.es_navegable(puestos_roca[0]) and puestos_roca[0].distance_to(roca) < 500.0, "un puesto en la roca se corre al hueco libre más cercano (%.0f m)" % puestos_roca[0].distance_to(roca))
 	else:
 		_comprobar(false, "el mapa de prueba tiene roca donde probar")
 	mapa.free()
