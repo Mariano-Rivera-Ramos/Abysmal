@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://nucleo/naves/casco_forja.gdshader" id="1"]
+
+[resource]
+resource_name = "forja_hollin"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color_pintura = Color(0.07, 0.065, 0.065, 1)
+shader_parameter/metalico_pintura = 0.1
+shader_parameter/rugosidad_pintura = 0.85
+shader_parameter/usar_placas = false
+shader_parameter/variacion_placas = 0.0
+shader_parameter/desgaste = 0.0
+shader_parameter/suciedad = 0.8

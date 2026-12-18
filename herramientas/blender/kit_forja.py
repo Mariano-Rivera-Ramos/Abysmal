@@ -73,9 +73,36 @@ class M:
 
 # ---------------------------------------------------------------- mallas base
 
+# Piezas que no se biselan: las gemas conservan sus facetas (shader de gema),
+# las zonas son cajas de impacto invisibles y las luces son puntos de brillo.
+_SIN_BISEL = ("gema_", "zona_", "luz_", "remache")
+# Piezas más pequeñas que esto (en metros) no se biselan: remaches, ojos de
+# buey, pernos... Sus biseles no se ven y multiplicaban los triángulos.
+BISEL_TAM_MIN = 0.35
+BISEL_ANGULO = 30.0
+
+
+def _marcar_bisel(bm, nombre):
+    """Marca con peso de bisel las aristas vivas de las piezas grandes. Las
+    marcas sobreviven al unir mallas, así el modificador de detallar() solo
+    bisela lo que merece la pena."""
+    if nombre.lower().startswith(_SIN_BISEL) or not bm.verts:
+        return
+    xs = [v.co for v in bm.verts]
+    tam = max(max(c[i] for c in xs) - min(c[i] for c in xs) for i in range(3))
+    if tam < BISEL_TAM_MIN:
+        return
+    capa = bm.edges.layers.float.get("bevel_weight_edge") or bm.edges.layers.float.new("bevel_weight_edge")
+    limite = math.radians(BISEL_ANGULO)
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0.0) >= limite:
+            e[capa] = 1.0
+
+
 def objeto(nombre, bm, material, padre=None, liso=False, pos=(0, 0, 0), rot=(0, 0, 0)):
     me = bpy.data.meshes.new(nombre)
     bm.normal_update()
+    _marcar_bisel(bm, nombre)
     bm.to_mesh(me)
     bm.free()
     if liso:
@@ -471,7 +498,41 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
 
 # ---------------------------------------------------------------- salida
 
-def exportar(ruta_blend, ruta_glb):
+def detallar(largo, angulo=30.0):
+    """Pase de detalle antes de exportar, no destructivo (modificadores):
+    - sombreado suave con aristas vivas a partir de `angulo` grados,
+    - bisel de 1 segmento en las aristas marcadas por _marcar_bisel (las
+      vivas de las piezas grandes), que atrapa la luz en los bordes de
+      placas, torretas y chimeneas (con normales endurecidas),
+    - normales ponderadas por área, para que las caras grandes queden planas
+      y el bisel no ensucie el sombreado.
+    El ancho del bisel crece con el tamaño de la nave (`largo` en metros).
+    El exportador aplica los modificadores (export_apply=True); en el .blend
+    quedan como modificadores para retocarlos a mano."""
+    ancho = max(0.012, largo * 0.0011)
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.name.lower().startswith(_SIN_BISEL):
+            continue
+        me = o.data
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(angulo))
+        if "bisel" not in o.modifiers:
+            b = o.modifiers.new("bisel", "BEVEL")
+            b.width = ancho
+            b.segments = 1
+            b.limit_method = "WEIGHT"
+            b.harden_normals = True
+            b.use_clamp_overlap = True
+            b.miter_outer = "MITER_ARC"
+        if "normales" not in o.modifiers:
+            w = o.modifiers.new("normales", "WEIGHTED_NORMAL")
+            w.mode = "FACE_AREA"
+            w.keep_sharp = True
+
+
+def exportar(ruta_blend, ruta_glb, largo=None):
+    if largo:
+        detallar(largo)
     os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
     os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)
