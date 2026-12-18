@@ -110,10 +110,11 @@ func _nave(nombre: String, ruta: String) -> void:
 	foco.light_color = Color(0.75, 0.9, 1.0)
 	foco.light_energy = 8.0
 	foco.spot_range = radio * 3.0
-	foco.spot_angle = 35.0
+	foco.spot_attenuation = 0.0
+	foco.spot_angle = 40.0
 	_escena.add_child(foco)
 	var lado := centro + Vector3(caja.size.x * 0.5, 0, 0)
-	foco.global_position = lado + Vector3(radio * 0.3, radio * 0.25, radio * 0.9)
+	foco.global_position = lado + Vector3(radio * 0.25, radio * 0.2, radio * 0.6)
 	foco.look_at(lado + Vector3(0, 0, -radio * 0.2))
 	_mirar(lado + Vector3(radio * 0.55, radio * 0.12, -radio * 0.15), lado + Vector3(0, 0, -radio * 0.05))
 	await _guardar(nombre + "_rasante")

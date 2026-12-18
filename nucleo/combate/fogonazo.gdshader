@@ -27,9 +27,11 @@ void fragment() {
 	float alcance = mix(0.0, 0.55, l) * queda + (1.0 - queda) * 0.35;
 	float forma = smoothstep(alcance - 0.05, alcance + 0.35, c);
 	float nucleo = pow(c, 5.0 + vida * 10.0);
-	vec3 caliente = vec3(1.0, 0.95, 0.85);
-	vec3 col = mix(color_fogonazo.rgb, caliente, nucleo * queda);
-	float i = energia * queda * queda * (forma * 0.8 + nucleo * 2.0);
+	// Solo el centro se acerca al blanco, y sin perder el tono del arma: la
+	// bola debe leerse del color de la facción (ámbar, carmesí...).
+	vec3 caliente = mix(color_fogonazo.rgb, vec3(1.0, 0.85, 0.6), 0.5);
+	vec3 col = mix(color_fogonazo.rgb, caliente, nucleo * queda * 0.6);
+	float i = energia * queda * queda * (forma * 0.9 + nucleo * 0.8);
 	ALBEDO = col * i;
 	ALPHA = 1.0;
 }
