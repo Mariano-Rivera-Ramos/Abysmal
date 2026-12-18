@@ -60,6 +60,7 @@ godot --headless --path . -s res://herramientas/generar_datos_ejemplo.gd
 ## Modelos de la Forja de Batis
 
 Cada nave sale de un script de Blender 5.x que escribe el `.blend` en `arte/blender/` y el GLB en `modelos/forja/`.
+Las torretas son de bola (una esfera blindada en un aro que gira hacia cualquier lado); `ESTILO_TORRETA = "casamata"` en `kit_forja.py` vuelve a la torreta clásica.
 El `.blend` se puede abrir y retocar a mano; si se retoca, ya no conviene volver a ejecutar el script.
 
 ```sh

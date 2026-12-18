@@ -199,7 +199,7 @@ func _prueba_modelo_ascua() -> void:
 	for n in CascoDef._todos_los_nodos(nave):
 		if n.is_in_group(&"moviles"):
 			moviles += 1
-	_comprobar(moviles >= 4, "torreta, elevación y antiproximidad son móviles (%d)" % moviles)
+	_comprobar(moviles >= 3, "la torreta de bola y las antiproximidad son móviles (%d)" % moviles)
 	nave.free()
 	otra.free()
 

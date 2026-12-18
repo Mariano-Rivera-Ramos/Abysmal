@@ -218,8 +218,74 @@ def jaula_gema(sufijo, r, pos, normal, padre=None):
     return piezas, g
 
 
-def torreta(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0):
-    """Torreta de ráfagas: mov_torreta_NN gira; lleva su gema detrás."""
+# Estilo de torreta: "esfera" (bola en un aro, gira hacia cualquier lado)
+# o "casamata" (torreta clásica de cubierta, gira en horizontal y eleva).
+ESTILO_TORRETA = "esfera"
+
+
+def torreta(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0, estilo=None):
+    """Torreta de ráfagas. mov_torreta_NN es la pieza que gira."""
+    if (estilo or ESTILO_TORRETA) == "esfera":
+        return torreta_esfera(num, pos, escala, canones, padre, rot_z)
+    return torreta_casamata(num, pos, escala, canones, padre, rot_z)
+
+
+def torreta_esfera(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0):
+    """Bola blindada asentada en un aro del casco, como una rótula: apunta
+    hacia cualquier lado sin casamata. Los cañones salen de una ranura
+    frontal y la gema del arma va engastada en la bola."""
+    s = escala
+    nn = f"{num:02d}"
+    p = Vector(pos)
+    r = 0.5 * s
+    vacio(f"anc_torreta_{nn}", pos, padre, rot=(0, 0, rot_z))
+    # Aro fijo en el casco, con garras de bronce que abrazan la bola.
+    aro = [cilindro(f"torreta_{nn}_aro", r * 1.22, r * 0.32, p + Vector((0, 0, r * 0.16)), M.PLACA, padre, seg=24, r2=r * 1.1),
+           cilindro(f"torreta_{nn}_aro_bronce", r * 1.12, r * 0.1, p + Vector((0, 0, r * 0.36)), M.BRONCE, padre, seg=24)]
+    for k in range(6):
+        a = k * TAU / 6 + math.pi / 6
+        off = Vector((math.cos(a) * r * 1.02, math.sin(a) * r * 1.02, r * 0.55))
+        garra = caja(f"torreta_{nn}_garra_{k}", (r * 0.2, r * 0.14, r * 0.5), p + off, M.BRONCE, padre, r * 0.03,
+                     rot=(0, 0, a + math.pi / 2))
+        garra.rotation_euler = (math.cos(a + math.pi / 2) * 0.35, math.sin(a + math.pi / 2) * 0.35, a + math.pi / 2)
+        aro.append(garra)
+    unir(f"torreta_{nn}_asiento", aro).parent = padre
+    # La bola: gira entera (rumbo y elevación a la vez).
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=r)
+    bola = objeto(f"mov_torreta_{nn}", bm, M.ACERO, padre, liso=True, pos=p + Vector((0, 0, r * 0.75)), rot=(0, 0, rot_z))
+    det = []
+    # Bandas de blindaje: ecuador y meridiano.
+    det.append(cilindro(f"torreta_{nn}_ecuador", r * 1.03, r * 0.12, (0, 0, 0), M.BRONCE, bola, seg=24))
+    det.append(cilindro(f"torreta_{nn}_meridiano", r * 1.03, r * 0.1, (0, 0, 0), M.BRONCE, bola, rot=HACIA_LADO, seg=24))
+    # Placa frontal con la ranura de los cañones.
+    det.append(caja(f"torreta_{nn}_mascara", (r * (0.5 + 0.45 * canones), r * 0.3, r * 0.7), (0, r * 0.88, 0), M.PLACA, bola, r * 0.05))
+    det.append(caja(f"torreta_{nn}_ranura", (r * (0.38 + 0.45 * canones), r * 0.05, r * 0.22), (0, r * 1.04, 0), M.HOLLIN, bola))
+    sep = r * 0.45
+    for c in range(canones):
+        x = (c - (canones - 1) / 2) * sep
+        det.append(cilindro(f"canon_{nn}_{c}", r * 0.1, r * 2.6, (x, r * 2.2, 0), M.BRONCE, bola, rot=HACIA_PROA, seg=10))
+        det.append(cilindro(f"canon_{nn}_{c}_manguito", r * 0.15, r * 0.7, (x, r * 1.25, 0), M.ACERO, bola, rot=HACIA_PROA, seg=10))
+        for k, f in enumerate((0.55, 0.8)):
+            det.append(cilindro(f"canon_{nn}_{c}_aro_{k}", r * 0.13, r * 0.08, (x, r * (1.0 + 2.6 * f), 0), M.ACERO, bola, rot=HACIA_PROA, seg=10))
+        det.append(cilindro(f"canon_{nn}_{c}_boca", r * 0.16, r * 0.22, (x, r * 3.45, 0), M.ACERO, bola, rot=HACIA_PROA, seg=10, r2=r * 0.12))
+    # Remaches a lo largo del ecuador.
+    for k in range(16):
+        a = k * TAU / 16
+        if abs(math.sin(a)) > 0.9 and math.sin(a) > 0:
+            continue
+        det.append(cilindro(f"torreta_{nn}_remache_{k}", r * 0.04, r * 0.05, (math.cos(a) * r * 1.07, math.sin(a) * r * 1.07, 0), M.BRONCE, bola,
+                            rot=Vector((math.cos(a), math.sin(a), 0)).to_track_quat("Z", "Y").to_euler(), seg=6))
+    # Gema del arma engastada en la parte alta y trasera de la bola.
+    n = Vector((0, -0.55, 0.83)).normalized()
+    det.append(cilindro(f"torreta_{nn}_engaste", r * 0.3, r * 0.12, n * r * 0.98, M.BRONCE, bola, rot=n.to_track_quat("Z", "Y").to_euler(), seg=12))
+    gema(f"gema_torreta_{nn}", r * 0.2, n * r * 1.08, bola, rot=n.to_track_quat("Z", "Y").to_euler())
+    unir(f"torreta_{nn}_bola", det).parent = bola
+    return bola
+
+
+def torreta_casamata(num, pos, escala=1.0, canones=1, padre=None, rot_z=0.0):
+    """Torreta clásica de cubierta: mov_torreta_NN gira; lleva su gema detrás."""
     s = escala
     nn = f"{num:02d}"
     vacio(f"anc_torreta_{nn}", pos, padre, rot=(0, 0, rot_z))
@@ -353,7 +419,8 @@ def exportar(ruta_blend, ruta_glb):
                               export_extras=False, export_lights=False, export_cameras=False)
 
 
-def renders(carpeta, prefijo, largo, vistas=("tres_cuartos", "perfil", "popa", "estrategica"), muestras=64):
+def renders(carpeta, prefijo, largo, vistas=("tres_cuartos", "perfil", "popa", "estrategica"), muestras=64, extra=None):
+    """extra: {nombre: (posición de cámara, lente, punto al que mira)} para vistas de detalle."""
     """Renders de revisión con una luz de estudio tenue (no es la luz del juego)."""
     os.makedirs(carpeta, exist_ok=True)
     sc = bpy.context.scene
@@ -392,11 +459,16 @@ def renders(carpeta, prefijo, largo, vistas=("tres_cuartos", "perfil", "popa", "
         "proa": ((0.3 * L, 1.35 * L, 0.12 * L), 40),
     }
     rutas = []
+    objetivos = {v: (0, 0, 0.02 * L) for v in posiciones}
+    for nombre, (pos, lente, obj) in (extra or {}).items():
+        posiciones[nombre] = (pos, lente)
+        objetivos[nombre] = obj
+        vistas = tuple(vistas) + (nombre,)
     for v in vistas:
         pos, lente = posiciones[v]
         cam.location = pos
         cam_d.lens = lente
-        d = Vector((0, 0, 0.02 * L)) - Vector(pos)
+        d = Vector(objetivos[v]) - Vector(pos)
         cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
         ruta = os.path.join(carpeta, f"{prefijo}_{v}.png")
         sc.render.filepath = ruta

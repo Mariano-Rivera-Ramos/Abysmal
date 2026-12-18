@@ -241,7 +241,8 @@ def main():
                os.path.join(RAIZ, "modelos", "forja", "crisol.glb"))
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "crisol", LARGO,
-                  vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"))
+                  vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"),
+                  extra={"torreta": ((22.0, 44.0, 22.0), 40, (0, 20.0, 14.0))})
     print("Crisol listo.")
 
 

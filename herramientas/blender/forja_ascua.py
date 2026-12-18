@@ -152,7 +152,8 @@ def main():
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_ascua.blend"),
                os.path.join(RAIZ, "modelos", "forja", "ascua.glb"))
     if "--render" in args:
-        K.renders(args[args.index("--render") + 1], "ascua", LARGO)
+        K.renders(args[args.index("--render") + 1], "ascua", LARGO,
+                  extra={"torreta": ((3.0, 4.5, 2.6), 40, (0, 1.4, 1.1))})
     print("Ascua lista.")
 
 
