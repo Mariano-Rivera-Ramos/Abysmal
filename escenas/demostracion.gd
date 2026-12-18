@@ -179,6 +179,7 @@ func _preparar_capitulo() -> void:
 	_texto.visible = false
 	_panel.visible = true
 	marcas.visible = true
+	_lineas.visible = true
 
 
 ## Espera en tiempo real (no le afecta acelerar el tiempo). Devuelve false si
@@ -270,10 +271,14 @@ func _forja(id: int) -> void:
 		[MARTILLO, "Martillo — nave de línea (25 m/s), el grueso de la flota. Dos torretas dobles en la línea central, dos tubos de torpedos y seis antiproximidad por todo el costado."],
 		[CRISOL, "Crisol — el Arca de la Forja (10 m/s). Proa ancha que acaba en la boca del Aliento de Batis, torreta triple delante de la torre y doble en la popa, diez antiproximidad. Sin torpedos."],
 	]
+	# De cerca, sin anillos, flechas ni recuadros: que se vea la nave.
+	seleccion.clear()
+	marcas.visible = false
+	_lineas.visible = false
 	for f in fichas:
 		var m := _motor_de(f[0])
 		_rotulo(f[1])
-		_encuadrar(m.nave.global_position, maxf(m.radio * 3.2, 60.0), -16.0, m.nave, 0.22)
+		_encuadrar(m.nave.global_position, maxf(m.radio * 2.6, 45.0), -16.0, m.nave, 0.22)
 		if not await _pausa(2.5, id):
 			return
 		await _foto_si("01_%s" % String(f[0].casco.nombre).to_lower())
@@ -298,6 +303,9 @@ func _forja(id: int) -> void:
 		if not await _pausa(1.5, id):
 			return
 	AplicadorGemas.aplicar_a_todas(crisol.nave, arm.afinacion, FUNCIONANDO)
+	seleccion = motores.duplicate()
+	marcas.visible = true
+	_lineas.visible = true
 
 
 # 2. Las cinco formaciones, vistas desde arriba.
