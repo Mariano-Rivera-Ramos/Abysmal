@@ -45,7 +45,7 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 - **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Solo se mejora con el amplificador de escudo de la utilidad trasera.
 - Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
 - Su reserva es **igual a la potencia del núcleo** de la nave.
-- El escudo tiene **reserva propia**, que se recarga **en el mapa general, entre batallas**. Dentro de una batalla no se recarga.
+- El escudo tiene **reserva propia**, que se recarga **en el tablero (el mapa general), entre batallas**. Dentro de una batalla no se recarga.
 - Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla, y **el daño que sobra del golpe que lo tumba pasa al casco**. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco, que puede dañar módulos.
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**.
 - Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo y puede dañar módulos.

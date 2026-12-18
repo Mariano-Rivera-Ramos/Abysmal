@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | El juego tiene dos momentos: el **tablero** (mapa general) y las **batallas**. "Tablero" pasa a ser el nombre del mapa general; el terreno de combate se llama "plano de batalla". |
 | 2026-12-18 | Arte: el Martillo lleva sus torretas en la línea central (delante del puente y en la popa), como el Crisol. Ascua y Martillo muestran un tubo de torpedos a cada lado de la proa. |
 | 2026-12-18 | Corrección: la torreta de popa del Crisol es doble, no triple. |
 | 2026-12-18 | Crisol: 2 torretas triples (delante del puente y en la popa, mirando atrás) y 2 huecos de torreta; proa ancha que acaba en la boca del Aliento. Todas las torretas de la Forja son torretas de bola. |
