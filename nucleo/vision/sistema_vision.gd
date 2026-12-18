@@ -668,6 +668,22 @@ func frescura(c: Contacto) -> float:
 	return clampf(1.0 - t / (periodo_barrido * barridos_por_punto), 0.0, 1.0)
 
 
+## 1 mientras se la sigue oyendo; baja un escalón en cada barrido (cada bip)
+## que pasa sin oírla ni verla, hasta 0 cuando se pierde el contacto. El
+## escalón se funde en un instante al salir la onda.
+func presencia(u: Node3D) -> float:
+	var ultimo := -1
+	for c in contactos:
+		if c.unidad == u:
+			ultimo = maxi(ultimo, c.barrido)
+	if ultimo < 0:
+		return 0.0
+	var sin_oir := numero_barrido - ultimo
+	var ahora := 1.0 - float(sin_oir) / barridos_por_punto
+	var antes := 1.0 - float(maxi(sin_oir - 1, 0)) / barridos_por_punto
+	return clampf(lerpf(antes, ahora, clampf(_t_barrido / 0.3, 0.0, 1.0)), 0.0, 1.0)
+
+
 ## El último contacto de cada nave, solo de las que no se ven ahora. Dura
 ## hasta que se pierde: 5 barridos sin volver a oírla ni verla.
 func contactos_actuales() -> Array[Contacto]:

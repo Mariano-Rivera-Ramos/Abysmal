@@ -227,6 +227,7 @@ func _prueba_niebla() -> void:
 		v._t_barrido = v.periodo_barrido - 0.01
 	_comprobar(v.contactos_actuales().size() == 1 and v.contactos_actuales()[0] == ultimo,
 			"el recuadro sigue sobre el último punto aunque deje de oírse (hasta perderlo)")
+	_comprobar(is_equal_approx(v.presencia(enemiga), 0.4), "y se difumina un escalón por barrido sin oírla (%.2f)" % v.presencia(enemiga))
 	enemiga.global_position += Vector3(0, 0, 0)
 	for k in 6:
 		v._t_barrido = v.periodo_barrido
