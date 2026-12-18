@@ -8,7 +8,7 @@
 ##   1  La Forja de Batis  Ascua, Martillo y Crisol de cerca, y los estados de las gemas
 ##   2  Formaciones        Escolta, Cuña, Línea, Columna y Despliegue
 ##   3  Rutas y cola       tres órdenes encadenadas con Mayús; el camino de cada nave
-##   4  Niebla y sonar     Abisal, Comandante y Couch General; la bengala
+##   4  Niebla y sonar     Couch General, Comandante y Abisal (de fácil a difícil); la bengala
 ##   5  Ataque al Arca     fuego libre, el Arca responde, torpedos y antiproximidad, Aliento de Batis
 ##   6  Juego libre        todas las teclas de prueba_ataque_arca
 ##
@@ -370,24 +370,24 @@ func _rutas(id: int) -> void:
 func _niebla(id: int) -> void:
 	_flota_en(PUESTO_ATAQUE, _hacia_arca(PUESTO_ATAQUE))
 	var medio := PUESTO_ATAQUE.lerp(POS_ARCA, 0.5)
-	_niebla_en(2, true, false)
+	_niebla_en(0, true, false)
 	_encuadrar(medio, 1250.0, -60.0)
-	_rotulo("Abisal: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
+	_rotulo("Couch General, el nivel más fácil: niebla clásica, como Age of Empires II. Cada nave ve en un radio de 700 m, el relieve no tapa y lo explorado queda en el mapa. El Arca enemiga, a 450 m, se ve.")
+	if not await _pausa(5.0, id):
+		return
+	await _foto_si("04_couch")
+	_niebla_en(1, true, false)
+	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 500 m y las paredes de las trincheras y el relieve tapan la vista. A 450 m y sin roca en medio, el Arca aún se ve.")
+	if not await _pausa(5.0, id):
+		return
+	await _foto_si("04_comandante")
+	_niebla_en(2, true, false)
+	_rotulo("Abisal, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
 		return
 	await _foto_si("04_abisal")
 	if not await _pausa(3.0, id):
 		return
-	_niebla_en(1, true, false)
-	_rotulo("Comandante: tus naves ven en línea recta hasta 650 m, pero las paredes de las trincheras y el relieve tapan la vista. A 450 m y sin roca en medio, el Arca ya se ve.")
-	if not await _pausa(5.0, id):
-		return
-	await _foto_si("04_comandante")
-	_niebla_en(0, true, false)
-	_rotulo("Couch General: niebla clásica. Cada nave ve en un radio de 450 m y lo explorado queda en el mapa.")
-	if not await _pausa(5.0, id):
-		return
-	await _foto_si("04_couch")
 	_niebla_en(2, true, false)
 	_rotulo("Bengala sobre el Arca: la luz la revela, pero también dice al enemigo que lo has encontrado.")
 	lanzar_bengala(POS_ARCA)

@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Dificultad: corregido el orden de la visión. Couch General es el nivel más fácil (niebla clásica como Age of Empires II, radio 700 m, antes 450); Comandante es el intermedio (línea de visión como Company of Heroes 3, radio 500 m, antes 650); Abisal, el más difícil. |
 | 2026-12-18 | Sonar: si una nave deja de oírse, su recuadro se difumina un escalón en cada barrido hasta perder el contacto. |
 | 2026-12-18 | Sonar más rápido: el barrido pulsa cada 2 s (antes 3 s); los puntos siguen durando 5 barridos, ahora 10 s. Contactos sin identificar con el punto hueco [o] y etiquetas que no tapan el recuadro de otro contacto. |
 | 2026-12-18 | Sonar: el recuadro del contacto y su información siguen sobre el último punto hasta perder el contacto (5 barridos sin oír ni ver la nave); si una nave visible se pierde de vista, el recuadro se queda donde se la vio por última vez. |

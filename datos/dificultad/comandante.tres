@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_n5e4k")
 nombre = "Comandante"
-descripcion = "Línea de visión: las paredes de las trincheras y el relieve tapan la vista."
+descripcion = "Intermedio. Línea de visión, como Company of Heroes 3: se ve menos lejos y las paredes de las trincheras y el relieve tapan la vista."
 vision = 1
 identificacion_progresiva = true
 ping_delata = true
 penalizacion_sin_arca = 0.5
-radio_vision = 650.0
+radio_vision = 500.0
 recordar_explorado = true
 realce_lectura = 0.9
-penumbra_explorado = 0.5
+penumbra_explorado = 0.4
 penumbra_sin_explorar = 0.12
 revelado_por_luz = 0.8
 alcance_luz_propia = 0.0
