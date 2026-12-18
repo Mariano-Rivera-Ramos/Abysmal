@@ -186,7 +186,7 @@ func _diseno_ascua(casco: CascoDef) -> void:
 	d.asignaciones = [
 		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_mediana"], 2, 2))
+	d.asignaciones.append_array(_armas(["torreta_mediana"], 2, 4))
 	_guardar(d, "res://datos/cascos/forja/diseno_ascua.tres")
 
 
@@ -199,7 +199,7 @@ func _diseno_crisol(casco: CascoDef) -> void:
 		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_titan.tres")),
 		_asig("anc_aliento_01", load(ARMAS + "aliento_batis.tres"), load(GEMAS + "gema_titan.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble"], 0, 8))
+	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble"], 0, 10))
 	_guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
 
 
@@ -211,5 +211,5 @@ func _diseno_martillo(casco: CascoDef) -> void:
 	d.asignaciones = [
 		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 2, 4))
+	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 2, 6))
 	_guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

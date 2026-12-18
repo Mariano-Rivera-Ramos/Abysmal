@@ -25,9 +25,9 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
-| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
-| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
-| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado; Mariano habló de 4-5), **sin torpedos** |
+| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
+| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
+| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
 
@@ -58,9 +58,9 @@ Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defec
 
 | Chasis | Torreta | Utilidad delantera | Defensa | Motor | Sensor | Utilidad trasera |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ascua | 1 | 1 | 2 | 1 | 1 | 1 |
-| Martillo | 2 | 1 | 4 | 1 | 1 | 2 |
-| Crisol | 2 | 1 (solo el Aliento de Batis) | 8 | 2 | 1 | 3 |
+| Ascua | 1 | 1 | 4 | 1 | 1 | 1 |
+| Martillo | 2 | 1 | 6 | 1 | 1 | 2 |
+| Crisol | 2 | 1 (solo el Aliento de Batis) | 10 | 2 | 1 | 3 |
 
 **El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Por eso su segunda torreta va en la popa, lo más lejos posible del Aliento. Necesita coraza de titán.
 
@@ -79,6 +79,8 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 | Ciudadela | Dentro del casco: puente de mando y núcleo. Sin superficie propia; solo se alcanza con el casco por debajo de la mitad |
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
+
+En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van todas en el tramo central para caer en los costados, y las torretas delantera y trasera en la proa y la popa. En el Crisol, las chimeneas de purga del Aliento van en la proa (son sus conductos), y las dos chimeneas grandes, en la torre.
 
 ### Módulos
 

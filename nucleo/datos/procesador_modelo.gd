@@ -17,7 +17,7 @@ const GRUPOS_POR_PREFIJO := {
 
 
 static func procesar(raiz: Node) -> Dictionary:
-	var informe := {"anclajes": 0, "gemas": 0, "otros": 0, "avisos": PackedStringArray()}
+	var informe := {"anclajes": 0, "gemas": 0, "zonas": 0, "otros": 0, "avisos": PackedStringArray()}
 	var material: Material = load(MATERIAL_GEMA_RUTA)
 	for nodo in CascoDef._todos_los_nodos(raiz):
 		var nombre := String(nodo.name).to_lower()
@@ -30,6 +30,12 @@ static func procesar(raiz: Node) -> Dictionary:
 				informe.anclajes += 1
 			else:
 				informe.avisos.append("Anclaje con tipo desconocido: %s" % nodo.name)
+		elif nombre.begins_with("zona_"):
+			if nodo is MeshInstance3D:
+				_crear_zona(nodo, nombre.trim_prefix("zona_"))
+				informe.zonas += 1
+			else:
+				informe.avisos.append("'%s' empieza con zona_ pero no es una malla." % nodo.name)
 		elif nombre.begins_with("gema_"):
 			if nodo is MeshInstance3D:
 				nodo.set_meta(Tipos.META_GEMA, true)
@@ -46,3 +52,31 @@ static func procesar(raiz: Node) -> Dictionary:
 	for aviso in informe.avisos:
 		push_warning("[Abysmal] " + aviso)
 	return informe
+
+
+## Una zona_ de Blender es una caja de impacto: se oculta la malla y se le
+## añade un Area3D con la misma caja. Los disparos preguntan a esa área.
+static func _crear_zona(malla: MeshInstance3D, zona: String) -> void:
+	malla.visible = false
+	malla.set_meta(Tipos.META_ZONA, zona)
+	malla.add_to_group(&"zonas", true)
+	if malla.get_node_or_null("Area") != null:
+		return
+	var caja := malla.get_aabb() if malla.mesh else AABB()
+	var area := Area3D.new()
+	area.name = "Area"
+	area.collision_layer = Tipos.CAPA_ZONAS
+	area.collision_mask = 0
+	area.monitoring = false
+	area.set_meta(Tipos.META_ZONA, zona)
+	var forma := CollisionShape3D.new()
+	forma.name = "Forma"
+	var box := BoxShape3D.new()
+	box.size = caja.size
+	forma.shape = box
+	forma.position = caja.get_center()
+	area.add_child(forma)
+	malla.add_child(area)
+	var dueno := malla.owner if malla.owner else malla
+	area.owner = dueno
+	forma.owner = dueno

@@ -6,7 +6,7 @@ o con el módulo bpy de Python:
   python herramientas/blender/forja_ascua.py [--render carpeta]
 Escribe arte/blender/forja_ascua.blend y modelos/forja/ascua.glb.
 Dotación (facciones 4.13): 1 torreta mediana de ráfagas, 2 tubos de
-torpedos, 2 antiproximidad (1 por lado). Pocas gemas visibles.
+torpedos, 4 antiproximidad (2 por lado). Pocas gemas visibles.
 """
 import math
 import os
@@ -107,8 +107,12 @@ def construir():
         estat += K.tubo_torpedo(k + 1, (s * 1.18, 4.6, -0.12), casco, r=0.17, largo=2.4)
 
     # Antiproximidad, una por lado, sobre la cintura.
-    K.antiproximidad(1, (1.8, 2.3, 0.42), 1, casco)
-    K.antiproximidad(2, (-1.8, 2.3, 0.42), -1, casco)
+    # Antiproximidad: 2 por lado (Mariano, 2026-12-18).
+    n = 0
+    for s in (1, -1):
+        for y in (-0.2, -3.2):
+            n += 1
+            K.antiproximidad(n, (s * 1.8, y, 0.42), s, casco)
 
     # Motores de popa.
     toberas = []
@@ -121,11 +125,12 @@ def construir():
     # Gemas conductoras: motor (babor, popa) y sensor (estribor, proa).
     p, _ = K.jaula_gema("motor_01", 0.2, (-1.72, -5.0, 0.36), (-1, 0, 0.25), casco)
     estat += p
-    p, _ = K.jaula_gema("sensor_01", 0.2, (1.78, 3.9, 0.3), (1, 0, 0.25), casco)
+    # El sensor va en la torre (zona de torre en la biblia).
+    p, _ = K.jaula_gema("sensor_01", 0.16, (0, -2.25, 1.6), (0, 1, 0.3), casco)
     estat += p
 
     # Anclajes internos.
-    K.vacio("anc_sensor_01", (0, 7.0, 0.1), casco)
+    K.vacio("anc_sensor_01", (0, -2.4, 2.3), casco)
     K.vacio("anc_nucleo_01", (0, -1.0, -0.25), casco)
     K.vacio("anc_escudo_01", (0, -0.3, 0.0), casco, tam=2.0)
 
@@ -134,10 +139,13 @@ def construir():
     for s in (1, -1):
         for j in range(10):
             y = -5.2 + j * 0.85
-            if abs(y - 2.3) < 0.4:
+            if abs(y + 0.2) < 0.4 or abs(y + 3.2) < 0.4:
                 continue
             ojos.append(((s * 1.8, y, -0.28), (s, 0, 0)))
     luces += K.ojos_de_buey(ojos, 0.06, casco)
+
+    # Zonas de impacto.
+    K.zonas_casco(LARGO, 1.8, -0.9, 0.8, 0.5, -4.0, 2.0, 2.0, (-2.6, 1.3, 2.0, 0.9, 3.6), casco)
 
     # Unir lo estático para que Godot reciba pocas piezas.
     K.unir("casco_detalle", estat).parent = casco

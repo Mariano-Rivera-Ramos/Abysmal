@@ -6,7 +6,7 @@ Uso (desde la raíz del repositorio):
 Escribe arte/blender/forja_martillo.blend y modelos/forja/martillo.glb.
 Dotación (biblia, forja-de-batis.md): 2 torretas dobles de ráfagas (una delante
 del puente y otra en la popa), 2 tubos de torpedos a la vista en la proa,
-4 antiproximidad (2 por lado). Más ancho y robusto que la Ascua, con la proa
+6 antiproximidad (3 por lado). Más ancho y robusto que la Ascua, con la proa
 reforzada por un tajamar de bronce: de ahí el nombre.
 """
 import math
@@ -107,7 +107,7 @@ def construir():
     # Antiproximidad: 2 por lado.
     n = 0
     for s in (1, -1):
-        for y in (14.0, -18.0):
+        for y in (3.0, -5.0, -12.5):
             n += 1
             K.antiproximidad(n, (s * x_casco(y, 0.5), y, 1.3), s, casco, escala=2.0)
 
@@ -142,10 +142,13 @@ def construir():
         for z, y0, y1 in ((-0.6, -24.0, 20.0), (1.7, -22.0, 18.0)):
             y = y0
             while y < y1:
-                if not any(abs(y - g) < 1.4 for g in gemas_y + [14.0, -18.0]):
+                if not any(abs(y - g) < 1.4 for g in gemas_y + [3.0, -5.0, -12.5]):
                     ojos.append(((s * x_casco(y, 0.06 if z < 0 else -0.12), y, z), (s, 0, 0)))
                 y += 1.6
     luces += K.ojos_de_buey(ojos, 0.16, casco)
+
+    # Zonas de impacto.
+    K.zonas_casco(LARGO, ANCHO * 1.04, -3.7, 3.1, 5.0, -14.5, 7.5, 7.5, (-7.0, 3.6, 5.0, 3.7, 11.5), casco)
 
     K.unir("casco_detalle", est).parent = casco
     K.unir("luz_casco", luces).parent = casco

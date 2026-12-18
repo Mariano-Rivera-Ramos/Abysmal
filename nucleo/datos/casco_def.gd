@@ -45,7 +45,44 @@ static func leer_anclajes_de_escena(raiz: Node) -> Array[Anclaje]:
 			a.posicion = t.origin
 			a.rotacion = t.basis.get_euler()
 		resultado.append(a)
+	var zonas := leer_zonas_de_escena(raiz)
+	for a in resultado:
+		match a.tipo:
+			Tipos.TipoAnclaje.NUCLEO:
+				a.zona = "ciudadela" if not zonas.is_empty() else ""
+			Tipos.TipoAnclaje.ESCUDO:
+				a.zona = ""  # el escudo envuelve toda la nave
+			_:
+				a.zona = zona_de_punto(zonas, a.posicion)
 	return resultado
+
+
+## Cajas de las zonas de impacto (zona_ en Blender), en el espacio del modelo.
+static func leer_zonas_de_escena(raiz: Node) -> Dictionary:
+	var zonas := {}
+	for nodo in _todos_los_nodos(raiz):
+		if nodo is MeshInstance3D and nodo.has_meta(Tipos.META_ZONA):
+			var t := _transform_relativo(nodo, raiz)
+			zonas[nodo.get_meta(Tipos.META_ZONA)] = t * (nodo as MeshInstance3D).get_aabb()
+	return zonas
+
+
+## La zona que contiene el punto; si ninguna, la más cercana. La ciudadela
+## no tiene caja: el anclaje del núcleo se marca aparte.
+static func zona_de_punto(zonas: Dictionary, punto: Vector3) -> String:
+	if zonas.is_empty():
+		return ""
+	var mejor := ""
+	var mejor_d := INF
+	for nombre in zonas:
+		var caja: AABB = zonas[nombre]
+		if caja.has_point(punto):
+			return nombre
+		var d := punto.distance_to(punto.clamp(caja.position, caja.end))
+		if d < mejor_d:
+			mejor_d = d
+			mejor = nombre
+	return mejor
 
 
 ## Llena `anclajes` a partir de `modelo`. Conserva arcos y tamaños ya editados.

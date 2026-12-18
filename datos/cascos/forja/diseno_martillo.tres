@@ -65,9 +65,21 @@ anclaje_id = "anc_antiprox_04"
 modulo = ExtResource("8_vva2s")
 gema = ExtResource("6_5ljjx")
 
+[sub_resource type="Resource" id="Resource_38j8s"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_05"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
+
+[sub_resource type="Resource" id="Resource_sx7vf"]
+script = ExtResource("2_6iamu")
+anclaje_id = "anc_antiprox_06"
+modulo = ExtResource("8_vva2s")
+gema = ExtResource("6_5ljjx")
+
 [resource]
 script = ExtResource("10_gybxr")
 nombre = "Martillo de la Forja"
 casco = ExtResource("9_0wf6o")
 afinacion = ExtResource("1_gwed5")
-asignaciones = Array[ExtResource("2_6iamu")]([SubResource("Resource_od6bc"), SubResource("Resource_771lf"), SubResource("Resource_2rtku"), SubResource("Resource_ljmao"), SubResource("Resource_03tsw"), SubResource("Resource_4aubt"), SubResource("Resource_r2aic"), SubResource("Resource_hjbi5"), SubResource("Resource_sk05f")])
+asignaciones = Array[ExtResource("2_6iamu")]([SubResource("Resource_od6bc"), SubResource("Resource_771lf"), SubResource("Resource_2rtku"), SubResource("Resource_ljmao"), SubResource("Resource_03tsw"), SubResource("Resource_4aubt"), SubResource("Resource_r2aic"), SubResource("Resource_hjbi5"), SubResource("Resource_sk05f"), SubResource("Resource_38j8s"), SubResource("Resource_sx7vf")])
