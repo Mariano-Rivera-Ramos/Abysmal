@@ -23,7 +23,7 @@ Cada **chasis** tiene **huecos fijos**, de seis tipos:
 | Defensa | Costados | Armas cortas comunes: antiproximidad, defensa puntual, antitorpedo |
 | Motor | Popa | Propulsión |
 | Sensor | Variable | Sonar y sensores |
-| Utilidad delantera | Proa | Torpedos (los torpedos **solo** van aquí, en tubos fijos), torpedos guiados por sonar, bengalas... |
+| Utilidad delantera | Proa | Torpedos (los torpedos **solo** van aquí, en tubos fijos), torpedos guiados por sonar, torpedos perforantes, bengalas... |
 | Utilidad trasera | Popa | Minas, antenas, señuelos, amplificador de escudo, refuerzo de motor... |
 
 La utilidad delantera es para módulos **ofensivos** y la trasera para módulos **pasivos**.
@@ -38,7 +38,7 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 - Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
 - Su reserva es **igual a la potencia del núcleo** de la nave.
 - El escudo tiene **reserva propia**, que se recarga **en el mapa general, entre batallas**. Dentro de una batalla no se recarga.
-- Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla. Cómo le afectan los torpedos está *(pendiente)*.
+- Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco, que puede dañar módulos.
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**.
 - Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo y puede dañar módulos.
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.

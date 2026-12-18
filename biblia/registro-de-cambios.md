@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Torpedos contra escudo: sin multiplicador, mucho daño; módulo delantero de torpedos perforantes (30 % de atravesar, daño mitad y mitad). |
 | 2026-12-18 | Escudo: para el 100 % del daño mientras tiene reserva y no vuelve al caer; se enciende al instante pero delata nave y tonelaje; se activa solo al recibir un golpe. |
 | 2026-12-18 | Energía: cuenta al diseñar (cada módulo consume una parte fija); en batalla solo se desactivan secciones. Escudo de serie, independiente del núcleo, con reserva igual a su potencia. Núcleos de la Forja: 100, 400 y 1.200. |
 | 2026-12-18 | Huecos de módulo: seis tipos (torreta, defensa, motor, sensor, utilidad delantera y trasera), mejoras de casco sin hueco, y huecos por chasis de la Forja. |
