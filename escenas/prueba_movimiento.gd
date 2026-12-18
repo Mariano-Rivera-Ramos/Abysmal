@@ -11,7 +11,7 @@
 ##   + / -                más o menos separación
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 10 · 20
-##   P                    números de puesto sí / no      L  luz de trabajo      H  ocultar texto
+##   L                    luz de trabajo sí / no         H  ocultar texto
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
 ## Capturas: godot --path . res://escenas/prueba_movimiento.tscn -- --capturas=<carpeta>
@@ -41,14 +41,12 @@ var tipo := FormacionFlota.Tipo.ESCOLTA
 var separacion := 160.0
 var en_formacion := true
 var _tamano := 5
-var _ver_numeros := true
 var _distancia := 1400.0
 var _girando := false
 var _izq_desde: Variant = null
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
 var _anillos := {}
-var _numeros := {}
 var _lineas: MeshInstance3D
 var _mat_lineas: StandardMaterial3D
 var _fantasmas: Array[MeshInstance3D] = []
@@ -62,6 +60,7 @@ func _ready() -> void:
 	_lineas.mesh = ImmediateMesh.new()
 	_mat_lineas = _material(COLOR_PUESTO)
 	_mat_lineas.vertex_color_use_as_albedo = true
+	_mat_lineas.cull_mode = BaseMaterial3D.CULL_DISABLED
 	add_child(_lineas)
 	_recuadro.visible = false
 	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
@@ -83,14 +82,12 @@ func crear_flota(n: int) -> void:
 	for m in motores:
 		m.nave.queue_free()
 		_anillos[m].queue_free()
-		_numeros[m].queue_free()
 	for g in grupos:
 		g.queue_free()
 	motores.clear()
 	grupos.clear()
 	seleccion.clear()
 	_anillos.clear()
-	_numeros.clear()
 	_tamano = n
 	var cuenta: Array = FLOTAS[n]
 	var disenos: Array[DisenoNave] = []
@@ -136,16 +133,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	anillo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(anillo)
 	_anillos[m] = anillo
-	var num := Label3D.new()
-	num.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	num.fixed_size = true
-	num.pixel_size = 0.0012
-	num.font_size = 36
-	num.outline_size = 10
-	num.no_depth_test = true
-	num.modulate = Color(1, 0.9, 0.75)
-	add_child(num)
-	_numeros[m] = num
+	m.mapa = _mapa.get_node("Relieve")
 	return m
 
 
@@ -225,12 +213,6 @@ func _dibujar() -> void:
 		var anillo: MeshInstance3D = _anillos[m]
 		anillo.visible = m in seleccion
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
-		var num: Label3D = _numeros[m]
-		num.visible = _ver_numeros
-		num.global_position = m.nave.global_position + Vector3(0, 18 + m.radio * 0.15, 0)
-	for g in grupos:
-		for i in g.motores.size():
-			(_numeros[g.motores[i]] as Label3D).text = str(i + 1)
 	var im: ImmediateMesh = _lineas.mesh
 	im.clear_surfaces()
 	var puntos := PackedVector3Array()
@@ -242,14 +224,14 @@ func _dibujar() -> void:
 			continue
 		var finales := g.puestos_mundo(g.destino, g.rumbo_final)
 		for i in finales.size():
-			fantasmas.append([finales[i], g.motores[i].radio, 0.6])
+			fantasmas.append([finales[i], g.rumbo_final, g.motores[i], 0.22])
 		_linea(puntos, colores, g.centro, g.destino, Color(COLOR_PUESTO, 0.5))
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
 		var vista := _vista_arrastre()
 		if not vista.is_empty():
 			for i in vista.puestos.size():
-				fantasmas.append([vista.puestos[i], vista.motores[i].radio, 1.0])
+				fantasmas.append([vista.puestos[i], vista.rumbo, vista.motores[i], 0.35])
 			var desde: Vector3 = _der_desde
 			var hasta: Vector3 = desde + MotorNave.dir_de(vista.rumbo) * maxf(_arrastre_ancho * 0.5, 80.0)
 			_linea(puntos, colores, desde, hasta, COLOR_SELECCION)
@@ -268,8 +250,16 @@ func _dibujar() -> void:
 		_linea(puntos, colores, p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
 		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
 		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+	var tris := PackedVector3Array()
+	var tris_col := PackedColorArray()
 	for f in fantasmas:
-		_circulo(puntos, colores, f[0], f[1], Color(COLOR_PUESTO, f[2]))
+		_sombra(tris, tris_col, puntos, colores, f[0], f[1], f[2], f[3])
+	if tris.size() > 0:
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mat_lineas)
+		for i in tris.size():
+			im.surface_set_color(tris_col[i])
+			im.surface_add_vertex(tris[i])
+		im.surface_end()
 	if puntos.size() > 0:
 		im.surface_begin(Mesh.PRIMITIVE_LINES, _mat_lineas)
 		for i in puntos.size():
@@ -285,6 +275,32 @@ func _linea(p: PackedVector3Array, c: PackedColorArray, a: Vector3, b: Vector3, 
 	p.append(b)
 	c.append(col)
 	c.append(col)
+
+
+## Sombra de destino al estilo Total War: una flecha del largo y el ancho de la
+## nave, donde quedará y mirando hacia donde mirará.
+func _sombra(t: PackedVector3Array, tc: PackedColorArray, l: PackedVector3Array, lc: PackedColorArray,
+		centro: Vector3, rumbo: float, m: MotorNave, alfa: float) -> void:
+	var proa := MotorNave.dir_de(rumbo)
+	var lado := proa.cross(Vector3.UP)
+	var largo := maxf(m.largo, 24.0)
+	var ancho := maxf(m.ancho * 1.3, 10.0)
+	var c := Vector3(centro.x, PLANO - 4.0, centro.z)
+	var punta := c + proa * largo * 0.5
+	var cuello := c + proa * (largo * 0.5 - minf(largo * 0.35, ancho * 1.4))
+	var cola := c - proa * largo * 0.5
+	var cuerpo := ancho * 0.5
+	var ala := ancho * 0.85
+	var pts := [punta, cuello + lado * ala, cuello + lado * cuerpo, cola + lado * cuerpo,
+		cola - lado * cuerpo, cuello - lado * cuerpo, cuello - lado * ala]
+	var relleno := Color(COLOR_PUESTO, alfa)
+	# Punta y cuerpo, en triángulos.
+	for tri in [[0, 1, 6], [2, 3, 4], [2, 4, 5]]:
+		for k in tri:
+			t.append(pts[k])
+			tc.append(relleno)
+	for i in pts.size():
+		_linea(l, lc, pts[i], pts[(i + 1) % pts.size()], Color(COLOR_PUESTO, minf(alfa * 2.5, 0.9)))
 
 
 func _circulo(p: PackedVector3Array, c: PackedColorArray, centro: Vector3, r: float, col: Color) -> void:
@@ -351,7 +367,7 @@ func _actualizar_texto() -> void:
 			estado = "formando" if g_sel.velocidad < 0.5 and desorden > g_sel.separacion * 0.5 else "en marcha %.0f m/s" % g_sel.velocidad
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · P números · L luz · H texto · F ir a la selección" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden]
 
@@ -403,8 +419,6 @@ func _unhandled_input(e: InputEvent) -> void:
 				crear_flota({5: 10, 10: 20, 20: 5}[_tamano])
 			KEY_TAB:
 				seleccion = motores.duplicate()
-			KEY_P:
-				_ver_numeros = not _ver_numeros
 			KEY_L:
 				_luz.visible = not _luz.visible
 			KEY_H:

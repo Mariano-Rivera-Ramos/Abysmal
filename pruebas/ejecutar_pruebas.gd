@@ -710,11 +710,18 @@ func _prueba_movimiento() -> void:
 			m.paso(1.0 / 60.0)
 		for i in g.motores.size():
 			for j in range(i + 1, g.motores.size()):
-				var d := g.motores[i].nave.global_position.distance_to(g.motores[j].nave.global_position)
-				choque = minf(choque, d - g.motores[i].radio - g.motores[j].radio)
+				choque = minf(choque, g.motores[i].holgura_con(g.motores[j]).holgura)
 		t += 1.0 / 60.0
 	_comprobar(t < 300.0 and g.desorden() < 15.0, "media vuelta y 500 m de vuelta en %.0f s, en formación" % t)
 	_comprobar(choque > -5.0, "sin meterse una dentro de otra (holgura mínima %.0f m)" % choque)
+	# Dos naves empujadas una dentro de otra se separan.
+	var c: MotorNave = g.motores[0]
+	var b: MotorNave = g.motores[4]
+	b.nave.global_position = c.nave.global_position + c.proa().cross(Vector3.UP) * 2.0
+	for k in 120:
+		c.paso(1.0 / 60.0)
+		b.paso(1.0 / 60.0)
+	_comprobar(c.holgura_con(b).holgura > -1.0, "dos cascos encimados se separan (holgura %.1f m)" % c.holgura_con(b).holgura)
 	for m in g.motores:
 		m.nave.free()
 	g.free()

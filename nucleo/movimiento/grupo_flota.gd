@@ -40,6 +40,8 @@ var _vel_max := 10.0
 var _acel := 1.0
 var _giro_max := 0.5
 var _giro_actual := 0.0
+## Segundos esperando a naves que no llegan a su puesto (por ejemplo, tapado por roca).
+var _esperando := 0.0
 
 
 static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
@@ -179,6 +181,10 @@ func paso(delta: float) -> void:
 	var objetivo := 0.0
 	if moviendo:
 		var espera := clampf(1.0 - (desorden() - separacion * 0.3) / separacion, 0.0, 1.0)
+		# Si una no puede llegar (roca en medio), a los 6 s se marcha sin ella.
+		_esperando = _esperando + delta if espera < 0.3 else 0.0
+		if _esperando > 6.0:
+			espera = 1.0
 		var de_frente := clampf(cos(error), 0.0, 1.0) if d > separacion * 0.5 else 1.0
 		objetivo = minf(_vel_max, sqrt(2.0 * _acel * d)) * espera * de_frente
 	velocidad = move_toward(velocidad, objetivo, _acel * delta)
