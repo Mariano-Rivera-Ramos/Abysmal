@@ -27,7 +27,7 @@ La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tre
 | --- | --- | --- | --- | --- |
 | **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 2 antiproximidad (1 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
-| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante del puente y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado; Mariano habló de 4-5), **sin torpedos** |
+| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado; Mariano habló de 4-5), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
 
@@ -63,6 +63,22 @@ Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defec
 | Crisol | 2 | 1 (solo el Aliento de Batis) | 8 | 2 | 1 | 3 |
 
 **El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Por eso su segunda torreta va en la popa, lo más lejos posible del Aliento. Necesita coraza de titán.
+
+### Zonas del casco
+
+Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño](../tecnologia/naves.md#daño-al-casco)):
+
+| Zona | Qué lleva |
+| --- | --- |
+| Proa | Tubos de torpedos y utilidad delantera (en el Crisol, el Aliento de Batis), con la torreta delantera en su lomo |
+| Costado de babor | Las antiproximidad de ese lado |
+| Costado de estribor | Las antiproximidad de ese lado |
+| Torre | Sonar, sensores y comunicaciones. Alta, expuesta y con poco blindaje |
+| Popa | Motor, utilidad trasera y torreta trasera. Es el punto débil: el motor puede estallar con el fuego (en dificultad alta) |
+| Vientre | Sin módulos y con poco blindaje. Solo lo alcanzan las explosiones por debajo del plano, como las minas |
+| Ciudadela | Dentro del casco: puente de mando y núcleo. Sin superficie propia; solo se alcanza con el casco por debajo de la mitad |
+
+Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
 
 ### Módulos
 
@@ -133,14 +149,14 @@ La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-criso
 
 - Casco largo, bajo y afilado, con proa en punta y cubiertas superpuestas (el Crisol es la excepción: proa ancha).
 - **Torretas de bola:** todas las torretas de la Forja son una esfera blindada sobre un aro que gira hacia cualquier lado. Los cañones salen por una ranura y la gema focal va engastada en la bola.
-- Torre de mando con mástil en la mitad trasera.
+- Torre técnica con mástil en la mitad trasera: lleva sonar, sensores y comunicaciones. El mando real va dentro del casco, en la ciudadela (ver [Zonas del casco](#zonas-del-casco)).
 - Gemas conductoras (focales) carmesí repartidas por los costados, una por módulo. El núcleo **no** se ve.
 - Motores muy brillantes en la popa y pequeñas luces de ojos de buey a lo largo del casco.
 - Metal oscuro y bronce ennegrecido, aspecto de acorazado industrial.
 - La purga de calor suelta columnas de burbujas desde las chimeneas.
 - Ritmo de luz: **constante**.
 - **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo y un tubo de torpedos a la vista a cada lado de la proa; se lee como un punto con estela de motor. Sin pértiga.
-- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante del puente y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Un tubo de torpedos a la vista a cada lado de la proa.
-- **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante del puente y una doble en la popa, detrás de las chimeneas, mirando hacia atrás. La torre de mando más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
+- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante de la torre y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Un tubo de torpedos a la vista a cada lado de la proa.
+- **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante de la torre y una doble en la popa, detrás de las chimeneas, mirando hacia atrás. La torre técnica más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
 - Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
 - Sonido: martilleo, rugido de escapes, metal que se dilata.

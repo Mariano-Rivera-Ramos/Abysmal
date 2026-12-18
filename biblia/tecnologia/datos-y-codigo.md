@@ -10,6 +10,7 @@
 | Tonelaje | `Tipos.Tonelaje` | — |
 | Armas y caída con la distancia | `ArmaDef` (con ráfagas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro) | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
 | Escudos | — | Escudo con reserva propia, ruido al estar activo |
+| Daño al casco | — | Zonas como cajas de impacto por chasis, blindaje por zona (peso y ruido), estados de módulo, ciudadela, capas por dificultad |
 | Dificultad por sistemas | `PerfilDificultad` | Quitar `penalizacion_sin_arca` (coordinación aparcada); población y suministros |
 | Sonar | — | Barrido de 3 s, puntos que duran 5 barridos |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
