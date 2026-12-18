@@ -46,6 +46,12 @@ Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.20
 | Torreta triple de ráfagas | 36 | cada 4 s |
 | Torpedo | 200 | — |
 
+| Chasis | Velocidad máxima (motor por defecto) | Tiempo hasta velocidad máxima | Media vuelta |
+| --- | --- | --- | --- |
+| Ascua | 40 m/s | 2 s | 2 s |
+| Martillo | 25 m/s | 4 s | 4,5 s |
+| Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
+
 El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 50-60 s en tumbar el escudo** y **15-20 s en hundirlo** después. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos.
 
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.

@@ -32,6 +32,13 @@ Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán. El escudo
 
 Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
+## Movimiento
+
+**Principio de diseño:** el combate es **ágil**. Las maniobras no tienen por qué ser rápidas, pero siempre debe haber **tiempo de reacción para salir de situaciones apretadas**. La referencia es moverse unas 5 veces más rápido que World of Warships en proporción al alcance, y es a propósito. Solo la nave insignia es lenta de verdad.
+
+- La velocidad depende del motor que lleve el diseño (ver energía arriba). Los valores de cada chasis, con su motor por defecto, están en su facción.
+- Los torpedos van a **60 m/s**: tardan unos 8 s en recorrer sus 500 m, tiempo para oírlos y esquivarlos.
+
 ## Escudos
 
 - **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Solo se mejora con el amplificador de escudo de la utilidad trasera.

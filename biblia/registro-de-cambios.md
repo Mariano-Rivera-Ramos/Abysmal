@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Movimiento base (ajustable), versión ágil: Ascua 40 m/s, Martillo 25, Crisol 10; aceleración y media vuelta por chasis; torpedos a 60 m/s. Principio: siempre hay tiempo de reacción para salir de apuros. |
 | 2026-12-18 | Vida y daño base de la Forja (ajustables): casco = un tercio del escudo (35 / 130 / 400); torretas 9 cada 3 s, 18 cada 3,5 s y 36 cada 4 s; torpedo 200. Objetivo: Martillo contra Martillo, 50-60 s para tumbar el escudo y 15-20 s para hundirlo. |
 | 2026-12-18 | Alcances base ajustables: torpedos 500 m, rayos 750, láser 800, flak 950. Sonar: escucha pasiva ~1.500 m, ping 1.000 m (1.300 con el Ascua), el ping se oye a 2.200 m. La electricidad pasa a "el alcance más corto de las tres, aunque por poco". |
 | 2026-12-18 | El Aliento de Batis también pierde fuerza con la distancia (sin excepciones a la regla común). |
