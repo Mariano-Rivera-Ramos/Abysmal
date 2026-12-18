@@ -193,7 +193,7 @@ func _foto_si(nombre: String) -> void:
 		await _foto(_carpeta, nombre)
 
 
-func _camara(centro: Vector3, distancia: float, inclinacion: float, seguir: Variant = null, orbita := 0.0) -> void:
+func _encuadrar(centro: Vector3, distancia: float, inclinacion: float, seguir: Variant = null, orbita := 0.0) -> void:
 	_cam_activa = true
 	_cam_centro = centro
 	_cam_dist = distancia
@@ -255,7 +255,7 @@ func _hacia_arca(desde: Vector3) -> float:
 func _portada(id: int) -> void:
 	_niebla_en(2, true, false)
 	_rotulo("«La oscuridad no es ausencia de mundo. Es un mundo que todavía no puedes comprender».\n\nUn RTS de flotas submarinas en un océano alienígena: cazar en la oscuridad por recursos que te obligan a hacer ruido.")
-	_camara(_centro_flota(), 700.0, -25.0, _centro_flota, 0.06)
+	_encuadrar(_centro_flota(), 700.0, -25.0, _centro_flota, 0.06)
 	if not await _pausa(1.5, id):
 		return
 	await _foto_si("00_portada")
@@ -273,7 +273,7 @@ func _forja(id: int) -> void:
 	for f in fichas:
 		var m := _motor_de(f[0])
 		_rotulo(f[1])
-		_camara(m.nave.global_position, maxf(m.radio * 3.2, 60.0), -16.0, m.nave, 0.22)
+		_encuadrar(m.nave.global_position, maxf(m.radio * 3.2, 60.0), -16.0, m.nave, 0.22)
 		if not await _pausa(2.5, id):
 			return
 		await _foto_si("01_%s" % String(f[0].casco.nombre).to_lower())
@@ -288,7 +288,7 @@ func _forja(id: int) -> void:
 		[SOBRECARGADA, "Sobrecargadas: más potencia, más luz y más ruido. Te ven y te oyen."],
 		[DANADA, "Dañadas: parpadean y fallan."],
 	]
-	_camara(crisol.nave.global_position, maxf(crisol.radio * 2.4, 60.0), -22.0, crisol.nave, 0.12)
+	_encuadrar(crisol.nave.global_position, maxf(crisol.radio * 2.4, 60.0), -22.0, crisol.nave, 0.12)
 	for e in estados:
 		_rotulo("Gemas — " + e[1])
 		AplicadorGemas.aplicar_a_todas(crisol.nave, arm.afinacion, e[0])
@@ -313,13 +313,13 @@ func _formaciones(id: int) -> void:
 	var antes := separacion
 	separacion = 160.0
 	Engine.time_scale = 2.0
-	_camara(_centro_flota(), 1150.0, -72.0, _centro_flota)
+	_encuadrar(_centro_flota(), 1150.0, -72.0, _centro_flota)
 	for t in 5:
 		_rotulo(textos[t] + "\nLas naves eligen su puesto por tamaño y se recolocan sin chocar (tiempo ×2).")
 		poner_formacion(t as FormacionFlota.Tipo)
 		if not await _pausa(6.0, id):
 			return
-		await _foto_si("02_%d_%s" % [t + 1, FormacionFlota.NOMBRES[t].to_lower()])
+		await _foto_si("02_%d_%s" % [t + 1, ["escolta", "cuna", "linea", "columna", "despliegue"][t]])
 		if not await _pausa(1.0, id):
 			return
 	poner_formacion(FormacionFlota.Tipo.ESCOLTA)
@@ -339,12 +339,12 @@ func _rutas(id: int) -> void:
 	ordenar(TRAMOS[1], NAN, true)
 	ordenar(TRAMOS[2], _hacia_arca(TRAMOS[1]), true)
 	var medio := (_centro_flota() + TRAMOS[0] + TRAMOS[1] + TRAMOS[2]) / 4.0
-	_camara(medio, 1500.0, -70.0)
+	_encuadrar(medio, 1500.0, -70.0)
 	if not await _pausa(2.0, id):
 		return
 	await _foto_si("03_cola_tres_ordenes")
 	Engine.time_scale = ACELERADO
-	_camara(medio, 1100.0, -62.0, _centro_flota)
+	_encuadrar(medio, 1100.0, -62.0, _centro_flota)
 	var t := 0.0
 	var g: GrupoFlota = grupos.back()
 	while t < 45.0 and (g.ocupado() or not g.cola.is_empty()):
@@ -363,7 +363,7 @@ func _niebla(id: int) -> void:
 	_flota_en(PUESTO_ATAQUE, _hacia_arca(PUESTO_ATAQUE))
 	var medio := PUESTO_ATAQUE.lerp(POS_ARCA, 0.5)
 	_niebla_en(2, true, false)
-	_camara(medio, 1250.0, -60.0)
+	_encuadrar(medio, 1250.0, -60.0)
 	_rotulo("Abisal: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 3 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 15 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
 		return
@@ -371,19 +371,19 @@ func _niebla(id: int) -> void:
 	if not await _pausa(3.0, id):
 		return
 	_niebla_en(1, true, false)
-	_rotulo("Comandante: se ve el relieve y lo que tus naves tienen cerca, pero el enemigo sigue oculto en la oscuridad.")
+	_rotulo("Comandante: tus naves ven en línea recta hasta 650 m, pero las paredes de las trincheras y el relieve tapan la vista. A 450 m y sin roca en medio, el Arca ya se ve.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_comandante")
 	_niebla_en(0, true, false)
-	_rotulo("Couch General: la ayuda más generosa, para jugar relajado.")
+	_rotulo("Couch General: niebla clásica. Cada nave ve en un radio de 450 m y lo explorado queda en el mapa.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_couch")
 	_niebla_en(2, true, false)
 	_rotulo("Bengala sobre el Arca: la luz la revela, pero también dice al enemigo que lo has encontrado.")
 	lanzar_bengala(POS_ARCA)
-	_camara(POS_ARCA, 750.0, -50.0)
+	_encuadrar(POS_ARCA, 750.0, -50.0)
 	if not await _pausa(6.0, id):
 		return
 	await _foto_si("04_bengala")
@@ -399,17 +399,17 @@ func _ataque(id: int) -> void:
 	arca.reiniciar_esperas()
 	_rotulo("Fuego libre: las torretas de bola apuntan solas dentro de su arco. Cada fogonazo, trazo e impacto alumbra un instante… y te delata.")
 	fuego_libre(true, motores)
-	_camara(PUESTO_ATAQUE.lerp(POS_ARCA, 0.55), 900.0, -50.0)
+	_encuadrar(PUESTO_ATAQUE.lerp(POS_ARCA, 0.55), 900.0, -50.0)
 	if not await _pausa(3.0, id):
 		return
 	await _foto_si("05_fuego_libre")
-	_camara(POS_ARCA, 520.0, -38.0)
+	_encuadrar(POS_ARCA, 520.0, -38.0)
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("05_impactos_en_el_arca")
 	_rotulo("El Arca responde: sus propios fogonazos la sacan de la oscuridad.")
 	arca_dispara(true)
-	_camara(PUESTO_ATAQUE.lerp(POS_ARCA, 0.5), 950.0, -52.0)
+	_encuadrar(PUESTO_ATAQUE.lerp(POS_ARCA, 0.5), 950.0, -52.0)
 	if not await _pausa(6.0, id):
 		return
 	await _foto_si("05_el_arca_responde")
@@ -419,7 +419,7 @@ func _ataque(id: int) -> void:
 	if not await _pausa(2.0, id):
 		return
 	torpedos(motores)
-	_camara(PUESTO_ATAQUE.lerp(POS_ARCA, 0.5), 800.0, -48.0)
+	_encuadrar(PUESTO_ATAQUE.lerp(POS_ARCA, 0.5), 800.0, -48.0)
 	var t := 0.0
 	var fotos := 0
 	while t < 25.0:
@@ -439,7 +439,7 @@ func _ataque(id: int) -> void:
 	seleccion = motores.duplicate()
 	aliento()
 	_rotulo("Aliento de Batis: el Crisol gira y carga 15 s; sus gemas brillan cada vez más y la nave ruge, así que el enemigo lo oye venir. Después, 5 s a oscuras y sin energía.")
-	_camara(crisol.nave.global_position.lerp(POS_ARCA, 0.3), 650.0, -32.0)
+	_encuadrar(crisol.nave.global_position.lerp(POS_ARCA, 0.3), 650.0, -32.0)
 	var arm := ArmamentoNave.de(crisol.nave)
 	if not await _pausa(9.0, id):
 		return
@@ -449,7 +449,7 @@ func _ataque(id: int) -> void:
 		if not await _pausa(0.1, id):
 			return
 		t += 0.1
-	_camara(crisol.nave.global_position.lerp(POS_ARCA, 0.5), 900.0, -40.0)
+	_encuadrar(crisol.nave.global_position.lerp(POS_ARCA, 0.5), 900.0, -40.0)
 	if not await _pausa(0.5, id):
 		return
 	await _foto_si("05_aliento_rayo")
@@ -538,7 +538,9 @@ func _unhandled_input(e: InputEvent) -> void:
 func _capturar(carpeta: String) -> void:
 	_carpeta = carpeta
 	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	# 1600×900 cabe en una pantalla de 1080 con la barra de título; a 1920×1080
+	# Windows encogía la ventana a mitad de recorrido.
+	get_window().size = Vector2i(1600, 900)
 	await _esperar(1.0)
 	# Los capítulos pasan solos al siguiente; se espera a llegar al juego libre.
 	ir_a(0)
