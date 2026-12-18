@@ -73,3 +73,5 @@ El **Arca** es la **nave insignia** de una flota: la más imponente y la del mej
 ## Modo silencio
 
 Baja la salida del núcleo: menos potencia, menos ruido, gemas atenuadas.
+
+Es una regla general, pero **no todas las facciones lo tienen**: la Forja de Batis no tiene modo silencio (ver [la Forja](../facciones/forja-de-batis.md#armas-y-mecánicas)).

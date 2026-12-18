@@ -64,14 +64,25 @@ Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defec
 
 **El Crisol** es el Arca de la Forja: la nave insignia, la más imponente y la del mejor arma. Lleva pocas armas secundarias para su tamaño porque los conductos que purgan el calor del Aliento ocupan medio casco, y ese calor sobrecalentaría las torretas cercanas. Necesita coraza de titán.
 
+### Módulos
+
+Habrá **muchos módulos por cada tipo de hueco**. Primeros ejemplos de la Forja:
+
+| Módulo | Hueco | Efecto |
+| --- | --- | --- |
+| Torreta "lanza" | Torreta | Más alcance, menos daño |
+| Motor forzado | Motor | Más rápido y más ruidoso |
+| Sonar "oído fino" | Sensor | Escucha mejor; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
+
 ## Armas y mecánicas
 
 - **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que hace ruido y señala al tirador. Pierde fuerza con la distancia.
 - **Calor:** cada ráfaga calienta un poco las gemas del arma, pero el calor sube muy despacio. Disparando sin parar, el arma pasa a **sobrecargada** (más daño y riesgo de dañar su gema focal) hacia los **7 minutos de batalla**. Con pausas normales se enfría y casi nunca llega: sobrecalentarse es algo que normalmente no pasa. Solo lo aceleran causas externas: los impactos del fuego enemigo cuando ya no hay escudo y la sobrecarga a propósito con krill mágico. En dificultad baja no hay daño a la gema (ver [Dificultad](../juego/dificultad.md)).
 - **Sobrecalentada**, un arma de la Forja hace **daño extra**, pero primero empieza a **fallar** (la ráfaga no sale), y si se sigue forzando acaba **dañando su gema focal**.
 - **Purga:** es **por arma** (cada torreta tiene su chimenea) y se puede hacer **a mano cuando quieras**. Es larga y espectacular: durante **unos 15 segundos** esa arma calla y suelta una columna de burbujas muy ruidosa que el enemigo oye.
-- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el enemigo lo oye y puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego. Hay que orientar toda la nave. **Forma:** el Crisol elige un punto delante de él; un gran rayo que parece lava va en línea recta hasta ese punto y daña (menos) a cada nave que atraviesa. Al llegar, colapsa en una bola de luz y burbujas que explota en área: es el golpe fuerte, y baja hacia el borde. La bola ilumina la zona unos segundos. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos está el punto elegido, más débil y más pequeña es la explosión. Con fuego amigo activo (desde dificultad media), también daña a las naves propias. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte.
+- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el enemigo lo oye y puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego. Hay que orientar toda la nave. **Forma:** el Crisol elige un punto delante de él; un gran rayo que parece lava va en línea recta hasta ese punto y daña (menos) a cada nave que atraviesa. Al llegar, colapsa en una bola de luz y burbujas que explota en área: es el golpe fuerte, y baja hacia el borde. La bola ilumina la zona unos segundos. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos está el punto elegido, más débil y más pequeña es la explosión. Con fuego amigo activo (desde dificultad media), también daña a las naves propias. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte. **Espera:** después de dispararlo hay que esperar **60 segundos** para volver a cargarlo (ajustable), así que salen 2 o 3 Alientos por batalla.
 - **Escudo, "manto de vapor":** una capa de agua hirviendo alrededor del casco.
+- **Sin modo silencio:** la Forja no tiene modo silencio, por su dogma ("el silencio es cobardía"). Solo es más silenciosa como consecuencia: si no dispara y va despacio, hace menos ruido y sus gemas no brillan. Los herejes que adoptan el silencio siguen siendo un gancho de historia.
 
 **Efectos del fuego sobre los módulos del blanco:** el motor tiene más probabilidad de estallar, las armas se calientan (el blanco tiene que purgar antes) y el casco sufre un incendio interno que daña con el tiempo hasta que se apaga.
 

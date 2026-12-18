@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-18 | Aliento de Batis: espera de 60 s entre disparos (2 o 3 por batalla). Batallas de 10 a 15 minutos de media. La Forja no tiene modo silencio (solo es más silenciosa si no dispara y va despacio). Primeros módulos de la Forja: torreta lanza, motor forzado y sonar oído fino. |
 | 2026-12-18 | El daño sobrante al tumbar un escudo pasa al casco. Torpedos: recarga base 20 s por tubo; una salva puede tumbar el escudo de un Martillo y un torpedo hunde a un Ascua (aceptado). Alcance de las torretas de la Forja: 750 / 800 / 850 m. |
 | 2026-12-18 | Movimiento base (ajustable), versión ágil: Ascua 40 m/s, Martillo 25, Crisol 10; aceleración y media vuelta por chasis; torpedos a 60 m/s. Principio: siempre hay tiempo de reacción para salir de apuros. |
 | 2026-12-18 | Vida y daño base de la Forja (ajustables): casco = un tercio del escudo (35 / 130 / 400); torretas 9 cada 3 s, 18 cada 3,5 s y 36 cada 4 s; torpedo 200. Objetivo: Martillo contra Martillo, 50-60 s para tumbar el escudo y 15-20 s para hundirlo. |
