@@ -155,18 +155,25 @@ static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: C
 	if radio >= RADIO_BURBUJAS_ASCENDENTES:
 		# Las grandes sueltan además burbujas que suben hasta perderse:
 		# una columna que delata dónde estalló algo.
-		var g := GeneradorBurbujas.new()
-		g.tamano = clampf(radio * 0.06, 0.4, 4.0)
-		g.dispersion = radio * 0.5
-		g.altura = 150.0 + radio * 3.0
-		g.velocidad = 6.0 + radio * 0.08
-		g.calor = elemento_color * 0.5
-		g.autoborrar = true
-		padre.add_child(g)
-		g.global_position = pos
-		# La nube de gas se rompe poco a poco: salen durante el pulso entero.
-		g.rafaga(clampi(int(radio * 1.5), 12, 140), clampf(0.7 + sqrt(radio) * 0.6, 1.0, 6.0), radio * 0.8)
+		burbujas_explosion(padre, pos, radio, elemento_color)
 	return e
+
+
+## Columna de burbujas ascendentes de una explosión de `radio` metros: más,
+## más grandes y más altas cuanto mayor es, soltadas durante todo el pulso.
+## Cualquier generador de explosiones puede llamarla.
+static func burbujas_explosion(padre: Node, pos: Vector3, radio: float, color: Color = Color.BLACK) -> GeneradorBurbujas:
+	var g := GeneradorBurbujas.new()
+	g.tamano = clampf(radio * 0.06, 0.4, 4.0)
+	g.dispersion = radio * 0.5
+	g.altura = 150.0 + radio * 3.0
+	g.velocidad = 6.0 + radio * 0.08
+	g.calor = color * 0.5
+	g.autoborrar = true
+	padre.add_child(g)
+	g.global_position = pos
+	g.rafaga(clampi(int(radio * 1.5), 12, 140), clampf(0.7 + sqrt(radio) * 0.6, 1.0, 6.0), radio * 0.8)
+	return g
 
 
 ## Burbujas que suben hasta perderse por arriba (GeneradorBurbujas en
