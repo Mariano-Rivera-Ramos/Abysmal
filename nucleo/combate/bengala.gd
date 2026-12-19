@@ -17,6 +17,11 @@ var _nucleo: MeshInstance3D
 var _humo: CPUParticles3D
 
 
+## Ya llegó a su punto y alumbra.
+func encendida() -> bool:
+	return _encendida
+
+
 static func lanzar(padre: Node, desde: Vector3, hacia: Vector3, def: ProyectilDef) -> Bengala:
 	var b := Bengala.new()
 	b.proyectil = def

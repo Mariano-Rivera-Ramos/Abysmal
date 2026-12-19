@@ -168,12 +168,12 @@ func poner_nivel(i: int) -> void:
 	vision.perfil = PERFILES[i].duplicate()
 
 
-func lanzar_bengala(p: Vector3) -> void:
+func lanzar_bengala(p: Vector3) -> Bengala:
 	var desde := motores[0].nave.global_position
 	for m in motores:
 		if m.nave.global_position.distance_to(p) < desde.distance_to(p):
 			desde = m.nave.global_position
-	Bengala.lanzar(self, desde, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
+	return Bengala.lanzar(self, desde, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
 
 
 # --- Cada fotograma -----------------------------------------------------------------

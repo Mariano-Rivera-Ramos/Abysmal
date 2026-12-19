@@ -168,7 +168,8 @@ func _prueba_niebla() -> void:
 	SistemaVision.registrar(propia, 0)
 	var enemiga := Node3D.new()
 	root.add_child(enemiga)
-	enemiga.global_position = Vector3(-700, 30, -650)
+	# A 900 m: fuera del radio de Couch General (700 m) y de Comandante (500 m).
+	enemiga.global_position = Vector3(-400, 30, -650)
 	SistemaVision.registrar(enemiga, 1)
 	var v := SistemaVision.new()
 	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
@@ -182,7 +183,9 @@ func _prueba_niebla() -> void:
 	root.add_child(v)
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Couch General: la nave ve a su alrededor")
-	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Couch General: a 600 m no ve")
+	# El borde del radio se difumina en su último 15 %: a 550 m aún se ve pleno.
+	_comprobar(v.visibilidad_en(Vector3(-750, 0, -650)) > 0.9, "Couch General: a 550 m ve y el relieve no tapa")
+	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) < 0.1, "Couch General: a 900 m no ve")
 	v.perfil = load("res://datos/dificultad/comandante.tres")
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
@@ -192,10 +195,10 @@ func _prueba_niebla() -> void:
 	luz.omni_range = 30.0
 	luz.light_energy = 3.0
 	root.add_child(luz)
-	luz.global_position = Vector3(-700, 30, -650)
+	luz.global_position = Vector3(-400, 30, -650)
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) > 0.9, "un fogonazo abre la niebla donde brilla")
-	_comprobar(v.explorado_en(Vector3(-700, 0, -650)), "y lo que alumbró queda explorado")
+	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) > 0.9, "un fogonazo abre la niebla donde brilla")
+	_comprobar(v.explorado_en(Vector3(-400, 0, -650)), "y lo que alumbró queda explorado")
 	v._actualizar_enemigos(1.0)
 	_comprobar(v.visibilidad_de(enemiga) > 0.9, "la nave enemiga que dispara se ve")
 	luz.light_energy = 0.0
