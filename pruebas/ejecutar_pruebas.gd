@@ -171,7 +171,11 @@ func _prueba_niebla() -> void:
 	enemiga.global_position = Vector3(-700, 30, -650)
 	SistemaVision.registrar(enemiga, 1)
 	var v := SistemaVision.new()
-	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
+	# radio de Couch General puede cambiar sin romperla).
+	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres").duplicate()
+	couch.radio_vision = 450.0
+	v.perfil = couch
 	v.mapa = mapa
 	v.velocidad_aparecer = 1000.0
 	v.velocidad_desvanecer = 1000.0
@@ -183,7 +187,7 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
-	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	v.perfil = couch
 	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
 	luz.omni_range = 30.0
 	luz.light_energy = 3.0
