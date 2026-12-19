@@ -3,7 +3,8 @@
 Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_martillo.py -- [--render carpeta]
   python herramientas/blender/forja_martillo.py [--render carpeta]
-Escribe arte/blender/forja_martillo.blend y modelos/forja/martillo.glb.
+Escribe arte/blender/forja_martillo.blend, modelos/forja/martillo.glb y
+arte/blender/martillo_horneado.png (oclusión y bordes, también dentro del GLB).
 Dotación (biblia, forja-de-batis.md): 2 torretas dobles de ráfagas (una delante
 del puente y otra en la popa), 2 tubos de torpedos a la vista en la proa,
 6 antiproximidad (3 por lado). Más ancho y robusto que la Ascua, con la proa
@@ -163,7 +164,7 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     construir()
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_martillo.blend"),
-               os.path.join(RAIZ, "modelos", "forja", "martillo.glb"), largo=LARGO)
+               os.path.join(RAIZ, "modelos", "forja", "martillo.glb"), largo=LARGO, horneado=True)
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "martillo", LARGO,
                   vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"),

@@ -7,6 +7,9 @@
 //   - Pátina en el bronce y el cobre.
 // El detalle fino se desvanece con la distancia (vista estratégica) para que
 // no parpadee; de lejos queda el color medio de cada material.
+// Mapa horneado (opcional): Blender hornea por nave una textura en UV con
+// R = oclusión y G = bordes (kit_forja.hornear). Con ella la suciedad entra en
+// los rincones de verdad y la pintura se gasta en los cantos de verdad.
 // Lo asigna ProcesadorModelo al importar, según el nombre del material de Blender.
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
@@ -37,6 +40,16 @@ group_uniforms suciedad;
 uniform float suciedad : hint_range(0.0, 1.0) = 0.5;
 uniform vec3 color_patina : source_color = vec3(0.1, 0.24, 0.2);
 uniform float patina : hint_range(0.0, 1.0) = 0.0;
+
+group_uniforms horneado;
+uniform bool usar_horneado = false;
+uniform sampler2D mapa_horneado : hint_default_white, filter_linear_mipmap, repeat_disable;
+// Cuánto oscurece la oclusión horneada (0 = nada, 1 = tal cual, 2 = el doble).
+uniform float fuerza_oclusion : hint_range(0.0, 2.0) = 1.4;
+// Cuánta suciedad se acumula en los rincones ocluidos.
+uniform float suciedad_rincones : hint_range(0.0, 1.0) = 0.8;
+// Cuánto metal asoma en los cantos horneados.
+uniform float fuerza_bordes : hint_range(0.0, 2.0) = 1.3;
 
 varying vec3 p_obj;
 varying vec3 n_obj;
@@ -136,16 +149,26 @@ void fragment() {
 		borde = s.w;
 	}
 
+	// Mapa horneado: oclusión y cantos reales de la geometría.
+	float ao_h = 1.0;
+	float canto = 0.0;
+	if (usar_horneado) {
+		vec3 hb = texture(mapa_horneado, UV).rgb;
+		ao_h = clamp(1.0 - (1.0 - hb.r) * fuerza_oclusion, 0.0, 1.0);
+		// Solo cantos salientes: en un rincón la oclusión es baja.
+		canto = clamp(hb.g * fuerza_bordes, 0.0, 1.0) * smoothstep(0.4, 0.8, hb.r);
+	}
+
 	// Manchas grandes y regueros verticales (y es arriba en el objeto).
 	vec2 lado = vec2(p.x * w.x + p.z * (1.0 - w.x), p.y);
 	float manchas = fbm(vec2(p.x + p.y * 0.3, p.z) * 0.35 + p.y * 0.05);
 	float regueros = fbm(vec2(lado.x * 1.6, lado.y * 0.07));
 	float sucio = smoothstep(0.42, 0.75, regueros * 0.7 + manchas * 0.5) * suciedad;
-	sucio = clamp(sucio + junta * 0.6 * suciedad, 0.0, 1.0);
+	sucio = clamp(sucio + junta * 0.6 * suciedad + (1.0 - ao_h) * suciedad_rincones, 0.0, 1.0);
 
 	// Metal desnudo: remaches y bordes gastados donde el ruido lo permite.
 	float rasgu = smoothstep(0.55, 0.72, fbm(p.xz * 3.1 + p.y * 2.3));
-	float metal = clamp(rem * 0.85 + borde * rasgu * desgaste * 1.6, 0.0, 1.0);
+	float metal = clamp(rem * 0.85 + borde * rasgu * desgaste * 1.6 + canto * (0.35 + desgaste * (0.6 + rasgu * 1.2)), 0.0, 1.0);
 	metal *= (1.0 - sucio * 0.6);
 
 	vec3 pintura = color_pintura * (1.0 + (tono - 0.5) * variacion_placas);
@@ -156,6 +179,9 @@ void fragment() {
 	col = mix(col, color_patina, pat * (1.0 - metal));
 	col *= 1.0 - 0.55 * sucio;
 	col *= 1.0 - 0.6 * junta;
+	// En el abismo casi toda la luz es directa (fogonazos, faros): AO solo
+	// tocaría la ambiental, así que la oclusión también oscurece el color.
+	col *= mix(1.0, ao_h, 0.85);
 
 	ALBEDO = col;
 	METALLIC = mix(mix(metalico_pintura, 1.0, metal), 0.0, pat * 0.8);
@@ -163,7 +189,7 @@ void fragment() {
 	rug = mix(rug, rugosidad_metal, metal);
 	rug = mix(rug, 0.9, max(sucio * 0.6, pat * 0.7));
 	ROUGHNESS = clamp(rug, 0.05, 1.0);
-	AO = 1.0 - 0.6 * junta;
+	AO = (1.0 - 0.6 * junta) * ao_h;
 	AO_LIGHT_AFFECT = 0.35;
 	if (usar_placas) {
 		NORMAL = relieve(VERTEX, NORMAL, alto * profundidad_junta);

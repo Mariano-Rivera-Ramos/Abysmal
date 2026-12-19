@@ -530,9 +530,194 @@ def detallar(largo, angulo=30.0):
             w.keep_sharp = True
 
 
-def exportar(ruta_blend, ruta_glb, largo=None):
+# ---------------------------------------------------------------- horneado
+
+# Materiales de casco que Godot cambia por casco_forja.gdshader. Solo estos
+# reciben el mapa horneado; gemas, luces, brasas y toberas no lo necesitan.
+MATERIALES_CASCO = ("forja_acero_oscuro", "forja_placa_blindaje", "forja_bronce_ennegrecido", "forja_cobre",
+                    "forja_hollin")
+
+
+def _resolucion_horneado(largo):
+    """Unos 3 cm por píxel en la Ascua; las naves grandes, más píxeles."""
+    return 2048 if largo < 100 else 4096
+
+
+def _salida_bake(mat):
+    """Material Output aparte, activo solo durante el horneado de bordes."""
+    nodos = mat.node_tree.nodes
+    links = mat.node_tree.links
+    sal = nodos.new("ShaderNodeOutputMaterial")
+    sal.name = "salida_bake"
+    sal.target = "CYCLES"
+    return sal, nodos, links
+
+
+def _mascara_bordes(mat, radio):
+    """Emisión = cuánto se dobla la normal cerca de una arista (nodo Bevel).
+    Sale ~0 en las caras planas y ~1 en los cantos. No distingue cantos
+    salientes de rincones: Godot lo multiplica por la oclusión, que es baja en
+    los rincones, y así el desgaste queda en lo que sobresale."""
+    sal, nodos, links = _salida_bake(mat)
+    bev = nodos.new("ShaderNodeBevel")
+    bev.samples = 16
+    bev.inputs["Radius"].default_value = radio
+    geo = nodos.new("ShaderNodeNewGeometry")
+    dot = nodos.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    links.new(bev.outputs["Normal"], dot.inputs[0])
+    links.new(geo.outputs["Normal"], dot.inputs[1])
+    inv = nodos.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    links.new(dot.outputs["Value"], inv.inputs[1])
+    amp = nodos.new("ShaderNodeMath")
+    amp.operation = "MULTIPLY"
+    amp.use_clamp = True
+    amp.inputs[1].default_value = 6.0
+    links.new(inv.outputs[0], amp.inputs[0])
+    emi = nodos.new("ShaderNodeEmission")
+    links.new(amp.outputs[0], emi.inputs["Color"])
+    links.new(emi.outputs[0], sal.inputs["Surface"])
+    temporales = [sal, bev, geo, dot, inv, amp, emi]
+    for n in nodos:
+        if n.type == "OUTPUT_MATERIAL":
+            n.is_active_output = n is sal
+    return temporales
+
+
+def _grupo_gltf():
+    """Grupo «glTF Material Output»: el exportador glTF lee su entrada
+    Occlusion y mete la imagen en el GLB como mapa de oclusión. Godot la
+    recibe como ao_texture del material y ProcesadorModelo se la pasa al
+    shader de casco."""
+    g = bpy.data.node_groups.get("glTF Material Output")
+    if g:
+        return g
+    g = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+    g.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+    g.nodes.new("NodeGroupInput")
+    return g
+
+
+def hornear(largo, ruta_png, resolucion=None, muestras=64):
+    """Hornea en una textura lo que solo la geometría sabe y el shader de
+    Godot no puede adivinar:
+      R  oclusión (los rincones, juntas entre piezas y bajos de torretas)
+      G  bordes (aristas vivas, donde se gasta la pintura)
+      B  libre (1)
+    1. UVs automáticas (Smart UV Project) de todas las piezas de casco en un
+       solo atlas, en la capa «horneado».
+    2. Horneado con Cycles (AO y una máscara de bordes por emisión).
+    3. Guarda el PNG en ruta_png y lo conecta a la salida glTF de cada
+       material de casco para que vaya dentro del GLB.
+    Se llama después de detallar(): hornea con los biseles ya puestos."""
+    sc = bpy.context.scene
+    objs = [o for o in bpy.data.objects
+            if o.type == "MESH" and not o.hide_render
+            and any(s.material and s.material.name in MATERIALES_CASCO for s in o.material_slots)]
+    if not objs:
+        return None
+    res = resolucion or _resolucion_horneado(largo)
+    mats = {s.material for o in objs for s in o.material_slots if s.material and s.material.name in MATERIALES_CASCO}
+
+    # 1. UVs: todas las piezas en edición a la vez, para que compartan atlas.
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        if "horneado" not in o.data.uv_layers:
+            o.data.uv_layers.new(name="horneado")
+        o.data.uv_layers.active = o.data.uv_layers["horneado"]
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    margen = 4.0 / res
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margen, area_weight=0.0,
+                             correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=True, margin_method="FRACTION", margin=margen)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # 2. Horneado.
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = muestras
+    sc.render.bake.margin = 6
+    sc.render.bake.margin_type = "EXTEND"
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("horneado")
+    sc.world.light_settings.distance = max(0.8, largo * 0.08)
+
+    def imagen(nombre):
+        img = bpy.data.images.get(nombre) or bpy.data.images.new(nombre, res, res, alpha=False)
+        img.colorspace_settings.name = "Non-Color"
+        return img
+
+    img_ao = imagen("horneado_ao")
+    img_bordes = imagen("horneado_bordes")
+    nodos_img = {}
+    for m in mats:
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.name = "horneado_destino"
+        nodos_img[m] = n
+
+    def bake(img, tipo):
+        for m, n in nodos_img.items():
+            n.image = img
+            m.node_tree.nodes.active = n
+        bpy.ops.object.bake(type=tipo, use_selected_to_active=False, use_clear=True)
+
+    bake(img_ao, "AO")
+    radio = max(0.04, largo * 0.004)
+    temporales = {m: _mascara_bordes(m, radio) for m in mats}
+    bake(img_bordes, "EMIT")
+    for m, ns in temporales.items():
+        for n in ns:
+            m.node_tree.nodes.remove(n)
+        for n in m.node_tree.nodes:
+            if n.type == "OUTPUT_MATERIAL":
+                n.is_active_output = True
+                break
+
+    # 3. Combinar y guardar.
+    import numpy as np
+    ao = np.array(img_ao.pixels[:], dtype=np.float32).reshape(-1, 4)
+    bo = np.array(img_bordes.pixels[:], dtype=np.float32).reshape(-1, 4)
+    out = np.ones_like(ao)
+    out[:, 0] = ao[:, 0]
+    out[:, 1] = bo[:, 0]
+    nombre = os.path.splitext(os.path.basename(ruta_png))[0]
+    final = bpy.data.images.get(nombre) or bpy.data.images.new(nombre, res, res, alpha=False)
+    final.colorspace_settings.name = "Non-Color"
+    final.pixels[:] = out.ravel()
+    os.makedirs(os.path.dirname(ruta_png), exist_ok=True)
+    final.filepath_raw = ruta_png
+    final.file_format = "PNG"
+    final.save()
+    bpy.data.images.remove(img_ao)
+    bpy.data.images.remove(img_bordes)
+
+    grupo = _grupo_gltf()
+    for m, n in nodos_img.items():
+        n.image = final
+        n.name = "horneado"
+        n.label = "Horneado (R oclusión, G bordes)"
+        n.location = (-600, -500)
+        g = m.node_tree.nodes.new("ShaderNodeGroup")
+        g.node_tree = grupo
+        g.location = (-300, -500)
+        m.node_tree.links.new(n.outputs["Color"], g.inputs["Occlusion"])
+    return ruta_png
+
+
+def exportar(ruta_blend, ruta_glb, largo=None, horneado=False):
+    """horneado: hornea oclusión y bordes (hornear()) y los mete en el GLB.
+    Una copia suelta queda junto al .blend (<nave>_horneado.png, para verla o
+    retocarla); Godot extrae la del GLB al importar."""
     if largo:
         detallar(largo)
+    if horneado and largo:
+        nave = os.path.splitext(os.path.basename(ruta_glb))[0]
+        hornear(largo, os.path.join(os.path.dirname(ruta_blend), nave + "_horneado.png"))
     os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
     os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)

@@ -473,6 +473,47 @@ func _prueba_prefijos_forja() -> void:
 	_comprobar(mallas.luz_casco.is_in_group(LucesNave.GRUPO_LUCES), "luz_ va al grupo luces")
 	_comprobar(mallas.tobera_motores.is_in_group(LucesNave.GRUPO_TOBERAS), "tobera_ va al grupo toberas")
 	raiz.free()
+	_prueba_mapa_horneado()
+
+
+func _prueba_mapa_horneado() -> void:
+	print("Mapa horneado de casco")
+	var raiz := Node3D.new()
+	var mapa := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	var mallas: Array[MeshInstance3D] = []
+	for k in 2:
+		var std := StandardMaterial3D.new()
+		std.resource_name = "forja_acero_oscuro"
+		if k == 0:
+			std.ao_enabled = true
+			std.ao_texture = mapa
+		var malla := MeshInstance3D.new()
+		malla.name = "pieza_%d" % k
+		var caja := BoxMesh.new()
+		caja.material = std
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, caja.get_mesh_arrays())
+		am.surface_set_material(0, std)
+		malla.mesh = am
+		raiz.add_child(malla)
+		mallas.append(malla)
+	ProcesadorModelo.procesar(raiz)
+	var con := mallas[0].get_surface_override_material(0) as ShaderMaterial
+	var sin := mallas[1].get_surface_override_material(0) as ShaderMaterial
+	_comprobar(con != null and con.get_shader_parameter(&"usar_horneado") == true and con.get_shader_parameter(&"mapa_horneado") == mapa, "pasa el mapa horneado al shader de casco")
+	_comprobar(sin != null and sin.get_shader_parameter(&"usar_horneado") != true, "sin mapa, el material compartido queda igual")
+	_comprobar(sin == load(ProcesadorModelo.CARPETA_MATERIALES_CASCO + "forja_acero_oscuro.tres"), "y sigue siendo el compartido")
+	raiz.free()
+	var nave: Node = (load("res://datos/cascos/forja/ascua.tres") as CascoDef).modelo.instantiate()
+	var horneadas := 0
+	for n in CascoDef._todos_los_nodos(nave):
+		if n is MeshInstance3D:
+			for i in n.get_surface_override_material_count():
+				var m := n.get_surface_override_material(i) as ShaderMaterial
+				if m and m.get_shader_parameter(&"usar_horneado") == true:
+					horneadas += 1
+	_comprobar(horneadas > 0, "la Ascua importada usa su mapa horneado (%d superficies)" % horneadas)
+	nave.free()
 
 
 func _contar(lista: Array, tipo: Tipos.TipoAnclaje) -> int:

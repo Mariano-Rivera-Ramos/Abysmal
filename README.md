@@ -100,6 +100,14 @@ Cada nave sale de un script de Blender 5.x que escribe el `.blend` en `arte/blen
 Las torretas son de bola (una esfera blindada en un aro que gira hacia cualquier lado); `ESTILO_TORRETA = "casamata"` en `kit_forja.py` vuelve a la torreta clásica.
 El `.blend` se puede abrir y retocar a mano; si se retoca, ya no conviene volver a ejecutar el script.
 
+**Texturas horneadas.** Con `exportar(..., horneado=True)` (las tres naves de la Forja) el script hace UVs automáticas de las
+piezas de casco en un solo atlas y hornea con Cycles una textura de 2048 px (4096 en naves de 100 m o más, como el Crisol): R oclusión, G bordes. Va dentro del GLB como textura de oclusión (Godot la
+extrae al importar a `modelos/forja/<nave>_<nave>_horneado.png`, que no se sube) y queda una copia en
+`arte/blender/<nave>_horneado.png`; `ProcesadorModelo` se la pasa a `casco_forja.gdshader`, que mete
+suciedad en los rincones y gasta la pintura en los cantos salientes. Las placas y los remaches siguen siendo del shader.
+Ajustes por material en `nucleo/naves/materiales/` (grupo «horneado»: `fuerza_oclusion`, `suciedad_rincones`,
+`fuerza_bordes`). Hornear tarda unos minutos por nave (unos 4 el Martillo y 20 el Crisol en el PC).
+
 ```sh
 # Con Blender instalado
 blender -b -P herramientas/blender/forja_ascua.py -- --render arte/renders

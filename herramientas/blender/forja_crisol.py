@@ -3,7 +3,8 @@
 Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_crisol.py -- [--render carpeta]
   python herramientas/blender/forja_crisol.py [--render carpeta]
-Escribe arte/blender/forja_crisol.blend y modelos/forja/crisol.glb.
+Escribe arte/blender/forja_crisol.blend, modelos/forja/crisol.glb y
+arte/blender/crisol_horneado.png (oclusión y bordes, también dentro del GLB).
 Base: referencias/forja-crisol-y-ascuas.jpg y facciones 4.13 y 4.16.
 Dotación: Aliento de Batis (la propia proa es el arma), 1 torreta triple
 delante del puente y 1 doble en la popa, 5 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
@@ -248,7 +249,7 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     construir()
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_crisol.blend"),
-               os.path.join(RAIZ, "modelos", "forja", "crisol.glb"), largo=LARGO)
+               os.path.join(RAIZ, "modelos", "forja", "crisol.glb"), largo=LARGO, horneado=True)
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "crisol", LARGO,
                   vistas=("tres_cuartos", "perfil", "popa", "estrategica", "proa"),
