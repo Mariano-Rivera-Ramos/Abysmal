@@ -412,7 +412,9 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 		var dir := _dispersar((punto - boca).normalized(), arma.dispersion_grados)
 		boca += dir * 0.8 * clampf(caja.size.z / 60.0, 0.3, 3.0)
 		_disparo(arma, boca, dir, true)
-		EfectosArmas.destello(_mundo(), boca, 0.6, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.06, 1.5)
+		# Fogonazo pequeño pero con luz: alumbra el agua alrededor de la boca y
+		# abre la niebla (biblia: la antiproximidad delata al disparar).
+		EfectosArmas.destello(_mundo(), boca, 0.8, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.1, 4.0)
 
 
 ## Torpedos alrededor de la nave, buscados una sola vez por paso de física y

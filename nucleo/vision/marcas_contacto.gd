@@ -13,6 +13,11 @@ extends Control
 @export var marcar_propias: bool = true
 ## Color de los puntos y recuadros del sonar.
 @export var color_sonar: Color = Color(0.45, 1.0, 0.85, 0.85)
+## Torpedos en el radar: un triángulo que apunta hacia donde va.
+@export var color_torpedo_propio: Color = Color(0.35, 1.0, 0.4, 0.95)
+@export var color_torpedo_enemigo: Color = Color(1.0, 0.22, 0.18, 0.95)
+## Largo del triángulo del torpedo en píxeles.
+@export var tamano_torpedo: float = 13.0
 ## Lado mínimo del recuadro en píxeles.
 @export var lado_minimo: float = 18.0
 
@@ -59,6 +64,30 @@ func _draw() -> void:
 		var texto := _descripcion(u)
 		_etiqueta(r.position + Vector2(0, -5), texto, 13, c)
 	_dibujar_sonar(cam)
+	_dibujar_torpedos(cam)
+
+
+## Cada torpedo es un triángulo que apunta hacia donde va: verde si es tuyo,
+## rojo si es enemigo. Los enemigos solo salen si alguna nave tuya los oye.
+func _dibujar_torpedos(cam: Camera3D) -> void:
+	for n in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		var t := n as Torpedo
+		if t == null or cam.is_position_behind(t.global_position) or not vision.torpedo_en_radar(t.bando, t.global_position):
+			continue
+		var s := cam.unproject_position(t.global_position)
+		var delante := t.global_position + t.direccion * 20.0
+		var d := Vector2.UP
+		if not cam.is_position_behind(delante):
+			var hacia := cam.unproject_position(delante) - s
+			if hacia.length() > 0.5:
+				d = hacia.normalized()
+		var lado := Vector2(-d.y, d.x)
+		var l := tamano_torpedo
+		var puntas := PackedVector2Array([s + d * l * 0.6, s - d * l * 0.4 + lado * l * 0.38, s - d * l * 0.4 - lado * l * 0.38])
+		var c := color_torpedo_propio if t.bando == vision.bando_jugador else color_torpedo_enemigo
+		draw_colored_polygon(puntas, Color(c, c.a * 0.55))
+		puntas.append(puntas[0])
+		draw_polyline(puntas, c, 1.5, true)
 
 
 ## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en

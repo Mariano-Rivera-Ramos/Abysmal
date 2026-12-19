@@ -234,6 +234,24 @@ func _prueba_niebla() -> void:
 		v._sonar(0.0)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
 	_comprobar(v.identificadas.has(enemiga), "la identidad descubierta se conserva")
+	# Un fogonazo muy corto (antiproximidad) abre la niebla aunque se apague
+	# antes del siguiente cálculo, y deja de abrirla al caducar.
+	var punto := Vector3(-1000, 30, -1000)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) < 0.1, "(antes del destello, ahí no se ve)")
+	SistemaVision.destello_revelador(punto, 24.0, 0.3)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) > 0.9, "un destello corto abre la niebla aunque su luz ya no exista")
+	SistemaVision._destellos.clear()
+	SistemaVision.destello_revelador(punto, 24.0, -1.0)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) < 0.1 and SistemaVision._destellos.is_empty(), "y al caducar deja de abrirla")
+	# Torpedos en el radar: los propios siempre; los enemigos si se les oye.
+	var cerca := propia.global_position + Vector3(0, 0, 400)
+	var lejos := propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
+	_comprobar(v.torpedo_en_radar(1, cerca), "radar: el torpedo enemigo que se oye sale")
+	_comprobar(not v.torpedo_en_radar(1, lejos), "radar: el que está fuera de escucha no")
+	_comprobar(v.torpedo_en_radar(0, lejos), "radar: el propio sale siempre")
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame

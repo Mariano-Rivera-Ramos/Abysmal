@@ -144,6 +144,22 @@ static func luz_reveladora(luz: Light3D) -> Light3D:
 	return luz
 
 
+## Destellos recientes: [posición, alcance de su luz, msec hasta el que cuentan].
+## Un fogonazo corto (la antiproximidad dura 0,1 s) puede nacer y apagarse
+## entre dos cálculos de visión; así abre la niebla al menos una vez.
+static var _destellos: Array = []
+
+
+## Un destello abre la niebla con toda su fuerza durante al menos `segundos`,
+## aunque su luz se apague antes.
+static func destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3) -> void:
+	var ahora := Time.get_ticks_msec()
+	if _destellos.size() > 256:
+		# Sin niebla en la escena nadie los consume: se tiran los caducados.
+		_destellos = _destellos.filter(func(d): return d[2] >= ahora)
+	_destellos.append([pos, alcance_luz, ahora + int(segundos * 1000.0)])
+
+
 static func bando_de(n: Node) -> int:
 	if n.has_meta(META_BANDO):
 		return int(n.get_meta(META_BANDO))
@@ -257,6 +273,15 @@ func _calcular(dt: float) -> void:
 		# Ni el fogonazo más pequeño pasa sin verse: disparar delata.
 		var r := maxf(luz.omni_range * perfil.revelado_por_luz, radio_minimo_luz) * sqrt(fuerza)
 		_sellar_disco(luz.global_position, r, 1.0)
+	var ahora := Time.get_ticks_msec()
+	var vivos: Array = []
+	for d in _destellos:
+		if d[2] < ahora:
+			continue
+		vivos.append(d)
+		_ruido_cerca(d[0])
+		_sellar_disco(d[0], maxf(float(d[1]) * perfil.revelado_por_luz, radio_minimo_luz), 1.0)
+	_destellos = vivos
 	# Mezcla con lo anterior: aparece rápido y se desvanece despacio.
 	var sube := velocidad_aparecer * dt
 	var baja := velocidad_desvanecer * dt
@@ -701,6 +726,18 @@ func contactos_actuales() -> Array[Contacto]:
 		if visibilidad_de(u) < 0.5:
 			lista.append(ultimo[u])
 	return lista
+
+
+## Torpedos en el radar: los propios siempre; los enemigos no llevan luz pero
+## se les oye (biblia: armas), así que salen cuando alguna nave propia está a
+## distancia de escucha. Sin niebla, todos.
+func torpedo_en_radar(bando_torpedo: int, pos: Vector3) -> bool:
+	if bando_torpedo == bando_jugador or not activa:
+		return true
+	for u: Node3D in _unidades():
+		if bando_de(u) == bando_jugador and u.global_position.distance_to(pos) <= alcance_escucha:
+			return true
+	return false
 
 
 # --- Luz de lectura ----------------------------------------------------------------------

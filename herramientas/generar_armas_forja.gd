@@ -79,7 +79,7 @@ func _init() -> void:
 	antiprox.canones = 2
 	antiprox.proyectil = metralla
 	antiprox.ruido_disparo = 12.0
-	antiprox.luz_fogonazo = 4.0
+	antiprox.luz_fogonazo = 12.0  # su fogonazo alumbra ~24 m alrededor de la boca
 	antiprox.dispersion_grados = 3.0
 	antiprox.prob_derribo_torpedo = 0.3
 	antiprox.caida_dano = _curva(1.0, 0.4)
