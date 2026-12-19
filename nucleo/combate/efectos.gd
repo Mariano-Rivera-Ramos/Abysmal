@@ -15,6 +15,9 @@ const COLOR_PROPIO := Color(0.3, 0.85, 1.0)
 const COLOR_ENEMIGO := Color(1.0, 0.62, 0.2)
 ## Bando que se considera "tuyo". SistemaVision lo fija al entrar en escena.
 static var bando_jugador := 0
+## Desde este radio (m), una explosión suelta burbujas que suben hasta
+## perderse: torpedos (20 m) y Aliento sí, láser (8 m) y metralla no.
+const RADIO_BURBUJAS_ASCENDENTES := 10.0
 
 static var _mat_burbuja: ShaderMaterial
 static var _mats_burbuja_tinte := {}
@@ -149,7 +152,36 @@ static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: C
 	e.con_brasas = con_brasas
 	padre.add_child(e)
 	e.global_position = pos
+	if radio >= RADIO_BURBUJAS_ASCENDENTES:
+		# Las grandes sueltan además burbujas que suben hasta perderse:
+		# una columna que delata dónde estalló algo.
+		var g := GeneradorBurbujas.new()
+		g.tamano = clampf(radio * 0.06, 0.4, 4.0)
+		g.dispersion = radio * 0.5
+		g.altura = 150.0 + radio * 3.0
+		g.velocidad = 6.0 + radio * 0.08
+		g.calor = elemento_color * 0.5
+		g.autoborrar = true
+		padre.add_child(g)
+		g.global_position = pos
+		# La nube de gas se rompe poco a poco: salen durante el pulso entero.
+		g.rafaga(clampi(int(radio * 1.5), 12, 140), clampf(0.7 + sqrt(radio) * 0.6, 1.0, 6.0), radio * 0.8)
 	return e
+
+
+## Burbujas que suben hasta perderse por arriba (GeneradorBurbujas en
+## ráfaga, que se borra solo al acabar). Para explosiones grandes, purgas,
+## hundimientos o lo que lo necesite.
+static func burbujas_ascendentes(padre: Node, pos: Vector3, cantidad: int, tamano: float, calor: Color = Color.BLACK, durante: float = 1.5) -> GeneradorBurbujas:
+	var g := GeneradorBurbujas.new()
+	g.tamano = tamano
+	g.dispersion = tamano * 3.0
+	g.calor = calor
+	g.autoborrar = true
+	padre.add_child(g)
+	g.global_position = pos
+	g.rafaga(cantidad, durante)
+	return g
 
 
 ## Un disparo que da en un casco: chispazo, vapor y metal fundido. `normal`

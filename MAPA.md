@@ -53,6 +53,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
 | Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
 | Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot; estelas tuyas cian, enemigas ámbar | `herramientas/blender/efectos_armas.py` · `datos/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `arte/renders/efectos/` |
+| Burbujas ascendentes | prueba | Generador aleatorio reutilizable (ráfaga o goteo) de burbujas que suben hasta perderse; lo usan las explosiones grandes y los motores a toda potencia; delatan como el ruido | `nucleo/combate/generador_burbujas.gd` · `EfectosArmas.burbujas_ascendentes` · `nucleo/movimiento/motor_nave.gd` (`silencio`, `CascoDef.burbujas_motor`) · `biblia/tecnologia/armas.md` · `herramientas/capturas_burbujas.gd` |
 | Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
 
 ## Juego
@@ -75,11 +76,11 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Importador y prefijos de Blender | ref | `anc_`, `gema_`, `zona_`, `mov_`, `dmg_`, `lod1_`, `col_`, `brasa_`, `luz_`, `tobera_` | `README.md` (Convención de nombres) · `addons/abysmal_herramientas/` |
 | Escenas de prueba y teclas | prueba | Vitrina (F5, escena principal), polígono de tiro, ataque al Arca, movimiento, niebla, ambiente | `README.md` · `escenas/` |
 | Escena de demostración | prueba | Recorrido guiado para enseñar el juego: naves y gemas, formaciones, rutas y cola, niebla y sonar, ataque al Arca; luego juego libre | `escenas/demostracion.tscn` · `escenas/demostracion.gd` · `README.md` |
-| Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` |
+| Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` · `herramientas/capturas_burbujas.gd` |
 | PC y pruebas | ref | Godot 4.7.2 y Blender 5.3.1 en el PC Venator; clon en `C:\Users\maria\Godot\Abysmal` | `pruebas/ejecutar_pruebas.gd` |
 | Coherencia y registro | ref | Regla de las cuatro preguntas, estados, registro con fecha, glosario | `biblia/README.md` · `biblia/registro-de-cambios.md` · `biblia/glosario.md` |
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 19 de diciembre de 2026 (texturas de las naves: mapa horneado de oclusión y bordes en la Ascua, el Martillo y el Crisol). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 19 de diciembre de 2026 (generador de burbujas ascendentes para explosiones grandes y motores). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._
