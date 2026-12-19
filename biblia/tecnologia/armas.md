@@ -7,6 +7,8 @@
 - **El ataque pierde fuerza con la distancia:** baja el daño, el área que ilumina el impacto y la intensidad y duración de esa luz. El agua frena el proyectil y la energía de la gema se disipa.
 - **El fogonazo de disparo siempre es igual de grande.** Disparar de lejos delata igual, pero casi no revela al blanco: quedarse atrás no es gratis.
 - Disparar genera ruido y luz. Los disparos generan fogonazos, estelas e impactos que iluminan un momento.
+- **Las estelas de burbujas dicen quién disparó y desde dónde.** Nacen calientes, del color del elemento, y se enfrían al **color de bando** (cian lo tuyo, ámbar lo enemigo, como los recuadros de contacto), que dura casi toda la vida de la burbuja: la línea lleva hasta el tirador y es más brillante hacia la punta, así que también se lee hacia dónde iba. La estela de un torpedo no alumbra: solo su agua va teñida y se ve si algo la ilumina.
+- **Explosiones e impactos submarinos reales:** una explosión es el pulso de una burbuja de gas (destello y onda de presión, la burbuja crece con la piel de espuma, colapsa, rebota rota en una nube de burbujas que sube). Un disparo que da en un casco hace un chispazo del color del arma, un chorro de vapor y gotas de metal fundido que salen hacia el tirador y caen apagándose.
 - **Torretas giratorias** con arcos de fuego.
 - **Torpedos** en tubos fijos de proa: hay que orientar toda la nave. No iluminan su trayectoria; se detectan sobre todo por el sonido. Funcionan igual para todas las facciones; solo cambia la estética.
 - **Armas cortas comunes** a todas las facciones (antiproximidad, defensa puntual, antitorpedo). Cambia solo la estética.

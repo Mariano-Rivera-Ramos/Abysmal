@@ -174,6 +174,7 @@ static func bando_de(n: Node) -> int:
 
 
 func _ready() -> void:
+	EfectosArmas.bando_jugador = bando_jugador
 	if perfil == null:
 		perfil = PerfilDificultad.new()
 	if mapa:

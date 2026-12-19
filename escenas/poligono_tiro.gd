@@ -247,6 +247,12 @@ func _esperar(segundos: float) -> void:
 	await get_tree().create_timer(segundos).timeout
 
 
+## Espera a que un disparo dé en un casco, para que la captura lo enseñe.
+func _hasta_impacto() -> void:
+	while not (await get_tree().node_added) is ImpactoCasco:
+		pass
+
+
 func _secuencia_capturas(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	$Interfaz.visible = false
@@ -269,8 +275,14 @@ func _secuencia_capturas(carpeta: String) -> void:
 	_aplicar_vista()
 	_dist_cam = 120.0
 	await _esperar(2.0)
+	await _hasta_impacto()
+	await _esperar(0.1)
 	await _captura(carpeta, "03_impactos")
+	await _esperar(0.3)
+	await _captura(carpeta, "03b_impactos_vapor")
 	await _esperar(1.3)
+	await _hasta_impacto()
+	await _esperar(0.45)
 	await _captura(carpeta, "04_impactos_b")
 	_tiradores[1].fuego_libre = false
 	# 3. Las tres naves en fuego libre, vista estratégica.
@@ -304,6 +316,8 @@ func _secuencia_capturas(carpeta: String) -> void:
 		await get_tree().process_frame
 	await _esperar(0.15)
 	await _captura(carpeta, "07_torpedo_impacto")
+	await _esperar(0.9)
+	await _captura(carpeta, "07b_torpedo_burbuja")
 	# 5. Antiproximidad: los blancos lanzan contra el Martillo.
 	for b in _blancos:
 		b.reiniciar_esperas()

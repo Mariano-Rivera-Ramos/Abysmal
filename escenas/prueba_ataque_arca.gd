@@ -357,6 +357,8 @@ func _capturar(carpeta: String) -> void:
 	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1000.0, -55.0)
 	await _hasta_ver_arca(10.0)
 	await _foto(carpeta, "11_abisal_el_arca_responde")
+	await _esperar(2.5)
+	await _foto(carpeta, "11b_abisal_estela_enemiga")
 	arca_dispara(false)
 	await _esperar(3.0)
 	# 7. Aliento de Batis: la carga se ve venir, el rayo y la explosión alumbran todo.

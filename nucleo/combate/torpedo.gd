@@ -60,7 +60,8 @@ func _ready() -> void:
 		_helice.add_child(pala)
 	# Estela fría: no brilla.
 	var vida := 4.0
-	_estela = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, p.grosor * 0.8)
+	# Agua teñida del color de bando: solo se nota si algo la alumbra.
+	_estela = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, p.grosor * 0.8, Color.BLACK, bando)
 	_estela.position.z = p.grosor * 5.0
 	_estela.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	_estela.emission_sphere_radius = p.grosor * 0.4
