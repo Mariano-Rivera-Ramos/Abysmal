@@ -17,6 +17,11 @@ var color_nucleo := Color(1.0, 0.45, 0.2)
 var radio_luz := 30.0
 var duracion_luz := 1.0
 var con_brasas := true
+## Ajustes de GeneradorExplosiones (1 = como siempre).
+var con_onda := true
+var escala_onda := 1.0
+var escala_duracion := 1.0
+var escala_burbujas := 1.0
 
 var _t := 0.0
 var _vida_bola := 1.0
@@ -32,7 +37,7 @@ var _mat_onda: ShaderMaterial
 
 func _ready() -> void:
 	# Las grandes duran más: una burbuja de 80 m tarda en deshacerse.
-	_vida_bola = clampf(0.7 + sqrt(radio) * 0.35, 0.8, 6.0)
+	_vida_bola = clampf(0.7 + sqrt(radio) * 0.35, 0.8, 6.0) * escala_duracion
 	_vida_burbujas = _vida_bola * 3.0
 	_atlas = ResourceLoader.exists(RUTA_ATLAS)
 	_mat = ShaderMaterial.new()
@@ -81,6 +86,7 @@ func _ready() -> void:
 	_onda.material_override = _mat_onda
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_onda.scale = Vector3.ONE * radio * 0.3
+	_onda.visible = con_onda
 	add_child(_onda)
 	_luz = OmniLight3D.new()
 	_luz.light_color = color_nucleo.lerp(Color.WHITE, 0.35)
@@ -92,7 +98,7 @@ func _ready() -> void:
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
 	# Burbujas que escapan de la bola y se quedan subiendo.
-	var cantidad := clampi(int(radio * 18.0), 24, 600)
+	var cantidad := clampi(int(radio * 18.0 * escala_burbujas), 8, 900)
 	var b := EfectosArmas.burbujas(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)
 	b.one_shot = true
 	b.explosiveness = 0.85
@@ -116,9 +122,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
 	var ko := clampf(_t / 0.35, 0.0, 1.0)
-	_onda.visible = ko < 1.0
+	_onda.visible = con_onda and ko < 1.0
 	if _onda.visible:
-		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * (1.0 - pow(1.0 - ko, 2.0)))
+		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
 	if _atlas:
 		# El atlas ya trae el crecimiento, el colapso y el rebote; aquí solo sube.

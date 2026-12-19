@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ExplosionDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/explosion_def.gd" id="1_expl"]
+
+[resource]
+script = ExtResource("1_expl")
+nombre = "Proximidad"
+detonacion = 2
+radio = 14.0
+escala_onda = 1.4
+con_brasas = false
+luz_por_metro = 5.0
+duracion_luz = 1.5

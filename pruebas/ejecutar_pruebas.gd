@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_prueba_mapa_abismo()
 	_prueba_fondo_abisal()
 	_prueba_efectos_armas()
+	_prueba_generador_explosiones()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -635,6 +636,48 @@ func _prueba_efectos_armas() -> void:
 func _generadores(raiz: Node) -> int:
 	return raiz.get_children().filter(func(n): return n is GeneradorBurbujas).size()
 
+
+
+func _prueba_generador_explosiones() -> void:
+	print("Generador de explosiones")
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	var mina := ExplosionDef.preset(ExplosionDef.Detonacion.MINA)
+	_comprobar(not mina.con_metal and mina.con_columna and mina.radio_min_columna == 0.0, "la mina estalla en agua libre con columna")
+	GeneradorExplosiones.detonar(raiz, Vector3.ZERO, ExplosionDef.preset(ExplosionDef.Detonacion.CONTACTO), 1.0, Color(1, 0.3, 0.1), Vector3.BACK, 0.0)
+	var piezas := {}
+	for n in raiz.get_children():
+		var sc: Script = n.get_script()
+		piezas[sc.get_global_name() if sc else n.get_class()] = true
+	_comprobar(piezas.has("ExplosionSubmarina") and piezas.has("ImpactoCasco") and piezas.has("Destello") and piezas.has("GeneradorBurbujas"), "contacto: pulso, metal, destello y columna")
+	var antes := raiz.get_child_count()
+	GeneradorExplosiones.detonar(raiz, Vector3.ZERO, ExplosionDef.preset(ExplosionDef.Detonacion.CONTACTO), 1.0, Color.BLACK, Vector3.UP, 50.0)
+	var con_metal := false
+	for n in raiz.get_children().slice(antes):
+		con_metal = con_metal or n is ImpactoCasco
+	_comprobar(not con_metal, "lejos del casco no salta metal")
+	antes = raiz.get_child_count()
+	GeneradorExplosiones.detonar(raiz, Vector3.ZERO, ExplosionDef.preset(ExplosionDef.Detonacion.IMPACTO))
+	var con_pulso := false
+	for n in raiz.get_children().slice(antes):
+		con_pulso = con_pulso or n is ExplosionSubmarina
+	_comprobar(not con_pulso, "el golpe directo no hace burbuja de gas")
+	var arma_t: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
+	var rt := GeneradorExplosiones.receta_arma(arma_t, ExplosionDef.Detonacion.CONTACTO)
+	_comprobar(is_equal_approx(rt.radio, arma_t.proyectil.radio_explosion) and rt == GeneradorExplosiones.receta_arma(arma_t, ExplosionDef.Detonacion.CONTACTO), "receta del arma con el radio del proyectil y guardada")
+	_comprobar(is_equal_approx(GeneradorExplosiones.escala_a_distancia(arma_t, 0.0), 1.0) and GeneradorExplosiones.escala_a_distancia(null, 100.0) == 1.0, "escala por distancia de tiro")
+	var sec := GeneradorExplosiones.detonar(raiz, Vector3.ZERO, ExplosionDef.preset(ExplosionDef.Detonacion.SECUNDARIA))
+	_comprobar(sec._cadena.size() == 5, "la secundaria programa su cadena")
+	antes = raiz.get_child_count()
+	sec._process(10.0)
+	var nuevas := 0
+	for n in raiz.get_children().slice(antes):
+		if n is GeneradorExplosiones:
+			nuevas += 1
+	_comprobar(sec._cadena.is_empty() and nuevas == 5, "la cadena se dispara entera")
+	for f in ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo"]:
+		_comprobar(load("res://datos/explosiones/%s.tres" % f) is ExplosionDef, "receta %s" % f)
+	raiz.queue_free()
 
 func _prueba_fondo_abisal() -> void:
 	print("Fondo abisal con formaciones")

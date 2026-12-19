@@ -21,6 +21,16 @@ Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre d
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
 
+## Generador de explosiones
+
+Abre `escenas/prueba_explosiones.tscn` y pulsa **F6**. Un Martillo de blanco y cada receta de `datos/explosiones/` detonando
+contra su costado. Teclas: `1` golpe directo, `2` contacto, `3` proximidad, `4` mina, `5` secundaria, `6` derribo, `7` torpedo
+de la Forja y `8` láser (recetas sacadas del arma), `Espacio` o clic detonar, `R` repetir cada 3 s, `+`/`-` tamaño,
+`D` distancia al casco (0 / 8 / 25 / 60 m; lejos no salta metal), `F` distancia de tiro (solo `7` y `8`: la caída del arma),
+`C` color del elemento. Botón derecho gira la cámara.
+
+Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- --capturas=<carpeta>`.
+
 ## Ataques contra un Arca enemiga (con niebla)
 
 Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con el movimiento y las formaciones de

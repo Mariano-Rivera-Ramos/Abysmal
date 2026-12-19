@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ExplosionDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/explosion_def.gd" id="1_expl"]
+
+[resource]
+script = ExtResource("1_expl")
+nombre = "Mina"
+detonacion = 3
+radio = 30.0
+escala_onda = 1.8
+escala_duracion = 1.6
+escala_burbujas = 1.6
+con_brasas = false
+radio_min_columna = 0.0
+luz_por_metro = 3.5
+duracion_luz = 1.8
+tamano_destello = 0.5
+segundos_revela = 0.6

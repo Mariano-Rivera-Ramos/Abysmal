@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ExplosionDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/explosion_def.gd" id="1_expl"]
+
+[resource]
+script = ExtResource("1_expl")
+nombre = "Contacto con el casco"
+detonacion = 1
+radio = 20.0
+con_metal = true
+luz_por_metro = 6.0
+duracion_luz = 2.5
