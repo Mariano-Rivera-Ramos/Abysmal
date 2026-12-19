@@ -7,17 +7,39 @@ extends RefCounted
 
 const SHADER_BURBUJA := preload("res://nucleo/combate/burbuja.gdshader")
 
+## Color de bando en las estelas: dice quién disparó (tuyo o enemigo) sin
+## tapar el color del elemento, que sigue en el trazo, el fogonazo y el
+## primer hervor de las burbujas. Los mismos tonos que los recuadros de
+## contacto (MarcasContacto): cian lo tuyo, ámbar lo enemigo.
+const COLOR_PROPIO := Color(0.3, 0.85, 1.0)
+const COLOR_ENEMIGO := Color(1.0, 0.62, 0.2)
+## Bando que se considera "tuyo". SistemaVision lo fija al entrar en escena.
+static var bando_jugador := 0
+
 static var _mat_burbuja: ShaderMaterial
+static var _mats_burbuja_tinte := {}
 static var _malla_burbuja: QuadMesh
 static var _malla_chispa: SphereMesh
 static var _mats_aditivos := {}
 
 
-static func material_burbuja() -> ShaderMaterial:
-	if _mat_burbuja == null:
-		_mat_burbuja = ShaderMaterial.new()
-		_mat_burbuja.shader = SHADER_BURBUJA
-	return _mat_burbuja
+static func material_burbuja(tinte_agua: Color = Color.BLACK) -> ShaderMaterial:
+	if tinte_agua == Color.BLACK:
+		if _mat_burbuja == null:
+			_mat_burbuja = ShaderMaterial.new()
+			_mat_burbuja.shader = SHADER_BURBUJA
+		return _mat_burbuja
+	var clave := tinte_agua.to_html()
+	if not _mats_burbuja_tinte.has(clave):
+		var m := ShaderMaterial.new()
+		m.shader = SHADER_BURBUJA
+		m.set_shader_parameter("tinte", tinte_agua)
+		_mats_burbuja_tinte[clave] = m
+	return _mats_burbuja_tinte[clave]
+
+
+static func color_bando(bando: int) -> Color:
+	return COLOR_PROPIO if bando == bando_jugador else COLOR_ENEMIGO
 
 
 ## Material que solo suma luz: trazos, destellos y chispas.
@@ -38,14 +60,19 @@ static func material_aditivo(color: Color, energia: float) -> StandardMaterial3D
 
 ## Emisor de burbujas en coordenadas del mundo: se quedan donde nacen y suben.
 ## `calor` es el color con el que brillan al nacer (negro = burbuja fría).
-static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = Color.BLACK) -> CPUParticles3D:
+## `bando` (>= 0) tiñe la estela con el color de bando: con calor, el brillo
+## se enfría hacia ese color y dura casi toda la vida de la burbuja, así se
+## sigue la línea hasta el tirador; sin calor (torpedos, que no alumbran),
+## solo se tiñe el agua de la burbuja y se ve cuando algo la ilumina.
+static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = Color.BLACK, bando: int = -1) -> CPUParticles3D:
 	if _malla_burbuja == null:
 		_malla_burbuja = QuadMesh.new()
 	var p := CPUParticles3D.new()
 	p.amount = maxi(cantidad, 1)
 	p.lifetime = vida
 	p.mesh = _malla_burbuja
-	p.material_override = material_burbuja()
+	var tinte := color_bando(bando) if bando >= 0 else Color.BLACK
+	p.material_override = material_burbuja(tinte)
 	p.local_coords = false
 	p.direction = Vector3.UP
 	p.spread = 35.0
@@ -65,8 +92,15 @@ static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = C
 	var rampa := Gradient.new()
 	rampa.set_color(0, Color(calor.r, calor.g, calor.b, 0.9))
 	rampa.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
-	rampa.add_point(0.12, Color(calor.r * 0.3, calor.g * 0.3, calor.b * 0.3, 0.75))
-	rampa.add_point(0.4, Color(0.0, 0.0, 0.0, 0.6))
+	if bando >= 0 and calor != Color.BLACK:
+		# Nace con el color del arma y se enfría al color del bando.
+		var t := tinte
+		rampa.add_point(0.1, Color(calor.r * 0.35 + t.r * 0.3, calor.g * 0.35 + t.g * 0.3, calor.b * 0.35 + t.b * 0.3, 0.8))
+		rampa.add_point(0.3, Color(t.r * 0.42, t.g * 0.42, t.b * 0.42, 0.75))
+		rampa.add_point(0.8, Color(t.r * 0.22, t.g * 0.22, t.b * 0.22, 0.55))
+	else:
+		rampa.add_point(0.12, Color(calor.r * 0.3, calor.g * 0.3, calor.b * 0.3, 0.75))
+		rampa.add_point(0.4, Color(0.0, 0.0, 0.0, 0.6))
 	p.color_ramp = rampa
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
@@ -115,6 +149,23 @@ static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: C
 	padre.add_child(e)
 	e.global_position = pos
 	return e
+
+
+## Un disparo que da en un casco: chispazo, vapor y metal fundido. `normal`
+## apunta hacia fuera del casco (de vuelta al tirador). Sin el atlas de
+## Blender, cae en una explosión pequeña como antes.
+static func impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio_luz: float, duracion_luz: float, normal: Vector3 = Vector3.UP) -> Node3D:
+	if not ImpactoCasco.hay_atlas():
+		return explosion(padre, pos, radio, color, radio_luz, duracion_luz)
+	var i := ImpactoCasco.new()
+	i.radio = radio
+	i.color = color
+	i.radio_luz = radio_luz
+	i.duracion_luz = duracion_luz
+	i.normal = normal.normalized() if normal.length() > 0.01 else Vector3.UP
+	padre.add_child(i)
+	i.global_position = pos
+	return i
 
 
 ## Un destello corto: fogonazo de cañón, chispazo, brillo de carga.

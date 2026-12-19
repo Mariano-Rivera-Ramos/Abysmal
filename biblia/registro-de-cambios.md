@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-19 | Armas: las estelas de burbujas se enfrían al color de bando (cian tuyo, ámbar enemigo) y duran algo más, para saber quién disparó y desde dónde; la estela del torpedo solo va teñida, sin alumbrar. Explosiones con el pulso de una burbuja submarina (crece, colapsa, rebota en nube) e impactos en casco con vapor y metal fundido, renderizados en Blender. |
 | 2026-12-19 | Sonar: los torpedos salen en el radar como las esquinas de un triángulo (con una raya en medio) que apunta hacia donde van, verde si son tuyos y rojo si son enemigos; los enemigos pitan en el sonar como las naves, si alguna nave tuya está a distancia de escucha. La antiproximidad alumbra el agua alrededor de la boca al disparar y abre la niebla un momento. |
 | 2026-12-18 | Dificultad: corregido el orden de la visión. Couch General es el nivel más fácil (niebla clásica como Age of Empires II, radio 700 m, antes 450); Comandante es el intermedio (línea de visión como Company of Heroes 3, radio 500 m, antes 650); Abisal, el más difícil. |
 | 2026-12-18 | Sonar: si una nave deja de oírse, su recuadro se difumina un escalón en cada barrido hasta perder el contacto. |

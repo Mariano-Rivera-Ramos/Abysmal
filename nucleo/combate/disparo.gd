@@ -46,8 +46,10 @@ func _ready() -> void:
 			add_child(_luz)
 	if p.burbujas_por_metro > 0.0:
 		# El láser hierve el agua: burbujas calientes que se enfrían y suben.
-		var vida := 2.6
-		_burbujas = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, maxf(p.grosor * 1.8, 0.8), color * 0.9)
+		# Duran algo más que antes y se enfrían al color de bando: la línea de
+		# burbujas lleva hasta el tirador y dice de qué bando es.
+		var vida := 3.6
+		_burbujas = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, maxf(p.grosor * 1.8, 0.8), color * 0.9, bando)
 		_burbujas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		_burbujas.emission_box_extents = Vector3(p.grosor * 0.3, p.grosor * 0.3, p.largo_trazo * 0.5)
 		_burbujas.position.z = p.largo_trazo * 0.5
@@ -80,8 +82,8 @@ func _impactar(nave: Node3D, punto: Vector3) -> void:
 	var d := _recorrido
 	var p := arma.proyectil
 	var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
-	EfectosArmas.explosion(get_parent(), punto - direccion * p.radio_explosion * 0.3,
-		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d))
+	EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
+		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion)
 	impacto.emit(nave, punto, d)
 	_terminar()
 

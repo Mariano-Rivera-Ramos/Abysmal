@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_prueba_relieve()
 	_prueba_mapa_abismo()
 	_prueba_fondo_abisal()
+	_prueba_efectos_armas()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -535,6 +536,30 @@ func _prueba_modelo_crisol() -> void:
 			largo = maxf(largo, (n as MeshInstance3D).get_aabb().size.z)
 	_comprobar(largo > 170.0 and largo < 200.0, "mide unos 180 m (%.0f)" % largo)
 	nave.free()
+
+
+func _prueba_efectos_armas() -> void:
+	print("Efectos de armas")
+	var antes := EfectosArmas.bando_jugador
+	EfectosArmas.bando_jugador = 0
+	_comprobar(EfectosArmas.color_bando(0) == EfectosArmas.COLOR_PROPIO, "estela propia en color propio")
+	_comprobar(EfectosArmas.color_bando(1) == EfectosArmas.COLOR_ENEMIGO, "estela enemiga en color enemigo")
+	EfectosArmas.bando_jugador = 1
+	_comprobar(EfectosArmas.color_bando(1) == EfectosArmas.COLOR_PROPIO, "el color sigue al bando del jugador")
+	EfectosArmas.bando_jugador = antes
+	var e := EfectosArmas.burbujas(10, 2.0, 1.0, Color(1, 0.2, 0.1), 1)
+	var m := e.material_override as ShaderMaterial
+	_comprobar(m != null and Color(m.get_shader_parameter("tinte")).is_equal_approx(EfectosArmas.color_bando(1)), "burbujas de estela con el agua teñida")
+	_comprobar(e.color_ramp.get_point_count() == 5, "estela caliente que se enfría al color de bando")
+	e.free()
+	_comprobar(ResourceLoader.exists(ExplosionSubmarina.RUTA_ATLAS), "atlas de explosión de Blender")
+	_comprobar(ImpactoCasco.hay_atlas(), "atlas de impacto de Blender")
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	var ex := EfectosArmas.explosion(raiz, Vector3.ZERO, 6.0, Color(1, 0.3, 0.1), 40.0, 1.0)
+	var im := EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color(1, 0.3, 0.1), 40.0, 0.8, Vector3.BACK)
+	_comprobar(ex is ExplosionSubmarina and im is ImpactoCasco, "explosión e impacto se crean")
+	raiz.queue_free()
 
 
 func _prueba_fondo_abisal() -> void:

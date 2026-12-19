@@ -1,9 +1,16 @@
-## Explosión submarina: un estallido de luz, una bola de espuma de burbujas
-## que crece, se enfría y sube, y burbujas sueltas que quedan flotando.
+## Explosión submarina: un estallido de luz, la onda de presión, la burbuja
+## de gas que crece, colapsa y rebota rota en una nube de burbujas (atlas
+## renderizado en Blender, herramientas/blender/efectos_armas.py), y burbujas
+## sueltas que quedan flotando. Sin el atlas, usa la bola de espuma de shader.
 class_name ExplosionSubmarina
 extends Node3D
 
 const SHADER := preload("res://nucleo/combate/explosion.gdshader")
+const SHADER_ATLAS := preload("res://nucleo/combate/efecto_atlas.gdshader")
+const SHADER_ONDA := preload("res://nucleo/combate/onda_choque.gdshader")
+const RUTA_ATLAS := "res://arte/efectos/explosion.png"
+## Lado del cuadro del atlas respecto al radio de la burbuja en su máximo.
+const LADO_ATLAS := 2.8
 
 var radio := 4.0
 var color_nucleo := Color(1.0, 0.45, 0.2)
@@ -17,26 +24,63 @@ var _bola: MeshInstance3D
 var _mat: ShaderMaterial
 var _luz: OmniLight3D
 var _energia := 8.0
+var _atlas := false
+var _vida_burbujas := 3.0
+var _onda: MeshInstance3D
+var _mat_onda: ShaderMaterial
 
 
 func _ready() -> void:
 	# Las grandes duran más: una burbuja de 80 m tarda en deshacerse.
 	_vida_bola = clampf(0.7 + sqrt(radio) * 0.35, 0.8, 6.0)
+	_vida_burbujas = _vida_bola * 3.0
+	_atlas = ResourceLoader.exists(RUTA_ATLAS)
 	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
-	_mat.set_shader_parameter("color_nucleo", color_nucleo)
-	_mat.set_shader_parameter("semilla", randf() * 10.0)
 	_bola = MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = 1.0
-	esfera.height = 2.0
-	esfera.radial_segments = 32
-	esfera.rings = 16
-	_bola.mesh = esfera
+	if _atlas:
+		# El pulso entero (crece, colapsa, rebota) dura algo más que la bola vieja.
+		_vida_bola *= 1.8
+		_mat.shader = SHADER_ATLAS
+		_mat.set_shader_parameter("atlas", load(RUTA_ATLAS))
+		_mat.set_shader_parameter("columnas", 8)
+		_mat.set_shader_parameter("filas", 8)
+		_mat.set_shader_parameter("color_nucleo", color_nucleo)
+		_mat.set_shader_parameter("energia_calor", 3.0 + minf(radio, 40.0) * 0.08)
+		_mat.set_shader_parameter("suavizado", maxf(radio * 0.4, 0.5))
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		_bola.mesh = quad
+		_bola.scale = Vector3.ONE * radio * LADO_ATLAS
+		_bola.extra_cull_margin = radio * 2.0
+	else:
+		_mat.shader = SHADER
+		_mat.set_shader_parameter("color_nucleo", color_nucleo)
+		_mat.set_shader_parameter("semilla", randf() * 10.0)
+		var esfera := SphereMesh.new()
+		esfera.radius = 1.0
+		esfera.height = 2.0
+		esfera.radial_segments = 32
+		esfera.rings = 16
+		_bola.mesh = esfera
+		_bola.scale = Vector3.ONE * radio * 0.15
 	_bola.material_override = _mat
 	_bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_bola.scale = Vector3.ONE * radio * 0.15
 	add_child(_bola)
+	# Onda de presión: se abre muy rápido y apenas se ve su borde.
+	_mat_onda = ShaderMaterial.new()
+	_mat_onda.shader = SHADER_ONDA
+	_mat_onda.set_shader_parameter("color", Color(0.7, 0.8, 0.85).lerp(color_nucleo, 0.25))
+	_onda = MeshInstance3D.new()
+	var cascara := SphereMesh.new()
+	cascara.radius = 1.0
+	cascara.height = 2.0
+	cascara.radial_segments = 24
+	cascara.rings = 12
+	_onda.mesh = cascara
+	_onda.material_override = _mat_onda
+	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_onda.scale = Vector3.ONE * radio * 0.3
+	add_child(_onda)
 	_luz = OmniLight3D.new()
 	_luz.light_color = color_nucleo.lerp(Color.WHITE, 0.35)
 	_luz.omni_range = radio_luz
@@ -48,7 +92,7 @@ func _ready() -> void:
 	add_child(_luz)
 	# Burbujas que escapan de la bola y se quedan subiendo.
 	var cantidad := clampi(int(radio * 18.0), 24, 600)
-	var b := EfectosArmas.burbujas(cantidad, _vida_bola * 3.0, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)
+	var b := EfectosArmas.burbujas(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)
 	b.one_shot = true
 	b.explosiveness = 0.85
 	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -69,8 +113,30 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	# Estallido: la bola se infla casi al instante y luego crece despacio.
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
+	var ko := clampf(_t / 0.35, 0.0, 1.0)
+	_onda.visible = ko < 1.0
+	if _onda.visible:
+		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * (1.0 - pow(1.0 - ko, 2.0)))
+		_mat_onda.set_shader_parameter("intensidad", 1.6 * pow(1.0 - ko, 1.5))
+	if _atlas:
+		# El atlas ya trae el crecimiento, el colapso y el rebote; aquí solo sube.
+		_mat.set_shader_parameter("progreso", k)
+		_mat.set_shader_parameter("opacidad", 1.0 - smoothstep(0.9, 1.0, k))
+		_bola.position.y = radio * 0.5 * k * k
+		_bola.visible = k < 1.0
+	else:
+		_animar_bola(k)
+	var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
+	_luz.light_energy = _energia * pow(1.0 - kl, 2.0)
+	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
+	if _t > maxf(_vida_bola, _vida_burbujas) + 0.5:
+		queue_free()
+
+
+## Bola de espuma de shader (sin atlas).
+func _animar_bola(k: float) -> void:
+	# Estallido: la bola se infla casi al instante y luego crece despacio.
 	var inflado := 1.0 - pow(1.0 - clampf(_t / 0.12, 0.0, 1.0), 3.0)
 	var s := radio * (0.15 + 0.7 * inflado + 0.3 * k)
 	_bola.scale = Vector3(s, s * (1.0 - 0.1 * k), s)
@@ -79,8 +145,3 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("calor", pow(1.0 - k, 2.5) * 1.5)
 	_mat.set_shader_parameter("opacidad", 1.0 - smoothstep(0.55, 1.0, k))
 	_bola.visible = k < 1.0
-	var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
-	_luz.light_energy = _energia * pow(1.0 - kl, 2.0)
-	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
-	if _t > _vida_bola * 4.0 + 0.5:
-		queue_free()

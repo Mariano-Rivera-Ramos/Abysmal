@@ -51,7 +51,8 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tema | Estado | Qué hay | Dónde |
 | --- | --- | --- | --- |
 | Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
-| Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
+| Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
+| Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot; estelas tuyas cian, enemigas ámbar | `herramientas/blender/efectos_armas.py` · `arte/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `arte/renders/efectos/` |
 | Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
 
 ## Juego
@@ -79,5 +80,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 18 de diciembre de 2026 (orden de los niveles de dificultad). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 19 de diciembre de 2026 (efectos de armas: atlas de Blender y color de bando en las estelas). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._
