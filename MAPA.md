@@ -71,7 +71,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tema | Estado | Qué hay | Dónde |
 | --- | --- | --- | --- |
 | Modelos 3D de la Forja | prueba | Un script de Blender por nave sobre `kit_forja.py`; escribe .blend y GLB | `herramientas/blender/` · `arte/blender/` · `modelos/forja/` · PF: `modelos/forja-plan-modelos.txt`, `modelos/forja/renders/` |
-| Texturas de las naves | prueba | Shader de casco procedural (placas, remaches, suciedad) + mapa horneado en Blender por nave (R oclusión, G bordes); solo la Ascua de momento | `nucleo/naves/casco_forja.gdshader` · `nucleo/naves/materiales/` · `kit_forja.py` (`hornear`) · `arte/blender/ascua_horneado.png` · `arte/renders/horneado/` |
+| Texturas de las naves | prueba | Shader de casco procedural (placas, remaches, suciedad) + mapa horneado en Blender por nave (R oclusión, G bordes); las tres naves de la Forja: Ascua y Martillo a 2048 px, Crisol a 4096 | `nucleo/naves/casco_forja.gdshader` · `nucleo/naves/materiales/` · `kit_forja.py` (`hornear`) · `arte/blender/ascua_horneado.png` · `arte/blender/martillo_horneado.png` · `arte/blender/crisol_horneado.png` · `arte/renders/horneado/` |
 | Importador y prefijos de Blender | ref | `anc_`, `gema_`, `zona_`, `mov_`, `dmg_`, `lod1_`, `col_`, `brasa_`, `luz_`, `tobera_` | `README.md` (Convención de nombres) · `addons/abysmal_herramientas/` |
 | Escenas de prueba y teclas | prueba | Vitrina (F5, escena principal), polígono de tiro, ataque al Arca, movimiento, niebla, ambiente | `README.md` · `escenas/` |
 | Escena de demostración | prueba | Recorrido guiado para enseñar el juego: naves y gemas, formaciones, rutas y cola, niebla y sonar, ataque al Arca; luego juego libre | `escenas/demostracion.tscn` · `escenas/demostracion.gd` · `README.md` |
@@ -81,5 +81,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 19 de diciembre de 2026 (texturas de las naves: mapa horneado de oclusión y bordes en la Ascua). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 19 de diciembre de 2026 (texturas de las naves: mapa horneado de oclusión y bordes en la Ascua, el Martillo y el Crisol). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._
