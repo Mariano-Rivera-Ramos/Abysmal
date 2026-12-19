@@ -1,0 +1,197 @@
+## Banco de pruebas del generador de explosiones: un Martillo de blanco y
+## cada receta detonando a su lado, con el tamaño, la distancia y el color a mano.
+##
+## Teclas:
+##   1 golpe directo · 2 contacto · 3 proximidad · 4 mina · 5 secundaria · 6 derribo
+##   7 torpedo de la Forja (receta del arma) · 8 láser de ráfaga (receta del arma)
+##   Espacio / clic izquierdo  detonar      R  repetir cada 3 s
+##   + / -   tamaño (escala)                 D  distancia al casco
+##   F       distancia de tiro (solo 7 y 8: la caída del arma)
+##   C       color del elemento              Ratón: botón derecho gira, rueda acerca
+##
+## Con "--capturas=<carpeta>" detona cada receta y guarda capturas PNG.
+extends Node3D
+
+const RECETAS := [
+	preload("res://datos/explosiones/golpe_directo.tres"),
+	preload("res://datos/explosiones/contacto.tres"),
+	preload("res://datos/explosiones/proximidad.tres"),
+	preload("res://datos/explosiones/mina.tres"),
+	preload("res://datos/explosiones/secundaria.tres"),
+	preload("res://datos/explosiones/derribo.tres"),
+]
+const ARMAS := [
+	[preload("res://datos/armas/forja/tubo_torpedos.tres"), ExplosionDef.Detonacion.CONTACTO],
+	[preload("res://datos/armas/forja/torreta_mediana.tres"), ExplosionDef.Detonacion.IMPACTO],
+]
+const BLANCO := preload("res://datos/cascos/forja/diseno_martillo.tres")
+const DISTANCIAS_CASCO := [0.0, 8.0, 25.0, 60.0]
+const DISTANCIAS_TIRO := [0.0, 250.0, 500.0, 750.0]
+const COLORES := [
+	["fuego", Color(1.0, 0.45, 0.2)],
+	["hielo", Color(0.45, 0.75, 1.0)],
+	["electricidad", Color(1.0, 0.75, 0.25)],
+	["gema carmesí", Color(0.95, 0.15, 0.12)],
+]
+
+var _i := 1
+var _escala := 1.0
+var _i_casco := 0
+var _i_tiro := 0
+var _i_color := 0
+var _repetir := false
+var _espera := 0.0
+var _borde := 10.0
+var _yaw := 0.9
+var _pitch := -0.3
+var _dist_cam := 150.0
+@onready var _camara: Camera3D = $Camara
+@onready var _texto: Label = $Interfaz/Texto
+
+
+func _ready() -> void:
+	var n: Node3D = BLANCO.casco.modelo.instantiate()
+	n.name = "Blanco"
+	add_child(n)
+	_borde = _medio_ancho(n)
+	_camara_orbita()
+	var arg := ""
+	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if a.begins_with("--capturas="):
+			arg = a.substr(11)
+	if arg != "":
+		_capturas(arg)
+
+
+## Medio ancho del casco en X: las cargas estallan contra ese costado.
+func _medio_ancho(n: Node3D) -> float:
+	var caja := AABB()
+	var primero := true
+	for v in n.find_children("*", "VisualInstance3D", true, false):
+		var b: AABB = (v as VisualInstance3D).global_transform * (v as VisualInstance3D).get_aabb()
+		caja = b if primero else caja.merge(b)
+		primero = false
+	return maxf(caja.end.x, 2.0) if not primero else 10.0
+
+
+func _receta() -> ExplosionDef:
+	if _i < RECETAS.size():
+		return RECETAS[_i]
+	var a: Array = ARMAS[_i - RECETAS.size()]
+	return GeneradorExplosiones.receta_arma(a[0], a[1])
+
+
+func _escala_total() -> float:
+	if _i < RECETAS.size():
+		return _escala
+	var arma: ArmaDef = ARMAS[_i - RECETAS.size()][0]
+	return _escala * GeneradorExplosiones.escala_a_distancia(arma, DISTANCIAS_TIRO[_i_tiro])
+
+
+func _detonar() -> void:
+	var d: float = DISTANCIAS_CASCO[_i_casco]
+	var pos := Vector3(_borde + d, 0.0, 0.0)
+	GeneradorExplosiones.detonar(self, pos, _receta(), _escala_total(), COLORES[_i_color][1], Vector3.RIGHT, d)
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_yaw -= evento.relative.x * 0.005
+		_pitch = clampf(_pitch - evento.relative.y * 0.005, -1.45, 0.3)
+	elif evento is InputEventMouseButton and evento.pressed:
+		if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_dist_cam = maxf(_dist_cam * 0.9, 15.0)
+		elif evento.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_dist_cam = minf(_dist_cam * 1.1, 2000.0)
+		elif evento.button_index == MOUSE_BUTTON_LEFT:
+			_detonar()
+	elif evento is InputEventKey and evento.pressed and not evento.echo:
+		var k: int = evento.keycode
+		if k >= KEY_1 and k <= KEY_8:
+			_i = k - KEY_1
+			_detonar()
+		match k:
+			KEY_SPACE:
+				_detonar()
+			KEY_R:
+				_repetir = not _repetir
+				_espera = 0.0
+			KEY_PLUS, KEY_KP_ADD, KEY_EQUAL:
+				_escala = minf(_escala * 1.25, 8.0)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				_escala = maxf(_escala / 1.25, 0.1)
+			KEY_D:
+				_i_casco = (_i_casco + 1) % DISTANCIAS_CASCO.size()
+			KEY_F:
+				_i_tiro = (_i_tiro + 1) % DISTANCIAS_TIRO.size()
+			KEY_C:
+				_i_color = (_i_color + 1) % COLORES.size()
+
+
+func _process(delta: float) -> void:
+	if _repetir:
+		_espera -= delta
+		if _espera <= 0.0:
+			_espera = 3.0
+			_detonar()
+	_camara_orbita()
+	var r := _receta()
+	var lineas := [
+		"Receta: %s   (radio %.1f m × %.2f = %.1f m)" % [r.nombre, r.radio, _escala_total(), r.radio * _escala_total()],
+		"Distancia al casco: %.0f m   Color: %s   Repetir: %s" % [DISTANCIAS_CASCO[_i_casco], COLORES[_i_color][0], "sí" if _repetir else "no"],
+	]
+	if _i >= RECETAS.size():
+		lineas.append("Distancia de tiro: %.0f m (caída del arma)" % DISTANCIAS_TIRO[_i_tiro])
+	lineas.append("1-6 recetas · 7 torpedo · 8 láser · Espacio detonar · R repetir · +/- tamaño · D casco · F tiro · C color")
+	_texto.text = "\n".join(lineas)
+
+
+func _camara_orbita() -> void:
+	var foco := Vector3(_borde + DISTANCIAS_CASCO[_i_casco] * 0.5, 0.0, 0.0)
+	var dir := Vector3(sin(_yaw) * cos(_pitch), -sin(_pitch), cos(_yaw) * cos(_pitch))
+	_camara.global_position = foco + dir * _dist_cam
+	_camara.look_at(foco, Vector3.UP)
+
+
+func _esperar(segundos: float) -> void:
+	await get_tree().create_timer(segundos).timeout
+
+
+func _captura(carpeta: String, nombre: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
+
+
+## Cada receta a su momento más vistoso; luego la mina de lejos.
+func _capturas(carpeta: String) -> void:
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	$Interfaz.visible = false
+	# Calentar: la primera vez cada shader se compila y el salto de tiempo
+	# se come el principio del efecto. Se detona todo lejos de la cámara.
+	for r in RECETAS:
+		GeneradorExplosiones.detonar(self, Vector3(0.0, -3000.0, 0.0), r)
+	await _esperar(8.0)
+	var nombres := ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo", "torpedo", "laser"]
+	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2]
+	var distancias := [0, 0, 2, 3, 0, 3, 0, 0]
+	for i in nombres.size():
+		_i = i
+		_i_casco = distancias[i]
+		_dist_cam = clampf(_receta().radio * 7.0, 60.0, 400.0)
+		_camara_orbita()
+		_detonar()
+		await _esperar(momentos[i])
+		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
+		await _esperar(9.0)
+	# Tamaños: la misma mina a 0,5 y a 2.
+	_i = 3
+	_i_casco = 3
+	_dist_cam = 420.0
+	for e in [0.5, 2.0]:
+		_escala = e
+		_camara_orbita()
+		_detonar()
+		await _esperar(0.6)
+		await _captura(carpeta, "09_mina_x%.1f" % e)
+		await _esperar(5.0)
+	get_tree().quit()

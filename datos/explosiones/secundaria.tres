@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ExplosionDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/explosion_def.gd" id="1_expl"]
+
+[resource]
+script = ExtResource("1_expl")
+nombre = "Explosión secundaria"
+detonacion = 4
+radio = 12.0
+con_metal = true
+secundarias = 5
+segundos_cadena = 2.2
+dispersion_cadena = 1.2
+escala_secundarias = 0.7
+luz_por_metro = 5.0
+duracion_luz = 1.2
+segundos_revela = 1.0

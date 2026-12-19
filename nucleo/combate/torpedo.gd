@@ -84,8 +84,8 @@ func _physics_process(delta: float) -> void:
 	if not golpe.is_empty():
 		global_position = golpe.punto
 		_recorrido += a.distance_to(golpe.punto)
-		var p := arma.proyectil
-		EfectosArmas.explosion(get_parent(), golpe.punto, p.radio_explosion, color, p.radio_luz_impacto, p.duracion_luz_impacto)
+		var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
+		GeneradorExplosiones.detonar(get_parent(), golpe.punto, receta, 1.0, color, -direccion)
 		impacto.emit(golpe.nave, golpe.punto, _recorrido)
 		_terminar()
 		return
@@ -93,7 +93,8 @@ func _physics_process(delta: float) -> void:
 	_recorrido += paso
 	if _derribo_nave and is_instance_valid(_derribo_nave):
 		if global_position.distance_to(_derribo_nave.global_position) <= _derribo_distancia:
-			EfectosArmas.explosion(get_parent(), global_position, arma.proyectil.radio_explosion * 0.45, color, arma.proyectil.radio_luz_impacto * 0.5, 1.0)
+			var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.DERRIBO)
+			GeneradorExplosiones.detonar(get_parent(), global_position, receta, 1.0, color, Vector3.UP, 1000.0)
 			var defensor := ArmamentoNave.de(_derribo_nave)
 			if defensor:
 				defensor.torpedos_derribados += 1
