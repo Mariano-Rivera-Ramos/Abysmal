@@ -275,14 +275,15 @@ func _prueba_niebla() -> void:
 	v._t_barrido = v.periodo_barrido
 	v._sonar(0.0)
 	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
-	# Si estalla en la niebla, su marca no desaparece de golpe.
+	# Al estallar desaparece del radar del todo: triángulo y rastro.
 	tor.global_position = propia.global_position + Vector3(0, 0, 600)
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
-	v._t_barrido = v.periodo_barrido - 0.01
+	for k in 2:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
 	tor.free()
-	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor) and v.presencia_id(id_tor) > 0.5,
-			"el torpedo que estalla en la niebla se difumina, no se borra de golpe")
+	v._olvidar_torpedos_acabados()
+	_comprobar(v.contactos.filter(func(k): return k.id == id_tor).is_empty() and v.presencia_id(id_tor) == 0.0,
+			"el torpedo que estalla desaparece del radar, con su rastro")
 	v.contactos.clear()
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()

@@ -49,8 +49,7 @@ class Contacto:
 	## como un triángulo que apunta en `direccion`.
 	var torpedo := false
 	var direccion := Vector3.FORWARD
-	## instance_id de la unidad: sirve aunque el nodo ya no exista (un
-	## torpedo que estalla en la niebla sigue difuminándose como si nada).
+	## instance_id de la unidad (para agrupar sus contactos).
 	var id := 0
 
 @export var perfil: PerfilDificultad:
@@ -249,6 +248,7 @@ func _process(delta: float) -> void:
 		_calcular(_reloj)
 		_reloj = 0.0
 	_actualizar_enemigos(delta)
+	_olvidar_torpedos_acabados()
 	_sonar(delta)
 	_actualizar_capa()
 
@@ -728,7 +728,7 @@ func presencia(u: Node3D) -> float:
 	return presencia_id(u.get_instance_id())
 
 
-## Igual que presencia(), por instance_id (vale para nodos ya liberados).
+## Igual que presencia(), por instance_id.
 func presencia_id(id: int) -> float:
 	var ultimo := -1
 	for c in contactos:
@@ -747,9 +747,7 @@ func presencia_id(id: int) -> float:
 func contactos_actuales() -> Array[Contacto]:
 	var ultimo := {}
 	for c in contactos:
-		# Un torpedo que estalla en la niebla no se borra de golpe (eso
-		# chivaría que ya no existe): se difumina como una nave que se calla.
-		if (not c.torpedo and not is_instance_valid(c.unidad)) or frescura(c) <= 0.0:
+		if not is_instance_valid(c.unidad) or frescura(c) <= 0.0:
 			continue
 		# El más reciente en llegar (un avistamiento puede llegar antes que el
 		# eco del mismo barrido).
@@ -766,6 +764,15 @@ func contactos_actuales() -> Array[Contacto]:
 		elif visibilidad_de(c.unidad) < 0.5:
 			lista.append(c)
 	return lista
+
+
+## El torpedo que estalla (o se queda sin combustible) desaparece del radar
+## del todo: su triángulo y los puntos de su rastro.
+func _olvidar_torpedos_acabados() -> void:
+	for i in range(contactos.size() - 1, -1, -1):
+		var c := contactos[i]
+		if c.torpedo and (not is_instance_valid(c.unidad) or not c.unidad.is_in_group(Torpedo.GRUPO)):
+			contactos.remove_at(i)
 
 
 ## Un torpedo enemigo que está donde ya se ve (lo alumbra algo).
