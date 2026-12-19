@@ -14,6 +14,10 @@ extends Resource
 @export_range(1.0, 360.0, 1.0) var giro_grados_s: float = 30.0
 ## Segundos para pasar de parado a la velocidad máxima (frenar es un poco más rápido).
 @export_range(0.1, 60.0, 0.1) var segundos_a_velocidad_max: float = 4.0
+## Cuánto burbujean los motores a toda potencia (0 = nada, 1 = normal).
+## Las burbujas que suben delatan como el ruido: un casco silencioso como la
+## Silente casi no suelta.
+@export_range(0.0, 2.0, 0.05) var burbujas_motor: float = 1.0
 @export_group("Blindaje")
 @export_range(0.0, 1000.0, 1.0) var blindaje_proa: float = 20.0
 @export_range(0.0, 1000.0, 1.0) var blindaje_costados: float = 15.0
