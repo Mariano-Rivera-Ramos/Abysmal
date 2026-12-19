@@ -177,7 +177,7 @@ func _prueba_niebla() -> void:
 	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
 	# radio de Couch General puede cambiar sin romperla).
 	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres").duplicate()
-	couch.radio_vision = 450.0
+	couch.radio_vision = 700.0
 	v.perfil = couch
 	v.mapa = mapa
 	v.velocidad_aparecer = 1000.0
@@ -192,6 +192,7 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	couch.radio_vision = 450.0
 	v.perfil = couch
 	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
 	luz.omni_range = 30.0
