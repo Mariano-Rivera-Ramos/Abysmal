@@ -40,10 +40,6 @@ var mapa: MapaAbismo
 var tamano := 0.0
 ## Velocidad de ahora, siempre por la proa (m/s).
 var velocidad := 0.0
-## Burbujas de motor del casco (CascoDef.burbujas_motor).
-var burbujas_motor := 1.0
-## Modo silencio: menos potencia y casi sin burbujas. Lo pone quien lo use.
-var silencio := false
 
 var _destino := Vector3.ZERO
 var _vel_destino := Vector3.ZERO
@@ -55,9 +51,6 @@ var _tramo := 0
 var _en_reversa := false
 var _reversa_forzada := 0.0
 var _atascada := 0.0
-var _burbujas: Array[GeneradorBurbujas] = []
-var _vel_antes := 0.0
-var _potencia := 0.0
 
 
 static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
@@ -67,7 +60,6 @@ static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
 	m.velocidad_max = casco.velocidad_max
 	m.giro_grados_s = casco.giro_grados_s
 	m.aceleracion = casco.velocidad_max / maxf(casco.segundos_a_velocidad_max, 0.1)
-	m.burbujas_motor = casco.burbujas_motor
 	var arm := ArmamentoNave.de(nave_)
 	if arm:
 		m.radio = arm.radio_en_planta()
@@ -252,7 +244,6 @@ func paso(delta: float) -> void:
 			_atascada = 0.0
 	_separar()
 	_luces_motor()
-	_burbujas_motor(delta)
 
 
 ## Cada nave es una cápsula en planta: un segmento de proa a popa con el
@@ -360,57 +351,3 @@ func _luces_motor() -> void:
 	if absf(f - _toberas) > 0.05:
 		_toberas = f
 		LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, f)
-
-
-## Potencia del motor de 0 a 1: la velocidad y, sobre todo, acelerar fuerte.
-func potencia() -> float:
-	return _potencia
-
-
-## A toda potencia los motores sueltan burbujas que suben hasta perderse,
-## una columna que delata a la nave como el ruido. Salen de cada tobera
-## (tobera_ en Blender) o, si el modelo no tiene, de la popa.
-func _burbujas_motor(delta: float) -> void:
-	if delta <= 0.0:
-		return
-	var acelerando := absf(velocidad) > absf(_vel_antes) + aceleracion * delta * 0.5
-	_vel_antes = velocidad
-	var frac := absf(velocidad) / maxf(velocidad_max, 0.1)
-	var objetivo := maxf(frac * frac, 1.0 if acelerando else 0.0)
-	_potencia = move_toward(_potencia, objetivo, delta * 2.0)
-	if burbujas_motor <= 0.0 or not nave.is_inside_tree():
-		return
-	if _burbujas.is_empty():
-		_montar_burbujas()
-	# Solo cerca de toda potencia: de crucero no sale casi nada.
-	var intensidad := smoothstep(0.55, 1.0, _potencia) * (0.08 if silencio else 1.0)
-	for g in _burbujas:
-		g.intensidad = clampf(intensidad * burbujas_motor, 0.0, 1.0)
-
-
-func _montar_burbujas() -> void:
-	var toberas := LucesNave.buscar(nave, LucesNave.GRUPO_TOBERAS)
-	var puntos: Array[Vector3] = []
-	var tamanos: Array[float] = []
-	for t in toberas:
-		var caja := t.get_aabb()
-		puntos.append(nave.to_local(t.global_transform * caja.get_center()))
-		tamanos.append((t.global_basis * caja.size).abs().length())
-	if puntos.is_empty():
-		puntos.append(Vector3(0.0, 0.0, largo * 0.5))
-		tamanos.append(ancho * 0.3)
-	for i in puntos.size():
-		var g := GeneradorBurbujas.new()
-		g.name = "BurbujasMotor%d" % i
-		g.tamano = clampf(tamanos[i] * 0.12, 0.2, 2.5)
-		g.dispersion = g.tamano * 2.0
-		g.velocidad = 5.0
-		g.altura = 120.0
-		g.max_burbujas = 120
-		# Entre todas las toberas, unas 8 por segundo a toda potencia.
-		g.por_segundo = 8.0 / puntos.size() * clampf(largo / 40.0, 0.5, 3.0)
-		g.intensidad = 0.0
-		nave.add_child(g)
-		g.position = puntos[i]
-		_burbujas.append(g)
-
