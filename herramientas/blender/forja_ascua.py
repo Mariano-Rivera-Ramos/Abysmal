@@ -4,7 +4,8 @@ Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_ascua.py -- [--render carpeta]
 o con el módulo bpy de Python:
   python herramientas/blender/forja_ascua.py [--render carpeta]
-Escribe arte/blender/forja_ascua.blend y modelos/forja/ascua.glb.
+Escribe arte/blender/forja_ascua.blend, modelos/forja/ascua.glb y
+modelos/forja/ascua_horneado.png (oclusión y bordes, también dentro del GLB).
 Dotación (facciones 4.13): 1 torreta mediana de ráfagas, 2 tubos de
 torpedos, 4 antiproximidad (2 por lado). Pocas gemas visibles.
 """
@@ -162,7 +163,7 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     construir()
     K.exportar(os.path.join(RAIZ, "arte", "blender", "forja_ascua.blend"),
-               os.path.join(RAIZ, "modelos", "forja", "ascua.glb"), largo=LARGO)
+               os.path.join(RAIZ, "modelos", "forja", "ascua.glb"), largo=LARGO, horneado=True)
     if "--render" in args:
         K.renders(args[args.index("--render") + 1], "ascua", LARGO,
                   extra={"torreta": ((3.0, 4.5, 2.6), 40, (0, 1.4, 1.1)), "tubos": ((3.6, 9.5, 1.0), 40, (0, 4.0, -0.1))})

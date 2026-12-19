@@ -22,6 +22,7 @@ const GRUPOS_POR_PREFIJO := {
 static func procesar(raiz: Node) -> Dictionary:
 	var informe := {"anclajes": 0, "gemas": 0, "zonas": 0, "otros": 0, "avisos": PackedStringArray()}
 	var material: Material = load(MATERIAL_GEMA_RUTA)
+	var horneados := {}
 	for nodo in CascoDef._todos_los_nodos(raiz):
 		var nombre := String(nodo.name).to_lower()
 		if nombre.begins_with("anc_"):
@@ -49,7 +50,7 @@ static func procesar(raiz: Node) -> Dictionary:
 				informe.avisos.append("'%s' empieza con gema_ pero no es una malla." % nodo.name)
 		else:
 			if nodo is MeshInstance3D:
-				_materiales_de_casco(nodo)
+				_materiales_de_casco(nodo, horneados)
 			for prefijo in GRUPOS_POR_PREFIJO:
 				if nombre.begins_with(prefijo):
 					nodo.add_to_group(GRUPOS_POR_PREFIJO[prefijo], true)
@@ -63,7 +64,10 @@ static func procesar(raiz: Node) -> Dictionary:
 ## CARPETA_MATERIALES_CASCO (forja_placa_blindaje, forja_acero_oscuro...).
 ## Los emisivos (luz_, brasa_, tobera_) no tienen versión y siguen siendo
 ## StandardMaterial3D, que es lo que controla LucesNave.
-static func _materiales_de_casco(malla: MeshInstance3D) -> void:
+## Si el material trae mapa horneado (oclusión del GLB, ver kit_forja.hornear),
+## se usa una copia del material de casco con ese mapa; las copias se
+## comparten por textura dentro de un mismo modelo (cache).
+static func _materiales_de_casco(malla: MeshInstance3D, cache := {}) -> void:
 	if malla.mesh == null:
 		return
 	for i in malla.mesh.get_surface_count():
@@ -71,8 +75,26 @@ static func _materiales_de_casco(malla: MeshInstance3D) -> void:
 		if original == null or original.resource_name.is_empty():
 			continue
 		var ruta := CARPETA_MATERIALES_CASCO + original.resource_name + ".tres"
-		if ResourceLoader.exists(ruta):
-			malla.set_surface_override_material(i, load(ruta))
+		if not ResourceLoader.exists(ruta):
+			continue
+		var nuevo: Material = load(ruta)
+		var mapa := textura_horneada(original)
+		if mapa != null and nuevo is ShaderMaterial:
+			var clave := "%s|%d" % [ruta, mapa.get_instance_id()]
+			if not cache.has(clave):
+				var copia := nuevo.duplicate() as ShaderMaterial
+				copia.set_shader_parameter(&"mapa_horneado", mapa)
+				copia.set_shader_parameter(&"usar_horneado", true)
+				cache[clave] = copia
+			nuevo = cache[clave]
+		malla.set_surface_override_material(i, nuevo)
+
+
+## El mapa horneado llega del GLB como textura de oclusión del material.
+static func textura_horneada(material: Material) -> Texture2D:
+	if material is BaseMaterial3D:
+		return (material as BaseMaterial3D).ao_texture
+	return null
 
 
 ## "zona_babor_02" -> "babor": una zona puede tener varias cajas.
