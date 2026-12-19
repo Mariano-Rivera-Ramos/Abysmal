@@ -10,7 +10,7 @@ El sonido es el principal medio de detección. Acelerar, disparar, comunicarse, 
 - Cada pulso deja un **punto** donde detectó algo. El punto se **desvanece en 5 barridos** (10 segundos). La estela de puntos viejos permite deducir dirección y velocidad.
 - El **contacto actual** se muestra como en un radar de la Segunda Guerra Mundial: con un **recuadro pequeño** alrededor y la información que se tenga de él.
 - El recuadro y su información **siguen sobre el último punto hasta que se pierde el contacto** (5 barridos, 10 s, sin oír ni ver la nave). Si la nave deja de oírse, el recuadro **se difumina un escalón en cada barrido** para avisar de que el contacto se está perdiendo; al moverse, el recuadro salta al punto nuevo y deja detrás los anteriores. Si una nave que se veía se pierde de vista, el recuadro se queda donde se la vio por última vez.
-- Los **torpedos** salen en el radar como un **triángulo** que apunta hacia donde van: **verde** si son tuyos, **rojo** si son enemigos. Los enemigos no llevan luz, pero se les oye: salen si alguna nave tuya está a distancia de escucha.
+- Los **torpedos** salen en el radar como un **triángulo** que apunta hacia donde van: **verde** si son tuyos, **rojo** si son enemigos. Los enemigos no llevan luz, pero se les oye: pitan en el sonar como las naves (punto por barrido que se desvanece y triángulo sobre el último eco) si alguna nave tuya está a distancia de escucha.
 
 ## Identificación
 

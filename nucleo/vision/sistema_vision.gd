@@ -45,6 +45,10 @@ class Contacto:
 	## Último avistamiento: la nave se veía y se acaba de perder de vista. No
 	## viene de un eco, así que no lleva el aro del latido.
 	var vista := false
+	## Torpedo enemigo: se le oye siempre (hélice y motor), sale en el radar
+	## como un triángulo que apunta en `direccion`.
+	var torpedo := false
+	var direccion := Vector3.FORWARD
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -661,6 +665,24 @@ func _sonar(delta: float) -> void:
 			contactos.append(c)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
+	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
+	# mientras alguna nave propia esté a distancia de escucha.
+	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		var nt := t as Node3D
+		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
+			continue
+		var dt := INF
+		for p in propias:
+			dt = minf(dt, p.distance_to(nt.global_position))
+		if dt <= alcance_escucha:
+			var c := Contacto.new()
+			c.unidad = nt
+			c.posicion = nt.global_position
+			c.barrido = numero_barrido
+			c.retraso = 2.0 * dt / alcance_escucha * duracion_onda
+			c.torpedo = true
+			c.direccion = nt.get("direccion") if nt.get("direccion") != null else Vector3.FORWARD
+			contactos.append(c)
 	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
 		contactos.pop_front()
 	barrido.emit()
@@ -728,16 +750,16 @@ func contactos_actuales() -> Array[Contacto]:
 	return lista
 
 
-## Torpedos en el radar: los propios siempre; los enemigos no llevan luz pero
-## se les oye (biblia: armas), así que salen cuando alguna nave propia está a
-## distancia de escucha. Sin niebla, todos.
-func torpedo_en_radar(bando_torpedo: int, pos: Vector3) -> bool:
-	if bando_torpedo == bando_jugador or not activa:
-		return true
-	for u: Node3D in _unidades():
-		if bando_de(u) == bando_jugador and u.global_position.distance_to(pos) <= alcance_escucha:
-			return true
-	return false
+## Torpedos que se dibujan en su posición real: los propios siempre, y todos
+## si no hay niebla. Los enemigos, con niebla, pitan en el sonar como las naves
+## (ver _sonar y contactos_actuales).
+func torpedo_en_radar(bando_del_torpedo: int) -> bool:
+	return bando_del_torpedo == bando_jugador or not activa
+
+
+static func bando_torpedo(n: Node) -> int:
+	var b = n.get("bando")
+	return int(b) if b != null else bando_de(n)
 
 
 # --- Luz de lectura ----------------------------------------------------------------------

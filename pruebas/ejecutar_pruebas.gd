@@ -250,12 +250,25 @@ func _prueba_niebla() -> void:
 	SistemaVision.destello_revelador(punto, 24.0, -1.0)
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(punto) < 0.1 and SistemaVision._destellos.is_empty(), "y al caducar deja de abrirla")
-	# Torpedos en el radar: los propios siempre; los enemigos si se les oye.
-	var cerca := propia.global_position + Vector3(0, 0, 400)
-	var lejos := propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
-	_comprobar(v.torpedo_en_radar(1, cerca), "radar: el torpedo enemigo que se oye sale")
-	_comprobar(not v.torpedo_en_radar(1, lejos), "radar: el que está fuera de escucha no")
-	_comprobar(v.torpedo_en_radar(0, lejos), "radar: el propio sale siempre")
+	# Torpedos en el radar: los propios, en su sitio; los enemigos pitan en el
+	# sonar como las naves, si se les oye.
+	_comprobar(v.torpedo_en_radar(0) and not v.torpedo_en_radar(1), "radar: el torpedo propio se ve en su sitio; el enemigo, por sonar")
+	var tor := Node3D.new()
+	tor.add_to_group(Torpedo.GRUPO)
+	tor.set_meta(SistemaVision.META_BANDO, 1)
+	root.add_child(tor)
+	tor.global_position = propia.global_position + Vector3(0, 0, 400)
+	v.contactos.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	var pitidos := v.contactos.filter(func(k): return k.torpedo)
+	_comprobar(pitidos.size() == 1 and pitidos[0].unidad == tor, "sonar: el torpedo enemigo que se oye pita en el barrido")
+	tor.global_position = propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
+	v.contactos.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
+	tor.free()
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame
