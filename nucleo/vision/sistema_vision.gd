@@ -49,6 +49,9 @@ class Contacto:
 	## como un triángulo que apunta en `direccion`.
 	var torpedo := false
 	var direccion := Vector3.FORWARD
+	## instance_id de la unidad: sirve aunque el nodo ya no exista (un
+	## torpedo que estalla en la niebla sigue difuminándose como si nada).
+	var id := 0
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -473,7 +476,7 @@ func _actualizar_enemigos(delta: float) -> void:
 	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
 	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
 		if t.bando != bando_jugador:
-			t.visible = not activa or visibilidad_en(t.global_position) > 0.3
+			t.visible = torpedo_a_la_vista(t)
 
 
 ## La mejor visibilidad entre el centro y las puntas del casco: un fogonazo en
@@ -658,6 +661,7 @@ func _sonar(delta: float) -> void:
 		if d <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = u
+			c.id = u.get_instance_id()
 			c.posicion = u.global_position
 			c.barrido = numero_barrido
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
@@ -677,6 +681,7 @@ func _sonar(delta: float) -> void:
 		if dt <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = nt
+			c.id = nt.get_instance_id()
 			c.posicion = nt.global_position
 			c.barrido = numero_barrido
 			c.retraso = 2.0 * dt / alcance_escucha * duracion_onda
@@ -694,6 +699,7 @@ func _sonar(delta: float) -> void:
 func _avistamiento(u: Node3D) -> void:
 	var c := Contacto.new()
 	c.unidad = u
+	c.id = u.get_instance_id()
 	c.posicion = u.global_position
 	c.barrido = numero_barrido
 	c.retraso = _t_barrido
@@ -719,9 +725,14 @@ func frescura(c: Contacto) -> float:
 ## que pasa sin oírla ni verla, hasta 0 cuando se pierde el contacto. El
 ## escalón se funde en un instante al salir la onda.
 func presencia(u: Node3D) -> float:
+	return presencia_id(u.get_instance_id())
+
+
+## Igual que presencia(), por instance_id (vale para nodos ya liberados).
+func presencia_id(id: int) -> float:
 	var ultimo := -1
 	for c in contactos:
-		if c.unidad == u:
+		if c.id == id:
 			ultimo = maxi(ultimo, c.barrido)
 	if ultimo < 0:
 		return 0.0
@@ -736,25 +747,37 @@ func presencia(u: Node3D) -> float:
 func contactos_actuales() -> Array[Contacto]:
 	var ultimo := {}
 	for c in contactos:
-		if not is_instance_valid(c.unidad) or frescura(c) <= 0.0:
+		# Un torpedo que estalla en la niebla no se borra de golpe (eso
+		# chivaría que ya no existe): se difumina como una nave que se calla.
+		if (not c.torpedo and not is_instance_valid(c.unidad)) or frescura(c) <= 0.0:
 			continue
 		# El más reciente en llegar (un avistamiento puede llegar antes que el
 		# eco del mismo barrido).
-		var previo: Contacto = ultimo.get(c.unidad)
+		var previo: Contacto = ultimo.get(c.id)
 		if previo == null or desde_llegada(c) <= desde_llegada(previo):
-			ultimo[c.unidad] = c
+			ultimo[c.id] = c
 	var lista: Array[Contacto] = []
-	for u in ultimo:
-		if visibilidad_de(u) < 0.5:
-			lista.append(ultimo[u])
+	for id in ultimo:
+		var c: Contacto = ultimo[id]
+		if c.torpedo:
+			# El torpedo a la vista se dibuja en su sitio, no en el último eco.
+			if not torpedo_a_la_vista(c.unidad):
+				lista.append(c)
+		elif visibilidad_de(c.unidad) < 0.5:
+			lista.append(c)
 	return lista
 
 
-## Torpedos que se dibujan en su posición real: los propios siempre, y todos
-## si no hay niebla. Los enemigos, con niebla, pitan en el sonar como las naves
-## (ver _sonar y contactos_actuales).
-func torpedo_en_radar(bando_del_torpedo: int) -> bool:
-	return bando_del_torpedo == bando_jugador or not activa
+## Un torpedo enemigo que está donde ya se ve (lo alumbra algo).
+func torpedo_a_la_vista(t: Node3D) -> bool:
+	return is_instance_valid(t) and t.is_inside_tree() and (not activa or visibilidad_en(t.global_position) > 0.3)
+
+
+## Torpedos que se dibujan en su posición real: los propios siempre, y los
+## enemigos mientras se ven (o sin niebla). Si no se ven, pitan en el sonar
+## como las naves (ver _sonar y contactos_actuales).
+func torpedo_en_radar(t: Node3D) -> bool:
+	return bando_torpedo(t) == bando_jugador or torpedo_a_la_vista(t)
 
 
 static func bando_torpedo(n: Node) -> int:

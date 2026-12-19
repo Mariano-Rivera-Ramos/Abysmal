@@ -252,23 +252,38 @@ func _prueba_niebla() -> void:
 	_comprobar(v.visibilidad_en(punto) < 0.1 and SistemaVision._destellos.is_empty(), "y al caducar deja de abrirla")
 	# Torpedos en el radar: los propios, en su sitio; los enemigos pitan en el
 	# sonar como las naves, si se les oye.
-	_comprobar(v.torpedo_en_radar(0) and not v.torpedo_en_radar(1), "radar: el torpedo propio se ve en su sitio; el enemigo, por sonar")
 	var tor := Node3D.new()
 	tor.add_to_group(Torpedo.GRUPO)
 	tor.set_meta(SistemaVision.META_BANDO, 1)
 	root.add_child(tor)
-	tor.global_position = propia.global_position + Vector3(0, 0, 400)
+	tor.global_position = propia.global_position + Vector3(0, 0, 600)
+	v._calcular(1.0)
+	_comprobar(not v.torpedo_en_radar(tor), "radar: el torpedo enemigo en la niebla no se ve en su sitio")
+	tor.set_meta(SistemaVision.META_BANDO, 0)
+	_comprobar(v.torpedo_en_radar(tor), "radar: el propio sí")
+	tor.set_meta(SistemaVision.META_BANDO, 1)
 	v.contactos.clear()
 	v._t_barrido = v.periodo_barrido
 	v._sonar(0.0)
 	var pitidos := v.contactos.filter(func(k): return k.torpedo)
 	_comprobar(pitidos.size() == 1 and pitidos[0].unidad == tor, "sonar: el torpedo enemigo que se oye pita en el barrido")
+	var id_tor := tor.get_instance_id()
+	v._t_barrido = pitidos[0].retraso + 0.01
+	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor), "y su marca sale al volver el eco")
 	tor.global_position = propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
 	v.contactos.clear()
 	v._t_barrido = v.periodo_barrido
 	v._sonar(0.0)
 	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
+	# Si estalla en la niebla, su marca no desaparece de golpe.
+	tor.global_position = propia.global_position + Vector3(0, 0, 600)
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	v._t_barrido = v.periodo_barrido - 0.01
 	tor.free()
+	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor) and v.presencia_id(id_tor) > 0.5,
+			"el torpedo que estalla en la niebla se difumina, no se borra de golpe")
+	v.contactos.clear()
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame

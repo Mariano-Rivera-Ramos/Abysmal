@@ -68,12 +68,12 @@ func _draw() -> void:
 	_dibujar_torpedos(cam)
 
 
-## Torpedos en su posición real: los tuyos siempre (verdes) y, sin niebla,
-## también los enemigos (rojos). Con niebla, los enemigos pitan en el sonar.
+## Torpedos en su posición real: los tuyos siempre (verdes) y los enemigos
+## (rojos) mientras se ven. Los que no se ven pitan en el sonar.
 func _dibujar_torpedos(cam: Camera3D) -> void:
 	for n in get_tree().get_nodes_in_group(Torpedo.GRUPO):
 		var t := n as Torpedo
-		if t == null or cam.is_position_behind(t.global_position) or not vision.torpedo_en_radar(t.bando):
+		if t == null or cam.is_position_behind(t.global_position) or not vision.torpedo_en_radar(t):
 			continue
 		var c := color_torpedo_propio if t.bando == vision.bando_jugador else color_torpedo_enemigo
 		_triangulo(cam.unproject_position(t.global_position), _direccion_en_pantalla(cam, t.global_position, t.direccion), c)
@@ -141,7 +141,7 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		if k.torpedo:
 			# El torpedo enemigo pita como una nave, pero su marca es el
 			# triángulo: se queda en el último eco y se difumina igual.
-			var ct := Color(color_torpedo_enemigo, color_torpedo_enemigo.a * vision.presencia(k.unidad))
+			var ct := Color(color_torpedo_enemigo, color_torpedo_enemigo.a * vision.presencia_id(k.id))
 			_triangulo(s, _direccion_en_pantalla(cam, k.posicion, k.direccion), ct)
 			continue
 		var r := Rect2(s - Vector2(11, 11), Vector2(22, 22))
