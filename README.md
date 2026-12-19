@@ -114,8 +114,8 @@ godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
 
 ## Efectos de armas (Blender)
 
-`herramientas/blender/efectos_armas.py` renderiza en Cycles los atlas animados de la explosión (`arte/efectos/explosion.png`,
-8x8 fotogramas) y del impacto en casco (`arte/efectos/impacto.png`, 8x4), y una hoja de revisión de cada uno en
+`herramientas/blender/efectos_armas.py` renderiza en Cycles los atlas animados de la explosión (`datos/efectos/explosion.png`,
+8x8 fotogramas) y del impacto en casco (`datos/efectos/impacto.png`, 8x4), y una hoja de revisión de cada uno en
 `arte/renders/efectos/`. Los canales son datos que Godot tiñe (`nucleo/combate/efecto_atlas.gdshader`): R espuma, G calor
 (color del elemento), B metal fundido, A opacidad. Sin los atlas, el juego vuelve a la bola de espuma de shader.
 

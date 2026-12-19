@@ -94,7 +94,8 @@ static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = C
 	rampa.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
 	if bando >= 0 and calor != Color.BLACK:
 		# Nace con el color del arma y se enfría al color del bando.
-		var t := tinte
+		# Más saturado que el recuadro: muchas burbujas juntas suman y blanquean.
+		var t := Color(pow(tinte.r, 1.6), pow(tinte.g, 1.6), pow(tinte.b, 1.6))
 		rampa.add_point(0.1, Color(calor.r * 0.35 + t.r * 0.3, calor.g * 0.35 + t.g * 0.3, calor.b * 0.35 + t.b * 0.3, 0.8))
 		rampa.add_point(0.3, Color(t.r * 0.42, t.g * 0.42, t.b * 0.42, 0.75))
 		rampa.add_point(0.8, Color(t.r * 0.22, t.g * 0.22, t.b * 0.22, 0.55))

@@ -7,7 +7,7 @@ class_name ImpactoCasco
 extends Node3D
 
 const SHADER_ATLAS := preload("res://nucleo/combate/efecto_atlas.gdshader")
-const RUTA_ATLAS := "res://arte/efectos/impacto.png"
+const RUTA_ATLAS := "res://datos/efectos/impacto.png"
 ## Lado del cuadro del atlas respecto al radio del impacto.
 const LADO_ATLAS := 3.0
 const COLOR_METAL := Color(1.0, 0.5, 0.18)
@@ -41,9 +41,10 @@ func _ready() -> void:
 	_mat.set_shader_parameter("columnas", 8)
 	_mat.set_shader_parameter("filas", 4)
 	_mat.set_shader_parameter("color_nucleo", color)
-	_mat.set_shader_parameter("energia_calor", 5.0)
+	_mat.set_shader_parameter("energia_calor", 3.0)
 	_mat.set_shader_parameter("color_metal", COLOR_METAL)
-	_mat.set_shader_parameter("suavizado", maxf(radio * 0.3, 0.3))
+	_mat.set_shader_parameter("suavizado", maxf(radio * 0.5, 0.3))
+	_mat.set_shader_parameter("adelanto", radio * 0.5)
 	_cuadro = MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE

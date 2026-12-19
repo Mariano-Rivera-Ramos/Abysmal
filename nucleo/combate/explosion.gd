@@ -8,7 +8,7 @@ extends Node3D
 const SHADER := preload("res://nucleo/combate/explosion.gdshader")
 const SHADER_ATLAS := preload("res://nucleo/combate/efecto_atlas.gdshader")
 const SHADER_ONDA := preload("res://nucleo/combate/onda_choque.gdshader")
-const RUTA_ATLAS := "res://arte/efectos/explosion.png"
+const RUTA_ATLAS := "res://datos/efectos/explosion.png"
 ## Lado del cuadro del atlas respecto al radio de la burbuja en su máximo.
 const LADO_ATLAS := 2.8
 
@@ -45,8 +45,9 @@ func _ready() -> void:
 		_mat.set_shader_parameter("columnas", 8)
 		_mat.set_shader_parameter("filas", 8)
 		_mat.set_shader_parameter("color_nucleo", color_nucleo)
-		_mat.set_shader_parameter("energia_calor", 3.0 + minf(radio, 40.0) * 0.08)
-		_mat.set_shader_parameter("suavizado", maxf(radio * 0.4, 0.5))
+		_mat.set_shader_parameter("energia_calor", 2.4 + minf(radio, 40.0) * 0.02)
+		_mat.set_shader_parameter("suavizado", maxf(radio * 0.6, 0.5))
+		_mat.set_shader_parameter("adelanto", radio * 0.6)
 		var quad := QuadMesh.new()
 		quad.size = Vector2.ONE
 		_bola.mesh = quad
@@ -74,8 +75,8 @@ func _ready() -> void:
 	var cascara := SphereMesh.new()
 	cascara.radius = 1.0
 	cascara.height = 2.0
-	cascara.radial_segments = 24
-	cascara.rings = 12
+	cascara.radial_segments = 64
+	cascara.rings = 32
 	_onda.mesh = cascara
 	_onda.material_override = _mat_onda
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -118,7 +119,7 @@ func _process(delta: float) -> void:
 	_onda.visible = ko < 1.0
 	if _onda.visible:
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * (1.0 - pow(1.0 - ko, 2.0)))
-		_mat_onda.set_shader_parameter("intensidad", 1.6 * pow(1.0 - ko, 1.5))
+		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
 	if _atlas:
 		# El atlas ya trae el crecimiento, el colapso y el rebote; aquí solo sube.
 		_mat.set_shader_parameter("progreso", k)

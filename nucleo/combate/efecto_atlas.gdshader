@@ -5,8 +5,10 @@
 //   espuma), B metal fundido, A opacidad.
 // La espuma se pinta poco: en el abismo casi no hay luz que la alumbre. El
 // calor se tiñe con el color del elemento; el metal fundido, siempre naranja.
+// Sin niebla: con alfa premultiplicado se sumaría también donde no hay efecto
+// y dejaría ver el cuadrado.
 shader_type spatial;
-render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform sampler2D atlas : hint_default_transparent, filter_linear_mipmap, repeat_disable;
 uniform sampler2D profundidad : hint_depth_texture, filter_nearest;
@@ -24,6 +26,9 @@ uniform float energia_metal = 5.0;
 uniform float opacidad = 1.0;
 // Metros en los que el efecto se funde al cruzar un casco (sin cortes rectos).
 uniform float suavizado = 2.0;
+// Metros que el cuadro se adelanta hacia la cámara: el efecto es una bola, no
+// un plano; así su mitad delantera tapa el casco en vez de cortarse contra él.
+uniform float adelanto = 0.0;
 
 void vertex() {
 	vec3 escala = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -33,6 +38,13 @@ void vertex() {
 		vec4(normalize(INV_VIEW_MATRIX[2].xyz) * escala.z, 0.0),
 		MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = VIEW_MATRIX * mundo;
+	// Se encoge lo mismo que se acerca: en pantalla mide igual.
+	vec3 centro = MODELVIEW_MATRIX[3].xyz;
+	float lejos = max(length(centro), 0.001);
+	float k = 1.0 - min(adelanto, lejos * 0.5) / lejos;
+	MODELVIEW_MATRIX[3].xyz = centro * k;
+	MODELVIEW_MATRIX[0].xyz *= k;
+	MODELVIEW_MATRIX[1].xyz *= k;
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 
