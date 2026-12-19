@@ -776,7 +776,7 @@ func _olvidar_torpedos_acabados() -> void:
 
 
 ## Un torpedo enemigo que está donde ya se ve (lo alumbra algo).
-func torpedo_a_la_vista(t: Node3D) -> bool:
+func torpedo_a_la_vista(t) -> bool:  # sin tipo: puede llegar ya liberado
 	return is_instance_valid(t) and t.is_inside_tree() and (not activa or visibilidad_en(t.global_position) > 0.3)
 
 
