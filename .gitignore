@@ -9,3 +9,6 @@ export_credentials.cfg
 *.blend@
 # Python
 __pycache__/
+# Texturas que Godot extrae de los GLB al importar (el original va dentro del GLB)
+modelos/**/*_horneado.png
+modelos/**/*_horneado.png.import

@@ -45,11 +45,11 @@ group_uniforms horneado;
 uniform bool usar_horneado = false;
 uniform sampler2D mapa_horneado : hint_default_white, filter_linear_mipmap, repeat_disable;
 // Cuánto oscurece la oclusión horneada (0 = nada, 1 = tal cual, 2 = el doble).
-uniform float fuerza_oclusion : hint_range(0.0, 2.0) = 1.0;
+uniform float fuerza_oclusion : hint_range(0.0, 2.0) = 1.4;
 // Cuánta suciedad se acumula en los rincones ocluidos.
-uniform float suciedad_rincones : hint_range(0.0, 1.0) = 0.6;
+uniform float suciedad_rincones : hint_range(0.0, 1.0) = 0.8;
 // Cuánto metal asoma en los cantos horneados.
-uniform float fuerza_bordes : hint_range(0.0, 2.0) = 1.0;
+uniform float fuerza_bordes : hint_range(0.0, 2.0) = 1.3;
 
 varying vec3 p_obj;
 varying vec3 n_obj;
@@ -156,7 +156,7 @@ void fragment() {
 		vec3 hb = texture(mapa_horneado, UV).rgb;
 		ao_h = clamp(1.0 - (1.0 - hb.r) * fuerza_oclusion, 0.0, 1.0);
 		// Solo cantos salientes: en un rincón la oclusión es baja.
-		canto = clamp(hb.g * fuerza_bordes, 0.0, 1.0) * smoothstep(0.55, 0.9, hb.r);
+		canto = clamp(hb.g * fuerza_bordes, 0.0, 1.0) * smoothstep(0.4, 0.8, hb.r);
 	}
 
 	// Manchas grandes y regueros verticales (y es arriba en el objeto).
@@ -168,7 +168,7 @@ void fragment() {
 
 	// Metal desnudo: remaches y bordes gastados donde el ruido lo permite.
 	float rasgu = smoothstep(0.55, 0.72, fbm(p.xz * 3.1 + p.y * 2.3));
-	float metal = clamp(rem * 0.85 + borde * rasgu * desgaste * 1.6 + canto * desgaste * (0.5 + rasgu * 1.5), 0.0, 1.0);
+	float metal = clamp(rem * 0.85 + borde * rasgu * desgaste * 1.6 + canto * (0.35 + desgaste * (0.6 + rasgu * 1.2)), 0.0, 1.0);
 	metal *= (1.0 - sucio * 0.6);
 
 	vec3 pintura = color_pintura * (1.0 + (tono - 0.5) * variacion_placas);
@@ -181,7 +181,7 @@ void fragment() {
 	col *= 1.0 - 0.6 * junta;
 	// En el abismo casi toda la luz es directa (fogonazos, faros): AO solo
 	// tocaría la ambiental, así que la oclusión también oscurece el color.
-	col *= mix(1.0, ao_h, 0.6);
+	col *= mix(1.0, ao_h, 0.85);
 
 	ALBEDO = col;
 	METALLIC = mix(mix(metalico_pintura, 1.0, metal), 0.0, pat * 0.8);

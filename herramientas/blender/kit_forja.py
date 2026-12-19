@@ -539,8 +539,8 @@ MATERIALES_CASCO = ("forja_acero_oscuro", "forja_placa_blindaje", "forja_bronce_
 
 
 def _resolucion_horneado(largo):
-    """Unos 6-7 cm por píxel en la Ascua; las naves grandes, más píxeles."""
-    return 1024 if largo < 30 else 2048 if largo < 100 else 4096
+    """Unos 3 cm por píxel en la Ascua; las naves grandes, más píxeles."""
+    return 2048 if largo < 100 else 4096
 
 
 def _salida_bake(mat):
@@ -645,7 +645,7 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64):
     sc.render.bake.margin_type = "EXTEND"
     if sc.world is None:
         sc.world = bpy.data.worlds.new("horneado")
-    sc.world.light_settings.distance = max(0.4, largo * 0.04)
+    sc.world.light_settings.distance = max(0.8, largo * 0.08)
 
     def imagen(nombre):
         img = bpy.data.images.get(nombre) or bpy.data.images.new(nombre, res, res, alpha=False)
@@ -667,7 +667,7 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64):
         bpy.ops.object.bake(type=tipo, use_selected_to_active=False, use_clear=True)
 
     bake(img_ao, "AO")
-    radio = max(0.015, largo * 0.0015)
+    radio = max(0.04, largo * 0.004)
     temporales = {m: _mascara_bordes(m, radio) for m in mats}
     bake(img_bordes, "EMIT")
     for m, ns in temporales.items():
@@ -710,12 +710,14 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64):
 
 
 def exportar(ruta_blend, ruta_glb, largo=None, horneado=False):
-    """horneado: hornea oclusión y bordes (hornear()) en <glb>_horneado.png y
-    los mete en el GLB."""
+    """horneado: hornea oclusión y bordes (hornear()) y los mete en el GLB.
+    Una copia suelta queda junto al .blend (<nave>_horneado.png, para verla o
+    retocarla); Godot extrae la del GLB al importar."""
     if largo:
         detallar(largo)
     if horneado and largo:
-        hornear(largo, os.path.splitext(ruta_glb)[0] + "_horneado.png")
+        nave = os.path.splitext(os.path.basename(ruta_glb))[0]
+        hornear(largo, os.path.join(os.path.dirname(ruta_blend), nave + "_horneado.png"))
     os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
     os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)

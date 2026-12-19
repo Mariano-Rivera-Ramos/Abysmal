@@ -101,11 +101,12 @@ Las torretas son de bola (una esfera blindada en un aro que gira hacia cualquier
 El `.blend` se puede abrir y retocar a mano; si se retoca, ya no conviene volver a ejecutar el script.
 
 **Texturas horneadas.** Con `exportar(..., horneado=True)` (por ahora solo la Ascua) el script hace UVs automáticas de las
-piezas de casco en un solo atlas y hornea con Cycles una textura `modelos/forja/<nave>_horneado.png`: R oclusión, G bordes.
-Va también dentro del GLB como textura de oclusión; `ProcesadorModelo` se la pasa a `casco_forja.gdshader`, que mete
+piezas de casco en un solo atlas y hornea con Cycles una textura de 2048 px: R oclusión, G bordes. Va dentro del GLB como textura de oclusión (Godot la
+extrae al importar a `modelos/forja/<nave>_<nave>_horneado.png`, que no se sube) y queda una copia en
+`arte/blender/<nave>_horneado.png`; `ProcesadorModelo` se la pasa a `casco_forja.gdshader`, que mete
 suciedad en los rincones y gasta la pintura en los cantos salientes. Las placas y los remaches siguen siendo del shader.
 Ajustes por material en `nucleo/naves/materiales/` (grupo «horneado»: `fuerza_oclusion`, `suciedad_rincones`,
-`fuerza_bordes`). Hornear tarda alrededor de un minuto y medio en la Ascua.
+`fuerza_bordes`). Hornear tarda unos minutos por nave.
 
 ```sh
 # Con Blender instalado

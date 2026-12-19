@@ -5,7 +5,7 @@ Uso (desde la raíz del repositorio):
 o con el módulo bpy de Python:
   python herramientas/blender/forja_ascua.py [--render carpeta]
 Escribe arte/blender/forja_ascua.blend, modelos/forja/ascua.glb y
-modelos/forja/ascua_horneado.png (oclusión y bordes, también dentro del GLB).
+arte/blender/ascua_horneado.png (oclusión y bordes, también dentro del GLB).
 Dotación (facciones 4.13): 1 torreta mediana de ráfagas, 2 tubos de
 torpedos, 4 antiproximidad (2 por lado). Pocas gemas visibles.
 """
