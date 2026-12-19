@@ -94,6 +94,9 @@ godot --headless --path . -s res://herramientas/generar_armas_forja.gd
 godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
 ```
 
+Los PNG que `--render arte/renders` deja sueltos en `arte/renders/` no se suben (están en `.gitignore`): se regeneran
+cuando hagan falta. Lo que se quiera conservar va en una subcarpeta con nombre, como `arte/renders/horneado/`.
+
 ## Modelos de la Forja de Batis
 
 Cada nave sale de un script de Blender 5.x que escribe el `.blend` en `arte/blender/` y el GLB en `modelos/forja/`.
