@@ -3,7 +3,7 @@
 Índice compacto de dónde vive cada cosa. **Léelo antes de buscar o leer archivos**: ve directo a la ruta que toca en vez de
 explorar el repositorio. Versión visual (misma información): https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD
 
-- **Estados:** `canon` decidido · `disc` en discusión · `prueba` en código o en prueba · `ref` referencia.
+- **Estados:** `canon` decidido · `disc` en discusión · `prueba` en código o en prueba · `espera` aparcado para después · `ref` referencia.
 - **Fuentes:** rutas sin prefijo = repositorio. `PF:` = archivos del proyecto (`/mnt/project-files/`), son borradores:
   lo aprobado pasa a la biblia. Si dos fuentes se contradicen, manda la biblia.
 - Todo elemento nuevo responde cuatro preguntas: qué gema usa, qué ruido hace, qué luz emite y cómo se reconoce desde la
@@ -53,7 +53,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
 | Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
 | Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot; estelas tuyas cian, enemigas ámbar; generador de explosiones por recetas (golpe directo, contacto, proximidad, mina, secundaria, derribo) con tamaño, color y distancia | `herramientas/blender/efectos_armas.py` · `datos/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `nucleo/combate/generador_explosiones.gd` · `nucleo/datos/explosion_def.gd` · `datos/explosiones/` · `escenas/prueba_explosiones.tscn` · `arte/renders/efectos/` · PF: `efectos-armas/generador-explosiones/` |
-| Burbujas ascendentes | ref | En espera, fuera de main: generador aleatorio de burbujas que suben (explosiones grandes, motores a toda potencia, delatan como el ruido). Parches listos para recuperarlo | PF: `standby/burbujas-ascendentes/` |
+| Burbujas ascendentes | espera | Fuera de main: generador aleatorio de burbujas que suben (explosiones grandes, motores a toda potencia, delatan como el ruido). Parches listos para recuperarlo | PF: `standby/burbujas-ascendentes/` |
 | Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
 
 ## Juego
