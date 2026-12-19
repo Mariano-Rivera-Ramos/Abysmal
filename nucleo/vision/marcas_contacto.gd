@@ -13,11 +13,12 @@ extends Control
 @export var marcar_propias: bool = true
 ## Color de los puntos y recuadros del sonar.
 @export var color_sonar: Color = Color(0.45, 1.0, 0.85, 0.85)
-## Torpedos en el radar: un triángulo que apunta hacia donde va.
+## Torpedos en el radar: las tres esquinas de un triángulo que apunta hacia
+## donde va, con una raya en medio.
 @export var color_torpedo_propio: Color = Color(0.35, 1.0, 0.4, 0.95)
 @export var color_torpedo_enemigo: Color = Color(1.0, 0.22, 0.18, 0.95)
 ## Largo del triángulo del torpedo en píxeles.
-@export var tamano_torpedo: float = 13.0
+@export var tamano_torpedo: float = 20.0
 ## Lado mínimo del recuadro en píxeles.
 @export var lado_minimo: float = 18.0
 
@@ -67,7 +68,7 @@ func _draw() -> void:
 	_dibujar_torpedos(cam)
 
 
-## Cada torpedo es un triángulo que apunta hacia donde va: verde si es tuyo,
+## Cada torpedo son las esquinas de un triángulo que apunta hacia donde va: verde si es tuyo,
 ## rojo si es enemigo. Los enemigos solo salen si alguna nave tuya los oye.
 func _dibujar_torpedos(cam: Camera3D) -> void:
 	for n in get_tree().get_nodes_in_group(Torpedo.GRUPO):
@@ -83,11 +84,16 @@ func _dibujar_torpedos(cam: Camera3D) -> void:
 				d = hacia.normalized()
 		var lado := Vector2(-d.y, d.x)
 		var l := tamano_torpedo
-		var puntas := PackedVector2Array([s + d * l * 0.6, s - d * l * 0.4 + lado * l * 0.38, s - d * l * 0.4 - lado * l * 0.38])
 		var c := color_torpedo_propio if t.bando == vision.bando_jugador else color_torpedo_enemigo
-		draw_colored_polygon(puntas, Color(c, c.a * 0.55))
-		puntas.append(puntas[0])
-		draw_polyline(puntas, c, 1.5, true)
+		# Como el recuadro de las naves pero en triángulo: solo sus tres
+		# esquinas, la punta hacia donde va y una raya en medio (el torpedo).
+		var puntas := [s + d * l * 0.6, s - d * l * 0.4 + lado * l * 0.45, s - d * l * 0.4 - lado * l * 0.45]
+		for i in 3:
+			var p: Vector2 = puntas[i]
+			for j in 3:
+				if j != i:
+					draw_line(p, p.lerp(puntas[j], 0.28), c, 2.0, true)
+		draw_line(s - d * l * 0.22, s + d * l * 0.22, c, 2.0, true)
 
 
 ## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en
