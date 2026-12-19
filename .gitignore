@@ -7,6 +7,8 @@ export_credentials.cfg
 # Blender
 *.blend1
 *.blend@
+# Renders sueltos de las naves (se regeneran con --render arte/renders); las carpetas de arte/renders sí se suben
+/arte/renders/*.png
 # Python
 __pycache__/
 # Texturas que Godot extrae de los GLB al importar (el original va dentro del GLB)
