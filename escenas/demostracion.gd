@@ -381,6 +381,9 @@ func _niebla(id: int) -> void:
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_comandante")
+	# Couch y Comandante ya lo identificaron; en Abisal empieza sin identificar.
+	vision.identificadas.clear()
+	vision.contactos.clear()
 	_niebla_en(2, true, false)
 	_rotulo("Abisal, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
@@ -390,9 +393,15 @@ func _niebla(id: int) -> void:
 		return
 	_niebla_en(2, true, false)
 	_rotulo("Bengala sobre el Arca: la luz la revela, pero también dice al enemigo que lo has encontrado.")
-	lanzar_bengala(POS_ARCA)
+	var bengala := lanzar_bengala(POS_ARCA)
 	_encuadrar(POS_ARCA, 750.0, -50.0)
-	if not await _pausa(6.0, id):
+	# Vuela a 30 m/s: la foto, cuando ya alumbra al Arca.
+	var t := 0.0
+	while t < 25.0 and is_instance_valid(bengala) and not bengala.encendida():
+		if not await _pausa(0.5, id):
+			return
+		t += 0.5
+	if not await _pausa(1.5, id):
 		return
 	await _foto_si("04_bengala")
 	await _pausa(3.0, id)
