@@ -45,6 +45,12 @@ class Contacto:
 	## Último avistamiento: la nave se veía y se acaba de perder de vista. No
 	## viene de un eco, así que no lleva el aro del latido.
 	var vista := false
+	## Torpedo enemigo: se le oye siempre (hélice y motor), sale en el radar
+	## como un triángulo que apunta en `direccion`.
+	var torpedo := false
+	var direccion := Vector3.FORWARD
+	## instance_id de la unidad (para agrupar sus contactos).
+	var id := 0
 
 @export var perfil: PerfilDificultad:
 	set(v):
@@ -144,6 +150,22 @@ static func luz_reveladora(luz: Light3D) -> Light3D:
 	return luz
 
 
+## Destellos recientes: [posición, alcance de su luz, msec hasta el que cuentan].
+## Un fogonazo corto (la antiproximidad dura 0,1 s) puede nacer y apagarse
+## entre dos cálculos de visión; así abre la niebla al menos una vez.
+static var _destellos: Array = []
+
+
+## Un destello abre la niebla con toda su fuerza durante al menos `segundos`,
+## aunque su luz se apague antes.
+static func destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3) -> void:
+	var ahora := Time.get_ticks_msec()
+	if _destellos.size() > 256:
+		# Sin niebla en la escena nadie los consume: se tiran los caducados.
+		_destellos = _destellos.filter(func(d): return d[2] >= ahora)
+	_destellos.append([pos, alcance_luz, ahora + int(segundos * 1000.0)])
+
+
 static func bando_de(n: Node) -> int:
 	if n.has_meta(META_BANDO):
 		return int(n.get_meta(META_BANDO))
@@ -226,6 +248,7 @@ func _process(delta: float) -> void:
 		_calcular(_reloj)
 		_reloj = 0.0
 	_actualizar_enemigos(delta)
+	_olvidar_torpedos_acabados()
 	_sonar(delta)
 	_actualizar_capa()
 
@@ -257,6 +280,15 @@ func _calcular(dt: float) -> void:
 		# Ni el fogonazo más pequeño pasa sin verse: disparar delata.
 		var r := maxf(luz.omni_range * perfil.revelado_por_luz, radio_minimo_luz) * sqrt(fuerza)
 		_sellar_disco(luz.global_position, r, 1.0)
+	var ahora := Time.get_ticks_msec()
+	var vivos: Array = []
+	for d in _destellos:
+		if d[2] < ahora:
+			continue
+		vivos.append(d)
+		_ruido_cerca(d[0])
+		_sellar_disco(d[0], maxf(float(d[1]) * perfil.revelado_por_luz, radio_minimo_luz), 1.0)
+	_destellos = vivos
 	# Mezcla con lo anterior: aparece rápido y se desvanece despacio.
 	var sube := velocidad_aparecer * dt
 	var baja := velocidad_desvanecer * dt
@@ -444,7 +476,7 @@ func _actualizar_enemigos(delta: float) -> void:
 	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
 	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
 		if t.bando != bando_jugador:
-			t.visible = not activa or visibilidad_en(t.global_position) > 0.3
+			t.visible = torpedo_a_la_vista(t)
 
 
 ## La mejor visibilidad entre el centro y las puntas del casco: un fogonazo en
@@ -629,6 +661,7 @@ func _sonar(delta: float) -> void:
 		if d <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = u
+			c.id = u.get_instance_id()
 			c.posicion = u.global_position
 			c.barrido = numero_barrido
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
@@ -636,6 +669,25 @@ func _sonar(delta: float) -> void:
 			contactos.append(c)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
+	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
+	# mientras alguna nave propia esté a distancia de escucha.
+	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+		var nt := t as Node3D
+		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
+			continue
+		var dt := INF
+		for p in propias:
+			dt = minf(dt, p.distance_to(nt.global_position))
+		if dt <= alcance_escucha:
+			var c := Contacto.new()
+			c.unidad = nt
+			c.id = nt.get_instance_id()
+			c.posicion = nt.global_position
+			c.barrido = numero_barrido
+			c.retraso = 2.0 * dt / alcance_escucha * duracion_onda
+			c.torpedo = true
+			c.direccion = nt.get("direccion") if nt.get("direccion") != null else Vector3.FORWARD
+			contactos.append(c)
 	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
 		contactos.pop_front()
 	barrido.emit()
@@ -647,6 +699,7 @@ func _sonar(delta: float) -> void:
 func _avistamiento(u: Node3D) -> void:
 	var c := Contacto.new()
 	c.unidad = u
+	c.id = u.get_instance_id()
 	c.posicion = u.global_position
 	c.barrido = numero_barrido
 	c.retraso = _t_barrido
@@ -672,9 +725,14 @@ func frescura(c: Contacto) -> float:
 ## que pasa sin oírla ni verla, hasta 0 cuando se pierde el contacto. El
 ## escalón se funde en un instante al salir la onda.
 func presencia(u: Node3D) -> float:
+	return presencia_id(u.get_instance_id())
+
+
+## Igual que presencia(), por instance_id.
+func presencia_id(id: int) -> float:
 	var ultimo := -1
 	for c in contactos:
-		if c.unidad == u:
+		if c.id == id:
 			ultimo = maxi(ultimo, c.barrido)
 	if ultimo < 0:
 		return 0.0
@@ -693,14 +751,45 @@ func contactos_actuales() -> Array[Contacto]:
 			continue
 		# El más reciente en llegar (un avistamiento puede llegar antes que el
 		# eco del mismo barrido).
-		var previo: Contacto = ultimo.get(c.unidad)
+		var previo: Contacto = ultimo.get(c.id)
 		if previo == null or desde_llegada(c) <= desde_llegada(previo):
-			ultimo[c.unidad] = c
+			ultimo[c.id] = c
 	var lista: Array[Contacto] = []
-	for u in ultimo:
-		if visibilidad_de(u) < 0.5:
-			lista.append(ultimo[u])
+	for id in ultimo:
+		var c: Contacto = ultimo[id]
+		if c.torpedo:
+			# El torpedo a la vista se dibuja en su sitio, no en el último eco.
+			if not torpedo_a_la_vista(c.unidad):
+				lista.append(c)
+		elif visibilidad_de(c.unidad) < 0.5:
+			lista.append(c)
 	return lista
+
+
+## El torpedo que estalla (o se queda sin combustible) desaparece del radar
+## del todo: su triángulo y los puntos de su rastro.
+func _olvidar_torpedos_acabados() -> void:
+	for i in range(contactos.size() - 1, -1, -1):
+		var c := contactos[i]
+		if c.torpedo and (not is_instance_valid(c.unidad) or not c.unidad.is_in_group(Torpedo.GRUPO)):
+			contactos.remove_at(i)
+
+
+## Un torpedo enemigo que está donde ya se ve (lo alumbra algo).
+func torpedo_a_la_vista(t) -> bool:  # sin tipo: puede llegar ya liberado
+	return is_instance_valid(t) and t.is_inside_tree() and (not activa or visibilidad_en(t.global_position) > 0.3)
+
+
+## Torpedos que se dibujan en su posición real: los propios siempre, y los
+## enemigos mientras se ven (o sin niebla). Si no se ven, pitan en el sonar
+## como las naves (ver _sonar y contactos_actuales).
+func torpedo_en_radar(t: Node3D) -> bool:
+	return bando_torpedo(t) == bando_jugador or torpedo_a_la_vista(t)
+
+
+static func bando_torpedo(n: Node) -> int:
+	var b = n.get("bando")
+	return int(b) if b != null else bando_de(n)
 
 
 # --- Luz de lectura ----------------------------------------------------------------------

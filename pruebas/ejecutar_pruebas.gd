@@ -171,7 +171,11 @@ func _prueba_niebla() -> void:
 	enemiga.global_position = Vector3(-700, 30, -650)
 	SistemaVision.registrar(enemiga, 1)
 	var v := SistemaVision.new()
-	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
+	# radio de Couch General puede cambiar sin romperla).
+	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres").duplicate()
+	couch.radio_vision = 450.0
+	v.perfil = couch
 	v.mapa = mapa
 	v.velocidad_aparecer = 1000.0
 	v.velocidad_desvanecer = 1000.0
@@ -183,7 +187,7 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
-	v.perfil = load("res://datos/dificultad/couch_general.tres")
+	v.perfil = couch
 	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
 	luz.omni_range = 30.0
 	luz.light_energy = 3.0
@@ -234,6 +238,53 @@ func _prueba_niebla() -> void:
 		v._sonar(0.0)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
 	_comprobar(v.identificadas.has(enemiga), "la identidad descubierta se conserva")
+	# Un fogonazo muy corto (antiproximidad) abre la niebla aunque se apague
+	# antes del siguiente cálculo, y deja de abrirla al caducar.
+	var punto := Vector3(-1000, 30, -1000)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) < 0.1, "(antes del destello, ahí no se ve)")
+	SistemaVision.destello_revelador(punto, 24.0, 0.3)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) > 0.9, "un destello corto abre la niebla aunque su luz ya no exista")
+	SistemaVision._destellos.clear()
+	SistemaVision.destello_revelador(punto, 24.0, -1.0)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) < 0.1 and SistemaVision._destellos.is_empty(), "y al caducar deja de abrirla")
+	# Torpedos en el radar: los propios, en su sitio; los enemigos pitan en el
+	# sonar como las naves, si se les oye.
+	var tor := Node3D.new()
+	tor.add_to_group(Torpedo.GRUPO)
+	tor.set_meta(SistemaVision.META_BANDO, 1)
+	root.add_child(tor)
+	tor.global_position = propia.global_position + Vector3(0, 0, 600)
+	v._calcular(1.0)
+	_comprobar(not v.torpedo_en_radar(tor), "radar: el torpedo enemigo en la niebla no se ve en su sitio")
+	tor.set_meta(SistemaVision.META_BANDO, 0)
+	_comprobar(v.torpedo_en_radar(tor), "radar: el propio sí")
+	tor.set_meta(SistemaVision.META_BANDO, 1)
+	v.contactos.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	var pitidos := v.contactos.filter(func(k): return k.torpedo)
+	_comprobar(pitidos.size() == 1 and pitidos[0].unidad == tor, "sonar: el torpedo enemigo que se oye pita en el barrido")
+	var id_tor := tor.get_instance_id()
+	v._t_barrido = pitidos[0].retraso + 0.01
+	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor), "y su marca sale al volver el eco")
+	tor.global_position = propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
+	v.contactos.clear()
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
+	# Al estallar desaparece del radar del todo: triángulo y rastro.
+	tor.global_position = propia.global_position + Vector3(0, 0, 600)
+	for k in 2:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	tor.free()
+	v._olvidar_torpedos_acabados()
+	_comprobar(v.contactos.filter(func(k): return k.id == id_tor).is_empty() and v.presencia_id(id_tor) == 0.0,
+			"el torpedo que estalla desaparece del radar, con su rastro")
+	v.contactos.clear()
 	for n in [v, propia, enemiga, raiz]:
 		n.queue_free()
 	await process_frame

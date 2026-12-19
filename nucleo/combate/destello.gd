@@ -44,6 +44,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _t == 0.0:
+		# Disparar delata: aunque el fogonazo se apague antes del siguiente
+		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
+		# corre antes de que se le dé su posición.
+		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
 	_t += delta
 	var k := clampf(_t / duracion, 0.0, 1.0)
 	var queda := 1.0 - k
