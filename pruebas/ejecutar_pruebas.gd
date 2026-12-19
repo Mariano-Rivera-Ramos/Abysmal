@@ -179,7 +179,8 @@ func _prueba_niebla() -> void:
 	root.add_child(v)
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Couch General: la nave ve a su alrededor")
-	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) > 0.9, "Couch General: a 600 m ve y el relieve no tapa")
+	# El borde del radio se difumina en su último 15 %: a 550 m aún se ve pleno.
+	_comprobar(v.visibilidad_en(Vector3(-750, 0, -650)) > 0.9, "Couch General: a 550 m ve y el relieve no tapa")
 	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) < 0.1, "Couch General: a 900 m no ve")
 	v.perfil = load("res://datos/dificultad/comandante.tres")
 	v._calcular(1.0)
