@@ -4,7 +4,9 @@
 ## Teclas:
 ##   Clic izquierdo       elegir nave (Mayús suma) · arrastrar = recuadro
 ##   Tab                  elegir toda la flota
-##   Clic derecho         mover (al llegar mira hacia donde iba)
+##   Clic derecho         mover a media máquina (al llegar mira hacia donde iba)
+##   Doble clic derecho   mover a toda máquina (el segundo clic acelera la orden
+##                        del primero; con Mayús, la última orden en cola)
 ##   Mayús + clic derecho otra orden en cola: la hace al terminar las que tiene
 ##                        (también con el arrastre)
 ##   Arrastrar derecho    mover eligiendo hacia dónde mira al llegar; lo largo
@@ -34,6 +36,8 @@ const SALIDA := Vector3(-1500, 0, 0)
 const PLANO := 30.0
 const COLOR_SELECCION := Color(1.0, 0.45, 0.2)
 const COLOR_PUESTO := Color(0.35, 0.85, 1.0)
+## Camino de las naves que van a toda máquina.
+const COLOR_TODA := Color(1.0, 0.7, 0.3)
 
 @onready var _mapa: Node3D = $MapaPrueba
 @onready var _camara: Camera3D = $Pivote/Brazo/Camara
@@ -56,6 +60,8 @@ var _girando := false
 var _izq_desde: Variant = null
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
+## El botón derecho se pulsó como segundo clic de un doble clic.
+var _der_doble := false
 var _anillos := {}
 var _lineas: MeshInstance3D
 var _mat_lineas: StandardMaterial3D
@@ -196,8 +202,9 @@ func _grupo_de_seleccion() -> GrupoFlota:
 
 
 ## Manda la selección a `punto`. Con `en_cola`, la orden va detrás de las que
-## ya tiene el grupo (Mayús); sin ella, las borra y sale ya.
-func ordenar(punto: Vector3, rumbo := NAN, en_cola := false) -> void:
+## ya tiene el grupo (Mayús); sin ella, las borra y sale ya. `marcha`: media o
+## toda máquina (GrupoFlota.MEDIA / TODA).
+func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlota.TODA) -> void:
 	if _automatico:
 		seleccion = motores.duplicate()
 	if seleccion.is_empty():
@@ -207,10 +214,22 @@ func ordenar(punto: Vector3, rumbo := NAN, en_cola := false) -> void:
 	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
 		g.cambiar(tipo, separacion)
 	if en_cola:
-		g.encolar(punto, rumbo)
+		g.encolar(punto, rumbo, marcha)
 	else:
 		g.cola.clear()
-		g.mover_a(punto, rumbo)
+		g.mover_a(punto, rumbo, marcha)
+
+
+## Doble clic: la orden que acaba de dar el primer clic pasa a toda máquina (la
+## última en cola si se dio con Mayús). No se vuelve a buscar ruta.
+func acelerar(en_cola := false) -> void:
+	var g := _grupo_exacto()
+	if g == null:
+		return
+	if en_cola and not g.cola.is_empty():
+		g.cola[-1].marcha = GrupoFlota.TODA
+	else:
+		g.poner_marcha(GrupoFlota.TODA)
 
 
 ## Aviso de las naves que no caben por ningún camino (salen del grupo).
@@ -305,11 +324,12 @@ func _dibujar() -> void:
 				if orden.puestos.size() == g.motores.size():
 					fantasmas.append([orden.puestos[i], orden.rumbo, g.motores[i], 0.12])
 			var r: PackedVector3Array = trazos[i]
+			var col := Color(COLOR_TODA if g.marcha >= GrupoFlota.TODA else COLOR_PUESTO, 0.55)
 			for k in range(1, r.size()):
-				_linea(puntos, colores, r[k - 1], r[k], Color(COLOR_PUESTO, 0.55))
+				_linea(puntos, colores, r[k - 1], r[k], col)
 			# Un punto en cada recodo, para leer por dónde gira.
 			for k in range(1, r.size() - 1):
-				_circulo(puntos, colores, r[k], 4.0, Color(COLOR_PUESTO, 0.55))
+				_circulo(puntos, colores, r[k], 4.0, col)
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
 		var vista := _vista_arrastre()
@@ -460,7 +480,9 @@ func _actualizar_texto() -> void:
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
 	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+	if g_sel:
+		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover a media máquina, doble clic a toda máquina (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -489,6 +511,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if e.pressed:
 					_der_desde = _punto_bajo_raton(e.position)
 					_der_pantalla = e.position
+					_der_doble = e.double_click
 				else:
 					_soltar_derecho(e.position, e.shift_pressed)
 	elif e is InputEventMouseMotion:
@@ -563,10 +586,13 @@ func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 	var desde: Vector3 = _der_desde
 	_der_desde = null
 	if vista.is_empty():
-		ordenar(desde, NAN, en_cola)
+		if _der_doble:
+			acelerar(en_cola)
+		else:
+			ordenar(desde, NAN, en_cola, GrupoFlota.MEDIA)
 		return
 	separacion = vista.separacion
-	ordenar(vista.centro, vista.rumbo, en_cola)
+	ordenar(vista.centro, vista.rumbo, en_cola, GrupoFlota.TODA if _der_doble else GrupoFlota.MEDIA)
 
 
 # --- Utilidades -----------------------------------------------------------------

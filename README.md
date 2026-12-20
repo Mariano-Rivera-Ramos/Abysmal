@@ -43,6 +43,12 @@ giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` niv
 `N` niebla sí / no, `C` recuadros, `B` bengala, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
+Dos marchas: clic derecho en el mapa mueve a **media máquina** y doble clic a **toda máquina** (el camino se dibuja
+cian o ámbar). Órdenes de ataque, como en Age of Empires: **clic derecho sobre un enemigo** (que se vea, o su marca de sonar) y las
+elegidas lo atacan: se acercan hasta tenerlo a tiro, disparan y lo siguen si se mueve (doble clic, a toda máquina). El
+objetivo dura hasta la siguiente orden: un clic de movimiento lo suelta. Sin objetivo marcado, cada nave dispara sola al
+enemigo visible más cercano que tenga a tiro; en Abisal solo se ve lo que alumbra algo, así que no delata a ciegas.
+
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
 ## Escena de demostración (para enseñar el juego)

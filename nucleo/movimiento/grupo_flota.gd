@@ -12,6 +12,7 @@
 ##   g.mover_a(punto)            # rumbo final = dirección de la marcha
 ##   g.mover_a(punto, rumbo)     # rumbo final elegido (radianes, como rotation.y)
 ##   g.encolar(punto)            # otra orden más, al terminar las que tiene (Mayús)
+##   g.mover_a(punto, NAN, GrupoFlota.MEDIA)   # a media máquina (clic); TODA = doble clic
 class_name GrupoFlota
 extends Node
 
@@ -22,6 +23,11 @@ signal sin_ruta(naves: Array[MotorNave])
 const MARCHA := 0.85
 ## Fracción del giro que se permite al centro, para que las de fuera lleguen.
 const HOLGURA_GIRO := 0.7
+## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda a media
+## máquina; doble clic, a toda máquina.
+const MEDIA := 0.5
+const TODA := 1.0
+const NOMBRES_MARCHA := {MEDIA: "media máquina", TODA: "toda máquina"}
 
 ## Naves del grupo, de la más grande a la más chica (puesto 1, 2, 3…).
 var motores: Array[MotorNave] = []
@@ -38,6 +44,9 @@ var velocidad := 0.0
 var destino := Vector3.ZERO
 var rumbo_final := 0.0
 var moviendo := false
+## Marcha del grupo (MEDIA o TODA): la formación y cada nave van a esa fracción
+## de su velocidad máxima.
+var marcha := TODA
 
 var _locales: Array[Vector3] = []
 var _vel_max := 10.0
@@ -101,11 +110,13 @@ func cambiar(tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
 ## Manda el grupo a `punto`. Antes busca ruta para cada nave según su tamaño:
 ## las que no caben por ningún camino se quedan donde están, salen del grupo y
 ## se devuelven (para avisar al jugador). Las demás van.
-func mover_a(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
-	var marcha := punto - centro
-	marcha.y = 0.0
+func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
+	if not is_nan(marcha_):
+		poner_marcha(marcha_)
+	var avance := punto - centro
+	avance.y = 0.0
 	if is_nan(rumbo_):
-		rumbo_ = MotorNave.rumbo_de(marcha) if marcha.length() > 1.0 else rumbo
+		rumbo_ = MotorNave.rumbo_de(avance) if avance.length() > 1.0 else rumbo
 	destino = Vector3(punto.x, centro.y, punto.z)
 	rumbo_final = rumbo_
 	var sin_ruta_: Array[MotorNave] = []
@@ -158,17 +169,17 @@ func mover_a(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
 
 ## Una orden más al final de la cola. Si el grupo no está haciendo nada, sale
 ## ya (y devuelve las naves que no caben, como mover_a).
-func encolar(punto: Vector3, rumbo_ := NAN) -> Array[MotorNave]:
+func encolar(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 	if not ocupado() and cola.is_empty():
-		return mover_a(punto, rumbo_)
+		return mover_a(punto, rumbo_, marcha_)
 	var desde: Vector3 = destino if cola.is_empty() else cola[-1].destino
 	var dest := Vector3(punto.x, centro.y, punto.z)
-	var marcha := dest - desde
-	marcha.y = 0.0
+	var avance := dest - desde
+	avance.y = 0.0
 	if is_nan(rumbo_):
 		var antes: float = rumbo_final if cola.is_empty() else cola[-1].rumbo
-		rumbo_ = MotorNave.rumbo_de(marcha) if marcha.length() > 1.0 else antes
-	var orden := {"destino": dest, "rumbo": rumbo_}
+		rumbo_ = MotorNave.rumbo_de(avance) if avance.length() > 1.0 else antes
+	var orden := {"destino": dest, "rumbo": rumbo_, "marcha": marcha_}
 	_preparar_orden(orden, desde, puestos_finales() if cola.is_empty() else cola[-1].puestos)
 	cola.append(orden)
 	return []
@@ -500,20 +511,7 @@ func _recalcular() -> void:
 	_clave_finales = []
 	var largos := motores.map(func(m: MotorNave) -> float: return m.largo)
 	_locales = FormacionFlota.puestos(tipo, motores.size(), separacion, largos)
-	_vel_max = INF
-	_acel = INF
-	_giro_max = INF
-	for i in motores.size():
-		var m := motores[i]
-		_vel_max = minf(_vel_max, m.velocidad_max * MARCHA)
-		_acel = minf(_acel, m.aceleracion)
-		_giro_max = minf(_giro_max, deg_to_rad(m.giro_grados_s) * HOLGURA_GIRO)
-		var r := Vector2(_locales[i].x, _locales[i].z).length()
-		if r > 1.0:
-			# Al girar la formación, las de fuera recorren más: que les alcance.
-			_giro_max = minf(_giro_max, m.velocidad_max * HOLGURA_GIRO / r)
-	if motores.is_empty():
-		_vel_max = 0.0
+	_limites()
 	_planes.clear()
 	for m in _rezagadas.keys():
 		if not is_instance_valid(m) or not m in motores:
@@ -525,6 +523,35 @@ func _recalcular() -> void:
 		_preparar_orden(orden, desde, antes)
 		desde = orden.destino
 		antes = orden.puestos
+
+
+## Cambia la marcha (MEDIA o TODA) sin tocar el destino ni las rutas.
+func poner_marcha(f: float) -> void:
+	marcha = f
+	for m in motores:
+		m.marcha = f
+	_limites()
+
+
+## Velocidad, aceleración y giro de la formación: los de la nave más lenta, a la
+## marcha del grupo.
+func _limites() -> void:
+	_vel_max = INF
+	_acel = INF
+	_giro_max = INF
+	for i in motores.size():
+		var m := motores[i]
+		m.marcha = marcha
+		var v := m.velocidad_max * marcha
+		_vel_max = minf(_vel_max, v * MARCHA)
+		_acel = minf(_acel, m.aceleracion)
+		_giro_max = minf(_giro_max, deg_to_rad(m.giro_grados_s) * HOLGURA_GIRO)
+		var r := Vector2(_locales[i].x, _locales[i].z).length() if i < _locales.size() else 0.0
+		if r > 1.0:
+			# Al girar la formación, las de fuera recorren más: que les alcance.
+			_giro_max = minf(_giro_max, v * HOLGURA_GIRO / r)
+	if motores.is_empty():
+		_vel_max = 0.0
 
 
 ## El centro que deja a cada nave lo más cerca posible de su puesto.
@@ -574,7 +601,7 @@ func atender_cola(delta: float) -> void:
 	if not ocupado() or _atascado > 4.0:
 		_atascado = 0.0
 		var orden: Dictionary = cola.pop_front()
-		mover_a(orden.destino, orden.rumbo)
+		mover_a(orden.destino, orden.rumbo, orden.get("marcha", NAN))
 
 
 func paso(delta: float) -> void:

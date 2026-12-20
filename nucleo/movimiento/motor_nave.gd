@@ -40,6 +40,9 @@ var mapa: MapaAbismo
 var tamano := 0.0
 ## Velocidad de ahora, siempre por la proa (m/s).
 var velocidad := 0.0
+## Marcha: fracción de la velocidad máxima a la que va (media máquina 0,5,
+## toda máquina 1). La pone el grupo con cada orden.
+var marcha := 1.0
 
 var _destino := Vector3.ZERO
 var _vel_destino := Vector3.ZERO
@@ -176,9 +179,9 @@ func paso(delta: float) -> void:
 		# Velocidad del puesto más una corrección hacia él; al acercarse a un
 		# destino quieto, la que deja frenar a tiempo.
 		querida = _vel_destino + hacia * GANANCIA
-		var tope := velocidad_max
+		var tope := velocidad_max * marcha
 		if intermedio:
-			querida = hacia.normalized() * velocidad_max
+			querida = hacia.normalized() * tope
 		elif _vel_destino.length() < 0.5:
 			tope = minf(tope, sqrt(2.0 * aceleracion * FRENO * maxf(d - LLEGADA * 0.5, 0.0)))
 		querida = querida.limit_length(tope)

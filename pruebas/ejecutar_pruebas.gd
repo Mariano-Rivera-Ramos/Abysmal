@@ -1059,6 +1059,14 @@ func _prueba_movimiento() -> void:
 		a.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
+	# A media máquina no pasa de la mitad de su velocidad máxima.
+	a.marcha = GrupoFlota.MEDIA
+	a.ir_a(a.nave.global_position + a.proa() * 600.0)
+	tope = 0.0
+	for k in 60 * 20:
+		a.paso(1.0 / 60.0)
+		tope = maxf(tope, a.velocidad)
+	_comprobar(tope <= 20.01 and tope > 17.0, "a media máquina el Ascua no pasa de 20 m/s (%.1f m/s)" % tope)
 	a.nave.free()
 	# Grupo de cinco en Escolta: marcha 900 m sin deshacer la formación.
 	var lista: Array[MotorNave] = []
@@ -1087,6 +1095,10 @@ func _prueba_movimiento() -> void:
 	_comprobar(t > 95.0 and t < 160.0, "la Escolta recorre 900 m a la velocidad del Crisol (%.0f s)" % t)
 	_comprobar(peor < 60.0, "y no se deshace en la marcha (peor desorden %.0f m)" % peor)
 	_comprobar(g.desorden() < 15.0, "al llegar cada una está en su puesto (%.0f m)" % g.desorden())
+	# La marcha del grupo llega a cada nave y a la formación.
+	g.poner_marcha(GrupoFlota.MEDIA)
+	_comprobar(g.motores.all(func(m): return m.marcha == GrupoFlota.MEDIA) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA * 0.5) < 0.01, "a media máquina la formación marcha a la mitad (%.2f m/s)" % g._vel_max)
+	g.poner_marcha(GrupoFlota.TODA)
 	# Media vuelta: la formación gira y vuelve sin chocar.
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
 	t = 0.0
