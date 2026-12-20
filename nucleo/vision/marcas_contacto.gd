@@ -170,7 +170,7 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 ## Recuadro de un contacto de sonar: del tamaño confirmado de la nave si ya se
 ## la vio y no se ha perdido el rastro; si no, el recuadro pequeño de siempre.
 func _rect_sonar(cam: Camera3D, k: SistemaVision.Contacto) -> Rect2:
-	if _confirmados.has(k.id):
+	if _confirmados.has(k.id) and vision.identificadas.has(k.unidad):
 		return _rect_confirmado(cam, k.posicion + _desfase(k.unidad), _confirmados[k.id])
 	var s := cam.unproject_position(k.posicion)
 	return Rect2(s - Vector2(11, 11), Vector2(22, 22))
