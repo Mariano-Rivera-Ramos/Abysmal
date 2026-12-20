@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | Gemas, estados, Ley de Resonancia (ruido, luz, eco) | `GemaDef`, `EstadoGemaDef`, shader de gema | Grado "gema fósil" |
 | Afinación y elemento | `Afinacion` (fuego, hielo) | Elemento electricidad; color del hielo |
-| Núcleo y gemas focales | Cada módulo saca la potencia de su propia gema | Núcleo por nave con presupuesto de energía, consumo por módulo, huecos fijos. "NUCLEO" deja de ser grado exclusivo del Arca |
+| Núcleo y gemas focales | Cada módulo saca la potencia de su propia gema; `CascoDef.potencia_nucleo` y `ModuloDef.energia` (presupuesto de energía en el astillero) | Que la energía del diseño cambie la velocidad en batalla; "NUCLEO" deja de ser grado exclusivo del Arca |
+| Plantillas y requisitos de módulos | `ModuloDef` (nivel, tonelaje mínimo, investigación, energía, efecto), `CatalogoModulos`, `Tipos.Hueco`; escena `escenas/astillero.tscn` | Efectos reales de los módulos nuevos en batalla (por ahora solo texto); plantillas pesada y capital; anclajes de utilidad trasera en los modelos; árbol de investigación real en lugar del nivel I-III |
 | Tonelaje | `Tipos.Tonelaje` | — |
 | Armas y caída con la distancia | `ArmaDef` (con ráfagas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro); arcos de tiro en pantalla con `ArcosTiro` | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
 | Escudos | — | Escudo con reserva propia, ruido al estar activo |

@@ -18,6 +18,34 @@ enum Tonelaje { LIGERA, MEDIA, PESADA, CAPITAL, INSIGNIA }
 ## Los nuevos van al final para no cambiar los valores ya guardados en .tres.
 enum TipoAnclaje { TORRETA, TUBO_PROA, MOTOR, SENSOR, POPA, NUCLEO, ORGANO, ANTIPROX, ALIENTO, PURGA, ESCUDO }
 
+## Tipo de hueco de un chasis (biblia, naves.md): dónde va un módulo.
+enum Hueco { TORRETA, DEFENSA, MOTOR, SENSOR, UTIL_DELANTERA, UTIL_TRASERA }
+
+## Nombres legibles de los huecos, en el orden de Hueco.
+const NOMBRES_HUECO := ["Torreta", "Defensa", "Motor", "Sensor", "Utilidad delantera", "Utilidad trasera"]
+
+## Nombres legibles de los tonelajes, en el orden de Tonelaje.
+const NOMBRES_TONELAJE := ["Ligera", "Media", "Pesada", "Capital", "Insignia"]
+
+
+## Hueco al que pertenece un tipo de anclaje (-1 si no es un hueco de módulo).
+static func hueco_de_anclaje(tipo: TipoAnclaje) -> int:
+	match tipo:
+		TipoAnclaje.TORRETA:
+			return Hueco.TORRETA
+		TipoAnclaje.ANTIPROX:
+			return Hueco.DEFENSA
+		TipoAnclaje.MOTOR:
+			return Hueco.MOTOR
+		TipoAnclaje.SENSOR:
+			return Hueco.SENSOR
+		TipoAnclaje.TUBO_PROA, TipoAnclaje.ALIENTO:
+			return Hueco.UTIL_DELANTERA
+		TipoAnclaje.POPA:
+			return Hueco.UTIL_TRASERA
+	return -1
+
+
 ## Tipo de módulo montable.
 enum TipoModulo { MOTOR, SONAR, COMUNICACIONES, BLINDAJE, MINAS, NUCLEO, ARMA }
 

@@ -19,3 +19,7 @@ nombre = "Tubo de torpedos"
 tipo = 6
 anclaje_compatible = 1
 lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; se oye."
+nivel = 1
+tonelaje_minimo = 0
+energia = 5.0
+efecto = "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+nombre = "Motor forzado"
+tipo = 0
+anclaje_compatible = 2
+tamano = 1
+ruido_mecanico = 3.0
+nivel = 2
+tonelaje_minimo = 0
+investigacion = "Casco II"
+energia = 35.0
+energia_relativa = true
+efecto = "+20 % de velocidad y aceleración, mucho más ruidoso."

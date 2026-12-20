@@ -23,6 +23,12 @@ extends Resource
 @export_group("")
 @export var anclajes: Array[Anclaje] = []
 @export var firma: FirmaSensorial
+@export_group("Astillero")
+## Potencia del núcleo. Es el presupuesto de energía del diseño y la reserva del escudo.
+@export_range(1.0, 100000.0, 1.0) var potencia_nucleo: float = 100.0
+## Huecos de utilidad trasera que el modelo aún no marca con anclaje (biblia: Forja).
+@export_range(0, 6) var huecos_utilidad_trasera: int = 0
+@export_group("")
 @export_multiline var lore: String = ""
 
 

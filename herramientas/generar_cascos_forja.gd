@@ -68,6 +68,8 @@ func _casco_ascua() -> CascoDef:
 	if c == null:
 		return null
 	c.nombre = "Ascua"
+	c.potencia_nucleo = 100.0
+	c.huecos_utilidad_trasera = 1
 	c.tonelaje = Tipos.Tonelaje.LIGERA
 	c.subclase = "exploración"
 	c.masa_toneladas = 220.0
@@ -95,6 +97,8 @@ func _casco_martillo() -> CascoDef:
 	if c == null:
 		return null
 	c.nombre = "Martillo"
+	c.potencia_nucleo = 400.0
+	c.huecos_utilidad_trasera = 2
 	c.tonelaje = Tipos.Tonelaje.MEDIA
 	c.subclase = "línea"
 	c.masa_toneladas = 3200.0
@@ -127,6 +131,8 @@ func _casco_crisol() -> CascoDef:
 	if c == null:
 		return null
 	c.nombre = "Crisol"
+	c.potencia_nucleo = 1200.0
+	c.huecos_utilidad_trasera = 3
 	c.tonelaje = Tipos.Tonelaje.INSIGNIA
 	c.subclase = "arca"
 	c.masa_toneladas = 42000.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+nombre = "Aliento concentrado"
+tipo = 6
+anclaje_compatible = 8
+tamano = 1
+ruido_mecanico = 0.0
+nivel = 3
+tonelaje_minimo = 4
+investigacion = "Fragua III · Gran Fragua nv. 3"
+energia = 600.0
+energia_relativa = false
+efecto = "Rayo más corto y explosión más pequeña, pero carga en 10 s."
