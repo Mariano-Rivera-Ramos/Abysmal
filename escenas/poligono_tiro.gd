@@ -9,6 +9,7 @@
 ##   X     los blancos lanzan torpedos (prueba de la antiproximidad)
 ##   P     purgar las torretas       D        distancia de los blancos
 ##   V     vista siguiente           R        reiniciar esperas
+##   Y     arcos de tiro de las elegidas sí / no (con las tres, solo la zona)
 ##   Ratón: botón derecho gira la cámara, rueda acerca y aleja.
 ##
 ## Con "--capturas=<carpeta>" en la línea de órdenes, hace una secuencia fija y
@@ -33,6 +34,7 @@ var _i_blanco := 0
 var _i_distancia := 1
 var _registro: Array[String] = []
 var _vista := 0
+var _arcos := true
 var _foco := Vector3.ZERO
 var _yaw := 0.6
 var _pitch := -0.35
@@ -156,6 +158,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		KEY_R:
 			for t in _tiradores + _blancos:
 				t.reiniciar_esperas()
+		KEY_Y:
+			_arcos = not _arcos
 
 
 func _aliento() -> void:
@@ -203,6 +207,8 @@ func _process(_delta: float) -> void:
 	_camara.global_position = _foco + dir * _dist_cam
 	_camara.look_at(_foco, Vector3.UP)
 	_texto.text = _hud()
+	for t in _tiradores:
+		ArcosTiro.mostrar(t, _arcos and t in _seleccion(), _sel < 3)
 
 
 func _hud() -> String:
@@ -227,7 +233,7 @@ func _hud() -> String:
 	lineas.append("")
 	lineas.append_array(_registro)
 	lineas.append("")
-	lineas.append("1-4 quién · Tab blanco · Espacio fuego · O orientar · T torpedos · A Aliento · X torpedos enemigos · P purga · D distancia · V vista · R esperas")
+	lineas.append("1-4 quién · Tab blanco · Espacio fuego · O orientar · T torpedos · A Aliento · X torpedos enemigos · P purga · D distancia · V vista · R esperas · Y arcos")
 	return "\n".join(lineas)
 
 
