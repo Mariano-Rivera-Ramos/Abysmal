@@ -225,6 +225,8 @@ func _prueba_niebla() -> void:
 		v._sonar(0.0)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
+	# Identificada mientras se la sigue (como si un ping la hubiera identificado).
+	v.identificadas[enemiga] = true
 	var ultimo: SistemaVision.Contacto = v.contactos[-1]
 	_comprobar(ultimo.retraso > 0.0 and v.frescura(ultimo) == 0.0, "latido: el punto no aparece al salir la onda")
 	v._t_barrido = ultimo.retraso * 0.5 + 0.01
@@ -238,12 +240,13 @@ func _prueba_niebla() -> void:
 	_comprobar(v.contactos_actuales().size() == 1 and v.contactos_actuales()[0] == ultimo,
 			"el recuadro sigue sobre el último punto aunque deje de oírse (hasta perderlo)")
 	_comprobar(is_equal_approx(v.presencia(enemiga), 0.4), "y se difumina un escalón por barrido sin oírla (%.2f)" % v.presencia(enemiga))
+	_comprobar(v.identificadas.has(enemiga), "la identidad se conserva mientras se sigue el rastro")
 	enemiga.global_position += Vector3(0, 0, 0)
 	for k in 6:
 		v._t_barrido = v.periodo_barrido
 		v._sonar(0.0)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
-	_comprobar(v.identificadas.has(enemiga), "la identidad descubierta se conserva")
+	_comprobar(not v.identificadas.has(enemiga), "y se pierde con el rastro (quieta y callada 5 barridos)")
 	# Un fogonazo muy corto (antiproximidad) abre la niebla aunque se apague
 	# antes del siguiente cálculo, y deja de abrirla al caducar.
 	var punto := Vector3(-1000, 30, -1000)
