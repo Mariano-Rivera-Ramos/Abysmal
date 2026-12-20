@@ -34,6 +34,8 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
+## Añade --solo-aliento para hacer solo el disparo del Aliento, paso a paso (con
+## --fixed-fps 60 los momentos salen exactos).
 extends "res://escenas/prueba_movimiento.gd"
 
 const PERFILES := [
@@ -647,6 +649,10 @@ func _capturar(carpeta: String) -> void:
 	# Todas las capturas del mismo tamaño.
 	get_window().size = Vector2i(1920, 1080)
 	print("Arca en agua libre: ", (_mapa.get_node("Relieve") as MapaAbismo).es_navegable(POS_ARCA))
+	if "--solo-aliento" in OS.get_cmdline_user_args():
+		await _capturar_aliento(carpeta)
+		get_tree().quit()
+		return
 	var g := grupos[0]
 	var medio := _centro_flota().lerp(POS_ARCA, 0.5)
 	await _esperar(1.5)
@@ -767,3 +773,38 @@ func _capturar(carpeta: String) -> void:
 	for l in _registro:
 		print("  ", l)
 	get_tree().quit()
+
+
+## El disparo del Aliento en varios momentos (segundos desde que sale el rayo).
+## En cada uno se para el juego y se hacen dos fotos: la boca de cerca y el rayo
+## entero.
+func _capturar_aliento(carpeta: String) -> void:
+	await _esperar(1.5)
+	aliento()
+	var crisol: ArmamentoNave = null
+	for m in motores:
+		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
+			crisol = ArmamentoNave.de(m.nave)
+	while crisol.segundos_aliento() > 0.05:
+		await get_tree().process_frame
+	await _fotos_aliento(carpeta, crisol, "0_carga_final")
+	while crisol.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO:
+		await get_tree().process_frame
+	var t := 0.0
+	for paso in [[0.2, "1_a_0.2s"], [0.6, "2_a_0.6s"], [1.0, "3_a_1.0s"], [1.4, "4_a_1.4s"], [2.0, "5_a_2.0s"]]:
+		while t < paso[0] - 0.001:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		await _fotos_aliento(carpeta, crisol, paso[1])
+
+
+func _fotos_aliento(carpeta: String, crisol: ArmamentoNave, nombre: String) -> void:
+	get_tree().paused = true
+	var boca: Vector3 = crisol._aliento.anc.global_position
+	for v in [["boca", boca, 260.0, -35.0], ["rayo", boca.lerp(crisol.punto_objetivo_aliento(), 0.5), 800.0, -45.0]]:
+		_vista(v[1], v[2], v[3])
+		# La niebla volumétrica tarda unos fotogramas en asentarse.
+		for k in 20:
+			await get_tree().process_frame
+		await _foto(carpeta, "%s_%s" % [v[0], nombre])
+	get_tree().paused = false

@@ -47,6 +47,7 @@ func _ready() -> void:
 	_mat_resplandor = ShaderMaterial.new()
 	_mat_resplandor.shader = SHADER_RESPLANDOR
 	_mat_resplandor.set_shader_parameter("color", color)
+	_mat_resplandor.set_shader_parameter("punta", ancho * 2.5)
 	_resplandor = _cilindro(ancho * 0.5 * RESPLANDOR, _mat_resplandor)
 	# Luces a lo largo del rayo: alumbra todo lo que pasa cerca.
 	for i in 6:
@@ -59,7 +60,7 @@ func _ready() -> void:
 		add_child(l)
 		_luces.append(l)
 		# Foco visual (no abre más niebla): el rayo alumbra cascos y roca cercanos.
-		FocoLuz.seguir(l, 1.5, 2.0, Vector3.ZERO, 3.0, true)
+		FocoLuz.seguir(l, 8.0, 2.0, Vector3.ZERO, 1.5, true)
 	# El agua hierve a lo largo del rayo.
 	_hervor = EfectosArmas.burbujas(int(clampf(_largo * 1.5, 200.0, 2500.0)), 4.0, ancho * 0.12, color)
 	_hervor.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -93,6 +94,7 @@ func _cilindro(radio: float, mat: Material) -> MeshInstance3D:
 ## Coloca el tramo visible del rayo entre `ini` y `fin` (en metros desde la boca).
 func _tramo(ini: float, fin: float, grosor: float) -> void:
 	var largo := maxf(fin - ini, 0.01)
+	_mat_resplandor.set_shader_parameter("largo", largo)
 	for m in [_haz, _alma, _resplandor]:
 		m.position.z = -(ini + largo * 0.5)
 		m.scale = Vector3(grosor, largo, grosor)

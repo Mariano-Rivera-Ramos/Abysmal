@@ -774,7 +774,7 @@ func _quitar_carga(fundido := false) -> void:
 		if fundido:
 			var luz := _carga_luz
 			var t := luz.create_tween()
-			t.tween_property(luz, "light_energy", 0.0, 1.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			t.tween_property(luz, "light_energy", 0.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			t.parallel().tween_property(luz, "omni_range", luz.omni_range * 0.6, 1.2)
 			t.tween_callback(luz.queue_free)
 		else:
