@@ -8,7 +8,7 @@
 | Afinación y elemento | `Afinacion` (fuego, hielo) | Elemento electricidad; color del hielo |
 | Núcleo y gemas focales | Cada módulo saca la potencia de su propia gema | Núcleo por nave con presupuesto de energía, consumo por módulo, huecos fijos. "NUCLEO" deja de ser grado exclusivo del Arca |
 | Tonelaje | `Tipos.Tonelaje` | — |
-| Armas y caída con la distancia | `ArmaDef` (con ráfagas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro) | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
+| Armas y caída con la distancia | `ArmaDef` (con ráfagas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro); arcos de tiro en pantalla con `ArcosTiro` | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
 | Escudos | — | Escudo con reserva propia, ruido al estar activo |
 | Niebla de guerra por nivel (clásica, línea de visión, casi nula); las luces de las armas y las bengalas la abren | `SistemaVision`, shader `niebla`, `MarcasContacto`, `Bengala`; escena `escenas/prueba_niebla.tscn` | Ruido y sonar como fuente de contactos; modo silencio que atenúa la luz propia |
 | Rejilla de vecinos para todo lo que se mueve (naves, torpedos, minas, drones, criaturas, enjambre, titanes) | `RejillaEspacial`: impactos, antiproximidad, Aliento y ruido ya la usan | Criaturas, minas y drones aún no existen; colisiones entre naves |
