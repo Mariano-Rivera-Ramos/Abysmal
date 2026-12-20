@@ -14,7 +14,8 @@
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
-##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
+##   Y                    arcos de tiro de la nave elegida sí / no (solo con
+##                        una nave elegida; todo lo que
 ##                        cubre cada arma principal, como en Total War)
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
@@ -274,7 +275,8 @@ func _dibujar() -> void:
 		anillo.visible = m in seleccion or _rojas.has(m)
 		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
-		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion)
+		# Solo con una nave elegida: con varias, los arcos se enredan.
+		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and seleccion.size() == 1 and m in seleccion)
 	var im: ImmediateMesh = _lineas.mesh
 	im.clear_surfaces()
 	var puntos := PackedVector3Array()

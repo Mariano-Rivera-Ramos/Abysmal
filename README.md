@@ -18,7 +18,7 @@ Abre `escenas/poligono_tiro.tscn` y pulsa **F6**. Ascua, Martillo y Crisol dispa
 Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre de torretas, `O` orientar,
 `T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
 `P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas, `Y` arcos de tiro sí / no. Botón derecho gira la cámara.
-Las naves elegidas enseñan sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
+Con una sola nave elegida se ven sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
 flecha por cada tubo de torpedos o Aliento (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir).
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
@@ -39,7 +39,7 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
-`N` niebla sí / no, `C` recuadros, `B` bengala, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+`N` niebla sí / no, `C` recuadros, `B` bengala, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro sí / no (solo con una nave elegida). Una orden de movimiento devuelve
 las naves a la formación.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
