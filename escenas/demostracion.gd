@@ -51,6 +51,7 @@ var _auto := true
 ## Patrulla del Arca enemiga en el juego libre: se mueve, así que hace ruido y
 ## el sonar deja su rastro aunque no le dispares.
 var _patrulla: Tween
+const CENTRO_PATRULLA := POS_ARCA + Vector3(-80, 0, 0)
 var _carpeta := ""
 
 var _panel: PanelContainer
@@ -512,15 +513,16 @@ func _libre(id: int) -> void:
 	_panel.visible = false
 
 
-## Rombo de 300 m alrededor de su puesto, a la marcha del Crisol (10 m/s),
-## girando al empezar cada tramo. Da vueltas hasta salir del juego libre.
+## Rombo de 200 m algo al oeste de su puesto (al este está la pared), a la
+## marcha del Crisol (10 m/s), girando al empezar cada tramo. Da vueltas hasta
+## salir del juego libre.
 func _patrullar() -> void:
 	_parar_patrulla()
 	var nave := arca.nave
 	var puntos: Array[Vector3] = []
 	for k in 4:
 		var ang := k * PI * 0.5
-		puntos.append(POS_ARCA + Vector3(cos(ang), 0.0, sin(ang)) * 150.0)
+		puntos.append(CENTRO_PATRULLA + Vector3(cos(ang), 0.0, sin(ang)) * 100.0)
 	# Del puesto a la primera esquina; luego el rombo en bucle.
 	_patrulla = create_tween()
 	_tramo(_patrulla, nave, nave.global_position, puntos[0])
@@ -535,12 +537,14 @@ func _rombo_en_bucle(nave: Node3D, puntos: Array[Vector3]) -> void:
 
 func _tramo(t: Tween, nave: Node3D, desde: Vector3, hasta: Vector3) -> void:
 	var rumbo := MotorNave.rumbo_de(hasta - desde)
+	# El ángulo de partida se lee al empezar el tramo, no en cada fotograma.
+	t.tween_callback(func() -> void: nave.set_meta(&"rumbo_inicial", nave.rotation.y))
 	t.tween_method(_girar_hacia.bind(nave, rumbo), 0.0, 1.0, 3.0)
 	t.parallel().tween_property(nave, "global_position", hasta, desde.distance_to(hasta) / 10.0)
 
 
 func _girar_hacia(k: float, nave: Node3D, rumbo: float) -> void:
-	nave.rotation.y = lerp_angle(nave.rotation.y, rumbo, k)
+	nave.rotation.y = lerp_angle(nave.get_meta(&"rumbo_inicial", nave.rotation.y), rumbo, k)
 
 
 ## Para la patrulla y devuelve el Arca a su puesto, como la deja la escena.
@@ -551,6 +555,7 @@ func _parar_patrulla() -> void:
 	_patrulla = null
 	arca.nave.global_position = POS_ARCA
 	arca.nave.rotation.y = PI * 0.5 + 0.5
+	arca.nave.remove_meta(&"rumbo_inicial")
 
 
 # --- Cada fotograma -------------------------------------------------------------------
