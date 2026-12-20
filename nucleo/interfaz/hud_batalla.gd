@@ -33,6 +33,7 @@ const C_SELECCION := Color(1.0, 0.45, 0.2)
 const NIVELES_RUIDO := ["Silencio", "Discreto", "Ruidoso", "Delatado"]
 const COLORES_RUIDO := [Color(0.18, 0.44, 0.47), Color(0.25, 0.63, 0.66), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
 const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
+const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
 
 ## La escena de batalla (prueba_ataque_arca.gd o una que la extienda).
 var escena: Node
@@ -52,13 +53,17 @@ var _rejilla: GridContainer
 var _minimapa: Minimapa
 var _botones := {}
 var _firma_flota := ""
+## Nave -> segundo de la batalla en que disparó por última vez.
+var _ultimo_disparo := {}
 var _firma_grupos := ""
 ## 0 = todas; si no, índice del grupo + 1.
 var _pestana := 0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Anclas y márgenes a toda la pantalla: si no, el tamaño se queda en 0 y,
+	# al agrandar la ventana, solo crece la diferencia.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crear_ruido()
 	_crear_reloj()
@@ -245,8 +250,8 @@ func _crear_ordenes() -> void:
 	var f := _fila(v, "Formación")
 	for i in FormacionFlota.NOMBRES.size():
 		var nombre: String = FormacionFlota.NOMBRES[i]
-		var b := _boton(nombre.get_slice(" ", 0).left(8), "%s (tecla %s)" % [nombre, TECLAS_FORMACION[i]],
-				func(): escena.poner_formacion(i as FormacionFlota.Tipo))
+		var b := _boton(BOTONES_FORMACION[i], "%s (tecla %s)" % [nombre, TECLAS_FORMACION[i]],
+				func(): escena.poner_formacion(i as FormacionFlota.Tipo), 84)
 		b.toggle_mode = true
 		f.add_child(b)
 		_botones["formacion_%d" % i] = b
@@ -354,6 +359,17 @@ func ruido_de(m: MotorNave) -> int:
 	var arm := ArmamentoNave.de(m.nave)
 	if escena.vision._ruido.has(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
 		return 3
+	# Disparó en el último barrido: una torreta brilló (fogonazo) o un tubo
+	# acaba de lanzar.
+	if arm:
+		var barrido: float = escena.vision.periodo_barrido
+		if arm.torretas.any(func(t): return t.brillo > 0.5):
+			_ultimo_disparo[m] = _t_batalla
+		if _t_batalla - _ultimo_disparo.get(m, -INF) < barrido:
+			return 3
+		for t in arm.tubos:
+			if t.espera > (t.arma as ArmaDef).segundos_por_ciclo() - barrido:
+				return 3
 	if m.sobremarcha:
 		return 2
 	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
@@ -413,7 +429,7 @@ func _actualizar_tarjetas() -> void:
 		_pestanas.add_child(todas)
 		for i in escena.grupos.size():
 			var g: GrupoFlota = escena.grupos[i]
-			var b := _boton("%d %s · %d" % [i + 1, FormacionFlota.NOMBRES[g.tipo].get_slice(" ", 0), g.motores.size()],
+			var b := _boton("%d %s · %d" % [i + 1, BOTONES_FORMACION[g.tipo], g.motores.size()],
 					"Elegir este grupo", _elegir_grupo.bind(i + 1), 0)
 			b.custom_minimum_size = Vector2(0, 30)
 			_pestanas.add_child(b)
