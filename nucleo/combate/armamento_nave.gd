@@ -714,7 +714,7 @@ func _proceso_aliento(delta: float) -> void:
 
 
 func _disparar_aliento(def: AlientoDef) -> void:
-	_quitar_carga()
+	_quitar_carga(true)
 	var boca: Vector3 = _aliento.anc.global_position
 	var proa := -nave.global_basis.z
 	# Hay que orientar toda la nave: el rayo va recto por la proa.
@@ -766,11 +766,28 @@ func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> vo
 			_herir(n, dano, distancia, def.nombre)
 
 
-func _quitar_carga() -> void:
+## `fundido`: al disparar, la luz de la boca se apaga poco a poco (el rayo se
+## lleva la carga) en lugar de cortarse de golpe; las chispas dejan de salir y
+## las que hay terminan su vida.
+func _quitar_carga(fundido := false) -> void:
 	if is_instance_valid(_carga_luz):
-		_carga_luz.queue_free()
+		if fundido:
+			var luz := _carga_luz
+			var t := luz.create_tween()
+			t.tween_property(luz, "light_energy", 0.0, 1.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			t.parallel().tween_property(luz, "omni_range", luz.omni_range * 0.6, 1.2)
+			t.tween_callback(luz.queue_free)
+		else:
+			_carga_luz.queue_free()
+	_carga_luz = null
 	if is_instance_valid(_carga_chispas):
-		_carga_chispas.queue_free()
+		if fundido:
+			var c := _carga_chispas
+			c.emitting = false
+			c.get_tree().create_timer(c.lifetime + 0.1).timeout.connect(c.queue_free)
+		else:
+			_carga_chispas.queue_free()
+	_carga_chispas = null
 
 
 ## Apagón: el núcleo queda vacío. Todo a oscuras menos el escudo y el metal

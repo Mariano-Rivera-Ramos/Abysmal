@@ -7,6 +7,9 @@ extends Node3D
 signal llego(punto: Vector3)
 
 const SHADER_LAVA := preload("res://nucleo/combate/lava.gdshader")
+const SHADER_RESPLANDOR := preload("res://nucleo/combate/resplandor_haz.gdshader")
+## Radio del resplandor tenue respecto al del rayo.
+const RESPLANDOR := 3.5
 const T_AVANCE := 0.45
 const T_FIJO := 1.6
 const T_COLAPSO := 2.3
@@ -24,6 +27,8 @@ var _largo := 1.0
 var _haz: MeshInstance3D
 var _mat: ShaderMaterial
 var _alma: MeshInstance3D
+var _resplandor: MeshInstance3D
+var _mat_resplandor: ShaderMaterial
 var _luces: Array[OmniLight3D] = []
 var _hervor: CPUParticles3D
 var _bola: Destello
@@ -38,6 +43,11 @@ func _ready() -> void:
 	_mat.shader = SHADER_LAVA
 	_haz = _cilindro(ancho * 0.5, _mat)
 	_alma = _cilindro(ancho * 0.12, EfectosArmas.material_aditivo(Color(1.0, 0.6, 0.25), 0.8))
+	# Una línea tenue alrededor del rayo: el agua que brilla a su paso.
+	_mat_resplandor = ShaderMaterial.new()
+	_mat_resplandor.shader = SHADER_RESPLANDOR
+	_mat_resplandor.set_shader_parameter("color", color)
+	_resplandor = _cilindro(ancho * 0.5 * RESPLANDOR, _mat_resplandor)
 	# Luces a lo largo del rayo: alumbra todo lo que pasa cerca.
 	for i in 6:
 		var l := OmniLight3D.new()
@@ -48,6 +58,8 @@ func _ready() -> void:
 		SistemaVision.luz_reveladora(l)
 		add_child(l)
 		_luces.append(l)
+		# Foco visual (no abre más niebla): el rayo alumbra cascos y roca cercanos.
+		FocoLuz.seguir(l, 1.5, 2.0, Vector3.ZERO, 3.0, true)
 	# El agua hierve a lo largo del rayo.
 	_hervor = EfectosArmas.burbujas(int(clampf(_largo * 1.5, 200.0, 2500.0)), 4.0, ancho * 0.12, color)
 	_hervor.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -81,7 +93,7 @@ func _cilindro(radio: float, mat: Material) -> MeshInstance3D:
 ## Coloca el tramo visible del rayo entre `ini` y `fin` (en metros desde la boca).
 func _tramo(ini: float, fin: float, grosor: float) -> void:
 	var largo := maxf(fin - ini, 0.01)
-	for m in [_haz, _alma]:
+	for m in [_haz, _alma, _resplandor]:
 		m.position.z = -(ini + largo * 0.5)
 		m.scale = Vector3(grosor, largo, grosor)
 
@@ -111,6 +123,7 @@ func _process(delta: float) -> void:
 		_estallo = true
 		_haz.visible = false
 		_alma.visible = false
+		_resplandor.visible = false
 		for l in _luces:
 			l.light_energy = 0.0
 		EfectosArmas.explosion(get_parent(), hasta, radio_explosion * 0.75, Color(1.0, 0.42, 0.1), radio_luz, duracion_luz)
@@ -121,5 +134,6 @@ func _process(delta: float) -> void:
 
 
 func _encender_luces(hasta_metros: float, f: float) -> void:
+	_mat_resplandor.set_shader_parameter("intensidad", f)
 	for l in _luces:
 		l.light_energy = 6.0 * f if -l.position.z <= hasta_metros else 0.0
