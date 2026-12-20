@@ -67,6 +67,7 @@ var _estados := {
 
 
 static func montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: Afinacion = null) -> ArmamentoNave:
+	EfectosArmas.preparar()
 	var a := ArmamentoNave.new()
 	a.name = "Armamento"
 	a.nave = nave_
@@ -630,7 +631,7 @@ func cargar_aliento(punto: Vector3) -> bool:
 	_carga_luz.light_energy = 0.0
 	SistemaVision.luz_reveladora(_carga_luz)
 	anc.add_child(_carga_luz)
-	FocoLuz.seguir(_carga_luz, 16.0, 2.5, -nave.global_basis.z.normalized() * 10.0 + Vector3.UP * 25.0, 5.0)
+	FocoLuz.seguir(_carga_luz, 16.0, 2.5, -nave.global_basis.z.normalized() * 10.0 + Vector3.UP * 25.0, 5.0, true)
 	# Chispas que la boca absorbe mientras carga.
 	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, Color(1.0, 0.5, 0.15))
 	_carga_chispas.one_shot = false

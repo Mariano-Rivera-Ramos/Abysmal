@@ -34,6 +34,8 @@ var _vida_burbujas := 3.0
 var _onda: MeshInstance3D
 var _mat_onda: ShaderMaterial
 var _semilla := randf() * TAU
+## La esfera de la onda, una para todas (fabricar una por explosión costaba 0,7 ms).
+static var _malla_onda: SphereMesh
 var _effekseer_lanzado := false
 
 
@@ -48,7 +50,7 @@ func _ready() -> void:
 		# El pulso entero (crece, colapsa, rebota) dura algo más que la bola vieja.
 		_vida_bola *= 1.8
 		_mat.shader = SHADER_ATLAS
-		_mat.set_shader_parameter("atlas", load(RUTA_ATLAS))
+		_mat.set_shader_parameter("atlas", EfectosArmas.textura(RUTA_ATLAS))
 		_mat.set_shader_parameter("columnas", 8)
 		_mat.set_shader_parameter("filas", 8)
 		_mat.set_shader_parameter("color_nucleo", color_nucleo)
@@ -79,12 +81,13 @@ func _ready() -> void:
 	_mat_onda.shader = SHADER_ONDA
 	_mat_onda.set_shader_parameter("color", Color(0.7, 0.8, 0.85).lerp(color_nucleo, 0.25))
 	_onda = MeshInstance3D.new()
-	var cascara := SphereMesh.new()
-	cascara.radius = 1.0
-	cascara.height = 2.0
-	cascara.radial_segments = 64
-	cascara.rings = 32
-	_onda.mesh = cascara
+	if _malla_onda == null:
+		_malla_onda = SphereMesh.new()
+		_malla_onda.radius = 1.0
+		_malla_onda.height = 2.0
+		_malla_onda.radial_segments = 64
+		_malla_onda.rings = 32
+	_onda.mesh = _malla_onda
 	_onda.material_override = _mat_onda
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_onda.scale = Vector3.ONE * radio * 0.3
@@ -113,12 +116,14 @@ func _ready() -> void:
 	b.initial_velocity_max = radio * 2.0
 	b.damping_min = radio * 1.0
 	b.damping_max = radio * 2.5
-	add_child(b)
-	b.emitting = true
+	var bg := EfectosArmas.a_gpu(b, EfectosArmas.caja(radio * 6.0))
+	add_child(bg)
+	bg.emitting = true
 	if con_brasas:
 		var c := EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo)
-		add_child(c)
-		c.emitting = true
+		var cg := EfectosArmas.a_gpu(c, EfectosArmas.caja(radio * 5.0))
+		add_child(cg)
+		cg.emitting = true
 
 
 func _process(delta: float) -> void:
@@ -146,6 +151,7 @@ func _process(delta: float) -> void:
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color_nucleo.lerp(Color.WHITE, 0.35), _t, duracion_luz)
 	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
+	_luz.visible = _luz.light_energy > 0.001
 	if _t > maxf(_vida_bola, _vida_burbujas) + 0.5:
 		queue_free()
 
