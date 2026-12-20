@@ -83,8 +83,8 @@ def main(salida):
 
     # Anillo: onda de presión, borde fino y algo roto por el ruido.
     n = ruido(N, 4, 6)
-    borde = np.exp(-((r - 0.82) ** 2) / 0.0025) * (0.6 + 0.6 * n)
-    borde += np.exp(-((r - 0.75) ** 2) / 0.02) * 0.25
+    borde = np.exp(-((r - 0.85) ** 2) / 0.0009) * (0.5 + 0.7 * n)
+    borde += np.exp(-((r - 0.8) ** 2) / 0.006) * 0.12
     guardar(out / "anillo.png", borde * (r < 1.0))
 
     # Vapor: nube de burbujas y gas, borde deshilachado. Para mezcla normal.

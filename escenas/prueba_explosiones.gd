@@ -209,7 +209,9 @@ func _capturas(carpeta: String) -> void:
 		await _captura(carpeta, "09_mina_x%.1f" % e)
 		await _esperar(5.0)
 	# Fogonazo de un cañón grande disparando hacia la cámara de lado, y un
-	# impacto contra la roca (sin metal).
+	# impacto contra la roca (sin metal). Antes, que se vayan las burbujas y
+	# el humo de la mina grande.
+	await _esperar(12.0)
 	_escala = 1.0
 	_i_casco = 0
 	_dist_cam = 60.0
@@ -218,7 +220,7 @@ func _capturas(carpeta: String) -> void:
 	EfectosArmas.fogonazo(self, foco + Vector3(10.0, 0.0, 0.0), 4.0, Color(1.0, 0.55, 0.25), 40.0, 0.12, 3.0, Vector3(0.0, 0.0, 1.0))
 	await _esperar(0.06)
 	await _captura(carpeta, "10_fogonazo")
-	await _esperar(2.0)
+	await _esperar(6.0)
 	EfectosArmas.impacto(self, foco + Vector3(10.0, 0.0, 0.0), 3.0, Color(1.0, 0.45, 0.2), 30.0, 0.8, Vector3.UP, true)
 	await _esperar(0.2)
 	await _captura(carpeta, "11_contra_roca")

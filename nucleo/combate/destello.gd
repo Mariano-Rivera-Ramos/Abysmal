@@ -57,7 +57,9 @@ func _process(delta: float) -> void:
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)
 	_t += delta
 	var k := clampf(_t / duracion, 0.0, 1.0)
-	_malla.scale = Vector3.ONE * tamano * (0.6 + 0.6 * k)
+	# Con las lenguas de Effekseer la esfera se encoge para no taparlas.
+	var esfera := 0.55 if efecto_effekseer != "" and EfectosEffekseer.disponible() else 1.0
+	_malla.scale = Vector3.ONE * tamano * esfera * (0.6 + 0.6 * k)
 	_malla.set_instance_shader_parameter(&"vida", k)
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion, energia_luz, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color, _t, duracion)

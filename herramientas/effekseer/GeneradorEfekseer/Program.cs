@@ -59,6 +59,22 @@ static class Programa
 	// vapor que sube y burbujas sueltas.
 	static void Explosion(NodeRoot r)
 	{
+		// El vapor y las burbujas van primero: se dibujan detrás del fuego y salen
+		// cuando el destello ya pasó, para no apagar la bola caliente.
+		var vapor = Sprite(r, "Vapor", "vapor.png", AlphaBlendType.Blend);
+		Rafaga(vapor, 8, 70, 110, 22f);
+		Desplazar(vapor, (-1.0f, 1.0f), (0.6f, 2.2f), (-1.0f, 1.0f), EasingType.EaseOutQuadratic);
+		Escala(vapor, 0.9f, 1.2f, 2.3f, 3.0f, EasingType.EaseOutCubic);
+		GiroAlAzar(vapor, 15f);
+		Color(vapor, (150, 160, 170, 85), (40, 45, 50, 0));
+		Aparecer(vapor, 14);
+
+		var burbujas = Sprite(r, "Burbujas", "burbuja.png", AlphaBlendType.Add);
+		Rafaga(burbujas, 30, 60, 120, 8f);
+		Desplazar(burbujas, (-1.6f, 1.6f), (1.5f, 4.5f), (-1.6f, 1.6f), EasingType.EaseOutQuadratic);
+		Escala(burbujas, 0.05f, 0.16f, 0.08f, 0.2f, EasingType.Linear);
+		Color(burbujas, (190, 200, 210, 200), (120, 130, 140, 0));
+
 		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
 		Una(destello, 10);
 		Escala(destello, 2.6f, 3.2f, 4.6f, 5.4f, EasingType.EaseOutCubic);
@@ -72,10 +88,10 @@ static class Programa
 		Color(nucleo, (255, 255, 255, 255), (150, 150, 150, 0));
 
 		var onda = Sprite(r, "Onda", "anillo.png", AlphaBlendType.Add);
-		Una(onda, 24);
-		Escala(onda, 0.4f, 0.4f, 5.0f, 5.0f, EasingType.EaseOutQuartic);
+		Una(onda, 15);
+		Escala(onda, 0.5f, 0.5f, 4.5f, 4.5f, EasingType.EaseOutQuartic);
 		GiroAlAzar(onda);
-		Color(onda, (200, 210, 220, 170), (200, 210, 220, 0));
+		Color(onda, (230, 235, 240, 80), (230, 235, 240, 0));
 
 		var chispas = Sprite(r, "Chispas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
 		Rafaga(chispas, 48, 16, 36);
@@ -89,19 +105,6 @@ static class Programa
 		Escala(brasas, 0.18f, 0.34f, 0.02f, 0.05f, EasingType.EaseInQuadratic);
 		Color(brasas, (255, 255, 255, 255), (200, 200, 200, 0));
 
-		var vapor = Sprite(r, "Vapor", "vapor.png", AlphaBlendType.Blend);
-		Rafaga(vapor, 10, 75, 115);
-		Desplazar(vapor, (-1.0f, 1.0f), (0.6f, 2.2f), (-1.0f, 1.0f), EasingType.EaseOutQuadratic);
-		Escala(vapor, 0.9f, 1.2f, 2.3f, 3.0f, EasingType.EaseOutCubic);
-		GiroAlAzar(vapor, 15f);
-		Color(vapor, (150, 160, 170, 150), (40, 45, 50, 0));
-		Aparecer(vapor, 6);
-
-		var burbujas = Sprite(r, "Burbujas", "burbuja.png", AlphaBlendType.Add);
-		Rafaga(burbujas, 30, 60, 120);
-		Desplazar(burbujas, (-1.6f, 1.6f), (1.5f, 4.5f), (-1.6f, 1.6f), EasingType.EaseOutQuadratic);
-		Escala(burbujas, 0.05f, 0.16f, 0.08f, 0.2f, EasingType.Linear);
-		Color(burbujas, (190, 200, 210, 200), (120, 130, 140, 0));
 	}
 
 	// ── Fogonazo de cañón (tamaño 1, dispara hacia -Z) ─────────────────────
@@ -109,8 +112,8 @@ static class Programa
 	static void Fogonazo(NodeRoot r)
 	{
 		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
-		Una(destello, 6);
-		Escala(destello, 1.3f, 1.6f, 1.9f, 2.2f, EasingType.EaseOutQuadratic);
+		Una(destello, 7);
+		Escala(destello, 2.2f, 2.6f, 3.0f, 3.6f, EasingType.EaseOutQuadratic);
 		GiroAlAzar(destello);
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
@@ -122,9 +125,9 @@ static class Programa
 		Color(nucleo, (255, 255, 255, 255), (200, 200, 200, 0));
 
 		var lenguas = Sprite(r, "Lenguas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
-		Rafaga(lenguas, 14, 5, 10);
-		Desplazar(lenguas, (-0.45f, 0.45f), (-0.45f, 0.45f), (-3.4f, -1.4f), EasingType.EaseOutCubic);
-		EscalaFija(lenguas, 0.22f, 1.1f);
+		Rafaga(lenguas, 16, 6, 11);
+		Desplazar(lenguas, (-0.5f, 0.5f), (-0.5f, 0.5f), (-5.0f, -2.2f), EasingType.EaseOutCubic);
+		EscalaFija(lenguas, 0.4f, 2.0f);
 		Color(lenguas, (255, 255, 255, 255), (255, 255, 255, 0));
 
 		var humo = Sprite(r, "Humo", "vapor.png", AlphaBlendType.Blend);
@@ -177,24 +180,24 @@ static class Programa
 	static void ChispazoRoca(NodeRoot r)
 	{
 		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
-		Una(destello, 6);
-		Escala(destello, 1.2f, 1.5f, 2.0f, 2.4f, EasingType.EaseOutCubic);
+		Una(destello, 8);
+		Escala(destello, 1.8f, 2.2f, 2.8f, 3.3f, EasingType.EaseOutCubic);
 		GiroAlAzar(destello);
-		Color(destello, (255, 255, 255, 230), (255, 255, 255, 0));
+		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
 		var chispas = Sprite(r, "Chispas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
-		Rafaga(chispas, 20, 10, 22);
-		Desplazar(chispas, (-1.6f, 1.6f), (0.2f, 2.0f), (-1.6f, 1.6f), EasingType.EaseOutCubic);
-		EscalaFija(chispas, 0.07f, 0.5f);
+		Rafaga(chispas, 32, 14, 30);
+		Desplazar(chispas, (-2.2f, 2.2f), (0.3f, 2.8f), (-2.2f, 2.2f), EasingType.EaseOutCubic);
+		EscalaFija(chispas, 0.16f, 0.95f);
 		Color(chispas, (255, 255, 255, 255), (255, 255, 255, 0));
 
 		var polvo = Sprite(r, "Polvo", "vapor.png", AlphaBlendType.Blend);
-		Rafaga(polvo, 8, 80, 130);
+		Rafaga(polvo, 8, 80, 130, 10f);
 		Desplazar(polvo, (-0.9f, 0.9f), (0.2f, 1.2f), (-0.9f, 0.9f), EasingType.EaseOutQuadratic);
 		Escala(polvo, 0.5f, 0.7f, 1.6f, 2.2f, EasingType.EaseOutCubic);
 		GiroAlAzar(polvo, 8f);
-		Color(polvo, (110, 105, 100, 140), (40, 38, 36, 0));
-		Aparecer(polvo, 5);
+		Color(polvo, (120, 115, 110, 80), (40, 38, 36, 0));
+		Aparecer(polvo, 14);
 	}
 
 	// ── Piezas ─────────────────────────────────────────────────────────────
@@ -219,7 +222,7 @@ static class Programa
 	static void Una(Node n, int vida) => Rafaga(n, 1, vida, vida);
 
 	/// `cantidad` partículas a la vez, cada una con su vida al azar.
-	static void Rafaga(Node n, int cantidad, int vidaMin, int vidaMax)
+	static void Rafaga(Node n, int cantidad, int vidaMin, int vidaMax, float retraso = 0f)
 	{
 		var c = n.CommonValues;
 		c.MaxGeneration.Infinite.SetValue(false);
@@ -228,7 +231,7 @@ static class Programa
 		c.Life.SetMin(vidaMin);
 		c.Generation.Timing.SetValue(CommonValues.GenerationTimingType.Continuous);
 		Rango(c.Generation.GenerationTime, 0.00001f, 0.00001f);
-		Rango(c.Generation.GenerationTimeOffset, 0f, 0f);
+		Rango(c.Generation.GenerationTimeOffset, retraso, retraso);
 	}
 
 	static void Rango(FloatWithRandom f, float min, float max)

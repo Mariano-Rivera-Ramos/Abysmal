@@ -186,9 +186,12 @@ static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alc
 ## Luz de un estallido en el instante `t`: un chispazo blanco el primer
 ## instante (más del doble de fuerte), luego se apaga al cuadrado y parpadea
 ## como el fuego mientras queda calor. `semilla` desfasa el parpadeo para que
-## dos estallidos juntos no tiemblen a la vez.
+## dos estallidos juntos no tiemblen a la vez. Con Effekseer apagado (tecla E
+## de la prueba de explosiones) vuelve la luz de antes, para comparar.
 static func energia_luz(t: float, duracion: float, energia: float, semilla: float) -> float:
 	var k := clampf(t / maxf(duracion, 0.05), 0.0, 1.0)
+	if not EfectosEffekseer.activo:
+		return energia * pow(1.0 - k, 2.0)  # la luz de antes, para comparar
 	var chispazo := 1.0 + 1.5 * exp(-t * 40.0)
 	var parpadeo := 1.0 + 0.25 * (1.0 - k) * sin(t * 47.0 + semilla) * sin(t * 13.0 + semilla * 1.7)
 	return energia * pow(1.0 - k, 2.0) * chispazo * parpadeo
@@ -197,6 +200,8 @@ static func energia_luz(t: float, duracion: float, energia: float, semilla: floa
 ## Color de esa luz: nace casi blanca y se enfría al color del elemento en la
 ## primera mitad de su vida.
 static func color_luz(color: Color, t: float, duracion: float) -> Color:
+	if not EfectosEffekseer.activo:
+		return color
 	var k := clampf(t / maxf(duracion * 0.5, 0.03), 0.0, 1.0)
 	return Color(1.0, 0.97, 0.9).lerp(color, sqrt(k))
 
