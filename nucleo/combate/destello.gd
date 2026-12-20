@@ -15,6 +15,10 @@ var energia_luz := 4.0
 ## Efecto de Effekseer que sale con el destello ("" = ninguno) y hacia dónde.
 var efecto_effekseer := ""
 var direccion := Vector3.ZERO
+## Foco visual (FocoLuz) sobre la luz: multiplica su energía. 0 = sin foco.
+## Los cañones lo llevan, así cada salva alumbra un instante la nave que
+## dispara y la delata.
+var foco := 0.0
 
 var _t := 0.0
 var _malla: MeshInstance3D
@@ -53,6 +57,9 @@ func _process(delta: float) -> void:
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
 		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
+		# Aquí y no en _ready: fogonazo() pone `foco` después de añadirlo.
+		if foco > 0.0:
+			FocoLuz.seguir(_luz, foco, 3.0, Vector3.UP * clampf(tamano * 3.0, 3.0, 15.0), 2.0)
 		if efecto_effekseer != "":
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)
 	_t += delta

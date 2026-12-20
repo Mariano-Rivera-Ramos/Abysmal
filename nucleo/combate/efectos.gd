@@ -208,8 +208,10 @@ static func color_luz(color: Color, t: float, duracion: float) -> Color:
 
 ## Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en
 ## estrella y el humo de Effekseer, que salen hacia `direccion`.
-static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3) -> Destello:
+## `foco` > 0 le pone un foco visual (Destello.foco) que alumbra la nave.
+static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0) -> Destello:
 	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_)
+	d.foco = foco
 	d.efecto_effekseer = "fogonazo"
 	d.direccion = direccion
 	return d
