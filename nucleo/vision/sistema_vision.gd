@@ -195,6 +195,9 @@ func _ready() -> void:
 	_img = Image.create_from_data(ancho, alto, false, Image.FORMAT_RG8, _datos)
 	_tex = ImageTexture.create_from_image(_img)
 	_leer_alturas()
+	if mapa and not mapa.relieve_mordido.is_connected(_releer_zona):
+		# Un mordisco en la roca puede abrir la línea de visión.
+		mapa.relieve_mordido.connect(_releer_zona)
 	_crear_capa()
 	_listo = true
 	_calcular(0.0)
@@ -434,6 +437,23 @@ func _leer_alturas() -> void:
 			_alturas[y * ancho + x] = h if not is_nan(h) else -INF
 
 
+## Relee las alturas solo en `z` (rectángulo X, Z del mundo) y rehace las
+## huellas de línea de visión.
+func _releer_zona(z: Rect2) -> void:
+	if _alturas.is_empty() or mapa == null:
+		return
+	var x0 := clampi(int(floor((z.position.x - zona.position.x) / tamano_celda)), 0, ancho - 1)
+	var y0 := clampi(int(floor((z.position.y - zona.position.y) / tamano_celda)), 0, alto - 1)
+	var x1 := clampi(int(ceil((z.end.x - zona.position.x) / tamano_celda)), 0, ancho - 1)
+	var y1 := clampi(int(ceil((z.end.y - zona.position.y) / tamano_celda)), 0, alto - 1)
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			var p := Vector3(zona.position.x + (x + 0.5) * tamano_celda, 0.0, zona.position.y + (y + 0.5) * tamano_celda)
+			var h := mapa.altura_en(p)
+			_alturas[y * ancho + x] = h if not is_nan(h) else -INF
+	_huellas.clear()
+
+
 # --- Naves enemigas -----------------------------------------------------------------
 
 func _actualizar_enemigos(delta: float) -> void:
@@ -656,9 +676,7 @@ func _sonar(delta: float) -> void:
 		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
 		if not (se_mueve or _ruido.has(u)):
 			continue
-		var d := INF
-		for p in propias:
-			d = minf(d, p.distance_to(u.global_position))
+		var d := _distancia_escucha(propias, u.global_position)
 		if d <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = u
@@ -676,9 +694,7 @@ func _sonar(delta: float) -> void:
 		var nt := t as Node3D
 		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
 			continue
-		var dt := INF
-		for p in propias:
-			dt = minf(dt, p.distance_to(nt.global_position))
+		var dt := _distancia_escucha(propias, nt.global_position)
 		if dt <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = nt
@@ -693,6 +709,21 @@ func _sonar(delta: float) -> void:
 		contactos.pop_front()
 	_olvidar_identidades_perdidas()
 	barrido.emit()
+
+
+## Distancia de escucha desde la nave propia que mejor oye `pos`. La roca
+## amortigua el sonido: detrás de una pared cuenta como más lejos
+## (RocaBatalla.distancia_sonar).
+func _distancia_escucha(propias: Array[Vector3], pos: Vector3) -> float:
+	var d := INF
+	# Primero la más cercana: si oye sin roca, no hace falta mirar las demás.
+	var orden := propias.duplicate()
+	orden.sort_custom(func(a: Vector3, b: Vector3): return a.distance_squared_to(pos) < b.distance_squared_to(pos))
+	for p: Vector3 in orden:
+		if p.distance_to(pos) >= d:
+			break
+		d = minf(d, RocaBatalla.distancia_sonar(p, pos, alcance_escucha))
+	return d
 
 
 ## La identidad se conserva mientras se sigue el rastro. Se pierde con él: la

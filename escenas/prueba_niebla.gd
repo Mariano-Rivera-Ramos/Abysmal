@@ -145,7 +145,8 @@ func _mover_flota(delta: float) -> void:
 		n.global_position += falta.normalized() * minf(r.velocidad * delta, falta.length())
 
 
-## Solo se dispara a lo que se ve: el enemigo más cercano a la vista.
+## Solo se dispara a lo que se ve: el enemigo más cercano a la vista, mejor
+## si no hay roca en medio.
 func _elegir_blancos() -> void:
 	for arm in _propias:
 		var mejor: Node3D = null
@@ -154,6 +155,9 @@ func _elegir_blancos() -> void:
 			if not is_instance_valid(e) or vision.visibilidad_de(e.nave) < 0.5:
 				continue
 			var d := arm.nave.global_position.distance_to(e.nave.global_position)
+			# Mejor uno sin roca en medio: tras la pared no se le puede disparar.
+			if not arm.linea_libre_a(e.nave):
+				d += 1e6
 			if d < mejor_d:
 				mejor_d = d
 				mejor = e.nave
@@ -231,6 +235,8 @@ func enemigo_abre_fuego() -> void:
 		var mejor_d := INF
 		for p in _propias:
 			var d := e.nave.global_position.distance_to(p.nave.global_position)
+			if not e.linea_libre_a(p.nave):
+				d += 1e6
 			if d < mejor_d:
 				mejor_d = d
 				mejor = p.nave

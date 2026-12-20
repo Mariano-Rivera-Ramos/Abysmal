@@ -151,23 +151,124 @@ var avisos: PackedStringArray = []
 var ultima_duracion_ms: int = 0
 
 signal regenerado
+## La roca bajó en `zona` (rectángulo X, Z del mundo): hay que releer alturas.
+signal relieve_mordido(zona: Rect2)
+## Además, algún punto de roca pasó a ser navegable: cambian las rutas.
+signal brecha_abierta(zona: Rect2)
 
 var _contenedor: Node3D
 var _pendiente := false
 var _espera := 0.0
+var _mordido := false
+var _brecha := false
+var _zona_mordida := Rect2()
+var _trozos_sucios := {}
 
 
 func _ready() -> void:
 	regenerar()
+	if not Engine.is_editor_hint():
+		# La roca de este mapa para disparos, torpedos, explosiones y sonar.
+		RocaBatalla.mapa = self
+
+
+func _exit_tree() -> void:
+	if RocaBatalla.mapa == self:
+		RocaBatalla.mapa = null
 
 
 func _process(delta: float) -> void:
+	if _mordido:
+		_aplicar_mordiscos()
 	if not _pendiente:
 		return
 	_espera -= delta
 	if _espera <= 0.0:
 		_pendiente = false
 		regenerar()
+
+
+# --- La roca se deja morder -----------------------------------------------------
+# Ver biblia/tecnologia/armas.md. Un impacto fuerte (torpedo, Aliento) baja la
+# pared en un cuenco. Es un mapa de alturas: se muerde desde arriba, no se
+# abren cuevas. Si un punto de roca baja del umbral navegable se abre una
+# brecha: pasan las naves y los disparos, y cambia la línea de visión.
+
+## Baja la roca alrededor de `punto`: `profundidad` metros en el centro, nada
+## en el borde de `radio`. Los cambios se aplican al final del fotograma
+## (varios mordiscos seguidos se juntan). Devuelve si tocó roca.
+func morder(punto: Vector3, radio: float, profundidad: float) -> bool:
+	if radio <= 0.0 or profundidad <= 0.0:
+		return false
+	var zona := Rect2(punto.x - radio, punto.z - radio, radio * 2.0, radio * 2.0)
+	if _usa_terreno():
+		var r := PuenteTerrain3D.morder(terreno, punto, radio, profundidad, global_position.y, umbral_navegable)
+		if r.cambio:
+			_anotar_mordisco(zona, r.abre)
+		return r.cambio
+	if relieve == null:
+		return false
+	var g := relieve
+	var l := global_transform.affine_inverse() * punto
+	var c := (Vector2(l.x, l.z) - g.origen) / g.resolucion
+	var rc := radio / g.resolucion
+	var alturas := g.alturas
+	var abierto := g.abierto
+	var cambio := false
+	var abre := false
+	for y in range(maxi(int(floor(c.y - rc)), 0), mini(int(ceil(c.y + rc)), g.puntos.y - 1) + 1):
+		for x in range(maxi(int(floor(c.x - rc)), 0), mini(int(ceil(c.x + rc)), g.puntos.x - 1) + 1):
+			var d := Vector2(x, y).distance_to(c) / rc
+			if d > 1.0:
+				continue
+			var i := g.indice(x, y)
+			if abierto[i] == 1:
+				continue
+			var nueva := maxf(alturas[i] - profundidad * (1.0 - d * d), 0.0)
+			if nueva == alturas[i]:
+				continue
+			alturas[i] = nueva
+			cambio = true
+			if nueva < umbral_navegable:
+				abierto[i] = 1
+				abre = true
+			# Un vértice del borde de un trozo es también del trozo vecino.
+			for ty in [floori(y / float(PUNTOS_POR_TROZO)), floori((y - 1) / float(PUNTOS_POR_TROZO))]:
+				for tx in [floori(x / float(PUNTOS_POR_TROZO)), floori((x - 1) / float(PUNTOS_POR_TROZO))]:
+					_trozos_sucios[Vector2i(maxi(tx, 0), maxi(ty, 0))] = true
+	if not cambio:
+		return false
+	g.alturas = alturas
+	g.abierto = abierto
+	_anotar_mordisco(zona, abre)
+	return true
+
+
+func _anotar_mordisco(zona: Rect2, abre: bool) -> void:
+	_zona_mordida = zona if not _mordido else _zona_mordida.merge(zona)
+	_mordido = true
+	_brecha = _brecha or abre
+
+
+func _aplicar_mordiscos() -> void:
+	var zona := _zona_mordida
+	var brecha := _brecha
+	_mordido = false
+	_brecha = false
+	if not _usa_terreno() and relieve and is_instance_valid(_contenedor):
+		for t: Vector2i in _trozos_sucios:
+			var mi := _contenedor.get_node_or_null("Trozo_%d_%d" % [t.x, t.y]) as MeshInstance3D
+			if mi:
+				mi.mesh = _malla_trozo(relieve, t.x * PUNTOS_POR_TROZO, t.y * PUNTOS_POR_TROZO)
+		var cuerpo := _contenedor.get_node_or_null("Colision")
+		if cuerpo and cuerpo.get_child_count() > 0:
+			var forma := (cuerpo.get_child(0) as CollisionShape3D).shape as HeightMapShape3D
+			if forma:
+				forma.map_data = relieve.alturas
+	_trozos_sucios.clear()
+	relieve_mordido.emit(zona)
+	if brecha:
+		brecha_abierta.emit(zona)
 
 
 ## Pide regenerar dentro de un momento (agrupa muchos cambios seguidos).
