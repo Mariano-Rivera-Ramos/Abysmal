@@ -674,6 +674,10 @@ func _sonar(delta: float) -> void:
 		var previa: Vector3 = _pos_previa.get(u, u.global_position)
 		_pos_previa[u] = u.global_position
 		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
+		# En sigilo el pasivo no la oye moverse (disparar la sigue delatando).
+		var motor := MotorNave.de(u)
+		if motor and motor.en_sigilo():
+			se_mueve = false
 		if not (se_mueve or _ruido.has(u)):
 			continue
 		var d := _distancia_escucha(propias, u.global_position)

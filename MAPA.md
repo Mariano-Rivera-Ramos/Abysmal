@@ -64,8 +64,8 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | --- | --- | --- | --- |
 | Campaña y tablero | canon | Total War / Bannerlord; eventos; inicio con 5 naves | `biblia/juego/campana.md` |
 | Batallas | canon | 10-15 min, plano sin profundidad | `biblia/juego/batallas.md` |
-| Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes; dos marchas (clic = media máquina, doble clic = toda máquina) | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
-| Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m); detrás de la roca, la mitad | `biblia/juego/sonar-y-vision.md` |
+| Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes; marchas: clic = sigilo (el sonar pasivo no la oye), doble clic = toda máquina, `U` sobremarcha (+30 %, 20 s y se enfría) | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
+| Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m); detrás de la roca, la mitad; no oye a las naves en sigilo (`MotorNave.en_sigilo`, `nucleo/vision/sistema_vision.gd`) | `biblia/juego/sonar-y-vision.md` |
 | Órdenes de ataque | prueba | Como en Age of Empires: clic derecho sobre un enemigo (visible o su marca de sonar) lo ataca, se acercan a tiro y lo siguen; dura hasta la siguiente orden. Sin orden, cada nave dispara sola al enemigo visible más cercano a tiro | `escenas/prueba_ataque_arca.gd` (`atacar`, `_revisar_ataques`) · `escenas/demostracion.gd` |
 | Roca en combate | prueba | La roca para disparos, torpedos, rayos y daño de área; torretas sin fuego libre tras la roca; amortigua el sonar; torpedos y Aliento muerden la pared y abren brechas (relieve propio y Terrain3D) | `biblia/tecnologia/armas.md#reglas-comunes` · `nucleo/espacio/roca_batalla.gd` · `nucleo/ambiente/mapa_abismo.gd` (`morder`) · `nucleo/ambiente/puente_terrain3d.gd` (`morder`) |
 | Niebla de guerra | prueba | Tres niveles; disparos y bengalas la abren; falta el sonar como fuente | `nucleo/vision/` · `escenas/prueba_niebla.tscn` · PF: `vision/capturas/` |
@@ -87,5 +87,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 20 de diciembre de 2026 (plantillas de casco por tonelaje y requisitos de los módulos en `biblia/tecnologia/naves.md`; escena del astillero `escenas/astillero.tscn`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 20 de diciembre de 2026 (marchas sigilo y toda máquina: `GrupoFlota.SIGILO` / `TODA`, `MotorNave.marcha`; sobremarcha con calor: `MotorNave.SOBREMARCHA`, `GrupoFlota.poner_sobremarcha`; plantillas de casco por tonelaje en `biblia/tecnologia/naves.md`; escena del astillero `escenas/astillero.tscn`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._

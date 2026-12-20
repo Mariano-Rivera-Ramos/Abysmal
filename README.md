@@ -40,11 +40,13 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
-`N` niebla sí / no, `C` recuadros, `B` bengala, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+`N` niebla sí / no, `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
-Dos marchas: clic derecho en el mapa mueve a **media máquina** y doble clic a **toda máquina** (el camino se dibuja
-cian o ámbar). Órdenes de ataque, como en Age of Empires: **clic derecho sobre un enemigo** (que se vea, o su marca de sonar) y las
+Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
+aunque disparar la delata) y doble clic a **toda máquina**. `U` enciende la **sobremarcha**: +30 % sobre toda máquina
+durante 20 s como mucho; luego el motor se recalienta y hay que esperar a que se enfríe (20 s) para volver a pedirla
+(el camino se dibuja cian, ámbar o rojo). `J` pone a los enemigos en sigilo, para ver que el sonar deja de oírlos. Órdenes de ataque, como en Age of Empires: **clic derecho sobre un enemigo** (que se vea, o su marca de sonar) y las
 elegidas lo atacan: se acercan hasta tenerlo a tiro, disparan y lo siguen si se mueve (doble clic, a toda máquina). El
 objetivo dura hasta la siguiente orden: un clic de movimiento lo suelta. Sin objetivo marcado, cada nave dispara sola al
 enemigo visible más cercano que tenga a tiro; en Abisal solo se ve lo que alumbra algo, así que no delata a ciegas.

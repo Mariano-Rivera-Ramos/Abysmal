@@ -23,6 +23,13 @@ const FRENO := 1.5
 const REVERSA := 0.3
 ## Metros de agua que quiere tener libres a cada costado al buscar ruta.
 const MARGEN_ROCA := 10.0
+## Sobremarcha: la nave va a esta fracción de su velocidad máxima (toda
+## máquina + 30 %), pero solo aguanta CALOR_MAX segundos; luego se recalienta y
+## no se puede volver a pedir hasta que el motor se enfría del todo.
+const SOBREMARCHA := 1.3
+const CALOR_MAX := 20.0
+## Segundos de calor que pierde el motor por segundo fuera de la sobremarcha.
+const ENFRIADO := 1.0
 
 var nave: Node3D
 var velocidad_max := 10.0
@@ -40,9 +47,15 @@ var mapa: MapaAbismo
 var tamano := 0.0
 ## Velocidad de ahora, siempre por la proa (m/s).
 var velocidad := 0.0
-## Marcha: fracción de la velocidad máxima a la que va (media máquina 0,5,
-## toda máquina 1). La pone el grupo con cada orden.
+## Marcha: fracción de la velocidad máxima a la que va (sigilo 0,5, toda
+## máquina 1). La pone el grupo con cada orden.
 var marcha := 1.0
+## Sobremarcha encendida: va a SOBREMARCHA sea cual sea la marcha.
+var sobremarcha := false
+## Segundos de sobremarcha acumulados (0 = frío, CALOR_MAX = recalentado).
+var calor := 0.0
+## Se pasó de CALOR_MAX: no admite sobremarcha hasta enfriarse del todo.
+var recalentado := false
 
 var _destino := Vector3.ZERO
 var _vel_destino := Vector3.ZERO
@@ -74,6 +87,42 @@ static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
 	nave_.add_child(m)
 	m._destino = nave_.global_position
 	return m
+
+
+## Fracción de la velocidad máxima a la que va ahora (marcha o sobremarcha).
+func factor() -> float:
+	return SOBREMARCHA if sobremarcha else marcha
+
+
+## Enciende o apaga la sobremarcha. Devuelve false si está recalentado.
+func poner_sobremarcha(si: bool) -> bool:
+	if si and recalentado:
+		return false
+	sobremarcha = si
+	return true
+
+
+## En sigilo el sonar pasivo enemigo no la oye: va a la marcha de sigilo (o
+## más lenta) y ya ha frenado hasta ella.
+func en_sigilo() -> bool:
+	return not sobremarcha and marcha <= GrupoFlota.SIGILO + 0.001 \
+			and absf(velocidad) <= velocidad_max * GrupoFlota.SIGILO * 1.1
+
+
+func _calentar(delta: float) -> void:
+	if sobremarcha:
+		# Solo se calienta mientras empuja; parada con la sobremarcha puesta
+		# ni se calienta ni se enfría.
+		if absf(velocidad) > 1.0:
+			calor += delta
+		if calor >= CALOR_MAX:
+			calor = CALOR_MAX
+			sobremarcha = false
+			recalentado = true
+	else:
+		calor = maxf(calor - delta * ENFRIADO, 0.0)
+		if recalentado and calor <= 0.0:
+			recalentado = false
 
 
 static func de(n: Node) -> MotorNave:
@@ -159,6 +208,7 @@ func _physics_process(delta: float) -> void:
 
 ## Un paso de simulación (las pruebas lo llaman a mano).
 func paso(delta: float) -> void:
+	_calentar(delta)
 	var pos := nave.global_position
 	# Con ruta: apunta al siguiente punto y pasa al otro al acercarse.
 	var punto := _destino
@@ -179,7 +229,7 @@ func paso(delta: float) -> void:
 		# Velocidad del puesto más una corrección hacia él; al acercarse a un
 		# destino quieto, la que deja frenar a tiempo.
 		querida = _vel_destino + hacia * GANANCIA
-		var tope := velocidad_max * marcha
+		var tope := velocidad_max * factor()
 		if intermedio:
 			querida = hacia.normalized() * tope
 		elif _vel_destino.length() < 0.5:
@@ -209,10 +259,10 @@ func paso(delta: float) -> void:
 			# Con el destino de lado o detrás, avanza poco y gira: describe un
 			# arco corto en vez de dar vueltas alrededor del punto.
 			var radio_giro := maxf(velocidad, 1.0) / deg_to_rad(giro_grados_s)
-			var factor := clampf(cos(error), 0.25, 1.0)
+			var avance := clampf(cos(error), 0.25, 1.0)
 			if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
-				factor = 0.0
-			objetivo_vel = querida.length() * factor
+				avance = 0.0
+			objetivo_vel = querida.length() * avance
 	elif _activo and not is_nan(_rumbo):
 		_en_reversa = false
 		giro = wrapf(_rumbo - nave.rotation.y, -PI, PI)
@@ -228,7 +278,7 @@ func paso(delta: float) -> void:
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
 	var acel := aceleracion * (FRENO if frena else 1.0)
-	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max), acel * delta)
+	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max * maxf(factor(), 1.0)), acel * delta)
 	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta
 	# No avanza si la proa (o la popa, marcha atrás) entra o sigue en la roca;

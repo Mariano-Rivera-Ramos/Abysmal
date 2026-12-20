@@ -4,7 +4,8 @@
 ## Teclas:
 ##   Clic izquierdo       elegir nave (Mayús suma) · arrastrar = recuadro
 ##   Tab                  elegir toda la flota
-##   Clic derecho         mover a media máquina (al llegar mira hacia donde iba)
+##   Clic derecho         mover en sigilo (media velocidad; el sonar pasivo
+##                        enemigo no la oye). Al llegar mira hacia donde iba
 ##   Doble clic derecho   mover a toda máquina (el segundo clic acelera la orden
 ##                        del primero; con Mayús, la última orden en cola)
 ##   Mayús + clic derecho otra orden en cola: la hace al terminar las que tiene
@@ -13,6 +14,9 @@
 ##                        del arrastre es el ancho de la formación
 ##   1-5                  Escolta (X) · Cuña · Línea · Columna · Despliegue (la de antes)
 ##   + / -                más o menos separación
+##   U                    sobremarcha sí / no: +30 % sobre toda máquina, 20 s
+##                        como mucho; luego el motor se enfría (20 s) antes de
+##                        poder volver a pedirla
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
@@ -36,8 +40,9 @@ const SALIDA := Vector3(-1500, 0, 0)
 const PLANO := 30.0
 const COLOR_SELECCION := Color(1.0, 0.45, 0.2)
 const COLOR_PUESTO := Color(0.35, 0.85, 1.0)
-## Camino de las naves que van a toda máquina.
+## Camino de las naves que van a toda máquina y en sobremarcha.
 const COLOR_TODA := Color(1.0, 0.7, 0.3)
+const COLOR_SOBREMARCHA := Color(1.0, 0.25, 0.2)
 
 @onready var _mapa: Node3D = $MapaPrueba
 @onready var _camara: Camera3D = $Pivote/Brazo/Camara
@@ -202,8 +207,8 @@ func _grupo_de_seleccion() -> GrupoFlota:
 
 
 ## Manda la selección a `punto`. Con `en_cola`, la orden va detrás de las que
-## ya tiene el grupo (Mayús); sin ella, las borra y sale ya. `marcha`: media o
-## toda máquina (GrupoFlota.MEDIA / TODA).
+## ya tiene el grupo (Mayús); sin ella, las borra y sale ya. `marcha`: sigilo o
+## toda máquina (GrupoFlota.SIGILO / TODA).
 func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlota.TODA) -> void:
 	if _automatico:
 		seleccion = motores.duplicate()
@@ -230,6 +235,35 @@ func acelerar(en_cola := false) -> void:
 		g.cola[-1].marcha = GrupoFlota.TODA
 	else:
 		g.poner_marcha(GrupoFlota.TODA)
+
+
+## Tecla U: enciende o apaga la sobremarcha de los grupos de las elegidas. Si
+## alguna tiene el motor recalentado, no se enciende y se avisa.
+func alternar_sobremarcha() -> void:
+	var tocados: Array[GrupoFlota] = []
+	for g in grupos:
+		if seleccion.any(func(m): return m in g.motores):
+			tocados.append(g)
+	if tocados.is_empty():
+		return
+	var encender := not tocados.all(func(g): return g.sobremarcha)
+	for g in tocados:
+		if not g.poner_sobremarcha(encender) and encender:
+			_aviso = "Motor recalentado: hay que esperar a que se enfríe para otra sobremarcha."
+			_aviso_t = 4.0
+
+
+## Estado de la sobremarcha de un grupo para el texto: encendida con los
+## segundos que le quedan, enfriándose o lista.
+func texto_sobremarcha(g: GrupoFlota) -> String:
+	var queda := (1.0 - g.calor()) * MotorNave.CALOR_MAX
+	if g.sobremarcha:
+		return "SOBREMARCHA %.0f s" % queda
+	if g.recalentado():
+		return "motor recalentado, enfriando (%.0f s)" % (g.calor() * MotorNave.CALOR_MAX / MotorNave.ENFRIADO)
+	if g.calor() > 0.0:
+		return "sobremarcha lista (%.0f s)" % queda
+	return "sobremarcha lista"
 
 
 ## Aviso de las naves que no caben por ningún camino (salen del grupo).
@@ -324,7 +358,7 @@ func _dibujar() -> void:
 				if orden.puestos.size() == g.motores.size():
 					fantasmas.append([orden.puestos[i], orden.rumbo, g.motores[i], 0.12])
 			var r: PackedVector3Array = trazos[i]
-			var col := Color(COLOR_TODA if g.marcha >= GrupoFlota.TODA else COLOR_PUESTO, 0.55)
+			var col := Color(COLOR_SOBREMARCHA if g.sobremarcha else COLOR_TODA if g.marcha >= GrupoFlota.TODA else COLOR_PUESTO, 0.55)
 			for k in range(1, r.size()):
 				_linea(puntos, colores, r[k - 1], r[k], col)
 			# Un punto en cada recodo, para leer por dónde gira.
@@ -482,7 +516,8 @@ func _actualizar_texto() -> void:
 	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover a media máquina, doble clic a toda máquina (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+		estado += " · " + texto_sobremarcha(g_sel)
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -533,6 +568,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				poner_separacion(separacion / 1.2)
 			KEY_G:
 				en_formacion = not en_formacion
+			KEY_U:
+				alternar_sobremarcha()
 			KEY_T:
 				crear_flota({5: 10, 10: 20, 20: 5}[_tamano])
 			KEY_TAB:
@@ -589,10 +626,10 @@ func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 		if _der_doble:
 			acelerar(en_cola)
 		else:
-			ordenar(desde, NAN, en_cola, GrupoFlota.MEDIA)
+			ordenar(desde, NAN, en_cola, GrupoFlota.SIGILO)
 		return
 	separacion = vista.separacion
-	ordenar(vista.centro, vista.rumbo, en_cola, GrupoFlota.TODA if _der_doble else GrupoFlota.MEDIA)
+	ordenar(vista.centro, vista.rumbo, en_cola, GrupoFlota.TODA if _der_doble else GrupoFlota.SIGILO)
 
 
 # --- Utilidades -----------------------------------------------------------------

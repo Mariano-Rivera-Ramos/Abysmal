@@ -262,6 +262,35 @@ func _prueba_niebla() -> void:
 		v._sonar(0.0)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
 	_comprobar(not v.identificadas.has(enemiga), "y se pierde con el rastro (quieta y callada 5 barridos)")
+	# En sigilo el pasivo no la oye moverse; a toda máquina, sí.
+	var mot := MotorNave.new()
+	mot.velocidad_max = 40.0
+	mot.marcha = GrupoFlota.SIGILO
+	mot.velocidad = 15.0
+	enemiga.set_meta(MotorNave.META, mot)
+	v._pos_previa[enemiga] = enemiga.global_position
+	for k in 3:
+		enemiga.global_position += Vector3(0, 0, 30)
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "sonar: en sigilo la que se mueve no se oye")
+	mot.velocidad = 35.0
+	enemiga.global_position += Vector3(0, 0, 30)
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.size() == 1, "pero se oye mientras aún frena desde toda máquina")
+	mot.marcha = GrupoFlota.TODA
+	mot.velocidad = 15.0
+	enemiga.global_position += Vector3(0, 0, 30)
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.size() == 2, "y a toda máquina se oye")
+	enemiga.remove_meta(MotorNave.META)
+	mot.free()
+	for k in 6:
+		v._t_barrido = v.periodo_barrido
+		v._sonar(0.0)
+	v.identificadas.erase(enemiga)
 	# Un fogonazo muy corto (antiproximidad) abre la niebla aunque se apague
 	# antes del siguiente cálculo, y deja de abrirla al caducar.
 	var punto := Vector3(-1000, 30, -1000)
@@ -1060,14 +1089,32 @@ func _prueba_movimiento() -> void:
 		a.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
-	# A media máquina no pasa de la mitad de su velocidad máxima.
-	a.marcha = GrupoFlota.MEDIA
+	# En sigilo no pasa de la mitad de su velocidad máxima.
+	a.marcha = GrupoFlota.SIGILO
 	a.ir_a(a.nave.global_position + a.proa() * 600.0)
 	tope = 0.0
 	for k in 60 * 20:
 		a.paso(1.0 / 60.0)
 		tope = maxf(tope, a.velocidad)
-	_comprobar(tope <= 20.01 and tope > 17.0, "a media máquina el Ascua no pasa de 20 m/s (%.1f m/s)" % tope)
+	_comprobar(tope <= 20.01 and tope > 17.0, "en sigilo el Ascua no pasa de 20 m/s (%.1f m/s)" % tope)
+	# Sobremarcha: +30 % sobre toda máquina, 20 s; luego se recalienta y no se
+	# puede volver a pedir hasta que se enfría del todo.
+	a.marcha = GrupoFlota.TODA
+	_comprobar(a.poner_sobremarcha(true), "la sobremarcha se enciende con el motor frío")
+	a.ir_a(a.nave.global_position + a.proa() * 2000.0)
+	tope = 0.0
+	t = 0.0
+	while a.sobremarcha and t < 40.0:
+		a.paso(1.0 / 60.0)
+		tope = maxf(tope, a.velocidad)
+		t += 1.0 / 60.0
+	_comprobar(tope > 45.0 and tope <= 52.01, "en sobremarcha el Ascua pasa de 40 a 52 m/s (%.1f m/s)" % tope)
+	_comprobar(t > 19.0 and t < 22.0 and a.recalentado, "aguanta unos 20 s y se recalienta (%.1f s)" % t)
+	_comprobar(not a.poner_sobremarcha(true), "recalentado no admite otra sobremarcha")
+	for k in 60 * 21:
+		a.paso(1.0 / 60.0)
+	_comprobar(not a.recalentado and a.poner_sobremarcha(true), "al enfriarse (20 s) se puede volver a pedir")
+	a.poner_sobremarcha(false)
 	a.nave.free()
 	# Grupo de cinco en Escolta: marcha 900 m sin deshacer la formación.
 	var lista: Array[MotorNave] = []
@@ -1097,9 +1144,29 @@ func _prueba_movimiento() -> void:
 	_comprobar(peor < 60.0, "y no se deshace en la marcha (peor desorden %.0f m)" % peor)
 	_comprobar(g.desorden() < 15.0, "al llegar cada una está en su puesto (%.0f m)" % g.desorden())
 	# La marcha del grupo llega a cada nave y a la formación.
-	g.poner_marcha(GrupoFlota.MEDIA)
-	_comprobar(g.motores.all(func(m): return m.marcha == GrupoFlota.MEDIA) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA * 0.5) < 0.01, "a media máquina la formación marcha a la mitad (%.2f m/s)" % g._vel_max)
+	g.poner_marcha(GrupoFlota.SIGILO)
+	_comprobar(g.motores.all(func(m): return m.marcha == GrupoFlota.SIGILO) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA * 0.5) < 0.01, "en sigilo la formación marcha a la mitad (%.2f m/s)" % g._vel_max)
 	g.poner_marcha(GrupoFlota.TODA)
+	g.poner_sobremarcha(true)
+	_comprobar(g.motores.all(func(m): return m.sobremarcha) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA * MotorNave.SOBREMARCHA) < 0.01, "en sobremarcha la formación va un 30 %% más rápido (%.2f m/s)" % g._vel_max)
+	# Y las naves van de verdad más rápido: el Crisol pasa de sus 10 m/s.
+	g.mover_a(g.centro + Vector3(600, 0, 0))
+	var crisol_tope := 0.0
+	for k in 60 * 18:
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		crisol_tope = maxf(crisol_tope, g.motores[0].velocidad)
+	_comprobar(crisol_tope > 10.5, "en sobremarcha el Crisol pasa de 10 m/s en formación (%.1f m/s)" % crisol_tope)
+	_comprobar(g.sobremarcha, "18 s de sobremarcha aún no recalientan el motor")
+	g.motores[2].calor = MotorNave.CALOR_MAX
+	g.motores[2].velocidad = 5.0
+	g.motores[2]._calentar(0.1)
+	g._vigilar_sobremarcha()
+	_comprobar(not g.sobremarcha and g.motores.all(func(m): return not m.sobremarcha) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA) < 0.01, "si una se recalienta, la sobremarcha se apaga para todo el grupo")
+	for m in g.motores:
+		m.calor = 0.0
+		m.recalentado = false
 	# Media vuelta: la formación gira y vuelve sin chocar.
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
 	t = 0.0
