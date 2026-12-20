@@ -10,9 +10,12 @@
 ##   B   bengala donde apunta el ratón         A        Aliento de Batis
 ##   N   niebla sí / no (comparar)             L        realce de lectura sí / no
 ##   C   recuadros de contacto sí / no         H        ocultar texto
+##   O   (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
+##       ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   Ratón: rueda = zoom, botón central = girar. W S D o flechas = mover cámara (la A es el Aliento).
 ##
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
+## Añade --sin-circulos para hacerlas sin círculos de luz.
 ## Tirones:  godot --path . res://escenas/prueba_niebla.tscn -- --medir
 extends Node3D
 
@@ -62,6 +65,8 @@ func _ready() -> void:
 	vision.perfil = PERFILES[_nivel].duplicate()
 	vision.mapa = relieve
 	add_child(vision)
+	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
+	_aplicar_luz_natural()
 	marcas = MarcasContacto.new()
 	marcas.vision = vision
 	$Interfaz.add_child(marcas)
@@ -203,6 +208,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_L:
 				_realce = not _realce
 				vision.perfil.realce_lectura = PERFILES[_nivel].realce_lectura if _realce else 0.0
+			KEY_O:
+				_solo_luz_natural = not _solo_luz_natural
+				_aplicar_luz_natural()
 			KEY_C:
 				marcas.visible = not marcas.visible
 			KEY_H:
@@ -214,6 +222,18 @@ func poner_nivel(i: int) -> void:
 	vision.perfil = PERFILES[i].duplicate()
 	if not _realce:
 		vision.perfil.realce_lectura = 0.0
+	_aplicar_luz_natural()
+
+
+## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
+## lectura) y la luz ambiente, y dejar solo las luces del mundo.
+var _solo_luz_natural := false
+
+
+func _aplicar_luz_natural() -> void:
+	var si := _solo_luz_natural and vision.perfil.vision == Tipos.Vision.CASI_NULA
+	vision.sin_circulos = si
+	_mapa.get_node("Atmosfera").solo_luz_natural = si
 
 
 func mover_flota_a(p: Vector3) -> void:
@@ -291,9 +311,9 @@ func _aplicar_zoom() -> void:
 func _actualizar_texto() -> void:
 	var p := vision.perfil
 	var vistos := _enemigas.filter(func(e): return vision.visibilidad_de(e.nave) > 0.5).size()
-	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Couch General · 2 Comandante · 3 Abisal · clic derecho mover · Espacio fuego · X el enemigo dispara · M el enemigo se mueve · B bengala · A Aliento · N niebla · L realce · C recuadros · H texto" % [
+	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Couch General · 2 Comandante · 3 Abisal · clic derecho mover · Espacio fuego · X el enemigo dispara · M el enemigo se mueve · B bengala · A Aliento · N niebla · L realce · O sin círculos de luz (Abisal) · C recuadros · H texto" % [
 		p.nombre, p.descripcion, vistos, _enemigas.size(), "sí" if _fuego else "no",
-		"sí" if vision.activa else "no", "sí" if p.realce_lectura > 0.0 else "no"]
+		"sí" if vision.activa else "no", "sin círculos" if vision.sin_circulos else ("sí" if p.realce_lectura > 0.0 else "no")]
 
 
 # --- Medición de tirones --------------------------------------------------------------

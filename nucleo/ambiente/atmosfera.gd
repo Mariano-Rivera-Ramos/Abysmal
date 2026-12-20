@@ -25,6 +25,13 @@ extends Node3D
 @export var volumen_particulas: Vector3 = Vector3(120, 60, 120)
 ## Cámara a seguir. Vacío: la cámara activa del viewport (o la del editor).
 @export var camara: Camera3D
+## Prueba (Abisal): apaga la luz de lectura direccional y la luz ambiente. Solo
+## alumbran las luces del mundo (gemas, motores, fogonazos, explosiones...).
+## El fondo y la niebla de distancia siguen igual.
+@export var solo_luz_natural: bool = false:
+	set(v):
+		solo_luz_natural = v
+		_marcar_cambio()
 
 var perfil_actual: PerfilAtmosfera
 
@@ -116,7 +123,9 @@ func _aplicar(p: PerfilAtmosfera) -> void:
 	p.aplicar_a(_entorno.environment)
 	_luz.light_color = p.color_luz_lectura
 	_luz.light_energy = p.energia_luz_lectura
-	_luz.visible = p.energia_luz_lectura > 0.0
+	_luz.visible = p.energia_luz_lectura > 0.0 and not solo_luz_natural
+	if solo_luz_natural:
+		_entorno.environment.ambient_light_energy = 0.0
 	_configurar_nieve(p)
 	_configurar_motas(p)
 

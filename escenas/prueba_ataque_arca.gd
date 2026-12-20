@@ -24,6 +24,8 @@
 ##   X         el Arca enemiga abre fuego / deja de disparar
 ##   V         nivel de niebla: Couch General · Comandante · Abisal
 ##   N         niebla sí / no        C  recuadros de contacto sí / no
+##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
+##             ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   B         bengala donde apunta el ratón
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
 ##   J         naves enemigas en sigilo sí / no (para ver que el sonar pasivo
@@ -31,6 +33,7 @@
 ## Una orden de movimiento devuelve a las naves a la formación.
 ##
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
+## Añade --sin-circulos para hacerlas sin círculos de luz.
 extends "res://escenas/prueba_movimiento.gd"
 
 const PERFILES := [
@@ -81,6 +84,8 @@ func _ready() -> void:
 	vision.perfil = PERFILES[_nivel].duplicate()
 	vision.mapa = _mapa.get_node("Relieve")
 	add_child(vision)
+	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
+	_aplicar_luz_natural()
 	marcas = MarcasContacto.new()
 	marcas.vision = vision
 	$Interfaz.add_child(marcas)
@@ -471,6 +476,18 @@ func arca_dispara(activo: bool) -> void:
 func poner_nivel(i: int) -> void:
 	_nivel = i
 	vision.perfil = PERFILES[i].duplicate()
+	_aplicar_luz_natural()
+
+
+## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
+## lectura) y la luz ambiente, y dejar solo las luces del mundo.
+var _solo_luz_natural := false
+
+
+func _aplicar_luz_natural() -> void:
+	var si := _solo_luz_natural and vision.perfil.vision == Tipos.Vision.CASI_NULA
+	vision.sin_circulos = si
+	_mapa.get_node("Atmosfera").solo_luz_natural = si
 
 
 func lanzar_bengala(p: Vector3) -> Bengala:
@@ -517,7 +534,9 @@ func _actualizar_texto() -> void:
 		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
 	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
 	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
-	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · B bengala · C recuadros · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % ("sí" if enemigos_en_sigilo() else "no"))
+	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengala · C recuadros · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
+		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Abisal")),
+		"sí" if enemigos_en_sigilo() else "no"])
 	lineas.append_array(_registro)
 	_texto.text += "\n".join(lineas)
 
@@ -561,6 +580,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				poner_nivel((_nivel + 1) % PERFILES.size())
 			KEY_N:
 				vision.activa = not vision.activa
+			KEY_O:
+				_solo_luz_natural = not _solo_luz_natural
+				_aplicar_luz_natural()
 			KEY_C:
 				marcas.visible = not marcas.visible
 			KEY_B:

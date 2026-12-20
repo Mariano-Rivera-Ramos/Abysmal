@@ -40,7 +40,8 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
-`N` niebla sí / no, `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+`N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves, la luz de lectura ni la luz ambiente,
+solo alumbran gemas, motores, disparos y explosiones (`--sin-circulos` en las capturas), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
 Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
