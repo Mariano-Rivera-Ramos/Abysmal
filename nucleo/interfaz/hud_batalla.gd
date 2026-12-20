@@ -1,0 +1,612 @@
+## Interfaz de batalla "Mando clásico" (boceto A), al estilo Total War:
+##   arriba a la izquierda  medidor de ruido de la flota (Silencio · Discreto ·
+##                          Ruidoso · Delatado)
+##   arriba en el centro    reloj de la batalla y estado del Arca enemiga
+##   abajo a la izquierda   minimapa con el barrido del sonar (clic izq. lleva
+##                          la cámara, clic der. manda a las elegidas en sigilo)
+##   abajo en el centro     una tarjeta por nave (escudo, casco, calor del motor,
+##                          torpedos); pestañas por grupo
+##   abajo a la derecha     órdenes: formaciones, marchas y armas
+##
+## Es una prueba de interfaz: no tiene reglas propias. Lee el estado de la
+## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
+## cualquier escena que tenga lo mismo que `prueba_ataque_arca.gd` la puede usar.
+##
+## Escudo y casco: escudo = potencia del núcleo y casco = un tercio (biblia:
+## facciones/forja-de-batis.md#vida-y-daño-base). El daño recibido baja primero
+## el escudo y luego el casco. Solo se muestra: todavía no hay escudos ni
+## naves hundidas en el código.
+class_name HudBatalla
+extends Control
+
+const C_PANEL := Color(0.05, 0.08, 0.10, 0.92)
+const C_BORDE := Color(0.17, 0.25, 0.29)
+const C_INK := Color(0.81, 0.89, 0.92)
+const C_DIM := Color(0.50, 0.60, 0.64)
+const C_CIAN := Color(0.25, 0.82, 0.88)
+const C_AZUL := Color(0.29, 0.49, 1.0)
+const C_NARANJA := Color(1.0, 0.54, 0.16)
+const C_ROJO := Color(1.0, 0.23, 0.23)
+const C_AMBAR := Color(0.94, 0.63, 0.23)
+const C_CASCO := Color(0.6, 0.65, 0.68)
+const C_SELECCION := Color(1.0, 0.45, 0.2)
+const NIVELES_RUIDO := ["Silencio", "Discreto", "Ruidoso", "Delatado"]
+const COLORES_RUIDO := [Color(0.18, 0.44, 0.47), Color(0.25, 0.63, 0.66), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
+const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
+
+## La escena de batalla (prueba_ataque_arca.gd o una que la extienda).
+var escena: Node
+## Con el botón de bengala armado, el siguiente clic izquierdo en el mapa la lanza.
+var bengala_armada := false
+
+var _t_batalla := 0.0
+var _segmentos_ruido: Array[ColorRect] = []
+var _texto_ruido: Label
+var _reloj: Label
+var _arca_escudo: ProgressBar
+var _arca_casco: ProgressBar
+var _arca_estado: Label
+var _aviso: Label
+var _pestanas: HBoxContainer
+var _rejilla: GridContainer
+var _minimapa: Minimapa
+var _botones := {}
+var _firma_flota := ""
+var _firma_grupos := ""
+## 0 = todas; si no, índice del grupo + 1.
+var _pestana := 0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crear_ruido()
+	_crear_reloj()
+	_crear_minimapa()
+	_crear_tarjetas()
+	_crear_ordenes()
+
+
+# --- Construcción ---------------------------------------------------------------------
+
+func _panel(ancho := 0.0) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = C_PANEL
+	s.border_color = C_BORDE
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(6)
+	s.set_content_margin_all(10)
+	p.add_theme_stylebox_override(&"panel", s)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.custom_minimum_size = Vector2(ancho, 0)
+	add_child(p)
+	return p
+
+
+## Lleva el panel (ya relleno) a su esquina, a `margen` del borde, y hace que
+## crezca hacia dentro de la pantalla si cambia lo que lleva.
+func _colocar(p: Control, esquina: Control.LayoutPreset, margen := 20) -> void:
+	p.set_anchors_and_offsets_preset(esquina, Control.PRESET_MODE_MINSIZE, margen)
+	p.grow_horizontal = {Control.PRESET_TOP_LEFT: Control.GROW_DIRECTION_END, Control.PRESET_BOTTOM_LEFT: Control.GROW_DIRECTION_END,
+			Control.PRESET_TOP_RIGHT: Control.GROW_DIRECTION_BEGIN, Control.PRESET_BOTTOM_RIGHT: Control.GROW_DIRECTION_BEGIN}.get(esquina, Control.GROW_DIRECTION_BOTH)
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN if esquina in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT, Control.PRESET_CENTER_BOTTOM] else Control.GROW_DIRECTION_END
+
+
+func _etiqueta(texto: String, tamano := 15, color := C_INK) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_size_override(&"font_size", tamano)
+	l.add_theme_color_override(&"font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _barra(color: Color, alto := 8.0) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(0, alto)
+	b.max_value = 1.0
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0.1, 0.15, 0.18)
+	var lleno := StyleBoxFlat.new()
+	lleno.bg_color = color
+	b.add_theme_stylebox_override(&"background", fondo)
+	b.add_theme_stylebox_override(&"fill", lleno)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+
+func _crear_ruido() -> void:
+	var p := _panel(380)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	_texto_ruido = _etiqueta("Ruido de la flota", 15, C_DIM)
+	v.add_child(_texto_ruido)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 4)
+	v.add_child(h)
+	var nombres := HBoxContainer.new()
+	nombres.add_theme_constant_override(&"separation", 4)
+	v.add_child(nombres)
+	for i in 4:
+		var r := ColorRect.new()
+		r.custom_minimum_size = Vector2(86, 16)
+		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(r)
+		_segmentos_ruido.append(r)
+		var l := _etiqueta(NIVELES_RUIDO[i], 13, C_DIM)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nombres.add_child(l)
+	_colocar(p, Control.PRESET_TOP_LEFT)
+	p.tooltip_text = "Lo que más ruido hace de tu flota.\nSigilo quieto o despacio: silencio · toda máquina: discreto\nsobremarcha: ruidoso · disparar o cargar el Aliento: delatado"
+
+
+func _crear_reloj() -> void:
+	var p := _panel(380)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 16)
+	p.add_child(h)
+	_reloj = _etiqueta("00:00", 30)
+	h.add_child(_reloj)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override(&"separation", 3)
+	h.add_child(v)
+	_arca_estado = _etiqueta("Arca enemiga", 13, C_DIM)
+	v.add_child(_arca_estado)
+	_arca_escudo = _barra(C_AZUL, 9)
+	v.add_child(_arca_escudo)
+	_arca_casco = _barra(C_CASCO, 6)
+	v.add_child(_arca_casco)
+	_colocar(p, Control.PRESET_CENTER_TOP, 16)
+	_aviso = _etiqueta("", 15, C_AMBAR)
+	_aviso.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_aviso.add_theme_constant_override(&"outline_size", 4)
+	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aviso.custom_minimum_size = Vector2(800, 0)
+	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_aviso)
+	_colocar(_aviso, Control.PRESET_CENTER_TOP, 100)
+
+
+func _crear_minimapa() -> void:
+	var p := _panel(280)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	v.add_child(_etiqueta("Minimapa · barrido de sonar", 13, C_DIM))
+	_minimapa = Minimapa.new()
+	_minimapa.hud = self
+	_minimapa.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_minimapa.tooltip_text = "Clic izq.: llevar la cámara · Clic der.: mover las elegidas en sigilo"
+	v.add_child(_minimapa)
+	_colocar(p, Control.PRESET_BOTTOM_LEFT)
+
+
+func _crear_tarjetas() -> void:
+	var p := _panel()
+	p.name = "Tarjetas"
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 6)
+	p.add_child(v)
+	_pestanas = HBoxContainer.new()
+	_pestanas.add_theme_constant_override(&"separation", 6)
+	v.add_child(_pestanas)
+	_rejilla = GridContainer.new()
+	_rejilla.columns = 10
+	_rejilla.add_theme_constant_override(&"h_separation", 6)
+	_rejilla.add_theme_constant_override(&"v_separation", 6)
+	v.add_child(_rejilla)
+	_colocar(p, Control.PRESET_CENTER_BOTTOM)
+
+
+func _boton(texto: String, ayuda: String, accion: Callable, ancho := 76.0) -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.tooltip_text = ayuda
+	b.custom_minimum_size = Vector2(ancho, 40)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override(&"font_size", 14)
+	for estado in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed"]:
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(4)
+		s.set_border_width_all(1)
+		s.border_color = C_BORDE
+		s.bg_color = Color(0.07, 0.10, 0.13)
+		if estado == &"hover":
+			s.border_color = C_CIAN
+		elif estado == &"pressed" or estado == &"hover_pressed":
+			s.bg_color = Color(0.09, 0.19, 0.22)
+			s.border_color = C_CIAN
+		elif estado == &"disabled":
+			s.bg_color = Color(0.05, 0.07, 0.08)
+		b.add_theme_stylebox_override(estado, s)
+	b.add_theme_color_override(&"font_pressed_color", C_CIAN)
+	b.add_theme_color_override(&"font_hover_pressed_color", C_CIAN)
+	b.add_theme_color_override(&"font_disabled_color", Color(0.3, 0.36, 0.38))
+	b.pressed.connect(accion)
+	return b
+
+
+func _fila(v: VBoxContainer, titulo: String) -> HBoxContainer:
+	v.add_child(_etiqueta(titulo, 12, C_DIM))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 5)
+	v.add_child(h)
+	return h
+
+
+func _crear_ordenes() -> void:
+	var p := _panel()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 4)
+	p.add_child(v)
+	var f := _fila(v, "Formación")
+	for i in FormacionFlota.NOMBRES.size():
+		var nombre: String = FormacionFlota.NOMBRES[i]
+		var b := _boton(nombre.get_slice(" ", 0).left(8), "%s (tecla %s)" % [nombre, TECLAS_FORMACION[i]],
+				func(): escena.poner_formacion(i as FormacionFlota.Tipo))
+		b.toggle_mode = true
+		f.add_child(b)
+		_botones["formacion_%d" % i] = b
+	var m := _fila(v, "Marcha")
+	for d in [["sigilo", "Sigilo", "Media velocidad: el sonar pasivo enemigo no la oye (clic der.)", GrupoFlota.SIGILO],
+			["toda", "Toda máquina", "Velocidad máxima: se oye (doble clic der.)", GrupoFlota.TODA]]:
+		var b := _boton(d[1], d[2], _poner_marcha.bind(d[3]), 128)
+		b.toggle_mode = true
+		m.add_child(b)
+		_botones[d[0]] = b
+	var sm := _boton("Sobremarcha", "+30 % sobre toda máquina, 20 s; luego se enfría 20 s (U)", func(): escena.alternar_sobremarcha(), 128)
+	sm.toggle_mode = true
+	m.add_child(sm)
+	_botones["sobremarcha"] = sm
+	var a := _fila(v, "Armas")
+	for d in [["fuego", "Fuego", "Fuego libre de las elegidas sí / no (Espacio)", _fuego_libre],
+			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
+			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
+			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
+			["bengala", "Bengala", "Clic en el mapa para lanzar una bengala (B lanza donde está el ratón)", _armar_bengala]]:
+		var b := _boton(d[1], d[2], d[3])
+		if d[0] in ["fuego", "bengala"]:
+			b.toggle_mode = true
+		a.add_child(b)
+		_botones[d[0]] = b
+	var s := _fila(v, "Sonar y casco (pendiente: aún no están en el juego)")
+	for d in [["Ping", "Sonar activo: revela a 1.000 m, se oye a 2.200 m"], ["Escudo", "Escudo encendido / apagado: protege pero vibra y se oye"], ["Silencio", "Modo silencio: menos potencia, gemas atenuadas"]]:
+		var b := _boton(d[0], d[1] + " (pendiente)", func(): pass, 128)
+		b.disabled = true
+		s.add_child(b)
+	v.add_child(_etiqueta("Clic der. mover en sigilo · doble clic toda máquina\nClic der. sobre un enemigo: atacar · H ocultar la interfaz", 12, C_DIM))
+	_colocar(p, Control.PRESET_BOTTOM_RIGHT)
+
+
+# --- Órdenes ---------------------------------------------------------------------------
+
+func _grupos_elegidos() -> Array[GrupoFlota]:
+	var lista: Array[GrupoFlota] = []
+	for g: GrupoFlota in escena.grupos:
+		if escena._elegidas().any(func(m): return m in g.motores):
+			lista.append(g)
+	return lista
+
+
+func _poner_marcha(f: float) -> void:
+	for g in _grupos_elegidos():
+		g.poner_marcha(f)
+
+
+func _fuego_libre() -> void:
+	var lista: Array[MotorNave] = escena._elegidas()
+	escena.fuego_libre(not lista.any(func(m): return ArmamentoNave.de(m.nave).fuego_libre), lista)
+
+
+func _purgar() -> void:
+	for m: MotorNave in escena._elegidas():
+		ArmamentoNave.de(m.nave).purgar()
+
+
+func _armar_bengala() -> void:
+	bengala_armada = not bengala_armada
+
+
+## Elige una nave desde su tarjeta (Mayús suma o quita) o, con doble clic,
+## lleva la cámara a ella.
+func elegir(m: MotorNave, sumar: bool, centrar: bool) -> void:
+	if centrar:
+		escena._pivote.position = Vector3(m.nave.global_position.x, 0, m.nave.global_position.z)
+		return
+	if not sumar:
+		escena.seleccion.clear()
+		escena.seleccion.append(m)
+	elif m in escena.seleccion:
+		escena.seleccion.erase(m)
+	else:
+		escena.seleccion.append(m)
+
+
+func _elegir_grupo(i: int) -> void:
+	_pestana = i
+	if i == 0:
+		escena.seleccion = escena.motores.duplicate()
+	else:
+		var g: GrupoFlota = escena.grupos[i - 1]
+		escena.seleccion = g.motores.duplicate()
+
+
+# --- Cada fotograma --------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if escena == null or not is_instance_valid(escena):
+		return
+	_t_batalla += delta
+	_reloj.text = "%02d:%02d" % [int(_t_batalla) / 60, int(_t_batalla) % 60]
+	_actualizar_ruido()
+	_actualizar_arca()
+	_actualizar_tarjetas()
+	_actualizar_botones()
+	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else ("Bengala: clic en el mapa" if bengala_armada else "")
+	_minimapa.queue_redraw()
+
+
+## Ruido de una nave: 0 silencio · 1 discreto · 2 ruidoso · 3 delatado.
+func ruido_de(m: MotorNave) -> int:
+	var arm := ArmamentoNave.de(m.nave)
+	if escena.vision._ruido.has(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
+		return 3
+	if m.sobremarcha:
+		return 2
+	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
+		return 1
+	return 0
+
+
+func _actualizar_ruido() -> void:
+	var nivel := 0
+	var quien := ""
+	for m: MotorNave in escena.motores:
+		var r := ruido_de(m)
+		if r > nivel:
+			nivel = r
+			quien = m.nave.name
+	for i in 4:
+		_segmentos_ruido[i].color = COLORES_RUIDO[i] if i <= nivel else Color(0.09, 0.13, 0.16)
+	_texto_ruido.text = "Ruido de la flota" + ((" · lo delata: " + quien) if nivel >= 2 else "")
+
+
+## Escudo y casco que quedan (0-1) según el daño recibido.
+static func vida(arm: ArmamentoNave) -> Vector2:
+	var escudo_max := arm.diseno.casco.potencia_nucleo
+	var casco_max := escudo_max / 3.0
+	var d := arm.dano_recibido
+	return Vector2(clampf(1.0 - d / escudo_max, 0.0, 1.0), clampf(1.0 - maxf(d - escudo_max, 0.0) / casco_max, 0.0, 1.0))
+
+
+func _actualizar_arca() -> void:
+	var arm: ArmamentoNave = escena.arca
+	var v := vida(arm)
+	_arca_escudo.value = v.x
+	_arca_casco.value = v.y
+	var visto: bool = escena.vision.visibilidad_de(arm.nave) > 0.5 or not escena.vision.activa
+	_arca_estado.text = "Arca enemiga · %s · daño %.0f" % ["a la vista" if visto else "oculta", arm.dano_recibido]
+
+
+func _actualizar_tarjetas() -> void:
+	var firma := str(escena.motores.map(func(m): return m.get_instance_id()))
+	if firma != _firma_flota:
+		_firma_flota = firma
+		for c in _rejilla.get_children():
+			c.queue_free()
+		for m: MotorNave in escena.motores:
+			var t := Tarjeta.new()
+			t.hud = self
+			t.motor = m
+			_rejilla.add_child(t)
+		_rejilla.columns = mini(10, maxi(1, escena.motores.size()))
+	var grupos := str(escena.grupos.map(func(g): return [g.get_instance_id(), g.tipo, g.motores.size()]))
+	if grupos != _firma_grupos:
+		_firma_grupos = grupos
+		for c in _pestanas.get_children():
+			c.queue_free()
+		var todas := _boton("Todas · %d" % escena.motores.size(), "Elegir toda la flota (Tab)", _elegir_grupo.bind(0), 0)
+		todas.custom_minimum_size = Vector2(0, 30)
+		_pestanas.add_child(todas)
+		for i in escena.grupos.size():
+			var g: GrupoFlota = escena.grupos[i]
+			var b := _boton("%d %s · %d" % [i + 1, FormacionFlota.NOMBRES[g.tipo].get_slice(" ", 0), g.motores.size()],
+					"Elegir este grupo", _elegir_grupo.bind(i + 1), 0)
+			b.custom_minimum_size = Vector2(0, 30)
+			_pestanas.add_child(b)
+	for t in _rejilla.get_children():
+		t.queue_redraw()
+
+
+func _actualizar_botones() -> void:
+	var gs := _grupos_elegidos()
+	var g: GrupoFlota = gs[0] if not gs.is_empty() else null
+	for i in FormacionFlota.NOMBRES.size():
+		_botones["formacion_%d" % i].set_pressed_no_signal(g != null and g.tipo == i)
+	_botones["sigilo"].set_pressed_no_signal(g != null and g.marcha <= GrupoFlota.SIGILO + 0.001)
+	_botones["toda"].set_pressed_no_signal(g != null and g.marcha > GrupoFlota.SIGILO + 0.001)
+	_botones["sobremarcha"].set_pressed_no_signal(g != null and g.sobremarcha)
+	_botones["sobremarcha"].text = "Sobremarcha" if g == null or not g.recalentado() else "Enfriando"
+	var lista: Array[MotorNave] = escena._elegidas()
+	_botones["fuego"].set_pressed_no_signal(lista.any(func(m): return ArmamentoNave.de(m.nave).fuego_libre))
+	_botones["bengala"].set_pressed_no_signal(bengala_armada)
+	var listos := 0
+	var tubos := 0
+	var aliento := ""
+	for m: MotorNave in escena.motores:
+		var arm := ArmamentoNave.de(m.nave)
+		if m in lista:
+			listos += arm.torpedos_listos()
+			tubos += arm.tubos.size()
+		if arm.estado_aliento != ArmamentoNave.EstadoAliento.SIN_ALIENTO:
+			aliento = ["", "Aliento", "Cargando", "Apagón", "Espera"][arm.estado_aliento]
+			if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
+				aliento += " %.0f" % arm.segundos_aliento()
+	_botones["torpedos"].text = "Torp. %d/%d" % [listos, tubos]
+	_botones["torpedos"].disabled = listos == 0
+	_botones["aliento"].text = aliento if aliento != "" else "Aliento"
+	_botones["aliento"].disabled = aliento == ""
+
+
+# --- Tarjeta de una nave -----------------------------------------------------------------
+
+class Tarjeta extends Control:
+	var hud: HudBatalla
+	var motor: MotorNave
+	var _dano_antes := 0.0
+	var _golpe := 0.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(84, 104)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _ready() -> void:
+		tooltip_text = "Clic: elegir · Mayús: sumar · doble clic: ir a la nave"
+
+	func _process(delta: float) -> void:
+		if not is_instance_valid(motor):
+			return
+		var arm := ArmamentoNave.de(motor.nave)
+		if arm.dano_recibido > _dano_antes + 0.01:
+			_golpe = 0.6
+		_dano_antes = arm.dano_recibido
+		_golpe = maxf(_golpe - delta, 0.0)
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			hud.elegir(motor, e.shift_pressed, e.double_click)
+			accept_event()
+
+	func _draw() -> void:
+		if not is_instance_valid(motor) or not is_instance_valid(hud.escena):
+			return
+		var arm := ArmamentoNave.de(motor.nave)
+		var elegida: bool = motor in hud.escena.seleccion
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color(0.06, 0.10, 0.12) if not elegida else Color(0.10, 0.12, 0.12))
+		if _golpe > 0.0:
+			draw_rect(r, Color(HudBatalla.C_ROJO, _golpe * 0.4))
+		draw_rect(r, HudBatalla.C_SELECCION if elegida else HudBatalla.C_BORDE, false, 2.0 if elegida else 1.0)
+		# Silueta: un triángulo mayor cuanto más tonelaje.
+		var ton := float(arm.diseno.casco.tonelaje)
+		var s := 9.0 + ton * 4.0
+		var c := Vector2(size.x * 0.5, 30)
+		var col := Color(1.0, 0.82, 0.48) if ton >= 3 else HudBatalla.C_CIAN
+		draw_colored_polygon(PackedVector2Array([c + Vector2(s * 1.3, 0), c + Vector2(-s, -s * 0.7), c + Vector2(-s * 0.55, 0), c + Vector2(-s, s * 0.7)]), col)
+		# Gema: punto que brilla con el ruido que hace.
+		var ruido := hud.ruido_de(motor)
+		draw_circle(Vector2(size.x - 11, 11), 5.0, HudBatalla.COLORES_RUIDO[ruido].lightened(0.2))
+		var fuente := get_theme_default_font()
+		draw_string(fuente, Vector2(6, 64), String(motor.nave.name), HORIZONTAL_ALIGNMENT_CENTER, size.x - 12, 12, HudBatalla.C_INK)
+		var v := HudBatalla.vida(arm)
+		_barra(70, v.x, HudBatalla.C_AZUL, 6)
+		_barra(79, v.y, HudBatalla.C_CASCO, 6)
+		_barra(88, motor.calor / MotorNave.CALOR_MAX, HudBatalla.C_AMBAR if not motor.recalentado else HudBatalla.C_ROJO, 3)
+		# Torpedos listos: un punto por tubo.
+		for i in arm.tubos.size():
+			draw_circle(Vector2(10 + i * 9, 97), 3.0, HudBatalla.C_CIAN if i < arm.torpedos_listos() else Color(0.2, 0.26, 0.28))
+
+	func _barra(y: float, p: float, col: Color, alto: float) -> void:
+		draw_rect(Rect2(8, y, size.x - 16, alto), Color(0.1, 0.15, 0.18))
+		draw_rect(Rect2(8, y, (size.x - 16) * clampf(p, 0.0, 1.0), alto), col)
+
+
+# --- Minimapa ------------------------------------------------------------------------------
+
+class Minimapa extends Control:
+	var hud: HudBatalla
+	var _fondo: ImageTexture
+	var _mapa: MapaAbismo
+	var _lado := 5000.0
+	var _origen := Vector3.ZERO
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		custom_minimum_size = Vector2(256, 236)
+
+	## Pinta una vez la roca del mapa (lo no navegable) en una imagen pequeña.
+	func _preparar() -> void:
+		_mapa = hud.escena._mapa.get_node("Relieve")
+		_lado = maxf(_mapa.tamano.x, _mapa.tamano.y)
+		_origen = _mapa.global_position
+		const N := 96
+		var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
+		for y in N:
+			for x in N:
+				var p := _mundo(Vector2((x + 0.5) / N, (y + 0.5) / N))
+				img.set_pixel(x, y, Color(0.03, 0.05, 0.06) if _mapa.es_navegable(p) else Color(0.12, 0.17, 0.2))
+		_fondo = ImageTexture.create_from_image(img)
+
+	func _cuadro() -> Rect2:
+		var l := minf(size.x, size.y)
+		return Rect2((size - Vector2(l, l)) * 0.5, Vector2(l, l))
+
+	## De fracción del mapa (0-1) a punto del mundo, y al revés.
+	func _mundo(f: Vector2) -> Vector3:
+		return _origen + Vector3((f.x - 0.5) * _lado, 0, (f.y - 0.5) * _lado)
+
+	func _pantalla(p: Vector3) -> Vector2:
+		var q := _cuadro()
+		return q.position + Vector2((p.x - _origen.x) / _lado + 0.5, (p.z - _origen.z) / _lado + 0.5) * q.size
+
+	func _gui_input(e: InputEvent) -> void:
+		if not (e is InputEventMouseButton and e.pressed) or _fondo == null:
+			return
+		var q := _cuadro()
+		var p := _mundo((e.position - q.position) / q.size)
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			hud.escena._pivote.position = p
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			p.y = hud.escena.PLANO
+			hud.escena.ordenar(p, NAN, e.shift_pressed, GrupoFlota.SIGILO)
+		accept_event()
+
+	func _draw() -> void:
+		if hud == null or not is_instance_valid(hud.escena):
+			return
+		if _fondo == null:
+			_preparar()
+		var q := _cuadro()
+		var esc: Node = hud.escena
+		draw_texture_rect(_fondo, q, false)
+		draw_rect(q, HudBatalla.C_BORDE, false, 1.0)
+		var vision: SistemaVision = esc.vision
+		# Barrido del sonar: una línea que da la vuelta en cada periodo.
+		var centro := _pantalla(esc._centro_flota())
+		var ang: float = fmod(hud._t_batalla, vision.periodo_barrido) / vision.periodo_barrido * TAU - PI * 0.5
+		var alcance := 1500.0 / _lado * q.size.x
+		draw_arc(centro, alcance, 0, TAU, 48, Color(HudBatalla.C_CIAN, 0.15), 1.0)
+		draw_line(centro, centro + Vector2.from_angle(ang) * alcance, Color(HudBatalla.C_CIAN, 0.5), 1.5)
+		# Contactos: aro azul sin identificar, punto naranja identificado, triángulo rojo torpedo.
+		if vision.activa:
+			for c in vision.contactos_actuales():
+				var s := _pantalla(c.posicion)
+				if c.torpedo:
+					var d := Vector2(c.direccion.x, c.direccion.z).normalized() * 5.0
+					draw_colored_polygon(PackedVector2Array([s + d, s - d + d.orthogonal() * 0.7, s - d - d.orthogonal() * 0.7]), HudBatalla.C_ROJO)
+				elif is_instance_valid(c.unidad) and vision.identificadas.has(c.unidad):
+					draw_circle(s, 3.5, HudBatalla.C_NARANJA)
+				else:
+					draw_arc(s, 4.0, 0, TAU, 12, HudBatalla.C_AZUL, 1.5)
+		for n in esc.enemigos():
+			if not vision.activa or vision.visibilidad_de(n) > 0.3:
+				draw_rect(Rect2(_pantalla(n.global_position) - Vector2(4, 4), Vector2(8, 8)), HudBatalla.C_NARANJA, false, 1.5)
+		for m: MotorNave in esc.motores:
+			var col := HudBatalla.C_SELECCION if m in esc.seleccion else HudBatalla.C_CIAN
+			draw_circle(_pantalla(m.nave.global_position), 2.5 + float(ArmamentoNave.de(m.nave).diseno.casco.tonelaje) * 0.5, col)
+		# Lo que ve la cámara: las cuatro esquinas de la pantalla sobre el plano.
+		var cam: Camera3D = esc._camara
+		var vp := cam.get_viewport().get_visible_rect().size
+		var esquinas := PackedVector2Array()
+		for e in [Vector2.ZERO, Vector2(vp.x, 0), vp, Vector2(0, vp.y)]:
+			var o := cam.project_ray_origin(e)
+			var dir := cam.project_ray_normal(e)
+			if dir.y > -0.01:
+				return
+			var p := o + dir * (-o.y / dir.y)
+			esquinas.append(_pantalla(p))
+		esquinas.append(esquinas[0])
+		draw_polyline(esquinas, Color(1, 1, 1, 0.5), 1.0)
