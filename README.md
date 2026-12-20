@@ -64,6 +64,8 @@ casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
 purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. Escudo y casco solo se muestran (escudo = potencia del núcleo, casco = un tercio).
+Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: solo alumbran gemas, motores, fogonazos y
+explosiones; `O` vuelve a poner los círculos.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla`.
 
