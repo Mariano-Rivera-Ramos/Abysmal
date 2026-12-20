@@ -14,6 +14,9 @@
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
+##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
+##                        cubre cada arma principal, como en Total War; con
+##                        varias elegidas, solo la zona que cubren)
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
 ## Las sombras de llegada y el camino de cada nave (con sus recodos y las
@@ -45,6 +48,8 @@ var seleccion: Array[MotorNave] = []
 var tipo := FormacionFlota.Tipo.ESCOLTA
 var separacion := 160.0
 var en_formacion := true
+## Arcos de tiro de las naves elegidas (tecla Y).
+var arcos_visibles := true
 var _tamano := 5
 var _distancia := 1400.0
 var _girando := false
@@ -265,11 +270,15 @@ func _camara_teclas(delta: float) -> void:
 
 
 func _dibujar() -> void:
+	# Con una sola nave elegida, todo el detalle; con varias, solo la zona que
+	# cubren (las líneas de cada torreta se enredan).
+	var detalle := seleccion.size() == 1
 	for m in motores:
 		var anillo: MeshInstance3D = _anillos[m]
 		anillo.visible = m in seleccion or _rojas.has(m)
 		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
+		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion, detalle)
 	var im: ImmediateMesh = _lineas.mesh
 	im.clear_surfaces()
 	var puntos := PackedVector3Array()
@@ -451,7 +460,7 @@ func _actualizar_texto() -> void:
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
 	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover (Mayús = en cola) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -507,6 +516,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				seleccion = motores.duplicate()
 			KEY_L:
 				_luz.visible = not _luz.visible
+			KEY_Y:
+				arcos_visibles = not arcos_visibles
 			KEY_H:
 				_texto.visible = not _texto.visible
 			KEY_F:
