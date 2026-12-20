@@ -54,7 +54,7 @@ var _patrulla: Tween
 const CENTRO_PATRULLA := POS_ARCA + Vector3(-80, 0, 0)
 ## Martillo enemigo quieto al costado del Arca enemiga, del lado contrario al
 ## rombo de la patrulla para que el Arca no choque con él al moverse.
-const SEPARACION_MARTILLO := 130.0
+const SEPARACION_MARTILLO := 170.0
 var martillo_enemigo: ArmamentoNave
 var _carpeta := ""
 
