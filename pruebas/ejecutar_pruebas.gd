@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_prueba_modelo_crisol()
 	_prueba_zonas_forja()
 	_prueba_armas_forja()
+	_prueba_arcos_tiro()
 	_prueba_perfiles()
 	await _prueba_niebla()
 	await _prueba_rejilla()
@@ -888,6 +889,30 @@ func _prueba_armas_forja() -> void:
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
 		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+
+
+func _prueba_arcos_tiro() -> void:
+	print("Arcos de tiro")
+	var d: DisenoNave = load("res://datos/cascos/forja/diseno_martillo.tres")
+	var n: Node3D = d.casco.modelo.instantiate()
+	root.add_child(n)
+	n.rotation.y = 0.7
+	var arm := ArmamentoNave.montar(n, d, 0)
+	ArcosTiro.mostrar(arm, false)
+	_comprobar(n.get_node_or_null("ArcosTiro") == null, "ocultos no se construyen")
+	ArcosTiro.mostrar(arm, true)
+	var a := n.get_node_or_null("ArcosTiro") as ArcosTiro
+	var malla := a.get_node_or_null("Malla") as MeshInstance3D if a else null
+	_comprobar(malla != null and malla.mesh.get_surface_count() == 1, "el Martillo enseña sus arcos")
+	if malla:
+		# Las torretas (800 m) mandan: el dibujo llega a su alcance y no más.
+		var caja := malla.mesh.get_aabb()
+		var largo := maxf(caja.size.x, caja.size.z)
+		_comprobar(largo > 800.0 and largo < 1700.0, "los arcos llegan al alcance de las torretas (%.0f m)" % largo)
+		_comprobar(absf(caja.size.y) < 20.0, "los arcos van planos")
+	ArcosTiro.mostrar(arm, false)
+	_comprobar(not ArcosTiro.esta_visible(arm), "se ocultan")
+	n.queue_free()
 
 
 func _prueba_formaciones() -> void:
