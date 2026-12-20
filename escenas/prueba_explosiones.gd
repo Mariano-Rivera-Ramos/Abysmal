@@ -42,6 +42,8 @@ var _i_color := 0
 var _repetir := false
 var _espera := 0.0
 var _borde := 10.0
+var _blanco: ArmamentoNave
+var _superficie := {}
 var _yaw := 0.9
 var _pitch := -0.3
 var _dist_cam := 150.0
@@ -53,6 +55,7 @@ func _ready() -> void:
 	var n: Node3D = BLANCO.casco.modelo.instantiate()
 	n.name = "Blanco"
 	add_child(n)
+	_blanco = ArmamentoNave.montar(n, BLANCO, 1)
 	_borde = _medio_ancho(n)
 	_camara_orbita()
 	var arg := ""
@@ -89,9 +92,15 @@ func _escala_total() -> float:
 
 
 func _detonar() -> void:
+	# El costado de verdad (la malla del casco), no la caja que lo envuelve.
+	if _superficie.is_empty():
+		_superficie = _blanco.superficie(Vector3(_borde + 5.0, 0.0, 0.0), Vector3.LEFT)
+		if not _superficie.is_empty():
+			_borde = _superficie.punto.x
+	var normal: Vector3 = _superficie.get("normal", Vector3.RIGHT)
+	var origen: Vector3 = _superficie.get("punto", Vector3(_borde, 0.0, 0.0))
 	var d: float = DISTANCIAS_CASCO[_i_casco]
-	var pos := Vector3(_borde + d, 0.0, 0.0)
-	GeneradorExplosiones.detonar(self, pos, _receta(), _escala_total(), COLORES[_i_color][1], Vector3.RIGHT, d)
+	GeneradorExplosiones.detonar(self, origen + normal * d, _receta(), _escala_total(), COLORES[_i_color][1], normal, d)
 
 
 func _unhandled_input(evento: InputEvent) -> void:

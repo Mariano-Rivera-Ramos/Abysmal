@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_prueba_fondo_abisal()
 	_prueba_efectos_armas()
 	_prueba_generador_explosiones()
+	await _prueba_punto_impacto()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -649,6 +650,33 @@ func _prueba_generador_explosiones() -> void:
 	for f in ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo"]:
 		_comprobar(load("res://datos/explosiones/%s.tres" % f) is ExplosionDef, "receta %s" % f)
 	raiz.queue_free()
+
+
+func _prueba_punto_impacto() -> void:
+	print("Punto de impacto sobre el casco")
+	var d: DisenoNave = load("res://datos/cascos/forja/diseno_martillo.tres")
+	var n: Node3D = d.casco.modelo.instantiate()
+	root.add_child(n)
+	var arm := ArmamentoNave.montar(n, d, 1)
+	await physics_frame
+	await physics_frame
+	# Disparo de frente a la proa y de costado, desde lejos.
+	var casos := [[Vector3(0, 0, -400), Vector3(0, 0, 400)], [Vector3(400, 0, 0), Vector3(-400, 0, 0)], [Vector3(300, 0, -300), Vector3(-300, 0, 300)]]
+	var sobre_malla := true
+	var mas_cerca := true
+	for c in casos:
+		var g := ArmamentoNave.choque_segmento(self, c[0], c[1], null, 0)
+		if g.is_empty():
+			sobre_malla = false
+			continue
+		var corte = arm.caja.intersects_segment(c[0], c[1])
+		# El punto queda en la malla: un rayo corto hacia dentro lo vuelve a encontrar.
+		var s := arm.superficie(g.punto - (c[1] - c[0]).normalized() * 1.0, c[1] - c[0])
+		sobre_malla = sobre_malla and not s.is_empty() and (s.punto as Vector3).distance_to(g.punto) < 0.5
+		mas_cerca = mas_cerca and c[0].distance_to(g.punto) >= c[0].distance_to(corte) - 0.01
+	_comprobar(sobre_malla, "el impacto cae sobre la malla del casco")
+	_comprobar(mas_cerca, "nunca por delante de la caja: la malla está dentro")
+	n.queue_free()
 
 func _prueba_fondo_abisal() -> void:
 	print("Fondo abisal con formaciones")
