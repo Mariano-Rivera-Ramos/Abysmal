@@ -80,3 +80,31 @@ func _muestra(curva: Curve, distancia: float) -> float:
 	if curva == null:
 		return 1.0
 	return curva.sample(distancia_normalizada(distancia))
+
+
+## Aceleración hacia abajo del proyectil, en m/s². Sale de su `arco_grados`:
+## con esa elevación llega justo al alcance máximo en llano (alcance =
+## v² · sen 2θ / g). 0 = viaja en línea recta.
+func gravedad() -> float:
+	if proyectil == null or proyectil.arco_grados <= 0.0:
+		return 0.0
+	var v := proyectil.velocidad
+	return v * v * sin(deg_to_rad(2.0 * proyectil.arco_grados)) / alcance_max
+
+
+## Dirección de salida para que el proyectil pase por `hasta` saliendo de
+## `desde`: el tiro tenso de la parábola (el ángulo bajo). Sin gravedad, la
+## línea recta. Si no llega (más allá del alcance), sale a 45°.
+func direccion_tiro(desde: Vector3, hasta: Vector3) -> Vector3:
+	var recta := hasta - desde
+	var g := gravedad()
+	if g <= 0.0 or recta.length() < 0.01:
+		return recta.normalized() if recta.length() >= 0.01 else Vector3.FORWARD
+	var plano := Vector3(recta.x, 0.0, recta.z)
+	var d := plano.length()
+	if d < 0.01:
+		return recta.normalized()
+	var v2 := proyectil.velocidad * proyectil.velocidad
+	var disc := v2 * v2 - g * (g * d * d + 2.0 * recta.y * v2)
+	var ang := PI * 0.25 if disc < 0.0 else atan((v2 - sqrt(disc)) / (g * d))
+	return (plano / d) * cos(ang) + Vector3.UP * sin(ang)

@@ -14,6 +14,11 @@ extends Resource
 @export_range(0.0, 500.0, 0.5) var radio_luz_impacto: float = 30.0
 ## Segundos que dura la luz del impacto a distancia mínima.
 @export_range(0.0, 30.0, 0.05) var duracion_luz_impacto: float = 1.5
+## Parábola: grados de elevación con que hay que disparar para llegar al
+## alcance máximo del arma en llano. El agua frena y hunde el pulso, así que
+## cae: si falla, sigue bajando hasta el suelo y lo alumbra. 0 = línea recta.
+## Ver biblia/tecnologia/armas.md (disparos en parábola).
+@export_range(0.0, 45.0, 0.5, "suffix:°") var arco_grados: float = 0.0
 ## Una bengala ilumina sin hacer daño.
 @export var es_bengala: bool = false
 @export_group("Aspecto")

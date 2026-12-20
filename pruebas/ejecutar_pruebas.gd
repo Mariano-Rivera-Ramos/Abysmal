@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_prueba_modelo_crisol()
 	_prueba_zonas_forja()
 	_prueba_armas_forja()
+	_prueba_parabola()
 	_prueba_perfiles()
 	await _prueba_niebla()
 	await _prueba_rejilla()
@@ -500,6 +501,10 @@ func _prueba_roca_batalla() -> void:
 	_comprobar(is_equal_approx(d_libre, 400.0), "sin roca el sonar oye a la distancia real")
 	_comprobar(d_roca > 600.0, "detrás de la roca el sonido llega peor (%.0f m equivalentes)" % d_roca)
 	_comprobar(is_equal_approx(RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250), 600.0), 250.0), "de cerca se oye aunque haya roca")
+	var suelo := RocaBatalla.altura_suelo(Vector3(-200, 0, 0))
+	var toca = RocaBatalla.corte_suelo(Vector3(-200, suelo + 4.0, 0), Vector3(-196, suelo - 4.0, 0))
+	_comprobar(toca != null and absf(toca.y - suelo) < 0.5 and absf(toca.x + 198.0) < 0.6, "un disparo que cae toca el suelo donde lo cruza (%s)" % str(toca))
+	_comprobar(RocaBatalla.corte_suelo(Vector3(-200, suelo + 20.0, 0), Vector3(-196, suelo + 12.0, 0)) == null, "por encima del suelo sigue en el agua")
 
 	var alto := mapa.altura_en(Vector3(0, 0, 180))
 	_comprobar(mapa.morder(Vector3(0, 0, 180), 15.0, 5.0), "un mordisco en roca alta la toca")
@@ -519,6 +524,7 @@ func _prueba_roca_batalla() -> void:
 	_comprobar(forma.map_data == mapa.relieve.alturas, "la colisión sigue al relieve mordido")
 	mapa.free()
 	_comprobar(not RocaBatalla.hay_mapa() and RocaBatalla.libre(Vector3.ZERO, Vector3(0, 0, 400)), "sin mapa todo está libre")
+	_comprobar(RocaBatalla.corte_suelo(Vector3(0, 10, 0), Vector3(0, -500, 0)) == null, "sin mapa no hay suelo")
 
 
 func _prueba_prefijos_forja() -> void:
@@ -888,6 +894,29 @@ func _prueba_armas_forja() -> void:
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
 		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+
+
+func _prueba_parabola() -> void:
+	print("Disparos en parábola")
+	var doble: ArmaDef = load("res://datos/armas/forja/torreta_doble.tres")
+	var tubo: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
+	_comprobar(doble.gravedad() > 0.0 and tubo.gravedad() == 0.0, "los pulsos caen; los torpedos van rectos")
+	var boca := Vector3(0, 10, 0)
+	var dir := doble.direccion_tiro(boca, Vector3(800, 10, 0))
+	_comprobar(absf(rad_to_deg(asin(dir.y)) - 12.0) < 0.5, "al alcance máximo en llano sale a 12° (%.1f°)" % rad_to_deg(asin(dir.y)))
+	# Simula el vuelo como DisparoArma y mira que pasa por el blanco y luego cae.
+	for blanco in [Vector3(300, 0, 200), Vector3(-700, -30, 50), Vector3(0, 10, -800)]:
+		var p := boca
+		var v := doble.direccion_tiro(boca, blanco) * doble.proyectil.velocidad
+		var g := doble.gravedad()
+		var cerca := INF
+		var dt := 1.0 / 60.0
+		for i in 600:
+			var q := p + v * dt + Vector3.DOWN * (0.5 * g * dt * dt)
+			v.y -= g * dt
+			cerca = minf(cerca, Geometry3D.get_closest_point_to_segment(blanco, p, q).distance_to(blanco))
+			p = q
+		_comprobar(cerca < 1.0 and p.y < blanco.y - 50.0, "pasa por %s (a %.2f m) y sigue cayendo" % [blanco, cerca])
 
 
 func _prueba_formaciones() -> void:

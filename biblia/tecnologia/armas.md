@@ -12,6 +12,7 @@
 - **Cada explosión depende de cómo detona.** Golpe directo de cañón: chispazo, vapor y metal, sin burbuja de gas. Torpedo pegado al casco: burbuja, metal y columna. Proximidad: la burbuja y la onda en agua libre, sin metal. Mina: carga grande y lenta, mucha onda y una columna que delata dónde estaba. Secundaria (munición o gemas de una nave que revientan): una cadena de estallidos repartidos. Derribo de un torpedo: un estallido pequeño y seco. El tamaño cae con la distancia del tirador como la luz del impacto. *(Las columnas de burbujas que suben están en espera: por ahora no salen.)*
 - **La roca para los disparos, en todas las dificultades.** Ningún disparo, torpedo ni rayo atraviesa roca: cuenta como roca todo lo que las naves no pueden cruzar (lo que sube más de 25 m sobre el plano). El disparo estalla contra la pared, con su chispazo y su luz, así que delata igual. Las torretas no abren fuego solas si hay roca en medio; con la orden a mano, sí (para hacer ruido o alumbrar). La roca también protege del daño de área: una explosión no alcanza a la nave que tiene una pared delante.
 - **La roca se deja morder.** Los impactos fuertes (torpedos, Aliento de Batis; las minas cuando existan) bajan la pared en un cuenco donde pegan; el láser de ráfagas solo deja el chispazo. El daño se acumula: si la roca baja del límite navegable se abre una **brecha** por la que pasan naves, disparos y sonido, y cambia la línea de visión. El relieve es un mapa de alturas: la roca se muerde desde arriba, no se abren cuevas ni túneles. Base de prueba: torpedo 10 m en un radio de 16 m; Aliento 45 m en un radio de 40 m.
+- **Los disparos caen en parábola.** El pulso de una torreta no es luz pura: es energía de gema envuelta en agua hervida, más pesada que el agua, que el abismo frena y hunde. Las torretas elevan el cañón para que el arco pase por el blanco (unos 12° para llegar a su alcance máximo en llano), y el alcance máximo no cambia: más lejos no disparan. **El disparo que falla sigue cayendo hasta el suelo, estalla allí y lo alumbra un momento**: como las naves flotan sobre el fondo, el fallo cae poco más allá del blanco y enseña el terreno de alrededor. Sin roca en medio, el arco no salta paredes: la roca para los disparos igual. Los torpedos (van propulsados), los rayos y el Aliento siguen en línea recta.
 - **Torretas giratorias** con arcos de fuego.
 - **Torpedos** en tubos fijos de proa: hay que orientar toda la nave. No iluminan su trayectoria; se detectan sobre todo por el sonido. Funcionan igual para todas las facciones; solo cambia la estética.
 - **Armas cortas comunes** a todas las facciones (antiproximidad, defensa puntual, antitorpedo). Cambia solo la estética.
@@ -22,7 +23,7 @@
 
 ## Arma principal por elemento
 
-Todas disparan en línea recta.
+Los proyectiles (láser en ráfagas, flak) caen en parábola; los rayos y los torpedos van en línea recta.
 
 | Elemento | Arma | Alcance base (ajustable) |
 | --- | --- | --- |

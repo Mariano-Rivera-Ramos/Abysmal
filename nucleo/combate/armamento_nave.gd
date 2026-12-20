@@ -331,7 +331,9 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		return
 	if t.pendientes == 0 and t.espera <= 0.0:
 		t.punto = de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
-	var alineada := _apuntar_pieza(pieza, t.punto, t.reposo, GIRO_TORRETA, delta) < 2.0
+	# En parábola el cañón se eleva: apunta por encima del blanco.
+	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, t.punto) * pieza.global_position.distance_to(t.punto)
+	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
 	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
 		t.pendientes = arma.disparos_por_rafaga
 		t.espera = arma.segundos_por_ciclo()
@@ -372,7 +374,7 @@ func _disparar_torreta(t: Dictionary) -> void:
 	for c in arma.canones:
 		var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
 		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
-		var dir := _dispersar((t.punto - boca).normalized(), arma.dispersion_grados)
+		var dir := _dispersar(arma.direccion_tiro(boca, t.punto), arma.dispersion_grados)
 		_disparo(arma, boca, dir, false)
 		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir)
 

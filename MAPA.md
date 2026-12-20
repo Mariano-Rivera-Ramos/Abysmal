@@ -51,7 +51,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tema | Estado | Qué hay | Dónde |
 | --- | --- | --- | --- |
 | Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
-| Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
+| Armas | canon | Caída con la distancia, disparos en parábola que caen al suelo si fallan, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
 | Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot, con una capa de Effekseer encima (ver Producción); estelas tuyas cian, enemigas ámbar; generador de explosiones por recetas (golpe directo, contacto, proximidad, mina, secundaria, derribo) con tamaño, color y distancia | `herramientas/blender/efectos_armas.py` · `datos/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `nucleo/combate/generador_explosiones.gd` · `nucleo/datos/explosion_def.gd` · `datos/explosiones/` · `escenas/prueba_explosiones.tscn` · `arte/renders/efectos/` · PF: `efectos-armas/generador-explosiones/` |
 | Burbujas ascendentes | aparcado | Fuera de main: generador aleatorio de burbujas que suben (explosiones grandes, motores a toda potencia, delatan como el ruido). Parches listos para recuperarlo | PF: `standby/burbujas-ascendentes/` |
 | Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
@@ -84,5 +84,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 20 de diciembre de 2026 (efectos de Effekseer generados por código en `datos/effekseer/` y `herramientas/effekseer/`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 20 de diciembre de 2026 (disparos de torreta en parábola: `nucleo/combate/disparo.gd`, `RocaBatalla.corte_suelo`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._
