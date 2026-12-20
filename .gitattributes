@@ -3,3 +3,6 @@
 *.blend binary
 *.png binary
 *.jpg binary
+*.dll binary
+*.so binary
+*.wasm binary
