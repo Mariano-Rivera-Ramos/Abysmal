@@ -259,10 +259,10 @@ func paso(delta: float) -> void:
 			# Con el destino de lado o detrás, avanza poco y gira: describe un
 			# arco corto en vez de dar vueltas alrededor del punto.
 			var radio_giro := maxf(velocidad, 1.0) / deg_to_rad(giro_grados_s)
-			var factor := clampf(cos(error), 0.25, 1.0)
+			var avance := clampf(cos(error), 0.25, 1.0)
 			if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
-				factor = 0.0
-			objetivo_vel = querida.length() * factor
+				avance = 0.0
+			objetivo_vel = querida.length() * avance
 	elif _activo and not is_nan(_rumbo):
 		_en_reversa = false
 		giro = wrapf(_rumbo - nave.rotation.y, -PI, PI)
@@ -278,7 +278,7 @@ func paso(delta: float) -> void:
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
 	var acel := aceleracion * (FRENO if frena else 1.0)
-	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max), acel * delta)
+	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max * maxf(factor(), 1.0)), acel * delta)
 	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta
 	# No avanza si la proa (o la popa, marcha atrás) entra o sigue en la roca;

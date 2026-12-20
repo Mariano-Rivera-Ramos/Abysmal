@@ -1148,6 +1148,17 @@ func _prueba_movimiento() -> void:
 	g.poner_marcha(GrupoFlota.TODA)
 	g.poner_sobremarcha(true)
 	_comprobar(g.motores.all(func(m): return m.sobremarcha) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA * MotorNave.SOBREMARCHA) < 0.01, "en sobremarcha la formación va un 30 %% más rápido (%.2f m/s)" % g._vel_max)
+	# Y las naves van de verdad más rápido: el Crisol pasa de sus 10 m/s.
+	g.mover_a(g.centro + Vector3(600, 0, 0))
+	var crisol_tope := 0.0
+	for k in 60 * 30:
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		crisol_tope = maxf(crisol_tope, g.motores[0].velocidad)
+	_comprobar(crisol_tope > 10.5, "en sobremarcha el Crisol pasa de 10 m/s en formación (%.1f m/s)" % crisol_tope)
+	for m in g.motores:
+		m.calor = 0.0
 	g.motores[2].calor = MotorNave.CALOR_MAX
 	g.motores[2].velocidad = 5.0
 	g.motores[2]._calentar(0.1)
