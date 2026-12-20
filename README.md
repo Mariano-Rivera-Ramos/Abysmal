@@ -54,6 +54,19 @@ enemigo visible más cercano que tenga a tiro; en Abisal solo se ve lo que alumb
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
+## Interfaz de batalla (Mando clásico)
+
+Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 10 naves y la interfaz de
+batalla del boceto A, al estilo Total War: medidor de **ruido de la flota** (Silencio, Discreto, Ruidoso, Delatado)
+arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con el barrido del sonar abajo a la izquierda
+(clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con escudo,
+casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la nave; pestañas por grupo); y los
+**botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
+purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
+siguen igual; `H` oculta la interfaz. Escudo y casco solo se muestran (escudo = potencia del núcleo, casco = un tercio).
+
+Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla`.
+
 ## Escena de demostración (para enseñar el juego)
 
 Abre `escenas/demostracion.tscn` y pulsa **F6**. Un recorrido guiado que avanza solo, con rótulos: la portada a oscuras,

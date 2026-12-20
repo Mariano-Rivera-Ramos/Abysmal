@@ -113,6 +113,9 @@ func _ready() -> void:
 
 func crear_flota(n: int) -> void:
 	for m in motores:
+		# Otro nombre ya, para que las nuevas puedan usar el suyo (el borrado
+		# espera al final del fotograma).
+		m.nave.name = "%s_borrada" % m.nave.name
 		m.nave.queue_free()
 		_anillos[m].queue_free()
 	for g in grupos:
