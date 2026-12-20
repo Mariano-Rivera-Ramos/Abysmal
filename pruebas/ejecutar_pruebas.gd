@@ -954,7 +954,8 @@ func _prueba_aliados_en_trayectoria() -> void:
 	var tirador := ArmamentoNave.montar(naves[0], d, 0)
 	var otra := ArmamentoNave.montar(naves[1], d, 0)
 	var boca := Vector3(0, 10, 0)
-	var blanco := Vector3(0, 0, -600)
+	# Cerca: a 600 m el arco ya pasa por encima de un aliado a 120 m.
+	var blanco := Vector3(0, 0, -250)
 	var casos := [
 		[Vector3(0, 0, -120), 0, true, "un aliado cerca, en la línea de tiro, la tapa"],
 		[Vector3(250, 0, -120), 0, false, "un aliado apartado no la tapa"],
