@@ -251,7 +251,7 @@ func _crear_ordenes() -> void:
 	for i in FormacionFlota.NOMBRES.size():
 		var nombre: String = FormacionFlota.NOMBRES[i]
 		var b := _boton(BOTONES_FORMACION[i], "%s (tecla %s)" % [nombre, TECLAS_FORMACION[i]],
-				func(): escena.poner_formacion(i as FormacionFlota.Tipo), 84)
+				func(): escena.poner_formacion(i as FormacionFlota.Tipo), 92)
 		b.toggle_mode = true
 		f.add_child(b)
 		_botones["formacion_%d" % i] = b
@@ -272,7 +272,7 @@ func _crear_ordenes() -> void:
 			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
 			["bengala", "Bengala", "Clic en el mapa para lanzar una bengala (B lanza donde está el ratón)", _armar_bengala]]:
-		var b := _boton(d[1], d[2], d[3])
+		var b := _boton(d[1], d[2], d[3], 88)
 		if d[0] in ["fuego", "bengala"]:
 			b.toggle_mode = true
 		a.add_child(b)
@@ -541,6 +541,7 @@ class Minimapa extends Control:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		clip_contents = true
 		custom_minimum_size = Vector2(256, 236)
 
 	## Pinta una vez la roca del mapa (lo no navegable) en una imagen pequeña.
