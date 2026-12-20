@@ -155,10 +155,11 @@ static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: C
 ## Un disparo que da en un casco: chispazo, vapor y metal fundido. `normal`
 ## apunta hacia fuera del casco (de vuelta al tirador). Sin el atlas de
 ## Blender, cae en una explosión pequeña como antes.
-static func impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio_luz: float, duracion_luz: float, normal: Vector3 = Vector3.UP) -> Node3D:
+static func impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio_luz: float, duracion_luz: float, normal: Vector3 = Vector3.UP, contra_roca: bool = false) -> Node3D:
 	if not ImpactoCasco.hay_atlas():
 		return explosion(padre, pos, radio, color, radio_luz, duracion_luz)
 	var i := ImpactoCasco.new()
+	i.contra_roca = contra_roca
 	i.radio = radio
 	i.color = color
 	i.radio_luz = radio_luz
@@ -179,6 +180,33 @@ static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alc
 	d.energia_luz = energia_luz
 	padre.add_child(d)
 	d.global_position = pos
+	return d
+
+
+## Luz de un estallido en el instante `t`: un chispazo blanco el primer
+## instante (más del doble de fuerte), luego se apaga al cuadrado y parpadea
+## como el fuego mientras queda calor. `semilla` desfasa el parpadeo para que
+## dos estallidos juntos no tiemblen a la vez.
+static func energia_luz(t: float, duracion: float, energia: float, semilla: float) -> float:
+	var k := clampf(t / maxf(duracion, 0.05), 0.0, 1.0)
+	var chispazo := 1.0 + 1.5 * exp(-t * 40.0)
+	var parpadeo := 1.0 + 0.25 * (1.0 - k) * sin(t * 47.0 + semilla) * sin(t * 13.0 + semilla * 1.7)
+	return energia * pow(1.0 - k, 2.0) * chispazo * parpadeo
+
+
+## Color de esa luz: nace casi blanca y se enfría al color del elemento en la
+## primera mitad de su vida.
+static func color_luz(color: Color, t: float, duracion: float) -> Color:
+	var k := clampf(t / maxf(duracion * 0.5, 0.03), 0.0, 1.0)
+	return Color(1.0, 0.97, 0.9).lerp(color, sqrt(k))
+
+
+## Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en
+## estrella y el humo de Effekseer, que salen hacia `direccion`.
+static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3) -> Destello:
+	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_)
+	d.efecto_effekseer = "fogonazo"
+	d.direccion = direccion
 	return d
 
 

@@ -107,7 +107,7 @@ func _contra_roca(punto: Vector3) -> void:
 		var p := arma.proyectil
 		var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
 		EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
-			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion)
+			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion, true)
 		RocaBatalla.morder(punto, arma)
 	contra_roca.emit(punto, _recorrido)
 	_terminar()

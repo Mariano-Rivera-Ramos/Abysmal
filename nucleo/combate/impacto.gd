@@ -18,6 +18,8 @@ var radio_luz := 30.0
 var duracion_luz := 0.8
 ## Hacia dónde salen las gotas (la normal aproximada del casco: de vuelta al tirador).
 var normal := Vector3.UP
+## Contra la roca no hay metal fundido: chispas y polvo (efecto de Effekseer).
+var contra_roca := false
 
 var _t := 0.0
 var _vida := 1.0
@@ -25,6 +27,8 @@ var _cuadro: MeshInstance3D
 var _mat: ShaderMaterial
 var _luz: OmniLight3D
 var _energia := 6.0
+var _semilla := randf() * TAU
+var _effekseer_lanzado := false
 
 static var _malla_gota: SphereMesh
 
@@ -121,12 +125,15 @@ func _gotas() -> CPUParticles3D:
 
 
 func _process(delta: float) -> void:
+	if not _effekseer_lanzado:
+		_effekseer_lanzado = true
+		EfectosEffekseer.lanzar(get_parent(), "chispazo_roca" if contra_roca else "impacto", global_position, radio, color, Vector3.ZERO, normal)
 	_t += delta
 	var k := clampf(_t / _vida, 0.0, 1.0)
 	_mat.set_shader_parameter("progreso", k)
 	_cuadro.visible = k < 1.0
 	_cuadro.position.y = radio * 0.25 * k * k
-	var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
-	_luz.light_energy = _energia * pow(1.0 - kl, 2.0)
+	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
+	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), _t, duracion_luz)
 	if _t > 2.8:
 		queue_free()

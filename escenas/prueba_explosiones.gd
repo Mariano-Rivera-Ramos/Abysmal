@@ -62,6 +62,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if a.begins_with("--capturas="):
 			arg = a.substr(11)
+		elif a == "--sin-effekseer":
+			EfectosEffekseer.activo = false
 	if arg != "":
 		_capturas(arg)
 
@@ -135,6 +137,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 				_i_tiro = (_i_tiro + 1) % DISTANCIAS_TIRO.size()
 			KEY_C:
 				_i_color = (_i_color + 1) % COLORES.size()
+			KEY_E:
+				EfectosEffekseer.activo = not EfectosEffekseer.activo
 
 
 func _process(delta: float) -> void:
@@ -151,7 +155,8 @@ func _process(delta: float) -> void:
 	]
 	if _i >= RECETAS.size():
 		lineas.append("Distancia de tiro: %.0f m (caída del arma)" % DISTANCIAS_TIRO[_i_tiro])
-	lineas.append("1-6 recetas · 7 torpedo · 8 láser · Espacio detonar · R repetir · +/- tamaño · D casco · F tiro · C color")
+	lineas.append("Effekseer: %s" % ("sí" if EfectosEffekseer.disponible() else ("apagado" if not EfectosEffekseer.activo else "sin plugin")))
+	lineas.append("1-6 recetas · 7 torpedo · 8 láser · Espacio detonar · R repetir · +/- tamaño · D casco · F tiro · C color · E Effekseer")
 	_texto.text = "\n".join(lineas)
 
 
@@ -203,4 +208,19 @@ func _capturas(carpeta: String) -> void:
 		await _esperar(0.6)
 		await _captura(carpeta, "09_mina_x%.1f" % e)
 		await _esperar(5.0)
+	# Fogonazo de un cañón grande disparando hacia la cámara de lado, y un
+	# impacto contra la roca (sin metal).
+	_escala = 1.0
+	_i_casco = 0
+	_dist_cam = 60.0
+	_camara_orbita()
+	var foco := Vector3(_borde, 0.0, 0.0)
+	EfectosArmas.fogonazo(self, foco + Vector3(10.0, 0.0, 0.0), 4.0, Color(1.0, 0.55, 0.25), 40.0, 0.12, 3.0, Vector3(0.0, 0.0, 1.0))
+	await _esperar(0.06)
+	await _captura(carpeta, "10_fogonazo")
+	await _esperar(2.0)
+	EfectosArmas.impacto(self, foco + Vector3(10.0, 0.0, 0.0), 3.0, Color(1.0, 0.45, 0.2), 30.0, 0.8, Vector3.UP, true)
+	await _esperar(0.2)
+	await _captura(carpeta, "11_contra_roca")
+	await _esperar(3.0)
 	get_tree().quit()
