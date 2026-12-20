@@ -26,6 +26,8 @@
 ##   N         niebla sí / no        C  recuadros de contacto sí / no
 ##   B         bengala donde apunta el ratón
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
+##   J         naves enemigas en sigilo sí / no (para ver que el sonar pasivo
+##             deja de oírlas aunque se muevan)
 ## Una orden de movimiento devuelve a las naves a la formación.
 ##
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
@@ -207,7 +209,7 @@ func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 
 ## Las elegidas atacan a `objetivo`: se acercan hasta tenerlo a tiro, disparan
 ## y lo siguen si se mueve. Dura hasta la siguiente orden.
-func atacar(objetivo: Node3D, marcha := GrupoFlota.MEDIA) -> void:
+func atacar(objetivo: Node3D, marcha := GrupoFlota.SIGILO) -> void:
 	if _automatico:
 		seleccion = motores.duplicate()
 	if seleccion.is_empty() or objetivo == null:
@@ -515,9 +517,26 @@ func _actualizar_texto() -> void:
 		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
 	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
 	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
-	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · B bengala · C recuadros · Z ver el Arca · R reiniciar")
+	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · B bengala · C recuadros · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % ("sí" if enemigos_en_sigilo() else "no"))
 	lineas.append_array(_registro)
 	_texto.text += "\n".join(lineas)
+
+
+## Pone las naves enemigas en sigilo (o a toda máquina): en sigilo el sonar
+## pasivo no las oye moverse; si disparan, sí.
+func poner_enemigos_en_sigilo(si: bool) -> void:
+	for u in vision._enemigos:
+		var m := MotorNave.de(u)
+		if m:
+			m.marcha = GrupoFlota.SIGILO if si else GrupoFlota.TODA
+
+
+func enemigos_en_sigilo() -> bool:
+	for u in vision._enemigos:
+		var m := MotorNave.de(u)
+		if m and m.marcha > GrupoFlota.SIGILO:
+			return false
+	return not vision._enemigos.is_empty()
 
 
 # --- Entrada ------------------------------------------------------------------------
@@ -548,6 +567,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				var p: Variant = _punto_bajo_raton(get_viewport().get_mouse_position())
 				if p != null:
 					lanzar_bengala(p)
+			KEY_J:
+				poner_enemigos_en_sigilo(not enemigos_en_sigilo())
 			KEY_Z:
 				_pivote.position = Vector3(arca.nave.global_position.x, 0, arca.nave.global_position.z)
 			KEY_R:

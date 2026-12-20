@@ -12,7 +12,8 @@
 ##   g.mover_a(punto)            # rumbo final = dirección de la marcha
 ##   g.mover_a(punto, rumbo)     # rumbo final elegido (radianes, como rotation.y)
 ##   g.encolar(punto)            # otra orden más, al terminar las que tiene (Mayús)
-##   g.mover_a(punto, NAN, GrupoFlota.MEDIA)   # a media máquina (clic); TODA = doble clic
+##   g.mover_a(punto, NAN, GrupoFlota.SIGILO)  # en sigilo (clic); TODA = doble clic
+##   g.poner_sobremarcha(true)                 # +30 % durante 20 s como mucho
 class_name GrupoFlota
 extends Node
 
@@ -23,11 +24,11 @@ signal sin_ruta(naves: Array[MotorNave])
 const MARCHA := 0.85
 ## Fracción del giro que se permite al centro, para que las de fuera lleguen.
 const HOLGURA_GIRO := 0.7
-## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda a media
-## máquina; doble clic, a toda máquina.
-const MEDIA := 0.5
+## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
+## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
+const SIGILO := 0.5
 const TODA := 1.0
-const NOMBRES_MARCHA := {MEDIA: "media máquina", TODA: "toda máquina"}
+const NOMBRES_MARCHA := {SIGILO: "sigilo", TODA: "toda máquina"}
 
 ## Naves del grupo, de la más grande a la más chica (puesto 1, 2, 3…).
 var motores: Array[MotorNave] = []
@@ -44,9 +45,12 @@ var velocidad := 0.0
 var destino := Vector3.ZERO
 var rumbo_final := 0.0
 var moviendo := false
-## Marcha del grupo (MEDIA o TODA): la formación y cada nave van a esa fracción
+## Marcha del grupo (SIGILO o TODA): la formación y cada nave van a esa fracción
 ## de su velocidad máxima.
 var marcha := TODA
+## Sobremarcha del grupo: todas a MotorNave.SOBREMARCHA hasta que una se
+## recaliente (entonces se apaga para todas, para no romper la formación).
+var sobremarcha := false
 
 var _locales: Array[Vector3] = []
 var _vel_max := 10.0
@@ -87,6 +91,11 @@ func formar(lista: Array[MotorNave], tipo_: FormacionFlota.Tipo, separacion_: fl
 	motores = ordenar_por_tamano(lista)
 	tipo = tipo_
 	separacion = separacion_
+	# Sobremarcha solo si todas la llevan; si no, se apaga para todas.
+	sobremarcha = not motores.is_empty() and motores.all(func(m): return m.sobremarcha)
+	if not sobremarcha:
+		for m in motores:
+			m.sobremarcha = false
 	_recalcular()
 	if motores.is_empty():
 		return
@@ -525,12 +534,36 @@ func _recalcular() -> void:
 		antes = orden.puestos
 
 
-## Cambia la marcha (MEDIA o TODA) sin tocar el destino ni las rutas.
+## Cambia la marcha (SIGILO o TODA) sin tocar el destino ni las rutas.
 func poner_marcha(f: float) -> void:
 	marcha = f
 	for m in motores:
 		m.marcha = f
 	_limites()
+
+
+## Enciende o apaga la sobremarcha de todo el grupo. No se enciende si alguna
+## nave tiene el motor recalentado (devuelve false).
+func poner_sobremarcha(si: bool) -> bool:
+	if si and motores.any(func(m): return m.recalentado):
+		return false
+	sobremarcha = si
+	for m in motores:
+		m.poner_sobremarcha(si)
+	_limites()
+	return true
+
+
+## Calor del motor más caliente del grupo (0 a 1) y si alguno está recalentado.
+func calor() -> float:
+	var c := 0.0
+	for m in motores:
+		c = maxf(c, m.calor / MotorNave.CALOR_MAX)
+	return c
+
+
+func recalentado() -> bool:
+	return motores.any(func(m): return m.recalentado)
 
 
 ## Velocidad, aceleración y giro de la formación: los de la nave más lenta, a la
@@ -542,7 +575,7 @@ func _limites() -> void:
 	for i in motores.size():
 		var m := motores[i]
 		m.marcha = marcha
-		var v := m.velocidad_max * marcha
+		var v := m.velocidad_max * m.factor()
 		_vel_max = minf(_vel_max, v * MARCHA)
 		_acel = minf(_acel, m.aceleracion)
 		_giro_max = minf(_giro_max, deg_to_rad(m.giro_grados_s) * HOLGURA_GIRO)
@@ -585,8 +618,20 @@ func _mandar_libres(rutas_naves := {}) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_vigilar_sobremarcha()
 	paso(delta)
 	atender_cola(delta)
+
+
+## Si una nave se recalentó (su motor apagó la sobremarcha), se apaga para
+## todo el grupo y la formación vuelve a la marcha que tenía.
+func _vigilar_sobremarcha() -> void:
+	if sobremarcha and motores.any(func(m): return is_instance_valid(m) and not m.sobremarcha):
+		sobremarcha = false
+		for m in motores:
+			if is_instance_valid(m):
+				m.sobremarcha = false
+		_limites()
 
 
 ## Si el grupo terminó la orden que tenía, saca la siguiente de la cola.
