@@ -58,6 +58,7 @@ far = 6000.0
 [node name="Interfaz" type="CanvasLayer" parent="."]
 
 [node name="Texto" type="Label" parent="Interfaz"]
+custom_minimum_size = Vector2(736, 0)
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 760.0
