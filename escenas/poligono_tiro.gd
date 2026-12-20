@@ -9,7 +9,7 @@
 ##   X     los blancos lanzan torpedos (prueba de la antiproximidad)
 ##   P     purgar las torretas       D        distancia de los blancos
 ##   V     vista siguiente           R        reiniciar esperas
-##   Y     arcos de tiro de la nave elegida sí / no (con las tres, no salen)
+##   Y     arcos de tiro de las elegidas sí / no
 ##   Ratón: botón derecho gira la cámara, rueda acerca y aleja.
 ##
 ## Con "--capturas=<carpeta>" en la línea de órdenes, hace una secuencia fija y
@@ -208,8 +208,7 @@ func _process(_delta: float) -> void:
 	_camara.look_at(_foco, Vector3.UP)
 	_texto.text = _hud()
 	for t in _tiradores:
-		# Solo con una nave elegida: con varias, los arcos se enredan.
-		ArcosTiro.mostrar(t, _arcos and _sel < 3 and t == _tiradores[_sel])
+		ArcosTiro.mostrar(t, _arcos and t in _seleccion())
 
 
 func _hud() -> String:
