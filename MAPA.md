@@ -50,7 +50,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 
 | Tema | Estado | Qué hay | Dónde |
 | --- | --- | --- | --- |
-| Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
+| Naves | canon | Cinco plantillas (una por tonelaje) y diseños de fábrica, núcleo, módulos con requisitos y niveles I-III, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
 | Armas | canon | Caída con la distancia, disparos en parábola que caen al suelo si fallan, no disparan con aliados en la trayectoria, torretas con arcos (y su arco en pantalla), torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
 | Arcos de tiro (en pantalla) | prueba | Como en Total War: con una nave elegida, el borde del abanico completo de cada torreta hasta su alcance y una flecha para tubos y Aliento; con varias, solo una mancha tenue con la zona que cubren entre todas (stencil); tecla `Y`. Regla en la biblia | `biblia/tecnologia/armas.md#reglas-comunes` · `nucleo/combate/arcos_tiro.gd` · `nucleo/combate/arcos_tiro.gdshader` · `nucleo/combate/arcos_tiro_relleno.gdshader` · `escenas/poligono_tiro.gd` · `escenas/prueba_movimiento.gd` |
 | Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot, con una capa de Effekseer encima (ver Producción); estelas tuyas cian, enemigas ámbar; generador de explosiones por recetas (golpe directo, contacto, proximidad, mina, secundaria, derribo) con tamaño, color y distancia | `herramientas/blender/efectos_armas.py` · `datos/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `nucleo/combate/generador_explosiones.gd` · `nucleo/datos/explosion_def.gd` · `datos/explosiones/` · `escenas/prueba_explosiones.tscn` · `arte/renders/efectos/` · PF: `efectos-armas/generador-explosiones/` |
@@ -86,5 +86,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 20 de diciembre de 2026 (órdenes de ataque con clic derecho y disparo automático al más cercano: `escenas/prueba_ataque_arca.gd`; dos marchas, media y toda máquina: `GrupoFlota.MEDIA` / `TODA`, `MotorNave.marcha`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 20 de diciembre de 2026 (plantillas de casco por tonelaje y requisitos de los módulos en `biblia/tecnologia/naves.md`). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._

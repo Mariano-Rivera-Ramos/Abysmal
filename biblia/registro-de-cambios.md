@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-20 | Naves: cinco plantillas de casco por facción, una por tonelaje; el rol lo dan los módulos. Vigía, Arponero, Silente y Bombarda pasan a diseños de fábrica. Cada módulo pide hueco, tonelaje mínimo, investigación y energía, con niveles I a III. El Arca, una como máximo por flota. Forja: Yunque (pesada) y Horno (capital) como propuesta. |
 | 2026-12-20 | Armas: las torretas no disparan si una nave propia corta la trayectoria ideal, revisada hasta el blanco o hasta 3/4 del alcance (ajustable por arma), con margen según el desvío. En todas las dificultades; el fuego amigo sigue desde la media. |
 | 2026-12-20 | Armas: los disparos de las torretas caen en parábola (el pulso es más pesado que el agua). Mismo alcance máximo; las torretas elevan el cañón unos 12° a esa distancia. El que falla sigue cayendo hasta el suelo, estalla y lo alumbra. Torpedos, rayos y Aliento siguen rectos. |
 | 2026-12-20 | Armas: arcos de tiro en pantalla, como en Total War. Con una nave elegida, el abanico completo de cada torreta y una flecha para tubos y Aliento; con varias, solo una mancha tenue con la zona que cubren entre todas. |
