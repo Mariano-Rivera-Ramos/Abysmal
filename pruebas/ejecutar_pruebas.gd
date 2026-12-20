@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
+	_prueba_roca_batalla()
 	_prueba_fondo_abisal()
 	_prueba_efectos_armas()
 	_prueba_generador_explosiones()
@@ -455,6 +456,60 @@ func _prueba_mapa_abismo() -> void:
 	_comprobar(mapa.es_navegable(Vector3(1000, 0, 0)), "las consultas siguen al mapa cuando se mueve")
 	_comprobar(mapa.ultima_duracion_ms < 5000, "regenerar es rápido (%d ms)" % mapa.ultima_duracion_ms)
 	mapa.free()
+
+
+func _prueba_roca_batalla() -> void:
+	print("La roca para disparos y sonar, y se deja morder")
+	var mapa := MapaAbismo.new()
+	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
+	mapa.despliegues = PackedVector2Array()
+	mapa.tamano = Vector2(1200, 1200)
+	mapa.resolucion = 10.0
+	var t := TallaTrinchera.new()
+	t.ancho = 200.0
+	t.irregularidad = 0.0
+	var c := Curve3D.new()
+	c.add_point(Vector3(-600, 0, 0))
+	c.add_point(Vector3(600, 0, 0))
+	t.curve = c
+	mapa.add_child(t)
+	var llanura := TallaLlanura.new()
+	llanura.radio = 150.0
+	llanura.irregularidad = 0.0
+	llanura.position = Vector3(0, 0, 400)
+	mapa.add_child(llanura)
+	root.add_child(mapa)
+	_comprobar(RocaBatalla.mapa == mapa, "el mapa se apunta solo como roca de la batalla")
+	_comprobar(RocaBatalla.libre(Vector3(-400, 0, 0), Vector3(400, 0, 0)), "a lo largo de la trinchera la línea está libre")
+	var corte = RocaBatalla.corte(Vector3(0, 0, 0), Vector3(0, 0, 400))
+	_comprobar(corte != null and corte.z > 70.0 and corte.z < 140.0, "hacia la pared, la línea se corta en el borde (%s)" % str(corte))
+	_comprobar(RocaBatalla.corte_proyectil(Vector3(0, 0, 95), Vector3(0, 0, 105), 0.0) == null, "un disparo recién salido de la boca no choca todavía")
+	_comprobar(RocaBatalla.corte_proyectil(Vector3(0, 0, 95), Vector3(0, 0, 105), 100.0) != null, "más adelante sí choca con la roca")
+	_comprobar(RocaBatalla.corte(Vector3(0, 0, 105), Vector3(0, 0, -50)) == null, "desde una boca que pisa la pared se sale de la roca sin chocar")
+	var d_libre := RocaBatalla.distancia_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0), 600.0)
+	var d_roca := RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 400), 600.0)
+	_comprobar(is_equal_approx(d_libre, 400.0), "sin roca el sonar oye a la distancia real")
+	_comprobar(d_roca > 600.0, "detrás de la roca el sonido llega peor (%.0f m equivalentes)" % d_roca)
+	_comprobar(is_equal_approx(RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250), 600.0), 250.0), "de cerca se oye aunque haya roca")
+
+	var alto := mapa.altura_en(Vector3(0, 0, 180))
+	_comprobar(mapa.morder(Vector3(0, 0, 180), 15.0, 5.0), "un mordisco en roca alta la toca")
+	_comprobar(absf(mapa.altura_en(Vector3(0, 0, 180)) - (alto - 5.0)) < 0.05, "y la baja en el centro (%.1f -> %.1f m)" % [alto, mapa.altura_en(Vector3(0, 0, 180))])
+	_comprobar(not mapa.es_navegable(Vector3(0, 0, 180)), "un mordisco pequeño no abre brecha")
+	_comprobar(not mapa.morder(Vector3(0, 0, 0), 15.0, 50.0), "morder agua libre no hace nada")
+	var avisos := [0, 0]
+	mapa.relieve_mordido.connect(func(_z): avisos[0] += 1)
+	mapa.brecha_abierta.connect(func(_z): avisos[1] += 1)
+	for z in range(100, 260, 20):
+		mapa.morder(Vector3(0, 0, z), 30.0, 400.0)
+	mapa._aplicar_mordiscos()
+	_comprobar(avisos[0] == 1 and avisos[1] == 1, "los mordiscos de un fotograma se avisan juntos, con brecha")
+	_comprobar(mapa.es_navegable(Vector3(0, 0, 180)), "mordiscos fuertes abren paso por la pared")
+	_comprobar(RocaBatalla.libre(Vector3(0, 0, 0), Vector3(0, 0, 400)), "y por la brecha ya pasan los disparos y el sonido")
+	var forma := (mapa.get_child(mapa.get_child_count(true) - 1, true).get_node("Colision").get_child(0) as CollisionShape3D).shape as HeightMapShape3D
+	_comprobar(forma.map_data == mapa.relieve.alturas, "la colisión sigue al relieve mordido")
+	mapa.free()
+	_comprobar(not RocaBatalla.hay_mapa() and RocaBatalla.libre(Vector3.ZERO, Vector3(0, 0, 400)), "sin mapa todo está libre")
 
 
 func _prueba_prefijos_forja() -> void:

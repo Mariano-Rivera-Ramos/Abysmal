@@ -37,6 +37,8 @@ static func de(mapa_: MapaAbismo) -> RutasMapa:
 	# Si el mapa se regenera, se rehace todo al momento, con las mismas
 	# rejillas de A* que ya hubiera (para que la siguiente orden no dé un tirón).
 	mapa_.regenerado.connect(r._rehacer)
+	# Una brecha en la roca abre caminos nuevos.
+	mapa_.brecha_abierta.connect(func(_z): r._rehacer())
 	return r
 
 

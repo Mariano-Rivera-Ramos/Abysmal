@@ -33,6 +33,8 @@ var bando := 0
 var objetivo: Node3D
 ## Las torretas disparan solas al objetivo si está a tiro.
 var fuego_libre := false
+## Disparan aunque haya roca en medio (orden a mano: hacer ruido, alumbrar).
+var forzar_fuego := false
 ## Gira la nave hacia el objetivo a su velocidad de giro.
 var orientar := false
 var giro_grados_s := 30.0
@@ -241,6 +243,9 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		var c := centro_global_de(objetivo)
 		var d := pieza.global_position.distance_to(c)
 		en_tiro = d <= arma.alcance_max and _en_arco(t.anc, c, t.arco)
+		# Con roca en medio no abren fuego solas (con forzar_fuego, sí).
+		if en_tiro and not forzar_fuego:
+			en_tiro = _linea_torreta(t, pieza.global_position, c, delta)
 	if not en_tiro:
 		t.pendientes = 0
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
@@ -258,6 +263,26 @@ func _torreta(t: Dictionary, delta: float) -> void:
 			t.siguiente = arma.segundos_entre_disparos
 			t.pendientes -= 1
 			_disparar_torreta(t)
+
+
+## ¿Línea libre de roca de la torreta al objetivo? Se mira cuatro veces por
+## segundo, no en cada fotograma.
+func _linea_torreta(t: Dictionary, desde: Vector3, hasta: Vector3, delta: float) -> bool:
+	t["t_linea"] = t.get("t_linea", 0.0) - delta
+	if t.t_linea <= 0.0 or t.get("objetivo_linea") != objetivo:
+		t.t_linea = 0.25
+		t["objetivo_linea"] = objetivo
+		var arm_obj := de(objetivo)
+		var r := arm_obj.radio_en_planta() if arm_obj else 5.0
+		t["linea"] = RocaBatalla.libre(desde, hasta, RocaBatalla.SALIDA_BOCA, r)
+	return t.linea
+
+
+## ¿Línea libre de roca desde esta nave hasta `otra`? Para elegir blancos.
+func linea_libre_a(otra: Node3D) -> bool:
+	var arm_obj := de(otra)
+	var r := arm_obj.radio_en_planta() if arm_obj else 5.0
+	return RocaBatalla.libre(centro_global(), centro_global_de(otra), radio_en_planta(), r)
 
 
 func _disparar_torreta(t: Dictionary) -> void:
@@ -555,6 +580,11 @@ func _disparar_aliento(def: AlientoDef) -> void:
 	# Hay que orientar toda la nave: el rayo va recto por la proa.
 	var distancia := clampf((_punto_aliento - boca).dot(proa), 30.0, def.alcance_max)
 	var punto := boca + proa * distancia
+	# El rayo se para en la primera roca y estalla allí.
+	var en_roca = RocaBatalla.corte(boca, punto, RocaBatalla.SALIDA_BOCA)
+	if en_roca != null:
+		punto = en_roca
+		distancia = maxf(boca.distance_to(punto), 30.0)
 	_punto_aliento = punto
 	var rayo := RayoAliento.new()
 	rayo.desde = boca
@@ -580,12 +610,17 @@ func _disparar_aliento(def: AlientoDef) -> void:
 
 
 func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> void:
+	# Si estalla contra la pared, se lleva un buen bocado de roca.
+	RocaBatalla.morder(punto, def)
 	for n in RejillaEspacial.cerca(punto, def.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
 		if arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
 		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
 		var cercano := local.clamp(arm.caja.position, arm.caja.end)
+		# La roca entre la explosión y la nave la protege.
+		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
+			continue
 		var dano := def.dano_explosion(distancia, local.distance_to(cercano))
 		if dano > 0.0:
 			_herir(n, dano, distancia, def.nombre)

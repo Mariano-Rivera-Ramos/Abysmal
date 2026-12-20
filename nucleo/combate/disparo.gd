@@ -1,10 +1,13 @@
 ## Un proyectil rápido: pulso de láser de una torreta o metralla de la
 ## antiproximidad. Viaja en línea recta, deja su trazo de burbujas y, si
-## cruza el casco de una nave, estalla y avisa con `impacto`.
+## cruza el casco de una nave, estalla y avisa con `impacto`. La roca del
+## mapa lo para (RocaBatalla) y avisa con `contra_roca`.
 class_name DisparoArma
 extends Node3D
 
 signal impacto(nave: Node3D, punto: Vector3, distancia: float)
+## Chocó contra la roca del mapa en `punto`.
+signal contra_roca(punto: Vector3, distancia: float)
 
 var arma: ArmaDef
 var direccion := Vector3.FORWARD
@@ -72,6 +75,13 @@ func _physics_process(delta: float) -> void:
 			_recorrido += a.distance_to(golpe.punto)
 			_impactar(golpe.nave, golpe.punto)
 			return
+	# La roca para el disparo: estalla contra la pared (y su luz delata igual).
+	var en_roca = RocaBatalla.corte_proyectil(a, b, _recorrido)
+	if en_roca != null:
+		global_position = en_roca
+		_recorrido += a.distance_to(en_roca)
+		_contra_roca(en_roca)
+		return
 	global_position = b
 	_recorrido += paso
 	if _recorrido >= arma.alcance_max:
@@ -85,6 +95,20 @@ func _impactar(nave: Node3D, punto: Vector3) -> void:
 	EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
 		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion)
 	impacto.emit(nave, punto, d)
+	_terminar()
+
+
+## Choca contra la roca: chispazo y vapor, sin daño. La metralla de la
+## antiproximidad solo se apaga.
+func _contra_roca(punto: Vector3) -> void:
+	if not solo_visual:
+		var d := _recorrido
+		var p := arma.proyectil
+		var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
+		EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
+			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion)
+		RocaBatalla.morder(punto, arma)
+	contra_roca.emit(punto, _recorrido)
 	_terminar()
 
 

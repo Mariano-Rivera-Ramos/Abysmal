@@ -63,7 +63,8 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Campaña y tablero | canon | Total War / Bannerlord; eventos; inicio con 5 naves | `biblia/juego/campana.md` |
 | Batallas | canon | 10-15 min, plano sin profundidad | `biblia/juego/batallas.md` |
 | Movimiento y formaciones | prueba | Escolta, Cuña, Línea, Columna, Despliegue; rutas por casco; cola de órdenes | `biblia/juego/batallas.md#movimiento-y-formaciones` · `nucleo/movimiento/` · `nucleo/espacio/` · `escenas/prueba_movimiento.tscn` |
-| Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m) | `biblia/juego/sonar-y-vision.md` |
+| Sonar y visión | canon | Barrido 2 s, pasivo ~1.500 m, ping 1.000 m (se oye a 2.200 m); detrás de la roca, la mitad | `biblia/juego/sonar-y-vision.md` |
+| Roca en combate | prueba | La roca para disparos, torpedos, rayos y daño de área; torretas sin fuego libre tras la roca; amortigua el sonar; torpedos y Aliento muerden la pared y abren brechas (relieve propio y Terrain3D) | `biblia/tecnologia/armas.md#reglas-comunes` · `nucleo/espacio/roca_batalla.gd` · `nucleo/ambiente/mapa_abismo.gd` (`morder`) · `nucleo/ambiente/puente_terrain3d.gd` (`morder`) |
 | Niebla de guerra | prueba | Tres niveles; disparos y bengalas la abren; falta el sonar como fuente | `nucleo/vision/` · `escenas/prueba_niebla.tscn` · PF: `vision/capturas/` |
 | Dificultad por sistemas | canon | De fácil a difícil: Couch General (estilo AoE2), Comandante (estilo CoH3), Abisal | `biblia/juego/dificultad.md` · `datos/dificultad/` |
 
@@ -82,5 +83,5 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 19 de diciembre de 2026 (burbujas ascendentes retiradas de main y aparcadas en los archivos del proyecto). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 20 de diciembre de 2026 (la roca para disparos y sonar, y se deja morder). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._

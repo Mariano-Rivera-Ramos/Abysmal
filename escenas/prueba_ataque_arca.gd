@@ -156,6 +156,8 @@ func arca_dispara(activo: bool) -> void:
 	var mejor_d := INF
 	for m in motores:
 		var d := m.nave.global_position.distance_to(arca.nave.global_position)
+		if not arca.linea_libre_a(m.nave):
+			d += 1e6
 		if d < mejor_d:
 			mejor_d = d
 			mejor = m.nave

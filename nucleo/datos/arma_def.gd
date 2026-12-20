@@ -26,6 +26,12 @@ extends ModuloDef
 @export_range(0.0, 60.0, 0.5) var segundos_purga: float = 0.0
 ## Antiproximidad: probabilidad de derribar un torpedo que cubre.
 @export_range(0.0, 1.0, 0.01) var prob_derribo_torpedo: float = 0.0
+@export_group("Roca")
+## Metros que baja la roca en el centro del impacto (0 = solo deja la marca).
+## Ver biblia/tecnologia/armas.md: la roca se deja morder.
+@export_range(0.0, 200.0, 0.5, "suffix:m") var mordida_roca: float = 0.0
+## Radio del mordisco en la roca.
+@export_range(0.0, 200.0, 0.5, "suffix:m") var radio_mordida: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve

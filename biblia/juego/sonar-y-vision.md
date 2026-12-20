@@ -33,6 +33,12 @@ Con identificación progresiva (dificultades altas), los contactos empiezan como
 
 Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante naves que él no ve.
 
+### La roca amortigua el sonido
+
+- Detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
+- Un **ping no atraviesa la roca** *(pendiente: el ping activo aún no está en el juego)*.
+- Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonido pasa por ella.
+
 ## Luz
 
 - La oscuridad domina el mundo. La tecnología solo aporta puntos de luz.
@@ -40,4 +46,4 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 - Las gemas brillan más cuanto más trabajan; en modo silencio se atenúan.
 - Los disparos, impactos y bengalas iluminan un momento; también los fogonazos pequeños de la antiproximidad, que alumbran el agua alrededor de la boca y abren la niebla. Los torpedos no iluminan su trayectoria.
 
-Lo que el jugador ve depende de la [dificultad](dificultad.md).
+Lo que el jugador ve depende de la [dificultad](dificultad.md). En Couch General el relieve no tapa la vista, pero sí los disparos: se puede ver una nave tras una pared sin poder dispararle.

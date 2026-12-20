@@ -87,3 +87,47 @@ static func guardar(t: Node3D) -> void:
 ## Altura de Terrain3D en un punto del mundo (NAN si no hay terreno ahí).
 static func altura(t: Node3D, punto: Vector3) -> float:
 	return t.get(&"data").call(&"get_height", punto)
+
+
+## Baja las alturas de Terrain3D en un cuenco de `radio` alrededor de `punto`
+## (un disparo que muerde la pared). Solo toca roca: lo que ya está por
+## debajo de `umbral` sobre `base` es fondo navegable y no cambia.
+## Devuelve {"cambio": bool, "abre": bool} (abre = algún punto pasó a navegable).
+static func morder(t: Node3D, punto: Vector3, radio: float, profundidad: float, base: float, umbral: float) -> Dictionary:
+	var data = t.get(&"data")
+	var r := {"cambio": false, "abre": false}
+	if data == null:
+		return r
+	var paso: float = maxf(t.get(&"vertex_spacing"), 0.25)
+	var n := int(ceil(radio / paso))
+	var regiones := {}
+	for iy in range(-n, n + 1):
+		for ix in range(-n, n + 1):
+			var off := Vector2(ix, iy) * paso
+			var d := off.length() / radio
+			if d > 1.0:
+				continue
+			var p := Vector3(punto.x + off.x, 0.0, punto.z + off.y)
+			var h: float = data.call(&"get_height", p)
+			if is_nan(h) or h - base < umbral:
+				continue
+			var nueva := maxf(h - profundidad * (1.0 - d * d), base)
+			data.call(&"set_height", p, nueva)
+			r.cambio = true
+			if nueva - base < umbral:
+				r.abre = true
+			if data.has_method(&"get_regionp"):
+				var reg = data.call(&"get_regionp", p)
+				if reg:
+					regiones[reg] = true
+	if not r.cambio:
+		return r
+	for reg in regiones:
+		if reg.has_method(&"set_edited"):
+			reg.call(&"set_edited", true)
+	# 0 = mapa de alturas; solo las regiones tocadas.
+	data.call(&"update_maps", 0, regiones.is_empty(), false)
+	var col = t.get(&"collision")
+	if col and col.has_method(&"update"):
+		col.call(&"update", Vector2i(2147483647, 2147483647), true)
+	return r

@@ -5,6 +5,8 @@ class_name Torpedo
 extends Node3D
 
 signal impacto(nave: Node3D, punto: Vector3, distancia: float)
+## Detonó contra la roca del mapa en `punto`.
+signal contra_roca(punto: Vector3, distancia: float)
 
 const GRUPO := &"torpedos"
 
@@ -87,6 +89,17 @@ func _physics_process(delta: float) -> void:
 		var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
 		GeneradorExplosiones.detonar(get_parent(), golpe.punto, receta, 1.0, color, -direccion)
 		impacto.emit(golpe.nave, golpe.punto, _recorrido)
+		_terminar()
+		return
+	# Contra la roca detona por contacto: la explosión se ve y se oye igual.
+	var en_roca = RocaBatalla.corte_proyectil(a, b, _recorrido)
+	if en_roca != null:
+		global_position = en_roca
+		_recorrido += a.distance_to(en_roca)
+		var receta_roca := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
+		GeneradorExplosiones.detonar(get_parent(), en_roca, receta_roca, 1.0, color, -direccion)
+		RocaBatalla.morder(en_roca, arma)
+		contra_roca.emit(en_roca, _recorrido)
 		_terminar()
 		return
 	global_position = b
