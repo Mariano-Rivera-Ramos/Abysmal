@@ -1151,21 +1151,21 @@ func _prueba_movimiento() -> void:
 	# Y las naves van de verdad más rápido: el Crisol pasa de sus 10 m/s.
 	g.mover_a(g.centro + Vector3(600, 0, 0))
 	var crisol_tope := 0.0
-	for k in 60 * 30:
+	for k in 60 * 18:
 		g.paso(1.0 / 60.0)
 		for m in g.motores:
 			m.paso(1.0 / 60.0)
 		crisol_tope = maxf(crisol_tope, g.motores[0].velocidad)
 	_comprobar(crisol_tope > 10.5, "en sobremarcha el Crisol pasa de 10 m/s en formación (%.1f m/s)" % crisol_tope)
-	for m in g.motores:
-		m.calor = 0.0
+	_comprobar(g.sobremarcha, "18 s de sobremarcha aún no recalientan el motor")
 	g.motores[2].calor = MotorNave.CALOR_MAX
 	g.motores[2].velocidad = 5.0
 	g.motores[2]._calentar(0.1)
 	g._vigilar_sobremarcha()
 	_comprobar(not g.sobremarcha and g.motores.all(func(m): return not m.sobremarcha) and absf(g._vel_max - 10.0 * GrupoFlota.MARCHA) < 0.01, "si una se recalienta, la sobremarcha se apaga para todo el grupo")
-	g.motores[2].calor = 0.0
-	g.motores[2].recalentado = false
+	for m in g.motores:
+		m.calor = 0.0
+		m.recalentado = false
 	# Media vuelta: la formación gira y vuelve sin chocar.
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
 	t = 0.0
