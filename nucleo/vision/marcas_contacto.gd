@@ -23,6 +23,11 @@ extends Control
 @export var lado_minimo: float = 18.0
 
 var _fuente: Font
+## Tamaño confirmado de cada nave enemiga (instance_id → lado en metros): se
+## fija la primera vez que se la ve y se mantiene mientras no se pierda el
+## rastro, así el recuadro no cambia de tamaño al entrar y salir de la vista
+## (fogonazos, impactos). Se olvida cuando se pierde el contacto.
+var _confirmados := {}
 ## Etiquetas ya dibujadas en este fotograma (para que no se pisen).
 var _ocupado: Array[Rect2] = []
 
@@ -44,6 +49,7 @@ func _draw() -> void:
 	if cam == null:
 		return
 	_ocupado.clear()
+	_olvidar_rastros_perdidos()
 	for u: Node3D in vision._unidades():
 		var b := SistemaVision.bando_de(u)
 		if b < 0:
@@ -57,7 +63,8 @@ func _draw() -> void:
 		var v := vision.visibilidad_de(u)
 		if v < 0.5:
 			continue
-		var r := _rect_en_pantalla(cam, u)
+		var lado := _confirmar(u)
+		var r := _rect_confirmado(cam, u.global_position + _desfase(u), lado)
 		if r.size == Vector2.ZERO:
 			continue
 		var c := Color(color, color.a * v)
@@ -114,7 +121,7 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 	# texto tape el recuadro de otro contacto.
 	for k in actuales:
 		if not k.torpedo and not cam.is_position_behind(k.posicion):
-			_ocupado.append(Rect2(cam.unproject_position(k.posicion) - Vector2(11, 11), Vector2(22, 22)))
+			_ocupado.append(_rect_sonar(cam, k))
 	for k in vision.contactos:
 		if cam.is_position_behind(k.posicion):
 			continue
@@ -144,7 +151,7 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 			var ct := Color(color_torpedo_enemigo, color_torpedo_enemigo.a * vision.presencia_id(k.id))
 			_triangulo(s, _direccion_en_pantalla(cam, k.posicion, k.direccion), ct)
 			continue
-		var r := Rect2(s - Vector2(11, 11), Vector2(22, 22))
+		var r := _rect_sonar(cam, k)
 		var c := Color(color_sonar, color_sonar.a * vision.presencia(k.unidad))
 		_esquinas(r, c, 2.0)
 		var conocido: bool = vision.identificadas.has(k.unidad)
@@ -154,6 +161,61 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 			draw_arc(s, 4.0, 0.0, TAU, 12, c, 1.5)
 		var texto := _descripcion(k.unidad) if conocido else "sin identificar"
 		_etiqueta(r.position + Vector2(0, -5), texto, 12, c)
+
+
+## Recuadro de un contacto de sonar: del tamaño confirmado de la nave si ya se
+## la vio y no se ha perdido el rastro; si no, el recuadro pequeño de siempre.
+func _rect_sonar(cam: Camera3D, k: SistemaVision.Contacto) -> Rect2:
+	if _confirmados.has(k.id):
+		return _rect_confirmado(cam, k.posicion + _desfase(k.unidad), _confirmados[k.id])
+	var s := cam.unproject_position(k.posicion)
+	return Rect2(s - Vector2(11, 11), Vector2(22, 22))
+
+
+## Fija (o devuelve) el tamaño confirmado de una nave que se ve: su eslora o
+## manga, la mayor, en metros. No depende de hacia dónde mire la nave.
+func _confirmar(u: Node3D) -> float:
+	var id := u.get_instance_id()
+	if not _confirmados.has(id):
+		var arm := ArmamentoNave.de(u)
+		var caja := arm.caja if arm else AABB(Vector3(-5, -5, -5), Vector3(10, 10, 10))
+		var escala := u.global_basis.get_scale()
+		_confirmados[id] = maxf(caja.size.x * escala.x, caja.size.z * escala.z)
+	return _confirmados[id]
+
+
+## Del origen de la nave al centro de su casco, para centrar el recuadro igual
+## se vea o no.
+func _desfase(u: Node3D) -> Vector3:
+	var arm := ArmamentoNave.de(u) if is_instance_valid(u) else null
+	return u.global_basis * arm.caja.get_center() if arm else Vector3.ZERO
+
+
+## Se pierde el rastro cuando la nave no se ve y ya no queda ningún contacto
+## suyo (5 barridos sin oírla ni verla, o destruida): su tamaño se olvida.
+func _olvidar_rastros_perdidos() -> void:
+	if _confirmados.is_empty():
+		return
+	var seguidos := {}
+	for k in vision.contactos_actuales():
+		seguidos[k.id] = true
+	for id in _confirmados.keys():
+		var u := instance_from_id(id) as Node3D
+		if u == null or not is_instance_valid(u) or not u.is_inside_tree():
+			_confirmados.erase(id)
+		elif vision.visibilidad_de(u) < 0.5 and not seguidos.has(id):
+			_confirmados.erase(id)
+
+
+## Recuadro cuadrado de `lado` metros centrado en `centro`, medido con la escala
+## de la cámara en ese punto: mismo tamaño en pantalla se vea o no la nave.
+func _rect_confirmado(cam: Camera3D, centro: Vector3, lado: float) -> Rect2:
+	if cam.is_position_behind(centro):
+		return Rect2()
+	var s := cam.unproject_position(centro)
+	var px := s.distance_to(cam.unproject_position(centro + cam.global_basis.x * lado))
+	var l := maxf(px, lado_minimo) + 8.0
+	return Rect2(s - Vector2(l, l) * 0.5, Vector2(l, l))
 
 
 func _descripcion(u: Node3D) -> String:
