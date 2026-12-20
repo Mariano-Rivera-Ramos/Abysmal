@@ -125,7 +125,7 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	a.canones = canones
 	a.disparos_por_rafaga = 3
 	a.segundos_entre_disparos = 0.14
-	a.dispersion_grados = 0.35
+	a.dispersion_grados = 0.4
 	a.proyectil = proyectil
 	a.ruido_disparo = 30.0 + 10.0 * tamano
 	a.luz_fogonazo = 20.0 + 10.0 * tamano
