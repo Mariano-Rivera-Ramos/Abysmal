@@ -37,6 +37,9 @@ const META_GEMA := &"abysmal_gema"
 const META_ZONA := &"abysmal_zona"
 ## Capa de física de las zonas de impacto (bit 5).
 const CAPA_ZONAS := 1 << 4
+## Capa física de la forma real del casco (malla), solo para saber dónde
+## pega exactamente un disparo; no choca con nada.
+const CAPA_CASCO := 1 << 5
 ## Zonas de impacto de un casco (biblia, naves.md). La ciudadela no tiene caja.
 const ZONAS := ["proa", "babor", "estribor", "torre", "popa", "vientre"]
 

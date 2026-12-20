@@ -87,7 +87,7 @@ func _physics_process(delta: float) -> void:
 		global_position = golpe.punto
 		_recorrido += a.distance_to(golpe.punto)
 		var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
-		GeneradorExplosiones.detonar(get_parent(), golpe.punto, receta, 1.0, color, -direccion)
+		GeneradorExplosiones.detonar(get_parent(), golpe.punto, receta, 1.0, color, golpe.get("normal", -direccion))
 		impacto.emit(golpe.nave, golpe.punto, _recorrido)
 		_terminar()
 		return

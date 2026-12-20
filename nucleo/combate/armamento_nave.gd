@@ -40,6 +40,10 @@ var orientar := false
 var giro_grados_s := 30.0
 ## Caja del casco en coordenadas de la nave (sirve de blanco).
 var caja := AABB()
+## Cuerpo con la forma real del casco (para el punto exacto de los impactos).
+var _cuerpo_casco: StaticBody3D
+## Forma del casco por modelo: las naves iguales comparten una.
+static var _formas_casco := {}
 var dano_recibido := 0.0
 ## Torpedos enemigos que su antiproximidad ha derribado.
 var torpedos_derribados := 0
@@ -98,14 +102,89 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 		var d := a.distance_to(punto)
 		if d < mejor_d:
 			mejor_d = d
-			mejor = {"nave": n, "punto": punto}
+			mejor = {"nave": n, "punto": punto, "normal": (a - b).normalized()}
+	if not mejor.is_empty():
+		# La caja decide si pega; la malla, dónde: el efecto va sobre el casco
+		# de verdad y no en el aire delante de la proa.
+		var sup := de(mejor.nave).superficie(mejor.punto, b - a)
+		if not sup.is_empty():
+			mejor.punto = sup.punto
+			mejor.normal = sup.normal
 	return mejor
+
+
+## Punto de la superficie real del casco que toca un disparo que entra en la
+## caja por `entrada` yendo hacia `direccion`. Si roza la caja sin tocar la
+## malla, el punto del casco más cercano yendo hacia su centro. Vacío si la
+## forma aún no está en el mundo físico.
+func superficie(entrada: Vector3, direccion: Vector3) -> Dictionary:
+	if _cuerpo_casco == null or not nave.is_inside_tree():
+		return {}
+	var espacio := nave.get_world_3d().direct_space_state
+	var dir := direccion.normalized()
+	var largo := caja.size.length() * 1.2
+	var atras := entrada - dir * 2.0
+	var r := _rayo_casco(espacio, atras, entrada + dir * largo)
+	if r.is_empty():
+		var centro := centro_global()
+		r = _rayo_casco(espacio, entrada + (entrada - centro).normalized() * 2.0, centro)
+	if r.is_empty():
+		return {}
+	return {"punto": r.position, "normal": r.normal}
+
+
+func _rayo_casco(espacio: PhysicsDirectSpaceState3D, desde: Vector3, hasta: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Tipos.CAPA_CASCO)
+	q.collide_with_areas = false
+	q.hit_back_faces = false
+	var excluir: Array[RID] = []
+	# Si otra nave se cruza delante, se la salta.
+	for i in 4:
+		q.exclude = excluir
+		var r := espacio.intersect_ray(q)
+		if r.is_empty() or r.collider == _cuerpo_casco:
+			return r
+		excluir.append(r.rid)
+	return {}
+
+
+## Forma real del casco (todas las mallas visibles), compartida por las naves
+## del mismo modelo. Solo responde a rayos (capa CAPA_CASCO).
+func _crear_cuerpo_casco() -> void:
+	var clave: String = diseno.casco.modelo.resource_path if diseno and diseno.casco and diseno.casco.modelo else ""
+	var forma: ConcavePolygonShape3D = _formas_casco.get(clave) if clave != "" else null
+	if forma == null:
+		var caras := PackedVector3Array()
+		var inv := nave.global_transform.affine_inverse()
+		for n in CascoDef._todos_los_nodos(nave):
+			var m := n as MeshInstance3D
+			if m == null or m.mesh == null or not m.visible or m.has_meta(Tipos.META_ZONA):
+				continue
+			var x: Transform3D = inv * m.global_transform
+			for p in m.mesh.get_faces():
+				caras.append(x * p)
+		if caras.is_empty():
+			return
+		forma = ConcavePolygonShape3D.new()
+		forma.set_faces(caras)
+		forma.backface_collision = true
+		if clave != "":
+			_formas_casco[clave] = forma
+	_cuerpo_casco = StaticBody3D.new()
+	_cuerpo_casco.name = "FormaCasco"
+	_cuerpo_casco.collision_layer = Tipos.CAPA_CASCO
+	_cuerpo_casco.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	_cuerpo_casco.add_child(cs)
+	nave.add_child(_cuerpo_casco)
 
 
 func _preparar() -> void:
 	nave.add_to_group(GRUPO)
 	nave.set_meta(META, self)
 	caja = _caja_local()
+	_crear_cuerpo_casco()
 	RejillaEspacial.entrar(nave, RejillaEspacial.Capa.NAVE, radio_en_planta())
 	_gemas = AplicadorGemas.buscar_gemas(nave)
 	for n in CascoDef._todos_los_nodos(nave):

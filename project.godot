@@ -11,7 +11,7 @@ config/icon="res://icon.svg"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/abysmal_herramientas/plugin.cfg")
+enabled=PackedStringArray("res://addons/abysmal_herramientas/plugin.cfg", "res://addons/effekseer/plugin.cfg")
 
 [rendering]
 
