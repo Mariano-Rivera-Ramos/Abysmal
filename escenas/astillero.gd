@@ -255,7 +255,7 @@ func _crear_entorno() -> void:
 	# Luz de trabajo cálida desde el lado de la cámara (babor), para leer el casco.
 	var trabajo := DirectionalLight3D.new()
 	trabajo.light_color = Color(1.0, 0.78, 0.55)
-	trabajo.light_energy = 0.55
+	trabajo.light_energy = 0.85
 	trabajo.rotation = Vector3(deg_to_rad(-35.0), deg_to_rad(-120.0), 0.0)
 	add_child(trabajo)
 
@@ -431,7 +431,7 @@ func _mostrar_nave(i: int) -> void:
 	LucesNave.fijar(_nave, LucesNave.GRUPO_TOBERAS, 0.25)
 	LucesNave.fijar(_nave, LucesNave.GRUPO_BRASAS, 0.5)
 	_construir_dique()
-	_distancia = _caja.size.length() * 1.2
+	_distancia = _caja.size.length() * 1.4
 	_construir_huecos()
 	_crear_marcas()
 	_rellenar_columnas()
@@ -536,6 +536,28 @@ func _crear_interfaz() -> void:
 	_lineas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lineas.draw.connect(_dibujar_lineas)
 	_ui.add_child(_lineas)
+
+	# Velo de consola: líneas de barrido y viñeta, sobre la escena y debajo de la interfaz.
+	var velo := ColorRect.new()
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	float barrido = 0.5 + 0.5 * sin(uv.y * 900.0);
+	float onda = smoothstep(0.0, 0.02, abs(fract(uv.y - TIME * 0.05) - 0.5) - 0.48);
+	float vineta = smoothstep(0.35, 0.95, length(uv - 0.5) * 1.25);
+	// Bandas oscuras arriba y abajo: la cabecera y la flota se leen sobre negro.
+	float bandas = smoothstep(0.16, 0.0, uv.y) * 0.75 + smoothstep(0.8, 1.0, uv.y) * 0.5;
+	COLOR = vec4(0.0, 0.02, 0.03, clamp(barrido * 0.05 + vineta * 0.55 + bandas + (1.0 - onda) * 0.015, 0.0, 0.95));
+}
+"""
+	var vm := ShaderMaterial.new()
+	vm.shader = sh
+	velo.material = vm
+	_ui.add_child(velo)
 
 	# Cabecera.
 	var cabecera := HBoxContainer.new()
@@ -663,25 +685,6 @@ func _crear_interfaz() -> void:
 	_ficha_lista.add_theme_constant_override("separation", 6)
 	scroll.add_child(_ficha_lista)
 
-	# Velo de consola: líneas de barrido y viñeta, encima de todo.
-	var velo := ColorRect.new()
-	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sh := Shader.new()
-	sh.code = """
-shader_type canvas_item;
-void fragment() {
-	vec2 uv = SCREEN_UV;
-	float barrido = 0.5 + 0.5 * sin(uv.y * 900.0);
-	float onda = smoothstep(0.0, 0.02, abs(fract(uv.y - TIME * 0.05) - 0.5) - 0.48);
-	float vineta = smoothstep(0.35, 0.95, length(uv - 0.5) * 1.25);
-	COLOR = vec4(0.0, 0.02, 0.03, barrido * 0.05 + vineta * 0.55 + (1.0 - onda) * 0.015);
-}
-"""
-	var vm := ShaderMaterial.new()
-	vm.shader = sh
-	velo.material = vm
-	_ui.add_child(velo)
 
 
 func _columna(preset: int, margen: float) -> VBoxContainer:
@@ -691,10 +694,10 @@ func _columna(preset: int, margen: float) -> VBoxContainer:
 	c.grow_horizontal = Control.GROW_DIRECTION_END if margen > 0.0 else Control.GROW_DIRECTION_BEGIN
 	c.offset_left = margen
 	c.offset_right = margen
-	c.offset_top = -40
-	c.offset_bottom = -40
-	c.add_theme_constant_override("separation", 10)
-	c.custom_minimum_size = Vector2(270, 0)
+	c.offset_top = -10
+	c.offset_bottom = -10
+	c.add_theme_constant_override("separation", 8)
+	c.custom_minimum_size = Vector2(260, 0)
 	_ui.add_child(c)
 	return c
 
@@ -747,7 +750,7 @@ func _recuadro(h: Hueco) -> Button:
 	b.theme_type_variation = &"Recuadro"
 	b.toggle_mode = true
 	b.button_group = _grupo_huecos
-	b.custom_minimum_size = Vector2(270, 62)
+	b.custom_minimum_size = Vector2(260, 56)
 	b.pressed.connect(_abrir_ficha.bind(h))
 	b.mouse_entered.connect(func(): _hueco_encima = h)
 	b.mouse_exited.connect(func(): if _hueco_encima == h: _hueco_encima = null)
@@ -930,7 +933,7 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(fila)
 	var nombre := Label.new()
-	nombre.text = (m.nombre if m else "Dejar vacío") + ("   ◆ montado" if m == actual else "")
+	nombre.text = ("◆ " if m == actual else "") + (m.nombre if m else "Dejar vacío")
 	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if b.disabled:

@@ -11,15 +11,17 @@ func _initialize() -> void:
 	if args.size() > 0:
 		_carpeta = args[0]
 	DirAccess.make_dir_recursive_absolute(_carpeta)
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	root.size = Vector2i(1920, 1080)
 	var escena: Node = load("res://escenas/astillero.tscn").instantiate()
 	root.add_child(escena)
 	_recorrer(escena)
 
 
-func _esperar(n: int) -> void:
-	for i in n:
-		await process_frame
+## Espera por tiempo, no por fotogramas: a 144 fps 30 fotogramas no bastan
+## para que terminen de aparecer los recuadros y la ficha.
+func _esperar(segundos: float) -> void:
+	await create_timer(segundos).timeout
 
 
 func _foto(nombre: String) -> void:
@@ -31,15 +33,18 @@ func _foto(nombre: String) -> void:
 
 
 func _recorrer(e: Node) -> void:
-	await _esperar(40)
+	await _esperar(1.5)
 	for i in [0, 1, 3]:
 		e._mostrar_nave(i)
-		await _esperar(30)
+		await _esperar(1.2)
 		var nombre: String = e._diseno().casco.nombre.to_lower()
 		await _foto("%d_%s" % [i, nombre])
 		e._fijar_tecnologia(2)
-		e._abrir_ficha(e._huecos[0])
-		await _esperar(20)
+		for h in e._huecos:
+			if h.tipo == Tipos.Hueco.TORRETA:
+				e._abrir_ficha(h)
+				break
+		await _esperar(1.0)
 		await _foto("%d_%s_ficha_torreta" % [i, nombre])
 		e._cerrar_ficha()
 		e._fijar_tecnologia(1)
@@ -50,6 +55,6 @@ func _recorrer(e: Node) -> void:
 		if h.tipo == Tipos.Hueco.UTIL_TRASERA:
 			e._abrir_ficha(h)
 			break
-	await _esperar(20)
+	await _esperar(1.0)
 	await _foto("9_martillo_ficha_trasera_tec3")
 	quit()
