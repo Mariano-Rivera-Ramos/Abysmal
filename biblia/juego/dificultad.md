@@ -20,7 +20,7 @@ Otros sistemas que escalan igual:
 | Sonar activo | Sin coste | El ping delata tu posición |
 | Gemas | Sin sobrecarga ni daño | Riesgo real |
 | Criaturas | Pasivas | Las que cazan por sonido reaccionan al ruido |
-| Fuego amigo | No | Desde dificultad media (por ejemplo, el Aliento de Batis daña a las naves propias) |
+| Fuego amigo | No | Desde dificultad media (por ejemplo, el Aliento de Batis daña a las naves propias). Las torretas no disparan con una nave propia en la trayectoria en ninguna dificultad |
 | Daño al casco | Casco en bloque, sin zonas | Media: zonas con su blindaje. Alta: además, daño a módulos y al núcleo (ver [Naves](../tecnologia/naves.md#daño-al-casco)) |
 | Efectos de estado genéricos | No | Sí (los propios de cada facción, siempre) |
 | Población | No se gestiona; todo tarda X turnos | Se gestiona por niveles |

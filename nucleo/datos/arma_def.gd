@@ -21,6 +21,9 @@ extends ModuloDef
 @export_range(0.0, 2.0, 0.01) var segundos_entre_disparos: float = 0.15
 ## Desvío aleatorio de cada disparo, en grados.
 @export_range(0.0, 10.0, 0.05) var dispersion_grados: float = 0.3
+## Parte del alcance en que la torreta revisa si una nave propia corta la
+## trayectoria antes de disparar (hasta el blanco si está más cerca).
+@export_range(0.0, 1.0, 0.05) var revision_aliados: float = 0.75
 @export_group("Purga y defensa")
 ## Segundos que el arma calla mientras purga su calor (0 = no purga).
 @export_range(0.0, 60.0, 0.5) var segundos_purga: float = 0.0

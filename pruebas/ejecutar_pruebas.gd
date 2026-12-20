@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_prueba_armas_forja()
 	_prueba_parabola()
 	await _prueba_origen_disparo()
+	await _prueba_aliados_en_trayectoria()
 	_prueba_arcos_tiro()
 	_prueba_perfiles()
 	await _prueba_niebla()
@@ -938,6 +939,43 @@ func _prueba_origen_disparo() -> void:
 	_comprobar(dist < 20.0, "tras dos fotogramas, a %.1f m de la boca (no del centro del mapa)" % dist)
 	if is_instance_valid(d):
 		d._terminar()
+
+
+## Las torretas no disparan si una nave propia corta el arco ideal.
+func _prueba_aliados_en_trayectoria() -> void:
+	print("Aliados en la trayectoria")
+	var d: DisenoNave = load("res://datos/cascos/forja/diseno_martillo.tres")
+	var doble: ArmaDef = load("res://datos/armas/forja/torreta_doble.tres")
+	var naves: Array[Node3D] = []
+	for i in 2:
+		var n: Node3D = d.casco.modelo.instantiate()
+		root.add_child(n)
+		naves.append(n)
+	var tirador := ArmamentoNave.montar(naves[0], d, 0)
+	var otra := ArmamentoNave.montar(naves[1], d, 0)
+	var boca := Vector3(0, 10, 0)
+	var blanco := Vector3(0, 0, -600)
+	var casos := [
+		[Vector3(0, 0, -120), 0, true, "un aliado cerca, en la línea de tiro, la tapa"],
+		[Vector3(250, 0, -120), 0, false, "un aliado apartado no la tapa"],
+		[Vector3(0, 0, -120), 1, false, "un enemigo en medio no frena el disparo"],
+		[Vector3(0, 0, -700), 0, false, "más allá de 3/4 del alcance ya no se revisa"],
+	]
+	var ok := []
+	for c in casos:
+		naves[1].global_position = c[0]
+		otra.bando = c[1]
+		await physics_frame
+		var hay := tirador.aliado_en_trayectoria(doble, boca, Vector3(0, 0, -800) if c[0].z < -650 else blanco) != null
+		_comprobar(hay == c[2], c[3])
+	ArmamentoNave.fuego_amigo = false
+	naves[1].global_position = Vector3(0, 0, -120)
+	otra.bando = 0
+	await physics_frame
+	_comprobar(tirador.aliado_en_trayectoria(doble, boca, blanco) != null, "sin fuego amigo (fácil) se comprueba igual")
+	ArmamentoNave.fuego_amigo = true
+	for n in naves:
+		n.queue_free()
 
 
 func _prueba_arcos_tiro() -> void:
