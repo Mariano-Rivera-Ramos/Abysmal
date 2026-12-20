@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_prueba_zonas_forja()
 	_prueba_armas_forja()
 	_prueba_parabola()
+	await _prueba_origen_disparo()
 	_prueba_perfiles()
 	await _prueba_niebla()
 	await _prueba_rejilla()
@@ -917,6 +918,25 @@ func _prueba_parabola() -> void:
 			cerca = minf(cerca, Geometry3D.get_closest_point_to_segment(blanco, p, q).distance_to(blanco))
 			p = q
 		_comprobar(cerca < 1.0 and p.y < blanco.y - 50.0, "pasa por %s (a %.2f m) y sigue cayendo" % [blanco, cerca])
+
+
+## La distancia de tiro cuenta desde la boca aunque el disparo se coloque
+## después de añadirlo al árbol (como hace ArmamentoNave).
+func _prueba_origen_disparo() -> void:
+	print("Distancia de tiro desde la boca")
+	var d := DisparoArma.new()
+	d.arma = load("res://datos/armas/forja/torreta_doble.tres")
+	d.direccion = Vector3.RIGHT
+	d.solo_visual = true
+	root.add_child(d)
+	var boca := Vector3(500, 20, -300)
+	d.global_position = boca
+	await physics_frame
+	await physics_frame
+	var dist: float = d._distancia() if is_instance_valid(d) else INF
+	_comprobar(dist < 20.0, "tras dos fotogramas, a %.1f m de la boca (no del centro del mapa)" % dist)
+	if is_instance_valid(d):
+		d._terminar()
 
 
 func _prueba_formaciones() -> void:

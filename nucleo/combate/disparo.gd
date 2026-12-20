@@ -31,6 +31,9 @@ var _gravedad := 0.0
 ## Ya ha estado por encima del suelo (una boca que nace bajo el relieve no
 ## estalla en el sitio).
 var _sobre_suelo := false
+## La boca se guarda en el primer fotograma de física: quien lanza el disparo
+## lo coloca después de añadirlo al árbol, así que en _ready aún no está allí.
+var _origen_listo := false
 
 var _recorrido := 0.0
 var _burbujas: CPUParticles3D
@@ -41,7 +44,6 @@ var _acabado := false
 
 func _ready() -> void:
 	var p := arma.proyectil
-	_origen = global_position
 	_gravedad = arma.gravedad()
 	_velocidad = direccion * p.velocidad
 	look_at(global_position + direccion, Vector3.UP if absf(direccion.y) < 0.99 else Vector3.RIGHT)
@@ -83,6 +85,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _acabado:
 		return
+	if not _origen_listo:
+		_origen = global_position
+		_origen_listo = true
 	var a := global_position
 	# Parábola: el agua hunde el pulso. Sin gravedad, línea recta.
 	var b := a + _velocidad * delta + Vector3.DOWN * (0.5 * _gravedad * delta * delta)
