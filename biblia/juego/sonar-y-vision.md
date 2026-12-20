@@ -45,5 +45,6 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 - Las naves con luz propia **se ven menos cuanto más lejos están**.
 - Las gemas brillan más cuanto más trabajan; en modo silencio se atenúan.
 - Los disparos, impactos y bengalas iluminan un momento; también los fogonazos pequeños de la antiproximidad, que alumbran el agua alrededor de la boca y abren la niebla. Los torpedos no iluminan su trayectoria.
+- **Cada salva de cañón alumbra un instante el casco de la nave que dispara**, así que disparar la delata también a la vista. Ese resplandor es solo visual: la niebla se abre igual que con cualquier fogonazo.
 
 Lo que el jugador ve depende de la [dificultad](dificultad.md). En Couch General el relieve no tapa la vista, pero sí los disparos: se puede ver una nave tras una pared sin poder dispararle.
