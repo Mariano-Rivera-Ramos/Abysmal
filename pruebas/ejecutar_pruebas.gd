@@ -220,6 +220,14 @@ func _prueba_niebla() -> void:
 	v._t_barrido = v.periodo_barrido
 	v._sonar(0.0)
 	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
+	# La cresta oeste queda en medio: a 900 m la roca amortigua el ruido.
+	enemiga.global_position += Vector3(0, 0, 30)
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+	_comprobar(v.contactos.is_empty(), "sonar: tras la cresta, a 900 m, la roca tapa a la que se mueve")
+	# Más cerca (650 m) se oye aunque haya roca en medio.
+	enemiga.global_position = Vector3(-650, 30, -650)
+	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
 		enemiga.global_position += Vector3(0, 0, 30)
 		v._t_barrido = v.periodo_barrido
