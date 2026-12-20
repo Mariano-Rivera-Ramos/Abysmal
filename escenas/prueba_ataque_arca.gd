@@ -61,6 +61,9 @@ var disparo_automatico := true
 var _atacantes := {}
 ## Persecución de cada grupo que ataca: grupo -> {objetivo, donde}.
 var _persecuciones := {}
+## Naves que atacan fuera de su grupo porque desde su puesto en la formación no
+## llegaban: nave -> dónde estaba el objetivo al mandarlas.
+var _sueltas := {}
 ## Naves que disparan por su cuenta al más cercano (sin orden).
 var _automaticas := {}
 var _t_revision := 0.0
@@ -223,7 +226,7 @@ func atacar(objetivo: Node3D, marcha := GrupoFlota.MEDIA) -> void:
 		arm.orientar = false
 		_atacantes[m] = objetivo
 		_automaticas.erase(m)
-	_persecuciones[g] = {"objetivo": objetivo, "donde": Vector3.INF}
+	_persecuciones[g] = {"objetivo": objetivo, "donde": Vector3.INF, "intentos": 0}
 	_perseguir(g)
 
 
@@ -231,6 +234,7 @@ func atacar(objetivo: Node3D, marcha := GrupoFlota.MEDIA) -> void:
 ## automático vuelve a buscarles blanco).
 func soltar_objetivo(lista: Array[MotorNave]) -> void:
 	for m in lista:
+		_sueltas.erase(m)
 		if _atacantes.has(m):
 			_atacantes.erase(m)
 			ArmamentoNave.de(m.nave).fuego_libre = false
@@ -288,6 +292,25 @@ func _perseguir(g: GrupoFlota) -> void:
 	g.mover_a(punto, MotorNave.rumbo_de(-desde))
 
 
+## Una nave sola va a ACERCARSE de su alcance del objetivo, por su lado, y se
+## queda mirándolo.
+func _acercar_sola(m: MotorNave, obj: Node3D) -> void:
+	var en := obj.global_position
+	var desde := m.nave.global_position - en
+	desde.y = 0.0
+	if desde.length() < 1.0:
+		desde = Vector3.RIGHT
+	var punto := en + desde.normalized() * _alcance_nave(ArmamentoNave.de(m.nave)) * ACERCARSE
+	punto.y = m.nave.global_position.y
+	var rumbo := MotorNave.rumbo_de(-desde)
+	var ruta := RutasMapa.de(m.mapa).ruta(m.nave.global_position, punto, m.holgura()) if m.mapa else PackedVector3Array()
+	if ruta.size() > 1:
+		m.ir_por(ruta, rumbo)
+	else:
+		m.ir_a(punto, rumbo)
+	_sueltas[m] = en
+
+
 ## Cada medio segundo: los grupos que atacan siguen a su objetivo y las naves
 ## sin orden disparan al enemigo visible más cercano que tengan a tiro.
 func _revisar_ataques(delta: float) -> void:
@@ -303,11 +326,36 @@ func _revisar_ataques(delta: float) -> void:
 		if not is_instance_valid(g) or g.motores.is_empty() or not is_instance_valid(p.objetivo):
 			_persecuciones.erase(g)
 			continue
-		var se_movio: float = _plano(p.objetivo.global_position, p.donde)
+		var obj: Node3D = p.objetivo
+		var se_movio: float = _plano(obj.global_position, p.donde)
 		var alcance := alcance_de(g.motores)
-		var fuera := g.motores.any(func(m): return _plano(m.nave.global_position, p.objetivo.global_position) > alcance * 0.95)
-		if se_movio > alcance * 0.15 or (fuera and not g.ocupado()):
+		var lejanas: Array[MotorNave] = []
+		for m in g.motores:
+			if _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95:
+				lejanas.append(m)
+		if se_movio > alcance * 0.15:
+			p.intentos = 0
 			_perseguir(g)
+		elif not lejanas.is_empty() and not g.ocupado():
+			if p.intentos == 0:
+				p.intentos = 1
+				_perseguir(g)
+			else:
+				# Ya se acercó y desde su puesto en la formación alguna sigue sin
+				# llegar (formación muy abierta): esas salen y buscan su propio
+				# puesto de tiro.
+				for m in lejanas:
+					g.quitar(m)
+					_acercar_sola(m, obj)
+	for m in _sueltas.keys():
+		if not is_instance_valid(m) or not _atacantes.has(m):
+			_sueltas.erase(m)
+			continue
+		var obj: Node3D = _atacantes[m]
+		var fuera: bool = _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95
+		var donde: Vector3 = _sueltas[m]
+		if _plano(obj.global_position, donde) > 100.0 or (fuera and m.falta() < MotorNave.LLEGADA * 3):
+			_acercar_sola(m, obj)
 	if _automatico or not disparo_automatico:
 		return
 	var lista := enemigos().filter(_visible)
