@@ -8,6 +8,14 @@
 ## Todo disparo abre la niebla mientras brilla: fogonazos, trazos, impactos,
 ## explosiones de torpedo y el Aliento dejan ver un momento la zona.
 ##
+## Órdenes de ataque, como en Age of Empires:
+##   Clic derecho sobre un enemigo (que se vea, o su marca de sonar): las
+##   elegidas lo atacan. Se acercan hasta tenerlo a tiro y disparan; si se mueve,
+##   lo siguen. Doble clic: van a toda máquina. El objetivo dura hasta la
+##   siguiente orden: un clic de movimiento lo suelta.
+##   Sin objetivo marcado, cada nave dispara sola al enemigo visible más cercano
+##   que tenga a tiro (en Abisal, solo a lo que alumbra algo: no delata a ciegas).
+##
 ## Teclas (además de las de la prueba de movimiento):
 ##   Espacio   fuego libre de las elegidas contra el Arca
 ##   Q         torpedos: las elegidas salen de la formación, giran y lanzan
@@ -40,6 +48,28 @@ var _nivel := 2
 var _registro: Array[String] = []
 ## tirador -> impactos en el Arca (para las capturas).
 var _impactos := {}
+## Píxeles mínimos alrededor de un enemigo para que el clic derecho lo ataque.
+const RADIO_CLIC := 30.0
+## Distancia a la que se acerca el grupo para atacar, en fracción del alcance.
+const ACERCARSE := 0.7
+## Cada cuánto se revisan las persecuciones y el disparo automático (s).
+const REVISION := 0.5
+## Disparo automático al enemigo visible más cercano (la demostración lo apaga
+## mientras dura el recorrido guiado).
+var disparo_automatico := true
+## Órdenes de ataque: nave -> objetivo marcado con el clic derecho.
+var _atacantes := {}
+## Persecución de cada grupo que ataca: grupo -> {objetivo, donde}.
+var _persecuciones := {}
+## Naves que atacan fuera de su grupo porque desde su puesto en la formación no
+## llegaban: nave -> dónde estaba el objetivo al mandarlas.
+var _sueltas := {}
+## Naves que disparan por su cuenta al más cercano (sin orden).
+var _automaticas := {}
+var _t_revision := 0.0
+## Aro rojo sobre cada objetivo marcado de las elegidas: objetivo -> anillo.
+var _aros_objetivo := {}
+var _mat_objetivo: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -84,10 +114,13 @@ func crear_flota(n: int) -> void:
 			arm.impacto.connect(_al_impacto.bind(m.nave.name))
 
 
-func ordenar(punto: Vector3, rumbo := NAN, en_cola := false) -> void:
-	for m in (motores if _automatico else seleccion):
+func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlota.TODA) -> void:
+	var lista: Array[MotorNave] = motores if _automatico else seleccion
+	for m in lista:
 		ArmamentoNave.de(m.nave).orientar = false
-	super(punto, rumbo, en_cola)
+	# Una orden de movimiento suelta el objetivo marcado.
+	soltar_objetivo(lista)
+	super(punto, rumbo, en_cola, marcha)
 
 
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
@@ -107,8 +140,275 @@ func _elegidas() -> Array[MotorNave]:
 func fuego_libre(activo: bool, lista: Array[MotorNave] = []) -> void:
 	for m in (lista if not lista.is_empty() else _elegidas()):
 		var arm := ArmamentoNave.de(m.nave)
-		arm.objetivo = arca.nave
+		arm.objetivo = _objetivo_de(arm)
 		arm.fuego_libre = activo
+		_automaticas.erase(m)
+
+
+## El objetivo marcado de la nave; si no tiene, el Arca enemiga.
+func _objetivo_de(arm: ArmamentoNave) -> Node3D:
+	return arm.objetivo if is_instance_valid(arm.objetivo) else arca.nave
+
+
+# --- Clic derecho sobre un enemigo -------------------------------------------------
+
+## Naves enemigas (de otro bando) que hay en la escena.
+func enemigos() -> Array[Node3D]:
+	var lista: Array[Node3D] = []
+	for n in get_tree().get_nodes_in_group(ArmamentoNave.GRUPO):
+		var arm := ArmamentoNave.de(n)
+		if arm and arm.bando != 0 and not (n as Node).is_queued_for_deletion():
+			lista.append(n)
+	return lista
+
+
+func _visible(n: Node3D) -> bool:
+	return not vision.activa or vision.visibilidad_de(n) > 0.3
+
+
+## El enemigo bajo el cursor: uno que se ve, o la marca de sonar de uno que no
+## se ve (se pincha la marca, no donde está de verdad).
+func enemigo_bajo_raton(pos: Vector2) -> Node3D:
+	var donde := {}
+	for n in enemigos():
+		if _visible(n):
+			donde[n] = ArmamentoNave.centro_global_de(n)
+	if vision.activa:
+		for c in vision.contactos_actuales():
+			if is_instance_valid(c.unidad) and not c.torpedo and not donde.has(c.unidad) and c.unidad in enemigos():
+				donde[c.unidad] = c.posicion
+	var mejor: Node3D = null
+	var mejor_d := INF
+	for n in donde:
+		var p: Vector3 = donde[n]
+		if _camara.is_position_behind(p):
+			continue
+		var s := _camara.unproject_position(p)
+		var borde := _camara.unproject_position(p + _camara.global_basis.x * ArmamentoNave.de(n).radio_en_planta())
+		var d := s.distance_to(pos)
+		if d < maxf(s.distance_to(borde), RADIO_CLIC) and d < mejor_d:
+			mejor_d = d
+			mejor = n
+	return mejor
+
+
+func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
+	if _der_desde != null and not seleccion.is_empty() and pos.distance_to(_der_pantalla) < 12.0:
+		var obj := enemigo_bajo_raton(pos)
+		if obj:
+			_der_desde = null
+			if _der_doble:
+				acelerar()
+			else:
+				atacar(obj)
+			return
+	super(pos, en_cola)
+
+
+## Las elegidas atacan a `objetivo`: se acercan hasta tenerlo a tiro, disparan
+## y lo siguen si se mueve. Dura hasta la siguiente orden.
+func atacar(objetivo: Node3D, marcha := GrupoFlota.MEDIA) -> void:
+	if _automatico:
+		seleccion = motores.duplicate()
+	if seleccion.is_empty() or objetivo == null:
+		return
+	soltar_objetivo(seleccion)
+	var g := _grupo_de_seleccion()
+	g.en_formacion = en_formacion
+	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
+		g.cambiar(tipo, separacion)
+	g.cola.clear()
+	g.poner_marcha(marcha)
+	for m in g.motores:
+		var arm := ArmamentoNave.de(m.nave)
+		arm.objetivo = objetivo
+		arm.fuego_libre = true
+		arm.orientar = false
+		_atacantes[m] = objetivo
+		_automaticas.erase(m)
+	_persecuciones[g] = {"objetivo": objetivo, "donde": Vector3.INF, "intentos": 0}
+	_perseguir(g)
+
+
+## Quita el objetivo marcado a esas naves (dejan de disparar; el disparo
+## automático vuelve a buscarles blanco).
+func soltar_objetivo(lista: Array[MotorNave]) -> void:
+	for m in lista:
+		_sueltas.erase(m)
+		if _atacantes.has(m):
+			_atacantes.erase(m)
+			ArmamentoNave.de(m.nave).fuego_libre = false
+	for g in _persecuciones.keys():
+		if not is_instance_valid(g) or not g.motores.any(func(m): return _atacantes.has(m)):
+			_persecuciones.erase(g)
+
+
+## Alcance al que todas llegan con su arma principal (la torreta de más
+## alcance de cada una).
+static func alcance_de(lista: Array[MotorNave]) -> float:
+	var a := INF
+	for m in lista:
+		var mejor := _alcance_nave(ArmamentoNave.de(m.nave))
+		if mejor > 0.0:
+			a = minf(a, mejor)
+	return a if a < INF else 500.0
+
+
+static func _alcance_nave(arm: ArmamentoNave) -> float:
+	var mejor := 0.0
+	for t in arm.torretas:
+		mejor = maxf(mejor, (t.arma as ArmaDef).alcance_max)
+	return mejor
+
+
+static func _plano(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## Si alguna nave del grupo no tiene el objetivo a tiro, el grupo se acerca
+## hasta ACERCARSE del alcance, mirando al objetivo. Si ya lo tienen todas, se
+## queda donde está.
+func _perseguir(g: GrupoFlota) -> void:
+	var p: Dictionary = _persecuciones[g]
+	var obj: Node3D = p.objetivo
+	var en := obj.global_position
+	p.donde = en
+	var alcance := alcance_de(g.motores)
+	var medio := Vector3.ZERO
+	var lejos := 0.0
+	for m in g.motores:
+		medio += m.nave.global_position
+		lejos = maxf(lejos, _plano(m.nave.global_position, en))
+	medio /= g.motores.size()
+	if lejos <= alcance * 0.9:
+		if g.ocupado():
+			g.mover_a(medio, g.rumbo)
+		return
+	var desde := medio - en
+	desde.y = 0.0
+	if desde.length() < 1.0:
+		desde = Vector3.RIGHT
+	var punto := en + desde.normalized() * alcance * ACERCARSE
+	g.mover_a(punto, MotorNave.rumbo_de(-desde))
+
+
+## Una nave sola va a ACERCARSE de su alcance del objetivo, por su lado, y se
+## queda mirándolo.
+func _acercar_sola(m: MotorNave, obj: Node3D) -> void:
+	var en := obj.global_position
+	var desde := m.nave.global_position - en
+	desde.y = 0.0
+	if desde.length() < 1.0:
+		desde = Vector3.RIGHT
+	var punto := en + desde.normalized() * _alcance_nave(ArmamentoNave.de(m.nave)) * ACERCARSE
+	punto.y = m.nave.global_position.y
+	var rumbo := MotorNave.rumbo_de(-desde)
+	var ruta := RutasMapa.de(m.mapa).ruta(m.nave.global_position, punto, m.holgura()) if m.mapa else PackedVector3Array()
+	if ruta.size() > 1:
+		m.ir_por(ruta, rumbo)
+	else:
+		m.ir_a(punto, rumbo)
+	_sueltas[m] = en
+
+
+## Cada medio segundo: los grupos que atacan siguen a su objetivo y las naves
+## sin orden disparan al enemigo visible más cercano que tengan a tiro.
+func _revisar_ataques(delta: float) -> void:
+	_t_revision -= delta
+	if _t_revision > 0.0:
+		return
+	_t_revision = REVISION
+	for m in _atacantes.keys():
+		if not is_instance_valid(m) or not is_instance_valid(_atacantes[m]):
+			_atacantes.erase(m)
+	for g in _persecuciones.keys():
+		var p: Dictionary = _persecuciones[g]
+		if not is_instance_valid(g) or g.motores.is_empty() or not is_instance_valid(p.objetivo):
+			_persecuciones.erase(g)
+			continue
+		var obj: Node3D = p.objetivo
+		var se_movio: float = _plano(obj.global_position, p.donde)
+		var alcance := alcance_de(g.motores)
+		var lejanas: Array[MotorNave] = []
+		for m in g.motores:
+			if _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95:
+				lejanas.append(m)
+		if se_movio > alcance * 0.15:
+			p.intentos = 0
+			_perseguir(g)
+		elif not lejanas.is_empty() and not g.ocupado():
+			if p.intentos == 0:
+				p.intentos = 1
+				_perseguir(g)
+			else:
+				# Ya se acercó y desde su puesto en la formación alguna sigue sin
+				# llegar (formación muy abierta): esas salen y buscan su propio
+				# puesto de tiro.
+				for m in lejanas:
+					g.quitar(m)
+					_acercar_sola(m, obj)
+	for m in _sueltas.keys():
+		if not is_instance_valid(m) or not _atacantes.has(m):
+			_sueltas.erase(m)
+			continue
+		var obj: Node3D = _atacantes[m]
+		var fuera: bool = _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95
+		var donde: Vector3 = _sueltas[m]
+		if _plano(obj.global_position, donde) > 100.0 or (fuera and m.falta() < MotorNave.LLEGADA * 3):
+			_acercar_sola(m, obj)
+	if _automatico or not disparo_automatico:
+		return
+	var lista := enemigos().filter(_visible)
+	for m in motores:
+		var arm := ArmamentoNave.de(m.nave)
+		if _atacantes.has(m) or arm.orientar or (arm.fuego_libre and not _automaticas.has(m)):
+			continue
+		var alcance := _alcance_nave(arm)
+		var mejor: Node3D = null
+		var mejor_d := alcance
+		for n in lista:
+			var d := _plano(m.nave.global_position, n.global_position)
+			if d < mejor_d:
+				mejor_d = d
+				mejor = n
+		if mejor:
+			arm.objetivo = mejor
+			arm.fuego_libre = true
+			_automaticas[m] = true
+		elif _automaticas.has(m):
+			arm.fuego_libre = false
+			_automaticas.erase(m)
+
+
+## Aro rojo en los objetivos marcados de las elegidas.
+func _dibujar_objetivos() -> void:
+	var marcados := {}
+	for m in seleccion:
+		if _atacantes.has(m) and is_instance_valid(_atacantes[m]):
+			marcados[_atacantes[m]] = true
+	for n in _aros_objetivo.keys():
+		if not marcados.has(n):
+			_aros_objetivo[n].queue_free()
+			_aros_objetivo.erase(n)
+	for n in marcados:
+		if not _aros_objetivo.has(n):
+			if _mat_objetivo == null:
+				_mat_objetivo = _material(Color(1.0, 0.15, 0.1, 0.85))
+			var r := ArmamentoNave.de(n).radio_en_planta() * 1.15
+			var toro := TorusMesh.new()
+			toro.inner_radius = r
+			toro.outer_radius = r + maxf(3.0, r * 0.08)
+			toro.rings = 48
+			var aro := MeshInstance3D.new()
+			aro.mesh = toro
+			aro.material_override = _mat_objetivo
+			aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(aro)
+			_aros_objetivo[n] = aro
+		_aros_objetivo[n].global_position = (n as Node3D).global_position + Vector3(0, -6, 0)
+	# Con naves elegidas, el cursor en cruz sobre un enemigo que se puede atacar.
+	var cruz := not seleccion.is_empty() and not _automatico and enemigo_bajo_raton(get_viewport().get_mouse_position()) != null
+	Input.set_default_cursor_shape(Input.CURSOR_CROSS if cruz else Input.CURSOR_ARROW)
 
 
 ## Saca la nave de su formación y la deja girando hacia el Arca (los tubos y
@@ -121,8 +421,9 @@ func _apuntar(m: MotorNave) -> ArmamentoNave:
 			g.queue_free()
 	m.parar()
 	var arm := ArmamentoNave.de(m.nave)
-	arm.objetivo = arca.nave
+	arm.objetivo = _objetivo_de(arm)
 	arm.orientar = true
+	_automaticas.erase(m)
 	return arm
 
 
@@ -147,8 +448,8 @@ func aliento() -> void:
 		arm.cancelar_aliento()
 		return
 	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO:
-		_apuntar(crisol)
-		arm.cargar_aliento(arca.centro_global())
+		var obj := _objetivo_de(_apuntar(crisol))
+		arm.cargar_aliento(ArmamentoNave.de(obj).centro_global() if ArmamentoNave.de(obj) else obj.global_position)
 
 
 func arca_dispara(activo: bool) -> void:
@@ -182,6 +483,8 @@ func lanzar_bengala(p: Vector3) -> Bengala:
 
 func _process(delta: float) -> void:
 	super(delta)
+	_revisar_ataques(delta)
+	_dibujar_objetivos()
 	# El Arca dispara siempre a la nave más cercana.
 	if arca.fuego_libre:
 		arca_dispara(true)
@@ -210,6 +513,8 @@ func _actualizar_texto() -> void:
 				estado_aliento += " %.0f s" % arm.segundos_aliento()
 	lineas.append("Fuego libre: %d de %d elegidas   Torpedos listos: %d/%d   Aliento: %s   Derribados por el Arca: %d" % [
 		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
+	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
+	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
 	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · B bengala · C recuadros · Z ver el Arca · R reiniciar")
 	lineas.append_array(_registro)
 	_texto.text += "\n".join(lineas)
