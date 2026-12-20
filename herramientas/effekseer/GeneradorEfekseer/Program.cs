@@ -66,7 +66,7 @@ static class Programa
 		Desplazar(vapor, (-1.0f, 1.0f), (0.6f, 2.2f), (-1.0f, 1.0f), EasingType.EaseOutQuadratic);
 		Escala(vapor, 0.9f, 1.2f, 2.3f, 3.0f, EasingType.EaseOutCubic);
 		GiroAlAzar(vapor, 15f);
-		Color(vapor, (150, 160, 170, 85), (40, 45, 50, 0));
+		Color(vapor, (150, 160, 170, 120), (60, 65, 72, 0));
 		Aparecer(vapor, 14);
 
 		var burbujas = Sprite(r, "Burbujas", "burbuja.png", AlphaBlendType.Add);
@@ -118,9 +118,11 @@ static class Programa
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
 		var nucleo = Sprite(r, "Nucleo", "fuego.png", AlphaBlendType.Add);
-		Rafaga(nucleo, 2, 7, 10);
-		Desplazar(nucleo, (-0.1f, 0.1f), (-0.1f, 0.1f), (-0.9f, -0.4f), EasingType.EaseOutCubic);
-		Escala(nucleo, 0.5f, 0.7f, 1.0f, 1.3f, EasingType.EaseOutCubic);
+		// Varias bocanadas de fuego en fila: llenan el hueco entre la boca y
+		// las lenguas.
+		Rafaga(nucleo, 5, 8, 12);
+		Desplazar(nucleo, (-0.15f, 0.15f), (-0.15f, 0.15f), (-2.6f, -0.3f), EasingType.EaseOutCubic);
+		Escala(nucleo, 0.7f, 1.0f, 1.2f, 1.7f, EasingType.EaseOutCubic);
 		GiroAlAzar(nucleo);
 		Color(nucleo, (255, 255, 255, 255), (200, 200, 200, 0));
 

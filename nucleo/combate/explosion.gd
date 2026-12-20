@@ -128,7 +128,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
 	var ko := clampf(_t / 0.35, 0.0, 1.0)
-	_onda.visible = con_onda and ko < 1.0
+	# Con Effekseer, la onda es su anillo: una sola.
+	_onda.visible = con_onda and ko < 1.0 and not EfectosEffekseer.disponible()
 	if _onda.visible:
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
