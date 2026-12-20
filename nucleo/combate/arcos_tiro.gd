@@ -7,8 +7,8 @@
 ##
 ## Torretas: el borde de cada abanico (dos rectas y la curva del alcance), en
 ## líneas finas. El relleno es uno solo por nave (la zona que cubre alguna
-## torreta), muy tenue y más fuerte hacia el alcance, para que los abanicos
-## no se sumen. Tubos fijos y Aliento: una flecha por la proa hasta su alcance
+## torreta), muy tenue y parejo; con stencil, los de varias naves forman una
+## sola mancha sin sumarse. Tubos fijos y Aliento: una flecha por la proa hasta su alcance
 ## (hay que girar la nave); los tubos gemelos comparten flecha. La
 ## antiproximidad no sale: es defensa de cerca, no arma principal.
 ## Va plano bajo el casco (solo sigue el rumbo de la nave, no su balanceo) y se
@@ -22,12 +22,13 @@ const COLOR_PROPIO := Color(0.2, 0.75, 0.85)
 const COLOR_ENEMIGO := Color(0.9, 0.55, 0.15)
 ## Grados por tramo de las curvas.
 const PASO_GRADOS := 2.0
-## Opacidad del relleno en el alcance (junto a la nave es 0).
-const ALFA_RELLENO := 0.025
+## Opacidad del relleno: un solo tono, sin sumarse entre naves (stencil).
+const ALFA_RELLENO := 0.035
 const ALFA_LINEA := 0.4
 const ALFA_FLECHA := 0.35
 
 static var _material: ShaderMaterial
+static var _material_relleno: ShaderMaterial
 
 var arm: ArmamentoNave
 var _relleno_malla: MeshInstance3D
@@ -81,6 +82,7 @@ func _process(_delta: float) -> void:
 	if env:
 		exposicion = maxf(env.tonemap_exposure, 0.05)
 	_mat().set_shader_parameter("atenuacion", 1.0 / exposicion)
+	_mat_relleno().set_shader_parameter("atenuacion", 1.0 / exposicion)
 
 
 ## Posición de la nave con solo su rumbo (sin cabeceo ni balanceo).
@@ -113,20 +115,20 @@ func _construir() -> void:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_relleno(st, arcos, altura, color)
-		_relleno_malla = _instancia("Relleno", st.commit())
+		_relleno_malla = _instancia("Relleno", st.commit(), _mat_relleno())
 	var sl := SurfaceTool.new()
 	sl.begin(Mesh.PRIMITIVE_LINES)
 	for a in arcos:
 		_borde(sl, a, Color(color, ALFA_LINEA))
 	_flechas(sl, inv, fijas, altura, Color(color.lerp(Color.WHITE, 0.25), ALFA_FLECHA))
-	_lineas_malla = _instancia("Lineas", sl.commit())
+	_lineas_malla = _instancia("Lineas", sl.commit(), _mat())
 
 
-func _instancia(nombre: String, mesh: Mesh) -> MeshInstance3D:
+func _instancia(nombre: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = nombre
 	m.mesh = mesh
-	m.material_override = _mat()
+	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.extra_cull_margin = 16384.0
 	m.set_instance_shader_parameter("radio_nave", arm.radio_en_planta())
@@ -139,6 +141,13 @@ static func _mat() -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = preload("res://nucleo/combate/arcos_tiro.gdshader")
 	return _material
+
+
+static func _mat_relleno() -> ShaderMaterial:
+	if _material_relleno == null:
+		_material_relleno = ShaderMaterial.new()
+		_material_relleno.shader = preload("res://nucleo/combate/arcos_tiro_relleno.gdshader")
+	return _material_relleno
 
 
 ## Punto (a la altura del plano) y frente plano del anclaje, en el marco.
@@ -178,14 +187,13 @@ static func _alcance_en(arcos: Array, d: Vector3) -> float:
 	return mejor
 
 
-## Un solo relleno: la zona que cubre alguna torreta, de transparente junto a
-## la nave a ALFA_RELLENO en el alcance.
+## Un solo relleno: la zona que cubre alguna torreta, de un tono parejo.
 static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color) -> void:
 	var tramos := int(360.0 / PASO_GRADOS)
 	var c := Vector3(0.0, altura, 0.0)
-	var col_c := Color(color, 0.0)
-	var col_m := Color(color, ALFA_RELLENO * 0.25)
-	var col_b := Color(color, ALFA_RELLENO)
+	var col_c := Color(color, ALFA_RELLENO)
+	var col_m := col_c
+	var col_b := col_c
 	# Direcciones cada PASO_GRADOS y, además, las de las esquinas de cada arco
 	# (un pelo por dentro), para que el relleno llegue a los bordes rectos.
 	var angulos: Array[float] = []
@@ -212,7 +220,7 @@ static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color)
 			continue
 		var p0 := c + dirs[i] * radios[i]
 		var p1 := c + dirs[j] * radios[j]
-		# Centro, medio y borde: el degradado se concentra hacia el alcance.
+		# Centro, medio y borde (un solo tono; tres triángulos por tramo).
 		var m0 := c + dirs[i] * radios[i] * 0.6
 		var m1 := c + dirs[j] * radios[j] * 0.6
 		_tri(st, c, col_c, m0, col_m, m1, col_m)
