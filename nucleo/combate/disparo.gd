@@ -1,7 +1,9 @@
 ## Un proyectil rápido: pulso de láser de una torreta o metralla de la
-## antiproximidad. Viaja en línea recta, deja su trazo de burbujas y, si
-## cruza el casco de una nave, estalla y avisa con `impacto`. La roca del
-## mapa lo para (RocaBatalla) y avisa con `contra_roca`.
+## antiproximidad. Viaja en parábola (o en línea recta si su proyectil no
+## tiene `arco_grados`), deja su trazo de burbujas y, si cruza el casco de una
+## nave, estalla y avisa con `impacto`. La roca del mapa lo para (RocaBatalla)
+## y avisa con `contra_roca`. Si falla, sigue cayendo hasta el suelo, estalla
+## allí y lo alumbra (también avisa con `contra_roca`).
 class_name DisparoArma
 extends Node3D
 
@@ -17,6 +19,22 @@ var tirador: Node3D
 ## Solo se ve (metralla contra torpedos): no busca cascos.
 var solo_visual := false
 
+## Sin mapa (polígono de tiro) no hay suelo: el disparo que falla se apaga al
+## caer estos metros por debajo de la boca.
+const CAIDA_SIN_SUELO := 80.0
+## Por si acaso: el disparo nunca recorre más de este múltiplo de su alcance.
+const RECORRIDO_MAX := 3.0
+
+var _origen := Vector3.ZERO
+var _velocidad := Vector3.ZERO
+var _gravedad := 0.0
+## Ya ha estado por encima del suelo (una boca que nace bajo el relieve no
+## estalla en el sitio).
+var _sobre_suelo := false
+## La boca se guarda en el primer fotograma de física: quien lanza el disparo
+## lo coloca después de añadirlo al árbol, así que en _ready aún no está allí.
+var _origen_listo := false
+
 var _recorrido := 0.0
 var _burbujas: CPUParticles3D
 var _trazo: MeshInstance3D
@@ -26,6 +44,8 @@ var _acabado := false
 
 func _ready() -> void:
 	var p := arma.proyectil
+	_gravedad = arma.gravedad()
+	_velocidad = direccion * p.velocidad
 	look_at(global_position + direccion, Vector3.UP if absf(direccion.y) < 0.99 else Vector3.RIGHT)
 	if p.largo_trazo > 0.0 and p.estela_luminosa:
 		_trazo = MeshInstance3D.new()
@@ -65,9 +85,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _acabado:
 		return
-	var paso := arma.proyectil.velocidad * delta
+	if not _origen_listo:
+		_origen = global_position
+		_origen_listo = true
 	var a := global_position
-	var b := a + direccion * paso
+	# Parábola: el agua hunde el pulso. Sin gravedad, línea recta.
+	var b := a + _velocidad * delta + Vector3.DOWN * (0.5 * _gravedad * delta * delta)
+	_velocidad.y -= _gravedad * delta
+	var paso := a.distance_to(b)
 	if not solo_visual:
 		var golpe := ArmamentoNave.choque_segmento(get_tree(), a, b, tirador, bando)
 		if not golpe.is_empty():
@@ -82,14 +107,37 @@ func _physics_process(delta: float) -> void:
 		_recorrido += a.distance_to(en_roca)
 		_contra_roca(en_roca)
 		return
+	if _gravedad > 0.0 and RocaBatalla.hay_mapa():
+		# El que falla cae hasta el suelo y lo alumbra al estallar.
+		var en_suelo = RocaBatalla.corte_suelo(a, b) if _sobre_suelo else null
+		if not _sobre_suelo:
+			var h := RocaBatalla.altura_suelo(b)
+			_sobre_suelo = is_nan(h) or b.y > h
+		if en_suelo != null:
+			global_position = en_suelo
+			_recorrido += a.distance_to(en_suelo)
+			_contra_roca(en_suelo, Vector3.UP)
+			return
 	global_position = b
 	_recorrido += paso
-	if _recorrido >= arma.alcance_max:
+	if _gravedad > 0.0:
+		direccion = _velocidad.normalized()
+		look_at(b + direccion, Vector3.UP if absf(direccion.y) < 0.99 else Vector3.RIGHT)
+		var sin_suelo := not RocaBatalla.hay_mapa() and b.y < _origen.y - CAIDA_SIN_SUELO
+		if sin_suelo or _recorrido >= arma.alcance_max * RECORRIDO_MAX:
+			_terminar()
+	elif _recorrido >= arma.alcance_max:
 		_terminar()
 
 
+## Distancia de tiro para la caída del daño y de la luz: de la boca al punto,
+## en recto (la parábola es algo más larga que el alcance).
+func _distancia() -> float:
+	return _origen.distance_to(global_position)
+
+
 func _impactar(nave: Node3D, punto: Vector3, normal: Vector3) -> void:
-	var d := _recorrido
+	var d := _distancia()
 	var p := arma.proyectil
 	var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
 	# Pegado al casco: apenas separado por la normal para que no se hunda en él.
@@ -99,17 +147,19 @@ func _impactar(nave: Node3D, punto: Vector3, normal: Vector3) -> void:
 	_terminar()
 
 
-## Choca contra la roca: chispazo y vapor, sin daño. La metralla de la
-## antiproximidad solo se apaga.
-func _contra_roca(punto: Vector3) -> void:
+## Choca contra la roca (o el suelo, con `normal` hacia arriba): chispazo,
+## vapor y luz, sin daño. La metralla de la antiproximidad solo se apaga.
+func _contra_roca(punto: Vector3, normal := Vector3.ZERO) -> void:
+	if normal == Vector3.ZERO:
+		normal = -direccion
 	if not solo_visual:
-		var d := _recorrido
+		var d := _distancia()
 		var p := arma.proyectil
 		var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
-		EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
-			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion, true)
+		EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * 0.3,
+			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), normal, true)
 		RocaBatalla.morder(punto, arma)
-	contra_roca.emit(punto, _recorrido)
+	contra_roca.emit(punto, _distancia())
 	_terminar()
 
 

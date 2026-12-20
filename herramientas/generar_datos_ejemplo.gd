@@ -207,6 +207,7 @@ func _modulos() -> Dictionary:
 	var obus := ProyectilDef.new()
 	obus.nombre = "Obús ligero"
 	obus.velocidad = 60.0
+	obus.arco_grados = 20.0
 	obus.dano = 40.0
 	obus.radio_luz_impacto = 25.0
 	obus.duracion_luz_impacto = 1.2

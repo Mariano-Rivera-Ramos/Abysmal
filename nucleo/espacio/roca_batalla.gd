@@ -75,6 +75,39 @@ static func corte_proyectil(a: Vector3, b: Vector3, recorrido: float) -> Variant
 	return corte(a, b, maxf(SALIDA_BOCA - recorrido, 0.0), 0.0, -1.0, false)
 
 
+## Altura del suelo bajo `p`, o NAN si no hay mapa (o el punto cae fuera).
+static func altura_suelo(p: Vector3) -> float:
+	if not hay_mapa():
+		return NAN
+	return mapa.altura_en(p)
+
+
+## Punto donde un proyectil que cae de `a` a `b` toca el suelo del mapa, o
+## null si sigue en el agua. Para los disparos en parábola que fallan.
+static func corte_suelo(a: Vector3, b: Vector3) -> Variant:
+	var hb := altura_suelo(b)
+	if is_nan(hb) or b.y > hb:
+		return null
+	var ha := altura_suelo(a)
+	if is_nan(ha) or a.y <= ha:
+		return b
+	# Afinar entre el punto en el agua y el que ya está bajo el suelo.
+	var arriba := a
+	var abajo := b
+	for i in 5:
+		var m := arriba.lerp(abajo, 0.5)
+		var hm := altura_suelo(m)
+		if not is_nan(hm) and m.y <= hm:
+			abajo = m
+		else:
+			arriba = m
+	var punto := arriba.lerp(abajo, 0.5)
+	var h := altura_suelo(punto)
+	if not is_nan(h):
+		punto.y = h
+	return punto
+
+
 ## Un impacto muerde la roca del mapa (si el arma muerde y hay mapa).
 static func morder(punto: Vector3, arma: ArmaDef) -> bool:
 	if not hay_mapa() or arma == null or arma.mordida_roca <= 0.0:

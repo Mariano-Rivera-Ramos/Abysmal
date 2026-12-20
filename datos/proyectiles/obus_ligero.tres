@@ -6,6 +6,7 @@
 script = ExtResource("1_ts5if")
 nombre = "Obús ligero"
 velocidad = 60.0
+arco_grados = 20.0
 dano = 40.0
 radio_luz_impacto = 25.0
 duracion_luz_impacto = 1.2

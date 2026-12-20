@@ -325,13 +325,19 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		# Con roca en medio no abren fuego solas (con forzar_fuego, sí).
 		if en_tiro and not forzar_fuego:
 			en_tiro = _linea_torreta(t, pieza.global_position, c, delta)
+		# Con una nave propia en la trayectoria no disparan, ni con la orden a
+		# mano. En todas las dificultades, haya fuego amigo o no.
+		if en_tiro:
+			en_tiro = _sin_aliados_torreta(t, pieza.global_position, c, delta)
 	if not en_tiro:
 		t.pendientes = 0
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
 		return
 	if t.pendientes == 0 and t.espera <= 0.0:
 		t.punto = de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
-	var alineada := _apuntar_pieza(pieza, t.punto, t.reposo, GIRO_TORRETA, delta) < 2.0
+	# En parábola el cañón se eleva: apunta por encima del blanco.
+	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, t.punto) * pieza.global_position.distance_to(t.punto)
+	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
 	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
 		t.pendientes = arma.disparos_por_rafaga
 		t.espera = arma.segundos_por_ciclo()
@@ -357,6 +363,59 @@ func _linea_torreta(t: Dictionary, desde: Vector3, hasta: Vector3, delta: float)
 	return t.linea
 
 
+## ¿Trayectoria libre de naves propias de la torreta al objetivo? Como la
+## roca, se mira cuatro veces por segundo.
+func _sin_aliados_torreta(t: Dictionary, desde: Vector3, hasta: Vector3, delta: float) -> bool:
+	t["t_aliados"] = t.get("t_aliados", 0.0) - delta
+	if t.t_aliados <= 0.0 or t.get("objetivo_aliados") != objetivo:
+		t.t_aliados = 0.25
+		t["objetivo_aliados"] = objetivo
+		t["aliados_libre"] = aliado_en_trayectoria(t.arma, desde, hasta) == null
+	return t.aliados_libre
+
+
+## Tramos en que se parte el arco ideal para buscar naves propias.
+const TRAMOS_TRAYECTORIA := 6
+## Metros de holgura alrededor de cada casco propio, además del desvío.
+const HOLGURA_ALIADO := 2.0
+
+
+## La primera nave propia que corta la trayectoria ideal (sin desvío) de un
+## disparo de `arma` de `desde` a `hasta`, o null. Sigue el arco de verdad: a
+## media distancia el disparo pasa por encima de los aliados. Revisa hasta el
+## blanco o hasta `revision_aliados` del alcance (3/4 por defecto), lo que
+## llegue antes, y el margen crece con
+## el desvío del arma a cada distancia. Ver biblia/tecnologia/armas.md.
+func aliado_en_trayectoria(arma: ArmaDef, desde: Vector3, hasta: Vector3) -> Node3D:
+	var recta := hasta - desde
+	var plano := Vector2(recta.x, recta.z).length()
+	var largo := minf(plano, arma.alcance_max * arma.revision_aliados)
+	if largo < 1.0:
+		return null
+	var dir := arma.direccion_tiro(desde, hasta)
+	var g := arma.gravedad()
+	var v := arma.proyectil.velocidad if arma.proyectil else 1.0
+	var horizontal := maxf(Vector2(dir.x, dir.z).length() * v, 0.001)
+	var t_fin := largo / horizontal
+	var abre := tan(deg_to_rad(arma.dispersion_grados))
+	var a := desde
+	for i in TRAMOS_TRAYECTORIA:
+		var t := t_fin * float(i + 1) / TRAMOS_TRAYECTORIA
+		var b := desde + dir * v * t + Vector3.DOWN * (0.5 * g * t * t)
+		var margen := desde.distance_to(b) * abre + HOLGURA_ALIADO
+		for n in RejillaEspacial.en_segmento(a, b, margen, RejillaEspacial.Capa.NAVE):
+			if n == nave or n == objetivo:
+				continue
+			var arm := de(n)
+			if arm == null or arm.bando != bando:
+				continue
+			var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
+			if arm.caja.grow(margen).intersects_segment(inv * a, inv * b) != null:
+				return n
+		a = b
+	return null
+
+
 ## ¿Línea libre de roca desde esta nave hasta `otra`? Para elegir blancos.
 func linea_libre_a(otra: Node3D) -> bool:
 	var arm_obj := de(otra)
@@ -372,7 +431,7 @@ func _disparar_torreta(t: Dictionary) -> void:
 	for c in arma.canones:
 		var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
 		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
-		var dir := _dispersar((t.punto - boca).normalized(), arma.dispersion_grados)
+		var dir := _dispersar(arma.direccion_tiro(boca, t.punto), arma.dispersion_grados)
 		_disparo(arma, boca, dir, false)
 		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir)
 

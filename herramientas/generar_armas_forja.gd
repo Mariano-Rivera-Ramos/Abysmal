@@ -17,6 +17,7 @@ func _init() -> void:
 	laser.radio_luz_impacto = 60.0
 	laser.duracion_luz_impacto = 0.9
 	laser.ruido_en_vuelo = 6.0
+	laser.arco_grados = 12.0  # en parábola: cae al suelo si falla
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
 	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 4.0)
 	laser_pesado.largo_trazo = 18.0
@@ -26,6 +27,7 @@ func _init() -> void:
 	laser_pesado.radio_luz_impacto = 80.0
 	laser_pesado.duracion_luz_impacto = 1.1
 	laser_pesado.ruido_en_vuelo = 8.0
+	laser_pesado.arco_grados = 12.0
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
 	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 200.0)
@@ -123,7 +125,7 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	a.canones = canones
 	a.disparos_por_rafaga = 3
 	a.segundos_entre_disparos = 0.14
-	a.dispersion_grados = 0.35
+	a.dispersion_grados = 0.4
 	a.proyectil = proyectil
 	a.ruido_disparo = 30.0 + 10.0 * tamano
 	a.luz_fogonazo = 20.0 + 10.0 * tamano
