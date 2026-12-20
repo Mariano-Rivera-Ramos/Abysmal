@@ -19,7 +19,7 @@ Con identificación progresiva (dificultades altas), los contactos empiezan como
 
 ## Pasivo y activo
 
-- **Pasivo:** escucha sin delatar.
+- **Pasivo:** escucha sin delatar. No oye a las naves que van en **sigilo** (ver [Batallas](batallas.md#movimiento-y-formaciones)), salvo cuando disparan o mientras frenan desde una marcha más rápida.
 - **Activo:** un ping hace resonar todas las gemas a su alcance, revela e identifica contactos cercanos, pero todo el que escucha sabe dónde estás.
 
 ### Alcances base (ajustables en el balance)

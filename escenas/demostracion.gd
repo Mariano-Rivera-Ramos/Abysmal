@@ -532,7 +532,7 @@ func _ataque(id: int) -> void:
 # 6. Juego libre: se acaba el recorrido y mandas tú.
 func _libre(id: int) -> void:
 	_niebla_en(2, true, false)
-	_rotulo("Ahora mandas tú. Clic izquierdo elige, clic derecho mueve a media máquina y doble clic a toda máquina (Mayús en cola); clic derecho sobre un enemigo lo ataca y sin orden disparan solas al más cercano a la vista; 1-5 formaciones, Espacio fuego libre, Q torpedos, E Aliento, B bengala, V niebla, R reinicia. Retroceso vuelve al recorrido.")
+	_rotulo("Ahora mandas tú. Clic izquierdo elige, clic derecho mueve en sigilo (el sonar pasivo no la oye) y doble clic a toda máquina (Mayús en cola); U sobremarcha (+30 % durante 20 s, luego se enfría); J pone a los enemigos en sigilo; clic derecho sobre un enemigo lo ataca y sin orden disparan solas al más cercano a la vista; 1-5 formaciones, Espacio fuego libre, Q torpedos, E Aliento, B bengala, V niebla, R reinicia. Retroceso vuelve al recorrido.")
 	_texto.visible = true
 	_cam_activa = false
 	_patrullar()
