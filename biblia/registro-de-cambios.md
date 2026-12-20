@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-20 | Batallas: interfaz de batalla en prueba, el **Mando clásico** (como en Total War), con medidor de ruido de la flota (Silencio, Discreto, Ruidoso, Delatado), minimapa con el barrido, una tarjeta por nave y botones de órdenes. |
 | 2026-12-20 | Naves: cinco plantillas de casco por facción, una por tonelaje; el rol lo dan los módulos. Vigía, Arponero, Silente y Bombarda pasan a diseños de fábrica. Cada módulo pide hueco, tonelaje mínimo, investigación y energía, con niveles I a III. El Arca, una como máximo por flota. Forja: Yunque (pesada) y Horno (capital) como propuesta. |
 | 2026-12-20 | Batallas y sonar: media máquina pasa a llamarse **sigilo** y el sonar pasivo enemigo no oye moverse a las naves que van así (disparar las sigue delatando). Nueva **sobremarcha**: +30 % sobre toda máquina durante 20 s; luego el motor se recalienta y tarda 20 s en enfriarse. El ruido como sistema aparte queda para después: el sonar lo sustituye. |
 | 2026-12-20 | Armas: las torretas no disparan si una nave propia corta la trayectoria ideal, revisada hasta el blanco o hasta 3/4 del alcance (ajustable por arma), con margen según el desvío. En todas las dificultades; el fuego amigo sigue desde la media. |

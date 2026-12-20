@@ -29,3 +29,17 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 - Los puestos que caen en roca se corren al hueco libre más cercano: en un paso estrecho la formación se estrecha sola.
 - Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige el frente y el ancho.
 
+## Interfaz de batalla
+
+**Estado: En prueba** (escena `escenas/prueba_ui_batalla.tscn`)
+
+De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por grupos) se prueba el **Mando clásico**, como en Total War:
+
+- **Medidor de ruido de la flota**, arriba a la izquierda, con lo que más ruido hace y qué nave la delata. Cuatro escalones: **Silencio** (quieta o en sigilo), **Discreto** (toda máquina), **Ruidoso** (sobremarcha) y **Delatado** (disparó en el último barrido, lanzó torpedos o carga el Aliento). Es la pieza propia de Abysmal: el sonido manda (ver [Sonar y visión](sonar-y-vision.md)).
+- **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
+- **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
+- **Una tarjeta por nave**, abajo en el centro: escudo, casco, calor del motor, torpedos listos y un punto con su ruido; pestañas por grupo.
+- **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala). Ping, escudo y modo silencio tendrán botón cuando existan.
+- La batalla se juzga en **Abisal sin círculos de luz**: solo alumbran gemas, motores, fogonazos y explosiones.
+
+Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes por ruido de Oscuridad primero).
