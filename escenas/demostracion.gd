@@ -52,6 +52,10 @@ var _auto := true
 ## el sonar deja su rastro aunque no le dispares.
 var _patrulla: Tween
 const CENTRO_PATRULLA := POS_ARCA + Vector3(-80, 0, 0)
+## Martillo enemigo quieto al costado del Arca enemiga, del lado contrario al
+## rombo de la patrulla para que el Arca no choque con él al moverse.
+const SEPARACION_MARTILLO := 170.0
+var martillo_enemigo: ArmamentoNave
 var _carpeta := ""
 
 var _panel: PanelContainer
@@ -74,6 +78,26 @@ func _ready() -> void:
 	_luz.visible = true
 	if _carpeta.is_empty():
 		ir_a(0)
+
+
+## Además del Arca, un Martillo enemigo que no se mueve, a su lado, con el
+## mismo rumbo y la misma afinación (zafiro). No dispara: está de escolta.
+func _crear_arca() -> void:
+	super()
+	var n: Node3D = MARTILLO.casco.modelo.instantiate()
+	n.name = "Martillo enemigo"
+	add_child(n)
+	n.rotation.y = arca.nave.rotation.y
+	# Al costado de babor del Arca (su -X local), lejos del rombo de la patrulla.
+	var costado := -arca.nave.global_transform.basis.x
+	n.global_position = Vector3(POS_ARCA.x, PLANO, POS_ARCA.z) + costado * SEPARACION_MARTILLO
+	martillo_enemigo = ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO)
+	martillo_enemigo.giro_grados_s = 0.0
+	martillo_enemigo.impacto.connect(_al_impacto.bind(n.name))
+	# Motor sin proceso, como el del Arca: solo para que la flota lo rodee.
+	var m := MotorNave.montar(n, MARTILLO.casco)
+	m.parar()
+	m.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _crear_interfaz() -> void:
