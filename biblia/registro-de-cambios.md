@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-20 | Sonar: recuadro azul para contactos sin identificar y naranja para identificados, se vean o no. La identidad ya no se conserva para siempre: dura mientras se sigue el rastro y se pierde si la nave sale de la zona de escucha o se queda quieta hasta desvanecerse. |
 | 2026-12-20 | Sonar: el recuadro de contacto toma el tamaño de la nave en cuanto se la ve y lo conserva mientras no se pierda el rastro; ya no se encoge al perderla de vista ni cambia de tamaño con los fogonazos de los impactos. |
 | 2026-12-19 | Armas y naves: las burbujas que suben (columnas de explosiones grandes y minas, estela de motores a toda potencia) quedan en espera, fuera del juego por ahora. La regla de que delatan como el ruido se retomará con ellas. |
 | 2026-12-19 | Armas: generador de explosiones. Toda explosión sale de una receta según cómo detona (golpe directo, contacto, proximidad, mina, secundaria, derribo), con su tamaño, el color del elemento y la distancia: la del tirador la achica como la luz, y lejos del casco no salta metal, solo agua. Las secundarias encadenan estallidos. |

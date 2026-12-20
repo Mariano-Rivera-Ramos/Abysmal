@@ -10,11 +10,12 @@ El sonido es el principal medio de detección. Acelerar, disparar, comunicarse, 
 - Cada pulso deja un **punto** donde detectó algo. El punto se **desvanece en 5 barridos** (10 segundos). La estela de puntos viejos permite deducir dirección y velocidad.
 - El **contacto actual** se muestra como en un radar de la Segunda Guerra Mundial: con un **recuadro pequeño** alrededor y la información que se tenga de él.
 - El recuadro y su información **siguen sobre el último punto hasta que se pierde el contacto** (5 barridos, 10 s, sin oír ni ver la nave). Si la nave deja de oírse, el recuadro **se difumina un escalón en cada barrido** para avisar de que el contacto se está perdiendo; al moverse, el recuadro salta al punto nuevo y deja detrás los anteriores. Si una nave que se veía se pierde de vista, el recuadro se queda donde se la vio por última vez. Una vez vista, el recuadro **toma el tamaño de la nave y lo conserva mientras no se pierda el rastro**: no cambia al entrar y salir de la vista (fogonazos, impactos). Al perder el contacto, ese tamaño se olvida y vuelve el recuadro pequeño.
+- **Color del recuadro:** **azul** si el contacto no está identificado, **naranja** si lo está (el mismo naranja de la nave a la vista). No cambia al entrar y salir de la vista.
 - Los **torpedos** salen en el radar como un **triángulo** que apunta hacia donde van: **verde** si son tuyos, **rojo** si son enemigos. Los enemigos no llevan luz, pero se les oye: pitan en el sonar como las naves (punto por barrido que se desvanece y triángulo sobre el último eco) si alguna nave tuya está a distancia de escucha; si se ven, el triángulo va pegado a ellos. Al estallar desaparecen del radar del todo.
 
 ## Identificación
 
-Con identificación progresiva (dificultades altas), los contactos empiezan como **"objeto sumergible no identificado"** y se identifican poco a poco, sobre todo por el **eco de resonancia** de sus gemas. La identidad descubierta se conserva.
+Con identificación progresiva (dificultades altas), los contactos empiezan como **"objeto sumergible no identificado"** y se identifican poco a poco, sobre todo por el **eco de resonancia** de sus gemas. La identidad descubierta (clase, tamaño, recuadro naranja) **se conserva mientras se sigue el rastro**. Solo se pierde con el rastro: si la nave sale de la zona de escucha o se queda quieta y en silencio hasta desvanecerse (5 barridos). Si vuelve a oírse, es un contacto nuevo sin identificar.
 
 ## Pasivo y activo
 

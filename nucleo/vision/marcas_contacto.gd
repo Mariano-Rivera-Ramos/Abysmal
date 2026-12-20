@@ -11,7 +11,8 @@ extends Control
 ## se pierda contra el fondo.
 @export var color_propio: Color = Color(0.4, 0.85, 1.0, 0.55)
 @export var marcar_propias: bool = true
-## Color de los puntos y recuadros del sonar.
+## Color de los puntos del sonar y del recuadro de los contactos sin
+## identificar. Los identificados usan `color`, como la nave a la vista.
 @export var color_sonar: Color = Color(0.45, 1.0, 0.85, 0.85)
 ## Torpedos en el radar: las tres esquinas de un triángulo que apunta hacia
 ## donde va, con una raya en medio.
@@ -152,9 +153,12 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 			_triangulo(s, _direccion_en_pantalla(cam, k.posicion, k.direccion), ct)
 			continue
 		var r := _rect_sonar(cam, k)
-		var c := Color(color_sonar, color_sonar.a * vision.presencia(k.unidad))
-		_esquinas(r, c, 2.0)
+		# Azul sin identificar, naranja identificado (el mismo de la nave a la
+		# vista): el color no cambia al entrar y salir de la vista.
 		var conocido: bool = vision.identificadas.has(k.unidad)
+		var base := color if conocido else color_sonar
+		var c := Color(base, base.a * vision.presencia(k.unidad))
+		_esquinas(r, c, 2.0)
 		if conocido:
 			draw_circle(s, 3.5, c)
 		else:

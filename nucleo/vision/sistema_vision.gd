@@ -691,7 +691,22 @@ func _sonar(delta: float) -> void:
 			contactos.append(c)
 	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
 		contactos.pop_front()
+	_olvidar_identidades_perdidas()
 	barrido.emit()
+
+
+## La identidad se conserva mientras se sigue el rastro. Se pierde con él: la
+## nave no se ve y no queda ningún contacto suyo (salió de la zona de escucha o
+## se quedó quieta y en silencio 5 barridos). Si vuelve, es un contacto nuevo.
+func _olvidar_identidades_perdidas() -> void:
+	var seguidas := {}
+	for c in contactos:
+		seguidas[c.id] = true
+	for u in identificadas.keys():
+		if not is_instance_valid(u):
+			identificadas.erase(u)
+		elif visibilidad_de(u) < 0.5 and not seguidas.has(u.get_instance_id()):
+			identificadas.erase(u)
 
 
 ## La nave se acaba de perder de vista: su recuadro se queda donde se la vio
