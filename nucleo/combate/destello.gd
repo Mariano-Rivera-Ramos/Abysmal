@@ -52,14 +52,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _t == 0.0:
+	var primero := _t == 0.0
+	if primero:
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
 		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
-		# Aquí y no en _ready: fogonazo() pone `foco` después de añadirlo.
-		if foco > 0.0:
-			FocoLuz.seguir(_luz, foco, 3.0, Vector3.UP * clampf(tamano * 3.0, 3.0, 15.0), 2.0)
 		if efecto_effekseer != "":
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)
 	_t += delta
@@ -70,5 +68,12 @@ func _process(delta: float) -> void:
 	_malla.set_instance_shader_parameter(&"vida", k)
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion, energia_luz, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color, _t, duracion)
+	# Aquí y no en _ready: fogonazo() pone `foco` después de añadirlo. Se pone al
+	# día ya: si esperase a su primer _process se perdería el fotograma más
+	# fuerte, y un fogonazo dura muy pocos.
+	if primero and foco > 0.0:
+		var f := FocoLuz.seguir(_luz, foco, 3.0, Vector3.UP * clampf(tamano * 3.0, 3.0, 15.0), 2.0)
+		if f:
+			f._process(0.0)
 	if k >= 1.0:
 		queue_free()
