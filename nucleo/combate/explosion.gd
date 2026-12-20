@@ -99,6 +99,7 @@ func _ready() -> void:
 	_luz.light_energy = _energia
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
+	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(radio * 1.5, 8.0, 60.0), 1.6)
 	# Burbujas que escapan de la bola y se quedan subiendo.
 	var cantidad := clampi(int(radio * 18.0 * escala_burbujas), 8, 900)
 	var b := EfectosArmas.burbujas(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)

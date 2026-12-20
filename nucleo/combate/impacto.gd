@@ -67,6 +67,7 @@ func _ready() -> void:
 	_luz.light_energy = _energia
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
+	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(radio * 2.0, 6.0, 25.0), 2.0)
 	# Chispas del color del arma: muy rápidas.
 	var c := EfectosArmas.chispas(clampi(int(radio * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color)
 	add_child(c)
