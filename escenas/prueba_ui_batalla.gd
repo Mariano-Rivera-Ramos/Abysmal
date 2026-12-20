@@ -15,7 +15,9 @@
 ##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
 ##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
 ##
-## Empieza con 10 naves (T cambia entre 5, 10 y 20).
+## Empieza con 10 naves (T cambia entre 5, 10 y 20), en Abisal sin círculos de
+## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
+## poner; ver prueba_ataque_arca.gd).
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 extends "res://escenas/prueba_ataque_arca.gd"
@@ -30,6 +32,9 @@ func _ready() -> void:
 	$Interfaz.add_child(hud)
 	super()
 	_texto.visible = false
+	# Aquí se juzga cómo se ve la batalla: sin los círculos de luz.
+	_solo_luz_natural = true
+	_aplicar_luz_natural()
 	if not _automatico:
 		crear_flota(10)
 		get_window().mode = Window.MODE_MAXIMIZED
