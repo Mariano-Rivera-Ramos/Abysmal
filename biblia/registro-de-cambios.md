@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-19 | Armas y naves: las burbujas que suben (columnas de explosiones grandes y minas, estela de motores a toda potencia) quedan en espera, fuera del juego por ahora. La regla de que delatan como el ruido se retomará con ellas. |
 | 2026-12-19 | Armas: generador de explosiones. Toda explosión sale de una receta según cómo detona (golpe directo, contacto, proximidad, mina, secundaria, derribo), con su tamaño, el color del elemento y la distancia: la del tirador la achica como la luz, y lejos del casco no salta metal, solo agua. Las secundarias encadenan estallidos. |
 | 2026-12-19 | Armas y naves: burbujas que suben hasta perderse por arriba, de las explosiones grandes (torpedos, Aliento) y de los motores a toda potencia. Delatan como el ruido; en modo silencio o con cascos silenciosos (la Silente) casi no salen. |
 | 2026-12-19 | Armas: las estelas de burbujas se enfrían al color de bando (cian tuyo, ámbar enemigo) y duran algo más, para saber quién disparó y desde dónde; la estela del torpedo solo va teñida, sin alumbrar. Explosiones con el pulso de una burbuja submarina (crece, colapsa, rebota en nube) e impactos en casco con vapor y metal fundido, renderizados en Blender. |

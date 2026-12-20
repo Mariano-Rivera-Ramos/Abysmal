@@ -2,8 +2,8 @@
 ## agua (golpes directos, torpedos, minas, derribos, secundarias). Lee una
 ## receta (ExplosionDef) y la arma con las piezas que ya existen:
 ##   Destello (fogonazo) · ExplosionSubmarina (pulso de burbuja y onda) ·
-##   ImpactoCasco (chispazo, vapor y metal) · EfectosArmas.burbujas_explosion
-##   (columna de burbujas que sube) · y una cadena de secundarias.
+##   ImpactoCasco (chispazo, vapor y metal) · columna de burbujas que sube
+##   (en espera) · y una cadena de secundarias.
 ##
 ## Lo que cambia al detonar:
 ##   escala            tamaño de esta detonación (1 = el de la receta). Para
@@ -134,9 +134,12 @@ func _pegada_al_casco(r: float) -> bool:
 	return distancia_casco < 0.0 or distancia_casco <= r * 0.35
 
 
-## Único punto de llamada a la columna de burbujas (generador de burbujas).
-func _burbujas_columna(mundo: Node, pos: Vector3, r: float) -> void:
-	EfectosArmas.burbujas_explosion(mundo, pos, r, color)
+## Único punto de llamada a la columna de burbujas que sube. El generador de
+## burbujas ascendentes está en espera (PF: standby/burbujas-ascendentes/):
+## por ahora no sale nada; al recuperarlo, aquí va
+## EfectosArmas.burbujas_explosion(mundo, pos, r, color).
+func _burbujas_columna(_mundo: Node, _pos: Vector3, _r: float) -> void:
+	pass
 
 
 func _process(delta: float) -> void:

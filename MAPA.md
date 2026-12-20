@@ -3,7 +3,7 @@
 Índice compacto de dónde vive cada cosa. **Léelo antes de buscar o leer archivos**: ve directo a la ruta que toca en vez de
 explorar el repositorio. Versión visual (misma información): https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD
 
-- **Estados:** `canon` decidido · `disc` en discusión · `prueba` en código o en prueba · `ref` referencia.
+- **Estados:** `canon` decidido · `disc` en discusión · `prueba` en código o en prueba · `aparcado` en espera para después · `ref` referencia.
 - **Fuentes:** rutas sin prefijo = repositorio. `PF:` = archivos del proyecto (`/mnt/project-files/`), son borradores:
   lo aprobado pasa a la biblia. Si dos fuentes se contradicen, manda la biblia.
 - Todo elemento nuevo responde cuatro preguntas: qué gema usa, qué ruido hace, qué luz emite y cómo se reconoce desde la
@@ -53,7 +53,7 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Naves | canon | Tonelaje, núcleo, módulos, escudos, zonas del casco, Arca, modo silencio | `biblia/tecnologia/naves.md` · `nucleo/naves/` · `datos/cascos/` · `datos/modulos/` |
 | Armas | canon | Caída con la distancia, torretas con arcos, torpedos de proa, bengalas, estelas con color de bando | `biblia/tecnologia/armas.md` · `nucleo/combate/` · `datos/armas/` · `datos/proyectiles/` |
 | Efectos de armas | prueba | Explosión (pulso de burbuja) e impacto en casco como atlas de Blender teñidos en Godot; estelas tuyas cian, enemigas ámbar; generador de explosiones por recetas (golpe directo, contacto, proximidad, mina, secundaria, derribo) con tamaño, color y distancia | `herramientas/blender/efectos_armas.py` · `datos/efectos/` · `nucleo/combate/efecto_atlas.gdshader` · `nucleo/combate/explosion.gd` · `nucleo/combate/impacto.gd` · `nucleo/combate/generador_explosiones.gd` · `nucleo/datos/explosion_def.gd` · `datos/explosiones/` · `escenas/prueba_explosiones.tscn` · `arte/renders/efectos/` · PF: `efectos-armas/generador-explosiones/` |
-| Burbujas ascendentes | prueba | Generador aleatorio reutilizable (ráfaga o goteo) de burbujas que suben hasta perderse; lo usan las explosiones grandes y los motores a toda potencia; delatan como el ruido | `nucleo/combate/generador_burbujas.gd` · `EfectosArmas.burbujas_ascendentes` · `nucleo/movimiento/motor_nave.gd` (`silencio`, `CascoDef.burbujas_motor`) · `biblia/tecnologia/armas.md` · `herramientas/capturas_burbujas.gd` |
+| Burbujas ascendentes | aparcado | Fuera de main: generador aleatorio de burbujas que suben (explosiones grandes, motores a toda potencia, delatan como el ruido). Parches listos para recuperarlo | PF: `standby/burbujas-ascendentes/` |
 | Datos y código | ref | Qué de la biblia ya está en Godot y qué falta; Resources (`GemaDef`, `CascoDef`, `ArmaDef`…) | `biblia/tecnologia/datos-y-codigo.md` · `nucleo/datos/` · `datos/` |
 
 ## Juego
@@ -76,11 +76,11 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Importador y prefijos de Blender | ref | `anc_`, `gema_`, `zona_`, `mov_`, `dmg_`, `lod1_`, `col_`, `brasa_`, `luz_`, `tobera_` | `README.md` (Convención de nombres) · `addons/abysmal_herramientas/` |
 | Escenas de prueba y teclas | prueba | Vitrina (F5, escena principal), polígono de tiro, explosiones, ataque al Arca, movimiento, niebla, ambiente | `README.md` · `escenas/` |
 | Escena de demostración | prueba | Recorrido guiado para enseñar el juego: naves y gemas, formaciones, rutas y cola, niebla y sonar, ataque al Arca; luego juego libre | `escenas/demostracion.tscn` · `escenas/demostracion.gd` · `README.md` |
-| Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` · `herramientas/capturas_burbujas.gd` |
+| Generadores de datos | ref | Scripts que crean `.tres`, mapas y texturas de ejemplo | `herramientas/generar_*.gd` · `herramientas/capturas_naves.gd` |
 | PC y pruebas | ref | Godot 4.7.2 y Blender 5.3.1 en el PC Venator; clon en `C:\Users\maria\Godot\Abysmal` | `pruebas/ejecutar_pruebas.gd` |
 | Coherencia y registro | ref | Regla de las cuatro preguntas, estados, registro con fecha, glosario | `biblia/README.md` · `biblia/registro-de-cambios.md` · `biblia/glosario.md` |
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 19 de diciembre de 2026 (generador de explosiones por recetas y su escena de prueba). Si cambias la arquitectura, la biblia o la ubicación de archivos,
+_Actualizado el 19 de diciembre de 2026 (burbujas ascendentes retiradas de main y aparcadas en los archivos del proyecto). Si cambias la arquitectura, la biblia o la ubicación de archivos,
 actualiza este mapa (y la versión visual) en el mismo PR._

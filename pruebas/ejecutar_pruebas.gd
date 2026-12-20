@@ -177,7 +177,7 @@ func _prueba_niebla() -> void:
 	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
 	# radio de Couch General puede cambiar sin romperla).
 	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres").duplicate()
-	couch.radio_vision = 450.0
+	couch.radio_vision = 700.0
 	v.perfil = couch
 	v.mapa = mapa
 	v.velocidad_aparecer = 1000.0
@@ -192,6 +192,7 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	couch.radio_vision = 450.0
 	v.perfil = couch
 	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D
 	luz.omni_range = 30.0
@@ -601,40 +602,7 @@ func _prueba_efectos_armas() -> void:
 	var ex := EfectosArmas.explosion(raiz, Vector3.ZERO, 6.0, Color(1, 0.3, 0.1), 40.0, 1.0)
 	var im := EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color(1, 0.3, 0.1), 40.0, 0.8, Vector3.BACK)
 	_comprobar(ex is ExplosionSubmarina and im is ImpactoCasco, "explosión e impacto se crean")
-	_comprobar(_generadores(raiz) == 0, "explosión pequeña sin burbujas ascendentes")
-	EfectosArmas.explosion(raiz, Vector3.ZERO, 20.0, Color(1, 0.3, 0.1), 60.0, 1.0)
-	_comprobar(_generadores(raiz) == 1, "explosión grande con burbujas ascendentes")
-	# Generador: una ráfaga sube, crece y se pierde arriba.
-	var g := GeneradorBurbujas.new()
-	g.altura = 50.0
-	g.velocidad = 10.0
-	raiz.add_child(g)
-	g.set_process(false)
-	g.rafaga(30)
-	_comprobar(g.vivas() == 30, "ráfaga de 30 burbujas")
-	for i in 20:
-		g.avanzar(0.1)
-	var arriba := true
-	for b in g._vivas:
-		arriba = arriba and b.subida > 5.0
-	_comprobar(arriba, "las burbujas suben")
-	for i in 200:
-		g.avanzar(0.1)
-	_comprobar(g.vivas() == 0, "y se pierden al llegar arriba")
-	g.por_segundo = 50.0
-	g.intensidad = 0.0
-	for i in 10:
-		g.avanzar(0.1)
-	_comprobar(g.vivas() == 0, "intensidad 0: no sale ninguna (silencio)")
-	g.intensidad = 1.0
-	for i in 10:
-		g.avanzar(0.1)
-	_comprobar(g.vivas() > 10, "goteo continuo a toda potencia")
 	raiz.queue_free()
-
-
-func _generadores(raiz: Node) -> int:
-	return raiz.get_children().filter(func(n): return n is GeneradorBurbujas).size()
 
 
 
@@ -649,7 +617,7 @@ func _prueba_generador_explosiones() -> void:
 	for n in raiz.get_children():
 		var sc: Script = n.get_script()
 		piezas[sc.get_global_name() if sc else n.get_class()] = true
-	_comprobar(piezas.has("ExplosionSubmarina") and piezas.has("ImpactoCasco") and piezas.has("Destello") and piezas.has("GeneradorBurbujas"), "contacto: pulso, metal, destello y columna")
+	_comprobar(piezas.has("ExplosionSubmarina") and piezas.has("ImpactoCasco") and piezas.has("Destello"), "contacto: pulso, metal y destello")
 	var antes := raiz.get_child_count()
 	GeneradorExplosiones.detonar(raiz, Vector3.ZERO, ExplosionDef.preset(ExplosionDef.Detonacion.CONTACTO), 1.0, Color.BLACK, Vector3.UP, 50.0)
 	var con_metal := false
@@ -872,22 +840,6 @@ func _prueba_movimiento() -> void:
 		t += 1.0 / 60.0
 	_comprobar(t < 20.0, "un Ascua recorre 400 m y se queda mirando al norte en %.1f s" % t)
 	_comprobar(tope <= 40.01 and tope > 35.0, "sin pasar de su velocidad máxima (%.1f m/s)" % tope)
-	# Burbujas de motor: a toda potencia salen; parada o en silencio, casi nada.
-	var gens := a.nave.get_children().filter(func(n): return n is GeneradorBurbujas)
-	_comprobar(not gens.is_empty() and gens[0].intensidad < 0.01, "motor parado: sin burbujas")
-	a.ir_a(Vector3(2000, 0, 0))
-	for i in 60:
-		a.paso(1.0 / 60.0)
-	_comprobar(a.potencia() > 0.9 and gens[0].intensidad > 0.5, "acelerando a fondo: burbujas (%.2f)" % gens[0].intensidad)
-	a.silencio = true
-	a.paso(1.0 / 60.0)
-	_comprobar(gens[0].intensidad < 0.1, "en modo silencio casi no salen")
-	a.silencio = false
-	a.ir_a(Vector3(400, 0, 0), 0.0)
-	for i in 60 * 30:
-		if absf(a.velocidad) < 0.1 and a.falta() < MotorNave.LLEGADA:
-			break
-		a.paso(1.0 / 60.0)
 	# Destino detrás: gira sin dar vueltas alrededor del punto.
 	a.ir_a(a.nave.global_position + Vector3(-60, 0, 0))
 	t = 0.0

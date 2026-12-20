@@ -44,7 +44,8 @@ enum Detonacion {
 ## Chispazo, vapor y metal fundido: solo si estalla contra un casco.
 @export var con_metal: bool = false
 @export var con_brasas: bool = true
-## Columna de burbujas que sube (EfectosArmas.burbujas_explosion).
+## Columna de burbujas que sube (en espera: el generador de burbujas
+## ascendentes está aparcado y por ahora no sale nada).
 @export var con_columna: bool = true
 ## Radio mínimo, ya escalado, para soltar la columna.
 @export_range(0.0, 100.0, 0.5) var radio_min_columna: float = 10.0
