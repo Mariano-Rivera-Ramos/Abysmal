@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		if not golpe.is_empty():
 			global_position = golpe.punto
 			_recorrido += a.distance_to(golpe.punto)
-			_impactar(golpe.nave, golpe.punto)
+			_impactar(golpe.nave, golpe.punto, golpe.get("normal", -direccion))
 			return
 	global_position = b
 	_recorrido += paso
@@ -78,12 +78,13 @@ func _physics_process(delta: float) -> void:
 		_terminar()
 
 
-func _impactar(nave: Node3D, punto: Vector3) -> void:
+func _impactar(nave: Node3D, punto: Vector3, normal: Vector3) -> void:
 	var d := _recorrido
 	var p := arma.proyectil
 	var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
-	EfectosArmas.impacto(get_parent(), punto - direccion * p.radio_explosion * 0.3,
-		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), -direccion)
+	# Pegado al casco: apenas separado por la normal para que no se hunda en él.
+	EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * 0.08,
+		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), normal)
 	impacto.emit(nave, punto, d)
 	_terminar()
 
