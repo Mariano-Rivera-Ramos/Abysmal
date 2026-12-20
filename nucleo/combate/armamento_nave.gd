@@ -434,7 +434,7 @@ func _disparar_torreta(t: Dictionary) -> void:
 		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
 		var dir := _dispersar(arma.direccion_tiro(boca, t.punto), arma.dispersion_grados)
 		_disparo(arma, boca, dir, false)
-		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir)
+		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
 
 
 func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> DisparoArma:

@@ -15,6 +15,10 @@ var energia_luz := 4.0
 ## Efecto de Effekseer que sale con el destello ("" = ninguno) y hacia dónde.
 var efecto_effekseer := ""
 var direccion := Vector3.ZERO
+## Foco visual (FocoLuz) sobre la luz: multiplica su energía. 0 = sin foco.
+## Los cañones lo llevan, así cada salva alumbra un instante la nave que
+## dispara y la delata.
+var foco := 0.0
 
 var _t := 0.0
 var _malla: MeshInstance3D
@@ -48,7 +52,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _t == 0.0:
+	var primero := _t == 0.0
+	if primero:
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
@@ -63,5 +68,12 @@ func _process(delta: float) -> void:
 	_malla.set_instance_shader_parameter(&"vida", k)
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion, energia_luz, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color, _t, duracion)
+	# Aquí y no en _ready: fogonazo() pone `foco` después de añadirlo. Se pone al
+	# día ya: si esperase a su primer _process se perdería el fotograma más
+	# fuerte, y un fogonazo dura muy pocos.
+	if primero and foco > 0.0:
+		var f := FocoLuz.seguir(_luz, foco, 3.0, Vector3.UP * clampf(tamano * 3.0, 3.0, 15.0), 2.0)
+		if f:
+			f._process(0.0)
 	if k >= 1.0:
 		queue_free()
