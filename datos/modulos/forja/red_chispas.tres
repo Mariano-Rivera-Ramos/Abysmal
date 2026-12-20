@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+nombre = "Red de chispas"
+tipo = 6
+anclaje_compatible = 7
+tamano = 1
+ruido_mecanico = 0.0
+nivel = 3
+tonelaje_minimo = 1
+investigacion = "Casco III"
+energia = 4.0
+energia_relativa = false
+efecto = "Antitorpedo: una lluvia de chispas que detona los torpedos antes de llegar. Muy luminosa."

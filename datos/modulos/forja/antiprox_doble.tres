@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+nombre = "Antiproximidad de doble cañón"
+tipo = 6
+anclaje_compatible = 7
+tamano = 1
+ruido_mecanico = 0.0
+nivel = 2
+tonelaje_minimo = 0
+investigacion = "Fragua II"
+energia = 3.0
+energia_relativa = false
+efecto = "Dos bocas por montura: derriba torpedos con más probabilidad."

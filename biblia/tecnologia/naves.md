@@ -4,9 +4,31 @@
 
 Las naves son máquinas industriales movidas por gemas. Una flota tiene hasta 20 submarinos.
 
-## Tonelaje
+## Tonelaje y plantillas
 
-La **clase** de una nave es su **tonelaje**: ligera, media, pesada, capital o insignia. El tonelaje da el tamaño; la **facción** da la forma. Ya no hay firmas de luz por clase. Las "cinco clases" del concepto original (Vigía, Arponero, Silente, Bombarda, Arca) quedan como ideas de rol, no como clases.
+La **clase** de una nave es su **tonelaje**: ligera, media, pesada, capital o insignia. El tonelaje da el tamaño; la **facción** da la forma. Ya no hay firmas de luz por clase.
+
+Cada facción tiene **cinco plantillas** de casco, **una por tonelaje**. La plantilla fija el tamaño, el núcleo (la energía), los huecos, el blindaje base y la velocidad base. **El rol lo dan los módulos** que se montan en ella: un mismo casco sirve de explorador, de cazador o de emboscador según su equipo.
+
+| Plantilla | Papel natural | En la Forja |
+| --- | --- | --- |
+| Ligera | Exploración, caza, emboscada | Ascua |
+| Media | Línea | Martillo |
+| Pesada | Artillería, rompe-escudos | *Yunque (propuesta, nombre provisional)* |
+| Capital | Acorazado, ancla de la línea | *Horno (propuesta, nombre provisional)* |
+| Insignia | El Arca: superarma | Crisol |
+
+- **Arca:** como máximo **una por flota** (ver [El Arca](#el-arca)).
+- Se empieza con las plantillas ligera, media e insignia; la **pesada y la capital se desbloquean investigando** en la rama del casco *(propuesta)*.
+- **Diseños de fábrica:** las "cinco clases" del concepto original pasan a ser combinaciones ya montadas que el juego ofrece; el jugador puede guardar las suyas en el astillero.
+
+| Diseño de fábrica | Plantilla | Módulos que lo definen *(propuesta)* |
+| --- | --- | --- |
+| Vigía | Ligera | Sonar de largo alcance, gema-faro, motor ligero |
+| Arponero | Ligera o media | Torpedos guiados por sonar, minas en la popa, sonar fino |
+| Silente | Ligera o media | Motor silencioso (más velocidad de sigilo), tubos de torpedos, amortiguadores |
+| Bombarda | Pesada | Torretas de largo alcance en todos los huecos, motor mínimo |
+| Arca | Insignia | La superarma de la facción, fija |
 
 ## Núcleo, módulos y huecos
 
@@ -27,6 +49,19 @@ Cada **chasis** tiene **huecos fijos**, de seis tipos:
 | Utilidad trasera | Popa | Minas, antenas, señuelos, amplificador de escudo, refuerzo de motor... |
 
 La utilidad delantera es para módulos **ofensivos** y la trasera para módulos **pasivos**.
+
+**Los huecos no cambian con la investigación**: salen de los anclajes del modelo. Lo que se investiga es qué se puede montar en ellos.
+
+### Requisitos de un módulo
+
+Cada módulo tiene cuatro requisitos:
+
+1. **Hueco:** el tipo de hueco donde va.
+2. **Tonelaje mínimo:** por ejemplo, una torreta triple no cabe en una ligera. Sustituye a los tamaños de hueco.
+3. **Investigación:** el nodo del árbol que lo desbloquea (ver [Investigación](../civilizacion/investigacion.md)).
+4. **Energía:** la parte de la potencia del núcleo que consume.
+
+Cada familia de módulos tiene **tres niveles (I, II y III)**. El nivel II pide el I investigado, y el III puede pedir además un edificio. Investigar un nivel nuevo no cambia las naves solas: se reequipan en el astillero, con su coste y su tiempo.
 
 Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán (ver [Blindaje](#blindaje)). El escudo solo se mejora con el amplificador de la utilidad trasera.
 
@@ -112,7 +147,7 @@ Los efectos propios de cada facción están activos en todas las dificultades. L
 
 ## El Arca
 
-El **Arca** es la **nave insignia** de una flota: la más imponente y la del mejor arma. La de la Forja es el **Crisol**.
+El **Arca** es la **nave insignia** de una flota, el buque insignia de la armada: la más imponente y la del mejor arma. Es la plantilla de tonelaje insignia, va **una como máximo por flota** y su hueco de utilidad delantera está reservado a la superarma de su facción. La de la Forja es el **Crisol**.
 
 **Aparcado:** la idea de que el Arca coordina la flota y que perderla la desordena. Qué es "coordinar" no está definido por ahora.
 

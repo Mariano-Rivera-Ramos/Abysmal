@@ -21,7 +21,7 @@ La Forja de Batis es la civilización de las **fumarolas vivas**: industrial, de
 
 ## Cascos
 
-La Forja empieza con **tres cascos**; más adelante se añadirán otros. Los tres usan como base la nave de la imagen de referencia. El tonelaje da el tamaño y la facción da la forma.
+La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (ver [Tonelaje y plantillas](../tecnologia/naves.md#tonelaje-y-plantillas)). Las plantillas pesada y capital, el **Yunque** y el **Horno** *(propuesta, nombres provisionales, sin modelo todavía)*, se desbloquean investigando. Los tres usan como base la nave de la imagen de referencia. El tonelaje da el tamaño y la facción da la forma.
 
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |

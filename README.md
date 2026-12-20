@@ -64,6 +64,24 @@ avance automático, `Fin` juego libre, `K` ocultar el rótulo. Mover la cámara 
 
 Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capturas=arte/renders/demostracion`.
 
+## Astillero (plantillas y módulos)
+
+Abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
+(torretas, utilidad delantera y sensor a la izquierda; defensa, motor y utilidad trasera a la derecha) y una línea a su
+sitio en el casco. Abajo, la flota: pulsa una nave para verla. Pulsa un recuadro y se abre la ficha con los módulos que
+caben: los que pide más tecnología, más tonelaje o más energía de la que queda salen bloqueados con el motivo. Arriba, la
+energía del núcleo y el nivel de tecnología (I, II, III) que hace de investigación por ahora.
+
+Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha. Arrastra para girar la cámara y usa la
+rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tres`.
+
+La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que genera el tema desde código
+(`herramientas/temas/tema_astillero.gd` → `datos/temas/astillero_forja.tres`; se regenera al guardar el script o con
+`godot --headless --path . -s res://herramientas/temas/generar_temas.gd`), y **TweenFX** (`addons/TweenFX/`), para las
+animaciones de la ficha y los recuadros.
+
+Capturas automáticas: `godot --path . -s res://herramientas/capturas_astillero.gd -- arte/renders/astillero`.
+
 ## Estructura
 
 | Carpeta | Contenido |

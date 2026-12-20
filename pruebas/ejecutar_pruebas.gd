@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_generador_explosiones()
 	await _prueba_punto_impacto()
+	await _prueba_astillero()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -1254,3 +1255,37 @@ func _prueba_movimiento() -> void:
 	for m in g.motores:
 		m.nave.free()
 	g.free()
+
+
+func _prueba_astillero() -> void:
+	print("Astillero")
+	var cat: CatalogoModulos = load("res://datos/astillero/catalogo_forja.tres")
+	_comprobar(cat.modulos.size() >= 20, "el catálogo de la Forja tiene %d módulos" % cat.modulos.size())
+	var sin_hueco := cat.modulos.filter(func(m): return m.hueco() < 0)
+	_comprobar(sin_hueco.is_empty(), "todos los módulos van en un hueco")
+	for n in ["ascua", "martillo", "crisol"]:
+		var d: DisenoNave = load("res://datos/cascos/forja/diseno_%s.tres" % n)
+		var usada := 0.0
+		for a in d.asignaciones:
+			usada += a.modulo.energia_en(d.casco.potencia_nucleo)
+		_comprobar(usada <= d.casco.potencia_nucleo, "el %s de serie cabe en su núcleo (%d / %d)" % [n, usada, d.casco.potencia_nucleo])
+	var triple: ModuloDef = load("res://datos/armas/forja/torreta_triple.tres")
+	_comprobar(triple.motivo_bloqueo(Tipos.Tonelaje.MEDIA, 3) != "", "la torreta triple no cabe en una media")
+	var lanza: ModuloDef = load("res://datos/modulos/forja/torreta_lanza.tres")
+	_comprobar(lanza.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 1) != "" and lanza.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 2) == "", "la torreta lanza pide tecnología II")
+	var escena: Node = load("res://escenas/astillero.tscn").instantiate()
+	root.add_child(escena)
+	await process_frame
+	escena._mostrar_nave(1)
+	var d: DisenoNave = escena._diseno()
+	var antes: float = escena._energia_usada(d)
+	var minas: ModuloDef = load("res://datos/modulos/forja/minas.tres")
+	for h in escena._huecos:
+		if h.tipo == Tipos.Hueco.UTIL_TRASERA:
+			escena._montar(h, minas)
+			break
+	_comprobar(is_equal_approx(escena._energia_usada(d), antes + 15.0), "montar minas en el Martillo gasta 15 de energía")
+	var otro: DisenoNave = escena._flota[2]
+	_comprobar(otro.asignaciones.all(func(a): return a.modulo != minas), "el otro Martillo no cambia")
+	_comprobar(escena._huecos.size() == 9, "el Martillo tiene 9 recuadros (%d)" % escena._huecos.size())
+	escena.queue_free()

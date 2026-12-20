@@ -6,3 +6,8 @@
 script = ExtResource("1_3t0rw")
 nombre = "Motor de gema"
 ruido_mecanico = 2.0
+nivel = 1
+tonelaje_minimo = 0
+energia = 25.0
+energia_relativa = true
+efecto = "El motor de serie. Velocidad base del casco."

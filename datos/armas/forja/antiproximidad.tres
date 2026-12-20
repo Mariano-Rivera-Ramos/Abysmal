@@ -22,3 +22,7 @@ nombre = "Antiproximidad"
 tipo = 6
 anclaje_compatible = 7
 lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
+nivel = 1
+tonelaje_minimo = 0
+energia = 2.0
+efecto = "Defensa corta: derriba torpedos y castiga lo que se acerca."

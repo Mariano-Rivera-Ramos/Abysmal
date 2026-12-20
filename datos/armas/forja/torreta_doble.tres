@@ -35,3 +35,7 @@ tipo = 6
 anclaje_compatible = 0
 tamano = 2
 lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
+nivel = 1
+tonelaje_minimo = 1
+energia = 70.0
+efecto = "Dos cañones de ráfagas a 800 m. El doble de daño que la mediana."

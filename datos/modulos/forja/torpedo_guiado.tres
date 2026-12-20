@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuloDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+nombre = "Tubo de torpedos guiados"
+tipo = 6
+anclaje_compatible = 1
+tamano = 1
+ruido_mecanico = 0.0
+nivel = 2
+tonelaje_minimo = 0
+investigacion = "Fragua II"
+energia = 8.0
+energia_relativa = false
+efecto = "El torpedo sigue el ruido del blanco. Menos daño (160)."

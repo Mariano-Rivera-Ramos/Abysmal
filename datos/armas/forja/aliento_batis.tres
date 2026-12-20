@@ -35,3 +35,7 @@ anclaje_compatible = 8
 tamano = 5
 grado_gema_minimo = 2
 lore = "Un rayo de lava que colapsa en una bola de luz y burbujas. Vacía el núcleo del Crisol."
+nivel = 1
+tonelaje_minimo = 4
+energia = 500.0
+efecto = "La superarma del Arca. Rayo de lava y explosión en área; deja la nave 5 s a oscuras."

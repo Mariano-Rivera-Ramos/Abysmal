@@ -32,3 +32,7 @@ nombre = "Torreta mediana de ráfagas"
 tipo = 6
 anclaje_compatible = 0
 lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
+nivel = 1
+tonelaje_minimo = 0
+energia = 20.0
+efecto = "Ráfagas de láser a 750 m. La de serie del Ascua."

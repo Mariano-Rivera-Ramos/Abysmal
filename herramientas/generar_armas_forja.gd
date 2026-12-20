@@ -5,6 +5,16 @@ extends SceneTree
 
 const DIR_ARMAS := "res://datos/armas/forja/"
 const DIR_PROY := "res://datos/proyectiles/forja/"
+## Datos del astillero de cada arma: nivel, tonelaje mínimo, energía por montura y efecto
+## (biblia, naves.md: requisitos de un módulo).
+const ASTILLERO := {
+	"torreta_mediana.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Ráfagas de láser a 750 m. La de serie del Ascua."],
+	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Dos cañones de ráfagas a 800 m. El doble de daño que la mediana."],
+	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Tres cañones de ráfagas a 850 m. La pieza de un acorazado."],
+	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."],
+	"antiproximidad.tres": [1, Tipos.Tonelaje.LIGERA, 2.0, "Defensa corta: derriba torpedos y castiga lo que se acerca."],
+	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava y explosión en área; deja la nave 5 s a oscuras."],
+}
 
 
 func _init() -> void:
@@ -145,6 +155,12 @@ func _curva(inicio: float, fin: float) -> Curve:
 
 
 func _guardar(res: Resource, ruta: String) -> void:
+	if res is ModuloDef and ASTILLERO.has(ruta.get_file()):
+		var datos: Array = ASTILLERO[ruta.get_file()]
+		res.nivel = datos[0]
+		res.tonelaje_minimo = datos[1]
+		res.energia = datos[2]
+		res.efecto = datos[3]
 	var err := ResourceSaver.save(res, ruta, ResourceSaver.FLAG_CHANGE_PATH)
 	if err != OK:
 		push_error("No se pudo guardar %s (%d)" % [ruta, err])
