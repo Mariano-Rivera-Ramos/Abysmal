@@ -4,28 +4,32 @@
 ##
 ##   ArcosTiro.mostrar(ArmamentoNave.de(nave), true)
 ##
-## Torretas: abanico desde su anclaje, con el borde marcado. Tubos fijos y
-## Aliento: una flecha por la proa hasta su alcance (hay que girar la nave).
-## La antiproximidad no sale: es defensa de cerca, no arma principal.
-## Va plano (solo sigue el rumbo de la nave, no su balanceo) y no lo tapa la
-## niebla del agua; la roca sí, igual que para los disparos.
+## Torretas: el borde de cada abanico (dos rectas y la curva del alcance), en
+## líneas finas. El relleno es uno solo por nave (la zona que cubre alguna
+## torreta), muy tenue y más fuerte hacia el alcance, para que los abanicos
+## no se sumen. Tubos fijos y Aliento: una flecha por la proa hasta su alcance
+## (hay que girar la nave); los tubos gemelos comparten flecha. La
+## antiproximidad no sale: es defensa de cerca, no arma principal.
+## Va plano bajo el casco (solo sigue el rumbo de la nave, no su balanceo) y se
+## desvanece junto a ella. La roca lo tapa, igual que para los disparos.
 class_name ArcosTiro
 extends Node3D
 
 const NOMBRE := &"ArcosTiro"
 ## Tuyas cian, enemigas ámbar (como las estelas).
-const COLOR_PROPIO := Color(0.3, 0.9, 1.0)
-const COLOR_ENEMIGO := Color(1.0, 0.62, 0.18)
-## Grados por tramo del borde curvo.
+const COLOR_PROPIO := Color(0.2, 0.75, 0.85)
+const COLOR_ENEMIGO := Color(0.9, 0.55, 0.15)
+## Grados por tramo de las curvas.
 const PASO_GRADOS := 2.0
-## Opacidad del relleno junto a la nave y en el borde, y de las líneas.
-const ALFA_CENTRO := 0.02
-const ALFA_BORDE := 0.09
-const ALFA_LINEA := 0.55
+## Opacidad del relleno en el alcance (junto a la nave es 0).
+const ALFA_RELLENO := 0.06
+const ALFA_LINEA := 0.4
+const ALFA_FLECHA := 0.35
 
-static var _material: StandardMaterial3D
+static var _material: ShaderMaterial
 
 var arm: ArmamentoNave
+var _malla: MeshInstance3D
 
 
 ## Enseña u oculta los arcos de la nave de `arm_`. Se construyen la primera vez.
@@ -56,8 +60,18 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if visible:
-		global_transform = _marco_nave()
+	if not visible:
+		return
+	global_transform = _marco_nave()
+	# Misma luz en cualquier escena: se descuenta la exposición del entorno.
+	var exposicion := 1.0
+	var cam := get_viewport().get_camera_3d()
+	var env: Environment = cam.environment if cam and cam.environment else null
+	if env == null and get_world_3d():
+		env = get_world_3d().environment
+	if env:
+		exposicion = maxf(env.tonemap_exposure, 0.05)
+	_mat().set_shader_parameter("atenuacion", 1.0 / exposicion)
 
 
 ## Posición de la nave con solo su rumbo (sin cabeceo ni balanceo).
@@ -74,98 +88,158 @@ func _construir() -> void:
 	var marco := _marco_nave()
 	global_transform = marco
 	var inv := marco.affine_inverse()
+	# Plano justo bajo el casco, para no cortar la nave por las torretas.
+	var altura := arm.caja.position.y - 0.5
 	var color := COLOR_PROPIO if arm.bando == 0 else COLOR_ENEMIGO
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var hay := false
+	var arcos: Array = []
 	for t in arm.torretas:
-		_abanico(st, inv, t.anc, t.arco, t.arma.alcance_max, color)
-		hay = true
+		var o := _origen(inv, t.anc, altura)
+		arcos.append([o[0], o[1], deg_to_rad(clampf(t.arco, 0.0, 360.0)), float(t.arma.alcance_max)])
 	var fijas: Array[Dictionary] = arm.tubos.duplicate()
 	if not arm._aliento.is_empty():
 		fijas.append(arm._aliento)
-	for t in fijas:
-		_flecha(st, inv, t.anc, t.arma.alcance_max, color.lerp(Color.WHITE, 0.35))
-		hay = true
-	if not hay:
+	if arcos.is_empty() and fijas.is_empty():
 		return
-	var malla := MeshInstance3D.new()
-	malla.name = "Malla"
-	malla.mesh = st.commit()
-	malla.material_override = _mat()
-	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	malla.extra_cull_margin = 16384.0
-	add_child(malla)
+	var malla := ArrayMesh.new()
+	if not arcos.is_empty():
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_relleno(st, arcos, altura, color)
+		st.commit(malla)
+	var sl := SurfaceTool.new()
+	sl.begin(Mesh.PRIMITIVE_LINES)
+	for a in arcos:
+		_borde(sl, a, Color(color, ALFA_LINEA))
+	_flechas(sl, inv, fijas, altura, Color(color.lerp(Color.WHITE, 0.25), ALFA_FLECHA))
+	sl.commit(malla)
+	_malla = MeshInstance3D.new()
+	_malla.name = "Malla"
+	_malla.mesh = malla
+	_malla.material_override = _mat()
+	_malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_malla.extra_cull_margin = 16384.0
+	_malla.set_instance_shader_parameter("radio_nave", arm.radio_en_planta())
+	add_child(_malla)
 
 
-static func _mat() -> StandardMaterial3D:
+static func _mat() -> ShaderMaterial:
 	if _material == null:
-		_material = StandardMaterial3D.new()
-		_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_material.vertex_color_use_as_albedo = true
-		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_material.disable_fog = true
-		_material.disable_receive_shadows = true
-		_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_material = ShaderMaterial.new()
+		_material.shader = preload("res://nucleo/combate/arcos_tiro.gdshader")
 	return _material
 
 
-## Punto y frente (plano) del anclaje en el marco de los arcos.
-static func _origen(inv: Transform3D, anc: Node3D) -> Array:
+## Punto (a la altura del plano) y frente plano del anclaje, en el marco.
+static func _origen(inv: Transform3D, anc: Node3D, altura: float) -> Array:
 	var p: Vector3 = inv * anc.global_position
+	p.y = altura
 	var f: Vector3 = inv.basis * -anc.global_basis.z
 	f.y = 0.0
 	f = f.normalized() if f.length() > 0.001 else Vector3.FORWARD
 	return [p, f]
 
 
-static func _ancho_linea(alcance: float) -> float:
-	return maxf(alcance * 0.005, 2.5)
+## Hasta dónde llega, desde el centro de la nave y en la dirección `d`, alguna
+## torreta. 0 si ninguna cubre esa dirección.
+static func _alcance_en(arcos: Array, d: Vector3) -> float:
+	var mejor := 0.0
+	for a in arcos:
+		var p: Vector3 = a[0]
+		var f: Vector3 = a[1]
+		var r: float = a[3]
+		var p2 := Vector2(p.x, p.z)
+		var d2 := Vector2(d.x, d.z)
+		# Corte del rayo desde el centro con el círculo del alcance de la torreta.
+		var b := d2.dot(p2)
+		var disc := b * b - (p2.length_squared() - r * r)
+		if disc < 0.0:
+			continue
+		var t := b + sqrt(disc)
+		if t <= mejor:
+			continue
+		# El punto del borde tiene que caer dentro del arco de la torreta.
+		var hacia := d * t - Vector3(p.x, 0.0, p.z)
+		hacia.y = 0.0
+		if a[2] < deg_to_rad(359.0) and f.angle_to(hacia) > a[2] * 0.5:
+			continue
+		mejor = t
+	return mejor
 
 
-func _abanico(st: SurfaceTool, inv: Transform3D, anc: Node3D, arco: float, alcance: float, color: Color) -> void:
-	var o := _origen(inv, anc)
-	var c: Vector3 = o[0]
-	var frente: Vector3 = o[1]
-	var arco_r := deg_to_rad(clampf(arco, 0.0, 360.0))
-	var completo := arco >= 359.0
-	var tramos := maxi(int(ceil(rad_to_deg(arco_r) / PASO_GRADOS)), 1)
-	var ancho := _ancho_linea(alcance)
-	var dentro := alcance - ancho
-	var col_c := Color(color, ALFA_CENTRO)
-	var col_b := Color(color, ALFA_BORDE)
-	var col_l := Color(color, ALFA_LINEA)
+## Un solo relleno: la zona que cubre alguna torreta, de transparente junto a
+## la nave a ALFA_RELLENO en el alcance.
+static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color) -> void:
+	var tramos := int(360.0 / PASO_GRADOS)
+	var c := Vector3(0.0, altura, 0.0)
+	var col_c := Color(color, 0.0)
+	var col_m := Color(color, ALFA_RELLENO * 0.25)
+	var col_b := Color(color, ALFA_RELLENO)
+	var dirs: Array[Vector3] = []
+	var radios: Array[float] = []
 	for i in tramos:
-		var a0 := -arco_r * 0.5 + arco_r * i / tramos
-		var a1 := -arco_r * 0.5 + arco_r * (i + 1) / tramos
-		var d0 := frente.rotated(Vector3.UP, a0)
-		var d1 := frente.rotated(Vector3.UP, a1)
-		# Relleno, más tenue junto a la nave.
-		_tri(st, c, col_c, c + d0 * dentro, col_b, c + d1 * dentro, col_b)
-		# Borde curvo al alcance máximo.
-		_quad(st, c + d0 * dentro, c + d1 * dentro, c + d1 * alcance, c + d0 * alcance, col_l)
-	if completo:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / tramos)
+		dirs.append(d)
+		radios.append(_alcance_en(arcos, d))
+	for i in tramos:
+		var j := (i + 1) % tramos
+		if radios[i] <= 0.0 or radios[j] <= 0.0:
+			continue
+		var p0 := c + dirs[i] * radios[i]
+		var p1 := c + dirs[j] * radios[j]
+		# Centro, medio y borde: el degradado se concentra hacia el alcance.
+		var m0 := c + dirs[i] * radios[i] * 0.6
+		var m1 := c + dirs[j] * radios[j] * 0.6
+		_tri(st, c, col_c, m0, col_m, m1, col_m)
+		_tri(st, m0, col_m, p0, col_b, p1, col_b)
+		_tri(st, m0, col_m, p1, col_b, m1, col_m)
+
+
+## Borde de un abanico: las dos rectas (hasta dónde gira) y la curva del alcance.
+static func _borde(st: SurfaceTool, a: Array, col: Color) -> void:
+	var c: Vector3 = a[0]
+	var frente: Vector3 = a[1]
+	var arco: float = a[2]
+	var r: float = a[3]
+	var tramos := maxi(int(ceil(rad_to_deg(arco) / PASO_GRADOS)), 1)
+	for i in tramos:
+		var d0 := frente.rotated(Vector3.UP, -arco * 0.5 + arco * i / tramos)
+		var d1 := frente.rotated(Vector3.UP, -arco * 0.5 + arco * (i + 1) / tramos)
+		_linea(st, c + d0 * r, c + d1 * r, col)
+	if arco >= deg_to_rad(359.0):
 		return
-	# Los dos bordes rectos: hasta dónde llega a girar.
 	for lado in [-1.0, 1.0]:
-		var d := frente.rotated(Vector3.UP, arco_r * 0.5 * lado)
-		var normal := d.cross(Vector3.UP).normalized() * ancho * 0.5
-		_quad(st, c - normal, c + normal, c + d * dentro + normal, c + d * dentro - normal, col_l)
+		_linea(st, c, c + frente.rotated(Vector3.UP, arco * 0.5 * lado) * r, col)
 
 
-## Arma fija: una flecha por su frente hasta el alcance.
-func _flecha(st: SurfaceTool, inv: Transform3D, anc: Node3D, alcance: float, color: Color) -> void:
-	var o := _origen(inv, anc)
-	var c: Vector3 = o[0]
-	var d: Vector3 = o[1]
-	var ancho := _ancho_linea(alcance)
-	var lado := d.cross(Vector3.UP).normalized()
-	var col := Color(color, ALFA_LINEA * 0.8)
-	var punta := c + d * alcance
-	var base := punta - d * ancho * 6.0
-	_quad(st, c - lado * ancho * 0.4, c + lado * ancho * 0.4, base + lado * ancho * 0.4, base - lado * ancho * 0.4, col)
-	_tri(st, base - lado * ancho * 2.5, col, base + lado * ancho * 2.5, col, punta, col)
+## Armas fijas: una flecha por cada dirección y alcance (los tubos gemelos
+## comparten la suya), desde el medio de sus anclajes.
+static func _flechas(st: SurfaceTool, inv: Transform3D, fijas: Array[Dictionary], altura: float, col: Color) -> void:
+	var grupos := {}
+	for t in fijas:
+		var o := _origen(inv, t.anc, altura)
+		var f: Vector3 = o[1]
+		var clave := "%d_%d" % [roundi(rad_to_deg(atan2(f.x, f.z)) / 5.0), roundi(t.arma.alcance_max)]
+		if not grupos.has(clave):
+			grupos[clave] = [Vector3.ZERO, f, float(t.arma.alcance_max), 0]
+		grupos[clave][0] += o[0]
+		grupos[clave][3] += 1
+	for g in grupos.values():
+		var c: Vector3 = g[0] / g[3]
+		var d: Vector3 = g[1]
+		var r: float = g[2]
+		var punta := c + d * r
+		var lado := d.cross(Vector3.UP).normalized()
+		var tam := maxf(r * 0.03, 8.0)
+		_linea(st, c, punta, col)
+		_linea(st, punta, punta - d * tam + lado * tam * 0.5, col)
+		_linea(st, punta, punta - d * tam - lado * tam * 0.5, col)
+
+
+static func _linea(st: SurfaceTool, a: Vector3, b: Vector3, col: Color) -> void:
+	st.set_color(col)
+	st.add_vertex(a)
+	st.set_color(col)
+	st.add_vertex(b)
 
 
 static func _tri(st: SurfaceTool, a: Vector3, ca: Color, b: Vector3, cb: Color, c: Vector3, cc: Color) -> void:
@@ -175,8 +249,3 @@ static func _tri(st: SurfaceTool, a: Vector3, ca: Color, b: Vector3, cb: Color, 
 	st.add_vertex(b)
 	st.set_color(cc)
 	st.add_vertex(c)
-
-
-static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
-	_tri(st, a, col, b, col, c, col)
-	_tri(st, a, col, c, col, d, col)
