@@ -22,7 +22,7 @@ const COLOR_ENEMIGO := Color(0.9, 0.55, 0.15)
 ## Grados por tramo de las curvas.
 const PASO_GRADOS := 2.0
 ## Opacidad del relleno en el alcance (junto a la nave es 0).
-const ALFA_RELLENO := 0.06
+const ALFA_RELLENO := 0.025
 const ALFA_LINEA := 0.4
 const ALFA_FLECHA := 0.35
 
@@ -174,12 +174,26 @@ static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color)
 	var col_c := Color(color, 0.0)
 	var col_m := Color(color, ALFA_RELLENO * 0.25)
 	var col_b := Color(color, ALFA_RELLENO)
+	# Direcciones cada PASO_GRADOS y, además, las de las esquinas de cada arco
+	# (un pelo por dentro), para que el relleno llegue a los bordes rectos.
+	var angulos: Array[float] = []
+	for i in tramos:
+		angulos.append(TAU * i / tramos)
+	for a in arcos:
+		if a[2] >= deg_to_rad(359.0):
+			continue
+		var p: Vector3 = a[0]
+		for lado in [-1.0, 1.0]:
+			var esquina: Vector3 = p + (a[1] as Vector3).rotated(Vector3.UP, (a[2] * 0.5 - 0.0005) * lado) * a[3]
+			angulos.append(fposmod(Vector3.FORWARD.signed_angle_to(Vector3(esquina.x, 0.0, esquina.z), Vector3.UP), TAU))
+	angulos.sort()
 	var dirs: Array[Vector3] = []
 	var radios: Array[float] = []
-	for i in tramos:
-		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / tramos)
+	for ang in angulos:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, ang)
 		dirs.append(d)
 		radios.append(_alcance_en(arcos, d))
+	tramos = angulos.size()
 	for i in tramos:
 		var j := (i + 1) % tramos
 		if radios[i] <= 0.0 or radios[j] <= 0.0:
