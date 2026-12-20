@@ -41,7 +41,7 @@ func _ready() -> void:
 	_vida = clampf(0.7 + sqrt(radio) * 0.2, 0.7, 2.0)
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER_ATLAS
-	_mat.set_shader_parameter("atlas", load(RUTA_ATLAS))
+	_mat.set_shader_parameter("atlas", EfectosArmas.textura(RUTA_ATLAS))
 	_mat.set_shader_parameter("columnas", 8)
 	_mat.set_shader_parameter("filas", 4)
 	_mat.set_shader_parameter("color_nucleo", color)
@@ -67,12 +67,16 @@ func _ready() -> void:
 	_luz.light_energy = _energia
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
+	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(radio * 2.0, 6.0, 25.0), 2.0)
 	# Chispas del color del arma: muy rápidas.
 	var c := EfectosArmas.chispas(clampi(int(radio * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color)
-	add_child(c)
-	c.emitting = true
+	var cg := EfectosArmas.a_gpu(c, EfectosArmas.caja(radio * 6.0))
+	add_child(cg)
+	cg.emitting = true
 	# Gotas de metal fundido: salen hacia el tirador, el agua las frena y caen.
-	add_child(_gotas())
+	var gotas := EfectosArmas.a_gpu(_gotas(), EfectosArmas.caja(radio * 8.0))
+	add_child(gotas)
+	gotas.emitting = true
 	# Vapor que sube: burbujas calientes del color del arma.
 	var b := EfectosArmas.burbujas(clampi(int(radio * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7)
 	b.one_shot = true
@@ -84,8 +88,9 @@ func _ready() -> void:
 	b.initial_velocity_max = radio * 1.6
 	b.damping_min = radio * 1.2
 	b.damping_max = radio * 2.5
-	add_child(b)
-	b.emitting = true
+	var bg := EfectosArmas.a_gpu(b, EfectosArmas.caja(radio * 6.0))
+	add_child(bg)
+	bg.emitting = true
 
 
 func _gotas() -> CPUParticles3D:
@@ -120,7 +125,6 @@ func _gotas() -> CPUParticles3D:
 	rampa.add_point(0.6, Color(0.6, 0.12, 0.02, 0.8))
 	p.color_ramp = rampa
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.emitting = true
 	return p
 
 
@@ -135,5 +139,6 @@ func _process(delta: float) -> void:
 	_cuadro.position.y = radio * 0.25 * k * k
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), _t, duracion_luz)
+	_luz.visible = _luz.light_energy > 0.001
 	if _t > 2.8:
 		queue_free()

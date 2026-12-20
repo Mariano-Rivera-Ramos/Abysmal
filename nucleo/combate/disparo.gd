@@ -36,7 +36,7 @@ var _sobre_suelo := false
 var _origen_listo := false
 
 var _recorrido := 0.0
-var _burbujas: CPUParticles3D
+var _burbujas: GPUParticles3D
 var _trazo: MeshInstance3D
 var _luz: OmniLight3D
 var _acabado := false
@@ -72,12 +72,15 @@ func _ready() -> void:
 		# Duran algo más que antes y se enfrían al color de bando: la línea de
 		# burbujas lleva hasta el tirador y dice de qué bando es.
 		var vida := 3.6
-		_burbujas = EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, maxf(p.grosor * 1.8, 0.8), color * 0.9, bando)
-		_burbujas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		_burbujas.emission_box_extents = Vector3(p.grosor * 0.3, p.grosor * 0.3, p.largo_trazo * 0.5)
-		_burbujas.position.z = p.largo_trazo * 0.5
-		_burbujas.spread = 180.0
-		_burbujas.initial_velocity_max = p.grosor * 1.5
+		var b := EfectosArmas.burbujas(int(p.burbujas_por_metro * p.velocidad * vida), vida, maxf(p.grosor * 1.8, 0.8), color * 0.9, bando)
+		b.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		b.emission_box_extents = Vector3(p.grosor * 0.3, p.grosor * 0.3, p.largo_trazo * 0.5)
+		b.position.z = p.largo_trazo * 0.5
+		b.spread = 180.0
+		b.initial_velocity_max = p.grosor * 1.5
+		# La estela queda detrás (+Z); de ancho, lo que se curva la parábola.
+		var largo := p.velocidad * vida + 40.0
+		_burbujas = EfectosArmas.a_gpu(b, AABB(Vector3(-120, -120, -20), Vector3(240, 240, largo)))
 		add_child(_burbujas)
 		_burbujas.emitting = true
 

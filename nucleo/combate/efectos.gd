@@ -216,7 +216,67 @@ static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alc
 
 
 ## Se borra sola cuando acaba de emitir.
-static func soltar_y_borrar(emisor: CPUParticles3D, despues: float) -> void:
-	emisor.emitting = false
+static func soltar_y_borrar(emisor: GeometryInstance3D, despues: float) -> void:
+	emisor.set(&"emitting", false)
 	var t := emisor.get_tree().create_timer(despues)
 	t.timeout.connect(emisor.queue_free)
+
+
+# --- Rendimiento ----------------------------------------------------------------
+
+static var _texturas := {}
+static var _procesos := {}
+
+
+## Textura que se queda cargada. Con load() a secas se descargaba al apagarse la
+## última explosión y la siguiente la volvía a leer del disco (un tirón de 0,1 s).
+static func textura(ruta: String) -> Texture2D:
+	if not _texturas.has(ruta):
+		_texturas[ruta] = load(ruta)
+	return _texturas[ruta]
+
+
+## Carga lo que usan los estallidos al montar las naves, no en el primer disparo.
+static func preparar() -> void:
+	if not _texturas.is_empty():
+		return
+	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS]:
+		if ResourceLoader.exists(ruta):
+			textura(ruta)
+
+
+## El mismo emisor, calculado en la GPU: con muchas explosiones a la vez, las
+## burbujas en CPU se comían el fotograma. Suelta el emisor original.
+## `zona` es la caja (local) de la que no salen las partículas.
+static func a_gpu(p: CPUParticles3D, zona: AABB) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	# El material de proceso (rampas y curvas) se comparte entre emisores iguales.
+	var clave := [p.direction, p.spread, p.initial_velocity_min, p.initial_velocity_max, p.gravity,
+		p.damping_min, p.damping_max, p.scale_amount_min, p.scale_amount_max, p.emission_shape,
+		p.emission_sphere_radius, p.emission_box_extents, p.color_ramp.colors, p.color_ramp.offsets,
+		p.scale_amount_curve != null].hash()
+	if _procesos.has(clave):
+		g.process_material = _procesos[clave]
+	else:
+		g.convert_from_particles(p)
+		_procesos[clave] = g.process_material
+	g.amount = p.amount
+	g.lifetime = p.lifetime
+	g.one_shot = p.one_shot
+	g.explosiveness = p.explosiveness
+	g.local_coords = p.local_coords
+	g.fixed_fps = 0
+	g.interpolate = false
+	g.draw_pass_1 = p.mesh
+	g.material_override = p.material_override
+	g.cast_shadow = p.cast_shadow
+	g.transform = p.transform
+	g.visibility_aabb = zona
+	g.emitting = false
+	p.free()
+	return g
+
+
+## Caja centrada de semilado `r`.
+static func caja(r: float) -> AABB:
+	return AABB(Vector3.ONE * -r, Vector3.ONE * r * 2.0)

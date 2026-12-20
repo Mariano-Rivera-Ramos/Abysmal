@@ -85,6 +85,13 @@ class Contacto:
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
+## Prueba (Abisal): sin los círculos de lo que ves (ni realce, ni borde, ni
+## oscurecer lo de fuera) y sin luz de lectura sobre las naves. La escena se ve
+## tal cual la alumbran sus propias luces: gemas, motores, fogonazos,
+## explosiones, bengalas. La lógica de quién ve a quién no cambia: una nave
+## enemiga que no ves sigue oculta. Para quitar también la luz ambiente y la
+## direccional, ver Atmosfera.solo_luz_natural.
+@export var sin_circulos: bool = false
 
 @export_group("Sonar")
 ## Segundos entre barridos (biblia: 2 s).
@@ -631,6 +638,7 @@ func _actualizar_capa() -> void:
 	_mat.set_shader_parameter("penumbra_explorado", perfil.penumbra_explorado if perfil.recordar_explorado else perfil.penumbra_sin_explorar)
 	_mat.set_shader_parameter("penumbra_sin_explorar", perfil.penumbra_sin_explorar)
 	_mat.set_shader_parameter("realce", perfil.realce_lectura)
+	_mat.set_shader_parameter("sin_circulos", sin_circulos)
 	# La onda del barrido sale de todas tus naves a la vez.
 	var naves := PackedVector4Array()
 	for u: Node3D in _unidades():
@@ -865,6 +873,6 @@ func _luz_lectura(u: Node3D, fuerza: float) -> void:
 	luz.position = caja.get_center() + Vector3(0.0, caja.size.y * 1.5 + caja.size.length() * 0.15, 0.0)
 	luz.omni_range = caja.size.length() * 0.9 + 15.0
 	luz.light_color = color_luz_lectura
-	var e := energia_luz_lectura * (0.4 + 0.6 * clampf(perfil.realce_lectura, 0.0, 1.5)) * fuerza
+	var e := 0.0 if sin_circulos else energia_luz_lectura * (0.4 + 0.6 * clampf(perfil.realce_lectura, 0.0, 1.5)) * fuerza
 	luz.light_energy = e
 	luz.visible = e > 0.01

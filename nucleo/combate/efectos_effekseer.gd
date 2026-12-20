@@ -13,6 +13,12 @@ const CARPETA := "res://datos/effekseer/"
 ## de explosiones).
 static var activo := true
 
+## Cuántos de cada efecto a la vez. Una salva enorme tapaba la CPU; los que
+## pasan del tope conservan bola, burbujas, brasas y luz, sin esta capa.
+const TOPE := 8
+
+static var tope := TOPE
+static var _vivos := {}
 static var _efectos := {}
 static var _hay_plugin := -1
 
@@ -33,6 +39,8 @@ static func disponible() -> bool:
 static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, color: Color, adelante: Vector3 = Vector3.ZERO, arriba: Vector3 = Vector3.ZERO, velocidad: float = 1.0) -> Node3D:
 	if not disponible() or padre == null:
 		return null
+	if _vivos.get(nombre, 0) >= tope:
+		return null
 	var efecto: Resource = _efecto(nombre)
 	if efecto == null:
 		return null
@@ -44,6 +52,8 @@ static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, col
 	e.set(&"autofree", true)
 	e.set(&"color", Color(color.r, color.g, color.b, 1.0))
 	e.set(&"speed", velocidad)
+	_vivos[nombre] = _vivos.get(nombre, 0) + 1
+	e.tree_exited.connect(func() -> void: _vivos[nombre] -= 1, CONNECT_ONE_SHOT)
 	padre.add_child(e)
 	e.global_transform = Transform3D(_orientacion(adelante, arriba).scaled(Vector3.ONE * maxf(escala, 0.01)), pos)
 	e.call(&"play")

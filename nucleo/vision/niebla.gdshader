@@ -23,6 +23,9 @@ uniform sampler2D vision : filter_linear, repeat_disable;
 // Rectángulo del mapa en XZ: origen (x, z) y tamaño (ancho, fondo).
 uniform vec4 zona = vec4(-2500.0, -2500.0, 5000.0, 5000.0);
 uniform float realce = 1.0;
+// Prueba: la escena tal cual, sin círculos de visión (ni realce, ni borde, ni
+// oscurecer lo de fuera). Solo alumbran las luces del mundo.
+uniform bool sin_circulos = false;
 
 group_uniforms nebuloso;
 // Cuánto de la escena real se adivina tras la bruma.
@@ -97,6 +100,9 @@ void fragment() {
 	// Borde de lo que ves: una línea tenue que dice hasta dónde llega tu vista.
 	float borde = smoothstep(0.3, 0.5, m.r) * (1.0 - smoothstep(0.5, 0.65, m.r));
 	color += color_borde * borde * 0.025 * intensidad_borde;
+	if (sin_circulos) {
+		color = c;
+	}
 
 	// Onda de sonar: distancia a la nave propia más cercana. El nivel
 	// d = radio es el borde de la unión de los círculos: una sola onda.
