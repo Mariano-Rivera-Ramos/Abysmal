@@ -20,6 +20,8 @@ extends Control
 @export var color_torpedo_enemigo: Color = Color(1.0, 0.22, 0.18, 0.95)
 ## Largo del triángulo del torpedo en píxeles.
 @export var tamano_torpedo: float = 28.0
+## Opacidad (fracción) que conservan los puntos del rastro hasta caducar.
+@export_range(0.0, 1.0, 0.01) var rastro_alfa_minimo: float = 0.3
 ## Lado mínimo del recuadro en píxeles.
 @export var lado_minimo: float = 18.0
 
@@ -123,6 +125,9 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 	for k in actuales:
 		if not k.torpedo and not cam.is_position_behind(k.posicion):
 			_ocupado.append(_rect_sonar(cam, k))
+	# Rastro: cada nave une sus puntos con una línea tenue, del más viejo al
+	# más nuevo, para leer el rumbo aunque estén muy juntos.
+	var previo := {}
 	for k in vision.contactos:
 		if cam.is_position_behind(k.posicion):
 			continue
@@ -130,16 +135,27 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		if f <= 0.0:
 			continue
 		var s := cam.unproject_position(k.posicion)
-		# El punto del contacto actual lo dibuja su recuadro: [o] hueco si no
-		# se sabe quién es, [•] relleno si sí.
-		var cs := color_torpedo_enemigo if k.torpedo else color_sonar
+		# Sin identificar: aros huecos, como el [o] del recuadro, en azul.
+		# Identificada: puntos rellenos, como el [•], en naranja.
+		var conocido: bool = not k.torpedo and vision.identificadas.has(k.unidad)
+		var cs := color_torpedo_enemigo if k.torpedo else (color if conocido else color_sonar)
+		# Opacidad mínima hasta caducar: el rastro se lee entero.
+		var a := cs.a * lerpf(rastro_alfa_minimo, 1.0, f)
+		if previo.has(k.id) and not k.torpedo:
+			draw_line(previo[k.id], s, Color(cs, a * 0.35), 1.0, true)
+		previo[k.id] = s
 		if not actuales.has(k):
-			draw_circle(s, (1.5 + 1.0 * f) if k.torpedo else (2.0 + 1.5 * f), Color(cs, cs.a * f))
+			if k.torpedo:
+				draw_circle(s, 1.5 + 1.0 * f, Color(cs, a))
+			elif conocido:
+				draw_circle(s, 2.5 + 1.5 * f, Color(cs, a))
+			else:
+				draw_arc(s, 3.0 + 1.5 * f, 0.0, TAU, 12, Color(cs, a), 1.5)
 		# Segundo latido: al llegar la onda, el punto se enciende con un aro.
 		var t := vision.desde_llegada(k)
 		if t < 0.5 and not k.vista:
-			var a := 1.0 - t / 0.5
-			draw_arc(s, 4.0 + 14.0 * (1.0 - a), 0.0, TAU, 20, Color(cs, cs.a * a), 1.5)
+			var al := 1.0 - t / 0.5
+			draw_arc(s, 4.0 + 14.0 * (1.0 - al), 0.0, TAU, 20, Color(cs, cs.a * al), 1.5)
 	# El recuadro y su información siguen sobre el último contacto hasta que se
 	# pierde. Si la nave deja de oírse, se difuminan un escalón en cada bip.
 	for k in actuales:
