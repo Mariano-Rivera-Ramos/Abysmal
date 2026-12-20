@@ -33,6 +33,8 @@ var _atlas := false
 var _vida_burbujas := 3.0
 var _onda: MeshInstance3D
 var _mat_onda: ShaderMaterial
+var _semilla := randf() * TAU
+var _effekseer_lanzado := false
 
 
 func _ready() -> void:
@@ -119,10 +121,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _effekseer_lanzado:
+		# Aquí y no en _ready, que corre antes de que se le dé su posición.
+		_effekseer_lanzado = true
+		EfectosEffekseer.lanzar(get_parent(), "explosion", global_position, radio, color_nucleo, Vector3.ZERO, Vector3.ZERO, 1.0 / maxf(escala_duracion, 0.2))
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
 	var ko := clampf(_t / 0.35, 0.0, 1.0)
-	_onda.visible = con_onda and ko < 1.0
+	# Con Effekseer, la onda es su anillo: una sola.
+	_onda.visible = con_onda and ko < 1.0 and not EfectosEffekseer.disponible()
 	if _onda.visible:
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
@@ -135,7 +142,8 @@ func _process(delta: float) -> void:
 	else:
 		_animar_bola(k)
 	var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
-	_luz.light_energy = _energia * pow(1.0 - kl, 2.0)
+	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
+	_luz.light_color = EfectosArmas.color_luz(color_nucleo.lerp(Color.WHITE, 0.35), _t, duracion_luz)
 	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
 	if _t > maxf(_vida_bola, _vida_burbujas) + 0.5:
 		queue_free()

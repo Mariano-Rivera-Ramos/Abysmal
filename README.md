@@ -27,9 +27,9 @@ Abre `escenas/prueba_explosiones.tscn` y pulsa **F6**. Un Martillo de blanco y c
 contra su costado. Teclas: `1` golpe directo, `2` contacto, `3` proximidad, `4` mina, `5` secundaria, `6` derribo, `7` torpedo
 de la Forja y `8` láser (recetas sacadas del arma), `Espacio` o clic detonar, `R` repetir cada 3 s, `+`/`-` tamaño,
 `D` distancia al casco (0 / 8 / 25 / 60 m; lejos no salta metal), `F` distancia de tiro (solo `7` y `8`: la caída del arma),
-`C` color del elemento. Botón derecho gira la cámara.
+`C` color del elemento, `E` capa de Effekseer sí / no (para comparar). Botón derecho gira la cámara.
 
-Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- --capturas=<carpeta>`.
+Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- --capturas=<carpeta>` (añade `--sin-effekseer` para las de antes).
 
 ## Ataques contra un Arca enemiga (con niebla)
 

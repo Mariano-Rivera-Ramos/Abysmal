@@ -374,7 +374,7 @@ func _disparar_torreta(t: Dictionary) -> void:
 		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
 		var dir := _dispersar((t.punto - boca).normalized(), arma.dispersion_grados)
 		_disparo(arma, boca, dir, false)
-		EfectosArmas.destello(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0)
+		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir)
 
 
 func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> DisparoArma:
@@ -518,7 +518,7 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 		_disparo(arma, boca, dir, true)
 		# Fogonazo pequeño pero con luz: alumbra el agua alrededor de la boca y
 		# abre la niebla (biblia: la antiproximidad delata al disparar).
-		EfectosArmas.destello(_mundo(), boca, 1.4, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 8.0)
+		EfectosArmas.fogonazo(_mundo(), boca, 1.4, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 8.0, dir)
 
 
 ## Torpedos alrededor de la nave, buscados una sola vez por paso de física y
