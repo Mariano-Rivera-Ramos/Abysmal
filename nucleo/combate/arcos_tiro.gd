@@ -3,6 +3,7 @@
 ## alcance máximo. Lo mismo que comprueba ArmamentoNave._en_arco.
 ##
 ##   ArcosTiro.mostrar(ArmamentoNave.de(nave), true)
+##   ArcosTiro.mostrar(arm, true, false)   # solo el relleno (varias elegidas)
 ##
 ## Torretas: el borde de cada abanico (dos rectas y la curva del alcance), en
 ## líneas finas. El relleno es uno solo por nave (la zona que cubre alguna
@@ -29,11 +30,14 @@ const ALFA_FLECHA := 0.35
 static var _material: ShaderMaterial
 
 var arm: ArmamentoNave
-var _malla: MeshInstance3D
+var _relleno_malla: MeshInstance3D
+var _lineas_malla: MeshInstance3D
 
 
 ## Enseña u oculta los arcos de la nave de `arm_`. Se construyen la primera vez.
-static func mostrar(arm_: ArmamentoNave, ver: bool) -> void:
+## Sin `detalle`, solo el relleno: con varias naves elegidas, las líneas de cada
+## torreta se enredan y basta con la zona que cubren entre todas.
+static func mostrar(arm_: ArmamentoNave, ver: bool, detalle := true) -> void:
 	if arm_ == null or not is_instance_valid(arm_.nave):
 		return
 	var a := arm_.nave.get_node_or_null(NodePath(NOMBRE)) as ArcosTiro
@@ -46,6 +50,11 @@ static func mostrar(arm_: ArmamentoNave, ver: bool) -> void:
 		arm_.nave.add_child(a)
 		a._construir()
 	a.visible = ver
+	if a._lineas_malla:
+		a._lineas_malla.visible = detalle
+	# Sin líneas, la flecha de los tubos tampoco; si no hay relleno, nada.
+	if not detalle and a._relleno_malla == null:
+		a.visible = false
 
 
 static func esta_visible(arm_: ArmamentoNave) -> bool:
@@ -100,26 +109,29 @@ func _construir() -> void:
 		fijas.append(arm._aliento)
 	if arcos.is_empty() and fijas.is_empty():
 		return
-	var malla := ArrayMesh.new()
 	if not arcos.is_empty():
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_relleno(st, arcos, altura, color)
-		st.commit(malla)
+		_relleno_malla = _instancia("Relleno", st.commit())
 	var sl := SurfaceTool.new()
 	sl.begin(Mesh.PRIMITIVE_LINES)
 	for a in arcos:
 		_borde(sl, a, Color(color, ALFA_LINEA))
 	_flechas(sl, inv, fijas, altura, Color(color.lerp(Color.WHITE, 0.25), ALFA_FLECHA))
-	sl.commit(malla)
-	_malla = MeshInstance3D.new()
-	_malla.name = "Malla"
-	_malla.mesh = malla
-	_malla.material_override = _mat()
-	_malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_malla.extra_cull_margin = 16384.0
-	_malla.set_instance_shader_parameter("radio_nave", arm.radio_en_planta())
-	add_child(_malla)
+	_lineas_malla = _instancia("Lineas", sl.commit())
+
+
+func _instancia(nombre: String, mesh: Mesh) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = nombre
+	m.mesh = mesh
+	m.material_override = _mat()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.extra_cull_margin = 16384.0
+	m.set_instance_shader_parameter("radio_nave", arm.radio_en_planta())
+	add_child(m)
+	return m
 
 
 static func _mat() -> ShaderMaterial:

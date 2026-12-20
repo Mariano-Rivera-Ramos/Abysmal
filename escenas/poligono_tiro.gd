@@ -9,7 +9,7 @@
 ##   X     los blancos lanzan torpedos (prueba de la antiproximidad)
 ##   P     purgar las torretas       D        distancia de los blancos
 ##   V     vista siguiente           R        reiniciar esperas
-##   Y     arcos de tiro de las elegidas sí / no
+##   Y     arcos de tiro de las elegidas sí / no (con las tres, solo la zona)
 ##   Ratón: botón derecho gira la cámara, rueda acerca y aleja.
 ##
 ## Con "--capturas=<carpeta>" en la línea de órdenes, hace una secuencia fija y
@@ -208,7 +208,7 @@ func _process(_delta: float) -> void:
 	_camara.look_at(_foco, Vector3.UP)
 	_texto.text = _hud()
 	for t in _tiradores:
-		ArcosTiro.mostrar(t, _arcos and t in _seleccion())
+		ArcosTiro.mostrar(t, _arcos and t in _seleccion(), _sel < 3)
 
 
 func _hud() -> String:

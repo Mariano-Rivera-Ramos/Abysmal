@@ -902,8 +902,13 @@ func _prueba_arcos_tiro() -> void:
 	_comprobar(n.get_node_or_null("ArcosTiro") == null, "ocultos no se construyen")
 	ArcosTiro.mostrar(arm, true)
 	var a := n.get_node_or_null("ArcosTiro") as ArcosTiro
-	var malla := a.get_node_or_null("Malla") as MeshInstance3D if a else null
-	_comprobar(malla != null and malla.mesh.get_surface_count() == 2, "el Martillo enseña sus arcos (relleno y bordes)")
+	var malla := a.get_node_or_null("Relleno") as MeshInstance3D if a else null
+	var lineas := a.get_node_or_null("Lineas") as MeshInstance3D if a else null
+	_comprobar(malla != null and lineas != null, "el Martillo enseña sus arcos (relleno y bordes)")
+	ArcosTiro.mostrar(arm, true, false)
+	_comprobar(malla != null and lineas != null and a.visible and malla.visible and not lineas.visible, "con varias elegidas, solo el relleno")
+	ArcosTiro.mostrar(arm, true)
+	_comprobar(lineas != null and lineas.visible, "con una, también las líneas")
 	if malla:
 		# Las torretas (800 m) mandan: el dibujo llega a su alcance y no más.
 		var caja := malla.mesh.get_aabb()

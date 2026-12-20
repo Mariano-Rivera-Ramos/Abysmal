@@ -19,7 +19,8 @@ Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre d
 `T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
 `P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas, `Y` arcos de tiro sí / no. Botón derecho gira la cámara.
 Las naves elegidas enseñan sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
-flecha por cada tubo de torpedos o Aliento (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir).
+flecha por cada tubo de torpedos o Aliento (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir). Con varias naves
+elegidas solo se ve el relleno suave de la zona que cubren, sin las líneas de cada torreta.
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
 

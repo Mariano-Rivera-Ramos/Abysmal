@@ -15,7 +15,8 @@
 ##   T                    tamaño de flota: 5 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
 ##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
-##                        cubre cada arma principal, como en Total War)
+##                        cubre cada arma principal, como en Total War; con
+##                        varias elegidas, solo la zona que cubren)
 ##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
 ## Las sombras de llegada y el camino de cada nave (con sus recodos y las
@@ -269,12 +270,15 @@ func _camara_teclas(delta: float) -> void:
 
 
 func _dibujar() -> void:
+	# Con una sola nave elegida, todo el detalle; con varias, solo la zona que
+	# cubren (las líneas de cada torreta se enredan).
+	var detalle := seleccion.size() == 1
 	for m in motores:
 		var anillo: MeshInstance3D = _anillos[m]
 		anillo.visible = m in seleccion or _rojas.has(m)
 		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
-		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion)
+		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion, detalle)
 	var im: ImmediateMesh = _lineas.mesh
 	im.clear_surfaces()
 	var puntos := PackedVector3Array()
