@@ -17,10 +17,6 @@ void vertex() {
 
 void fragment() {
 	float cerca = smoothstep(radio_nave * 1.1, radio_nave * 2.5, dist);
-	// Lo transparente junto a la nave no marca el stencil: ahí puede pintar otra.
-	if (cerca < 0.5) {
-		discard;
-	}
 	ALBEDO = COLOR.rgb * atenuacion;
-	ALPHA = clamp(COLOR.a, 0.0, 1.0);
+	ALPHA = clamp(COLOR.a * cerca, 0.0, 1.0);
 }
