@@ -39,7 +39,7 @@ extends Node3D
 	set(v):
 		luz_general_natural = v
 		_marcar_cambio()
-@export var color_luz_natural: Color = Color(0.28, 0.43, 0.46):
+@export var color_luz_natural: Color = Color(0.26, 0.45, 0.48):
 	set(v):
 		color_luz_natural = v
 		_marcar_cambio()

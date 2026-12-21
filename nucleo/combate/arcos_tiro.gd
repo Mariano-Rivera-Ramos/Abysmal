@@ -23,7 +23,7 @@ const COLOR_ENEMIGO := Color(0.9, 0.55, 0.15)
 ## Grados por tramo de las curvas.
 const PASO_GRADOS := 2.0
 ## Opacidad del relleno: un solo tono, sin sumarse entre naves (stencil).
-const ALFA_RELLENO := 0.02
+const ALFA_RELLENO := 0.015
 const ALFA_LINEA := 0.4
 const ALFA_FLECHA := 0.35
 
