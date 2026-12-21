@@ -39,6 +39,8 @@ var hud: HudBatalla
 var martillo_enemigo: MotorNave
 ## Impactos que ha recibido el Martillo enemigo (para las capturas).
 var impactos_martillo := 0
+## Daño que recibe el Martillo enemigo (para comparar andanadas).
+var dano_martillo := 0.0
 ## Patrulla del Martillo: círculo entre la salida de la flota y el Arca.
 const PATRULLA_CENTRO := Vector3(-1100, 0, -420)
 const PATRULLA_RADIO := 260.0
@@ -84,6 +86,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	_registro.clear()
 	_impactos.clear()
 	impactos_martillo = 0
+	dano_martillo = 0.0
 	# Los disparos y torpedos en el aire se van con la flota que los lanzó.
 	for c in get_children():
 		if c is DisparoArma or c is Torpedo:
@@ -140,6 +143,7 @@ func _process(delta: float) -> void:
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
 	if martillo_enemigo and blanco == martillo_enemigo.nave:
 		impactos_martillo += 1
+		dano_martillo += dano
 	super(blanco, dano, distancia, arma, tirador)
 
 
@@ -243,6 +247,7 @@ func _medir_punteria(carpeta: String) -> void:
 		for m in motores:
 			ArmamentoNave.de(m.nave).disparos_hechos = 0
 		impactos_martillo = 0
+		dano_martillo = 0.0
 		seleccion = motores.duplicate()
 		atacar(martillo_enemigo.nave, GrupoFlota.TODA)
 		var t := 0.0
@@ -254,6 +259,6 @@ func _medir_punteria(carpeta: String) -> void:
 		for m in motores:
 			disparos += ArmamentoNave.de(m.nave).disparos_hechos
 		var nombre := "con_anticipacion" if anticipar else "sin_anticipacion"
-		print("Puntería %s: %d impactos de %d disparos (%.1f %%) en 40 s" % [nombre, impactos_martillo, disparos, 100.0 * impactos_martillo / maxf(disparos, 1.0)])
+		print("Puntería %s: %d impactos de %d disparos (%.1f %%), %.0f de daño en 40 s" % [nombre, impactos_martillo, disparos, 100.0 * impactos_martillo / maxf(disparos, 1.0), dano_martillo])
 		await _foto(carpeta, "punteria_%s" % nombre)
 	ArmamentoNave.anticipar = true

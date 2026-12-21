@@ -7,17 +7,20 @@ extends ModuloDef
 @export var montaje: Tipos.Montaje = Tipos.Montaje.TORRETA_GIRATORIA
 @export_range(0.0, 360.0, 1.0) var arco_grados: float = 180.0
 @export_range(1.0, 10000.0, 1.0) var alcance_max: float = 800.0
-## Disparos por minuto. En las armas de ráfagas, ráfagas por minuto.
+## Disparos por minuto. En las torretas, andanadas por minuto.
 @export_range(0.1, 600.0, 0.1) var cadencia: float = 6.0
 @export var proyectil: ProyectilDef
 @export_range(0.0, 1000.0, 0.1) var ruido_disparo: float = 40.0
 ## Luz del fogonazo en el lugar de disparo. Siempre igual de grande.
 @export_range(0.0, 1000.0, 0.1) var luz_fogonazo: float = 30.0
-@export_group("Ráfaga")
-## Cañones que disparan a la vez (torreta doble = 2).
+@export_group("Andanada")
+## Cañones de la torreta (torreta doble = 2). En una andanada no disparan a la
+## vez: salen uno tras otro, escalonados.
 @export_range(1, 8) var canones: int = 1
-## Disparos de cada cañón en una ráfaga.
+## Disparos de cada cañón en una andanada (la Forja: 1).
 @export_range(1, 30) var disparos_por_rafaga: int = 1
+## Segundos entre un disparo de la andanada y el siguiente (de un cañón al
+## de al lado).
 @export_range(0.0, 2.0, 0.01) var segundos_entre_disparos: float = 0.15
 ## Desvío aleatorio de cada disparo, en grados.
 @export_range(0.0, 10.0, 0.05) var dispersion_grados: float = 0.3
@@ -47,14 +50,19 @@ func _init() -> void:
 	anclaje_compatible = Tipos.TipoAnclaje.TORRETA
 
 
-## Segundos entre el comienzo de una ráfaga (o disparo) y el siguiente.
+## Segundos entre el comienzo de una andanada (o disparo) y la siguiente.
 func segundos_por_ciclo() -> float:
 	return 60.0 / cadencia
 
 
-## Daño de una ráfaga completa a corta distancia.
+## Daño de una andanada completa a corta distancia.
 func dano_por_rafaga() -> float:
-	return (proyectil.dano if proyectil else 0.0) * canones * disparos_por_rafaga
+	return (proyectil.dano if proyectil else 0.0) * disparos_por_andanada()
+
+
+## Disparos (y explosiones) de una andanada completa: uno por cañón y vuelta.
+func disparos_por_andanada() -> int:
+	return canones * disparos_por_rafaga
 
 
 func distancia_normalizada(distancia: float) -> float:

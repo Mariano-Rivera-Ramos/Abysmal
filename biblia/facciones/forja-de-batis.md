@@ -39,12 +39,14 @@ Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.20
 | Martillo | 400 | 130 |
 | Crisol | 1.200 | 400 |
 
-| Arma | Daño por disparo a corta distancia | Cadencia | Alcance |
-| --- | --- | --- | --- |
-| Torreta mediana de ráfagas | 9 | cada 3 s | 750 m |
-| Torreta doble de ráfagas | 18 | cada 3,5 s | 800 m |
-| Torreta triple de ráfagas | 36 | cada 4 s | 850 m |
-| Torpedo | 200 | recarga 20 s por tubo | 500 m |
+| Arma | Daño por andanada a corta distancia | Disparos por andanada | Cadencia | Alcance |
+| --- | --- | --- | --- | --- |
+| Torreta mediana de ráfagas | 9 | 1 | cada 3 s | 750 m |
+| Torreta doble de ráfagas | 18 (9 por disparo) | 2, escalonados | cada 3,5 s | 800 m |
+| Torreta triple de ráfagas | 36 (12 por disparo) | 3, escalonados | cada 4 s | 850 m |
+| Torpedo | 200 | 1 | recarga 20 s por tubo | 500 m |
+
+Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que no salen a la vez sino uno tras otro (0,22 s entre cañón y cañón), así que la doble y la triple se leen como una andanada que sale por partes. Menos disparos, pero más fuertes: el daño por ciclo no cambia, y cada explosión cuenta más.
 
 | Chasis | Velocidad máxima (motor por defecto) | Tiempo hasta velocidad máxima | Media vuelta |
 | --- | --- | --- | --- |

@@ -910,6 +910,8 @@ func _prueba_armas_forja() -> void:
 	_comprobar(is_equal_approx(doble.dano_por_rafaga(), 18.0), "torreta doble: 18 por ráfaga")
 	_comprobar(is_equal_approx(triple.dano_por_rafaga(), 36.0), "torreta triple: 36 por ráfaga")
 	_comprobar(is_equal_approx(doble.segundos_por_ciclo(), 3.5), "la doble dispara cada 3,5 s")
+	_comprobar([mediana.disparos_por_andanada(), doble.disparos_por_andanada(), triple.disparos_por_andanada()] == [1, 2, 3], "una andanada: un disparo por cañón (1 / 2 / 3)")
+	_comprobar(doble.segundos_entre_disparos * (doble.canones - 1) < 1.0 and triple.segundos_entre_disparos * (triple.canones - 1) < 1.0, "la andanada escalonada sale en menos de un segundo")
 	_comprobar([mediana.alcance_max, doble.alcance_max, triple.alcance_max] == [750.0, 800.0, 850.0], "alcances 750 / 800 / 850 m")
 	_comprobar(is_equal_approx(doble.dano_a_distancia(800.0) / doble.dano_a_distancia(0.0), 0.4), "pierden un 60 % en su alcance máximo")
 	var tubo: ArmaDef = load(dir + "tubo_torpedos.tres")
