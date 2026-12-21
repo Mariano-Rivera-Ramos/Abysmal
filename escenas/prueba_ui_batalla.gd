@@ -19,10 +19,29 @@
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
 ## poner; ver prueba_ataque_arca.gd).
 ##
+## Dificultad: tres botones arriba a la derecha (Couch General · Comandante ·
+## Abisal) reinician el escenario con esa dificultad: niebla y luz de ese nivel
+## (en Abisal, sin círculos de luz), flota en su salida, Arca y Martillo
+## enemigos sin daño, memoria de la niebla y contactos borrados, reloj a cero.
+##
+## Martillo enemigo: patrulla en círculo, a toda máquina, a unos 500 m de la
+## salida de la flota, para probar los ataques contra un blanco que se mueve.
+## No dispara.
+##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 extends "res://escenas/prueba_ataque_arca.gd"
 
 var hud: HudBatalla
+
+## Martillo enemigo que patrulla cerca: blanco en movimiento.
+var martillo_enemigo: MotorNave
+## Impactos que ha recibido el Martillo enemigo (para las capturas).
+var impactos_martillo := 0
+## Patrulla del Martillo: círculo entre la salida de la flota y el Arca.
+const PATRULLA_CENTRO := Vector3(-1100, 0, -420)
+const PATRULLA_RADIO := 260.0
+const PATRULLA_PUNTOS := 8
+var _punto_patrulla := 0
 
 
 func _ready() -> void:
@@ -31,6 +50,7 @@ func _ready() -> void:
 	hud.escena = self
 	$Interfaz.add_child(hud)
 	super()
+	_crear_martillo_enemigo()
 	_texto.visible = false
 	# Aquí se juzga cómo se ve la batalla: sin los círculos de luz.
 	_solo_luz_natural = true
@@ -38,6 +58,87 @@ func _ready() -> void:
 	if not _automatico:
 		crear_flota(10)
 		get_window().mode = Window.MODE_MAXIMIZED
+
+
+# --- Dificultad -----------------------------------------------------------------------
+
+## Reinicia el escenario con la dificultad `i` (0 Couch General · 1 Comandante ·
+## 2 Abisal): la niebla y la luz de ese nivel, y todo como al empezar.
+func reiniciar_con_dificultad(i: int) -> void:
+	# En Abisal, como al abrir la escena: sin círculos de luz. En los otros dos
+	# niveles no aplica (solo existe en Abisal).
+	_solo_luz_natural = true
+	poner_nivel(i)  # cambia el perfil y borra lo explorado
+	vision.activa = true
+	vision.contactos.clear()
+	vision.identificadas.clear()
+	_atacantes.clear()
+	_persecuciones.clear()
+	_sueltas.clear()
+	_automaticas.clear()
+	arca.dano_recibido = 0.0
+	arca.reiniciar_esperas()
+	arca.fuego_libre = false
+	_registro.clear()
+	_impactos.clear()
+	impactos_martillo = 0
+	# Los disparos y torpedos en el aire se van con la flota que los lanzó.
+	for c in get_children():
+		if c is DisparoArma or c is Torpedo:
+			c.queue_free()
+	# Formación de salida y sin fuego libre, como al abrir la escena.
+	tipo = FormacionFlota.Tipo.ESCOLTA
+	crear_flota(_tamano)
+	fuego_libre(false, motores)
+	_colocar_martillo_enemigo()
+	hud.reiniciar()
+
+
+func perfil_de(i: int) -> PerfilDificultad:
+	return PERFILES[i]
+
+
+# --- Martillo enemigo en movimiento ---------------------------------------------------
+
+func _crear_martillo_enemigo() -> void:
+	var n: Node3D = MARTILLO.casco.modelo.instantiate()
+	n.name = "Martillo enemigo"
+	add_child(n)
+	ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO)
+	martillo_enemigo = MotorNave.montar(n, MARTILLO.casco)
+	martillo_enemigo.mapa = _mapa.get_node("Relieve")
+	martillo_enemigo.marcha = GrupoFlota.TODA
+	_colocar_martillo_enemigo()
+
+
+## Lo pone al principio de la patrulla, sin daño, y lo manda al siguiente punto.
+func _colocar_martillo_enemigo() -> void:
+	var n := martillo_enemigo.nave
+	var arm := ArmamentoNave.de(n)
+	arm.dano_recibido = 0.0
+	arm.reiniciar_esperas()
+	n.global_position = _punto_de_patrulla(0)
+	n.look_at(_punto_de_patrulla(1), Vector3.UP)
+	_punto_patrulla = 1
+	martillo_enemigo.ir_a(_punto_de_patrulla(1))
+
+
+func _punto_de_patrulla(i: int) -> Vector3:
+	var a := TAU * float(i % PATRULLA_PUNTOS) / PATRULLA_PUNTOS
+	return PATRULLA_CENTRO + Vector3(cos(a), 0.0, sin(a)) * PATRULLA_RADIO + Vector3(0, PLANO, 0)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if martillo_enemigo and martillo_enemigo.falta() < 80.0:
+		_punto_patrulla += 1
+		martillo_enemigo.ir_a(_punto_de_patrulla(_punto_patrulla))
+
+
+func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
+	if martillo_enemigo and blanco == martillo_enemigo.nave:
+		impactos_martillo += 1
+	super(blanco, dano, distancia, arma, tirador)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -100,4 +201,24 @@ func _capturar(carpeta: String) -> void:
 	seleccion.append(motores[1])
 	await _esperar(0.5)
 	await _foto(carpeta, "04_ui_una_nave")
+	# 5-7. Cada botón de dificultad reinicia el escenario con su niebla y su luz.
+	var nombres := ["couch_general", "comandante", "abisal"]
+	for i in 3:
+		reiniciar_con_dificultad(i)
+		await _esperar(3.0)
+		_vista(_centro_flota().lerp(PATRULLA_CENTRO, 0.5), 1600.0, -60.0)
+		await _esperar(1.0)
+		await _foto(carpeta, "%02d_dificultad_%s" % [5 + i, nombres[i]])
+	# 8. En Couch General, todas atacan al Martillo enemigo mientras se mueve.
+	reiniciar_con_dificultad(0)
+	await _esperar(1.0)
+	seleccion = motores.duplicate()
+	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
+	t = 0.0
+	while t < 30.0:
+		await _esperar(0.5)
+		t += 0.5
+		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
+	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
+	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
 	get_tree().quit()
