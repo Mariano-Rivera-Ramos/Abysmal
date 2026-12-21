@@ -332,7 +332,7 @@ func _punto_proa() -> Vector3:
 	return (tubos[0].arma as ArmaDef).punto_adelantado(nave.global_position, c, velocidad_de(objetivo))
 
 
-# --- Torretas de ráfagas -----------------------------------------------------
+# --- Torretas: una andanada escalonada por ciclo --------------------------------
 
 func _torreta(t: Dictionary, delta: float) -> void:
 	var arma: ArmaDef = t.arma
@@ -361,7 +361,7 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		t.pendientes = 0
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
 		return
-	# El punto del casco se elige al empezar cada ráfaga y se guarda en
+	# El punto del casco se elige al empezar cada andanada y se guarda en
 	# coordenadas del blanco: así sigue al blanco si se mueve o gira.
 	if (t.pendientes == 0 and t.espera <= 0.0) or t.get("blanco_punto") != objetivo:
 		var p := de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
@@ -375,15 +375,17 @@ func _torreta(t: Dictionary, delta: float) -> void:
 	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, adelantado) * pieza.global_position.distance_to(adelantado)
 	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
 	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
-		t.pendientes = arma.disparos_por_rafaga
+		t.pendientes = arma.disparos_por_andanada()
 		t.espera = arma.segundos_por_ciclo()
 		t["siguiente"] = 0.0
+	# La andanada sale por partes: un cañón cada `segundos_entre_disparos`.
 	if t.pendientes > 0:
 		t.siguiente -= delta
 		if t.siguiente <= 0.0:
 			t.siguiente = arma.segundos_entre_disparos
+			var hecho: int = arma.disparos_por_andanada() - t.pendientes
 			t.pendientes -= 1
-			_disparar_torreta(t)
+			_disparar_torreta(t, hecho % arma.canones)
 
 
 ## ¿Línea libre de roca de la torreta al objetivo? Se mira cuatro veces por
@@ -459,19 +461,19 @@ func linea_libre_a(otra: Node3D) -> bool:
 	return RocaBatalla.libre(centro_global(), centro_global_de(otra), radio_en_planta(), r)
 
 
-func _disparar_torreta(t: Dictionary) -> void:
+## Dispara el cañón `c` de la torreta (uno de la andanada escalonada).
+func _disparar_torreta(t: Dictionary, c: int) -> void:
 	var arma: ArmaDef = t.arma
 	var pieza: Node3D = t.pieza
 	var r := (pieza as MeshInstance3D).get_aabb().size.x * 0.5 if pieza is MeshInstance3D else 1.0
 	t.brillo = 1.0
-	for c in arma.canones:
-		var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
-		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
-		var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
-		var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
-		disparos_hechos += 1
-		_disparo(arma, boca, dir, false)
-		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
+	var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
+	var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
+	var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
+	var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
+	disparos_hechos += 1
+	_disparo(arma, boca, dir, false)
+	EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
 
 
 func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> DisparoArma:

@@ -19,7 +19,7 @@ const ASTILLERO := {
 
 func _init() -> void:
 	# Láser en ráfagas: cada pulso hierve el agua y deja un trazo de burbujas.
-	var laser := _proyectil("laser_rafaga", "Pulso de láser", 380.0, 3.0)
+	var laser := _proyectil("laser_rafaga", "Pulso de láser", 380.0, 9.0)
 	laser.largo_trazo = 14.0
 	laser.grosor = 0.5
 	laser.burbujas_por_metro = 0.35
@@ -29,7 +29,7 @@ func _init() -> void:
 	laser.ruido_en_vuelo = 6.0
 	laser.arco_grados = 12.0  # en parábola: cae al suelo si falla
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
-	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 4.0)
+	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 12.0)
 	laser_pesado.largo_trazo = 18.0
 	laser_pesado.grosor = 0.8
 	laser_pesado.burbujas_por_metro = 0.45
@@ -133,8 +133,9 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	a.alcance_max = alcance
 	a.cadencia = 60.0 / segundos
 	a.canones = canones
-	a.disparos_por_rafaga = 3
-	a.segundos_entre_disparos = 0.14
+	# Una andanada por ciclo, un disparo por cañón, escalonados.
+	a.disparos_por_rafaga = 1
+	a.segundos_entre_disparos = 0.22
 	a.dispersion_grados = 0.4
 	a.proyectil = proyectil
 	a.ruido_disparo = 30.0 + 10.0 * tamano
@@ -143,7 +144,7 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	a.caida_dano = _curva(1.0, 0.4)
 	a.caida_radio_luz = _curva(1.0, 0.4)
 	a.caida_duracion_luz = _curva(1.0, 0.5)
-	a.lore = "Láser en ráfagas de la Forja. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
+	a.lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
 	return a
 
 
