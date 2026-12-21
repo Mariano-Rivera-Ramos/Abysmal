@@ -236,6 +236,7 @@ func _modulos() -> Dictionary:
 	bengala.es_bengala = true
 	bengala.radio_luz_impacto = 120.0
 	bengala.duracion_luz_impacto = 12.0
+	bengala.duracion_brasa = 16.0
 	_guardar(bengala, "res://datos/proyectiles/bengala.tres")
 
 	var canon := ArmaDef.new()

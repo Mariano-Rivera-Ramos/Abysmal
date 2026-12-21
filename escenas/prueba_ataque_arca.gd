@@ -34,6 +34,7 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
+## Añade --solo-bengala para hacer solo la caída de la brasa de la bengala.
 ## Añade --solo-aliento para hacer solo el disparo del Aliento, paso a paso (con
 ## --fixed-fps 60 los momentos salen exactos).
 extends "res://escenas/prueba_movimiento.gd"
@@ -653,6 +654,10 @@ func _capturar(carpeta: String) -> void:
 		await _capturar_aliento(carpeta)
 		get_tree().quit()
 		return
+	if "--solo-bengala" in OS.get_cmdline_user_args():
+		await _capturar_bengala(carpeta)
+		get_tree().quit()
+		return
 	var g := grupos[0]
 	var medio := _centro_flota().lerp(POS_ARCA, 0.5)
 	await _esperar(1.5)
@@ -796,6 +801,23 @@ func _capturar_aliento(carpeta: String) -> void:
 			await get_tree().process_frame
 			t += get_process_delta_time()
 		await _fotos_aliento(carpeta, crisol, paso[1])
+
+
+## La bengala sobre el Arca y su brasa cayendo, de cerca, en varios momentos
+## (segundos desde que se enciende).
+func _capturar_bengala(carpeta: String) -> void:
+	await _esperar(1.5)
+	poner_nivel(2)
+	_vista(POS_ARCA, 420.0, -30.0)
+	var bengala := lanzar_bengala(POS_ARCA + Vector3(0, 0, 60))
+	while not bengala.encendida():
+		await get_tree().process_frame
+	var t := 0.0
+	for s in [1.0, 4.0, 4.3, 7.0, 10.0, 13.0, 15.5]:
+		while t < s:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		await _foto(carpeta, "bengala_%04.1fs" % s)
 
 
 func _fotos_aliento(carpeta: String, crisol: ArmamentoNave, nombre: String) -> void:
