@@ -35,7 +35,7 @@ extends Node3D
 ## Parte de la luz general del perfil que queda con `solo_luz_natural` (0 = nada,
 ## 1 = toda). Ajustada para que el fondo se vea a la mitad del brillo de la zona
 ## de tiro de las naves elegidas (ArcosTiro.ALFA_RELLENO).
-@export_range(0.0, 1.0, 0.01) var luz_general_natural: float = 0.25:
+@export_range(0.0, 1.0, 0.01) var luz_general_natural: float = 1.0:
 	set(v):
 		luz_general_natural = v
 		_marcar_cambio()
