@@ -65,7 +65,10 @@ casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la
 purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. Escudo y casco solo se muestran (escudo = potencia del núcleo, casco = un tercio).
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: solo alumbran gemas, motores, fogonazos y
-explosiones; `O` vuelve a poner los círculos.
+explosiones; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
+Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
+niebla y contactos borrados y reloj a cero. Un **Martillo enemigo** patrulla en círculo, a toda máquina, a unos 500 m de
+la salida, para probar ataques contra un blanco que se mueve (no dispara).
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla`.
 

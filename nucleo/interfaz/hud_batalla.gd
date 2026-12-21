@@ -2,6 +2,9 @@
 ##   arriba a la izquierda  medidor de ruido de la flota (Silencio · Discreto ·
 ##                          Ruidoso · Delatado)
 ##   arriba en el centro    reloj de la batalla y estado del Arca enemiga
+##   arriba a la derecha    dificultad (solo si la escena tiene
+##                          `reiniciar_con_dificultad`): cada botón reinicia el
+##                          escenario con ese nivel
 ##   abajo a la izquierda   minimapa con el barrido del sonar (clic izq. lleva
 ##                          la cámara, clic der. manda a las elegidas en sigilo)
 ##   abajo en el centro     una tarjeta por nave (escudo, casco, calor del motor,
@@ -34,6 +37,7 @@ const NIVELES_RUIDO := ["Silencio", "Discreto", "Ruidoso", "Delatado"]
 const COLORES_RUIDO := [Color(0.18, 0.44, 0.47), Color(0.25, 0.63, 0.66), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
 const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
+const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 
 ## La escena de batalla (prueba_ataque_arca.gd o una que la extienda).
 var escena: Node
@@ -67,6 +71,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crear_ruido()
 	_crear_reloj()
+	_crear_dificultad()
 	_crear_minimapa()
 	_crear_tarjetas()
 	_crear_ordenes()
@@ -174,6 +179,31 @@ func _crear_reloj() -> void:
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_aviso)
 	_colocar(_aviso, Control.PRESET_CENTER_TOP, 100)
+
+
+func _crear_dificultad() -> void:
+	if escena == null or not escena.has_method(&"reiniciar_con_dificultad"):
+		return
+	var p := _panel()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 4)
+	p.add_child(v)
+	var f := _fila(v, "Dificultad (reinicia el escenario)")
+	for i in BOTONES_DIFICULTAD.size():
+		var perfil: PerfilDificultad = escena.perfil_de(i)
+		var b := _boton(BOTONES_DIFICULTAD[i], "Reiniciar en %s: %s" % [BOTONES_DIFICULTAD[i], perfil.descripcion],
+				func(): escena.reiniciar_con_dificultad(i), 120)
+		b.toggle_mode = true
+		f.add_child(b)
+		_botones["dificultad_%d" % i] = b
+	_colocar(p, Control.PRESET_TOP_RIGHT)
+
+
+## Vuelve a poner el reloj a cero y desarma la bengala (al reiniciar el escenario).
+func reiniciar() -> void:
+	_t_batalla = 0.0
+	bengala_armada = false
+	_ultimo_disparo.clear()
 
 
 func _crear_minimapa() -> void:
@@ -438,6 +468,9 @@ func _actualizar_tarjetas() -> void:
 
 
 func _actualizar_botones() -> void:
+	for i in BOTONES_DIFICULTAD.size():
+		if _botones.has("dificultad_%d" % i):
+			_botones["dificultad_%d" % i].set_pressed_no_signal(escena._nivel == i)
 	var gs := _grupos_elegidos()
 	var g: GrupoFlota = gs[0] if not gs.is_empty() else null
 	for i in FormacionFlota.NOMBRES.size():
