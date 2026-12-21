@@ -8,7 +8,7 @@ extends Node3D
 
 ## Al enfriarse, la luz pasa del blanco cálido de la bengala a este naranja.
 const COLOR_FRIO := Color(1.0, 0.55, 0.25)
-const ENERGIA := 8.0
+const ENERGIA := 40.0
 ## Lo más bajo del parpadeo. ENERGIA por esto no baja de 2, donde
 ## SistemaVision abre la niebla entera: parpadea la luz, no lo que se ve.
 const PARPADEO_MIN := 0.27
@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 	var brillo := parpadeo(_t, _semilla) * final
 	_luz.light_energy = ENERGIA * brillo
 	_luz.light_color = Bengala.COLOR.lerp(COLOR_FRIO, k)
-	_nucleo.scale = Vector3.ONE * lerpf(0.4, 2.6, brillo)
+	_nucleo.scale = Vector3.ONE * lerpf(1.2, 5.0, brillo)
 	if not _posada:
 		_caer(delta)
 
