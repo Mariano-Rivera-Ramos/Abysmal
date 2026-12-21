@@ -435,6 +435,13 @@ func _prueba_atmosferas() -> void:
 	root.add_child(atm)
 	_comprobar(atm.perfil_en(Vector3.ZERO).cantidad_motas == 0, "la atmósfera toma el perfil de la zona donde mira la cámara")
 	_comprobar(atm.perfil_en(Vector3(500, 0, 0)).cantidad_motas == llanura.cantidad_motas, "y el base fuera de las zonas")
+	atm.usar_zonas = false
+	atm.solo_luz_natural = true
+	atm._crear_nodos()
+	atm._actualizar_perfil()
+	_comprobar(is_equal_approx(atm._luz.light_energy, llanura.energia_luz_lectura * atm.luz_general_natural)
+		and is_equal_approx(atm._entorno.environment.ambient_light_energy, llanura.energia_ambiente * atm.luz_general_natural),
+		"con luz natural, la luz general del perfil se multiplica")
 	atm.free()
 	zona.free()
 
@@ -1072,6 +1079,13 @@ func _prueba_arcos_tiro() -> void:
 		_comprobar(absf(caja.size.y) < 20.0, "los arcos van planos")
 	ArcosTiro.mostrar(arm, false)
 	_comprobar(not ArcosTiro.esta_visible(arm), "se ocultan")
+	# Sin torretas ni Aliento no hay nada que enseñar: los torpedos no salen.
+	arm.torretas.clear()
+	arm._aliento = {}
+	a.free()
+	ArcosTiro.mostrar(arm, true)
+	a = n.get_node_or_null("ArcosTiro") as ArcosTiro
+	_comprobar(not arm.tubos.is_empty() and a != null and a.get_child_count() == 0, "los torpedos no salen en los arcos")
 	n.queue_free()
 
 
