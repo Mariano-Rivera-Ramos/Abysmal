@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_prueba_roca_batalla()
 	_prueba_fondo_abisal()
 	_prueba_efectos_armas()
+	_prueba_bengala()
 	_prueba_generador_explosiones()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
@@ -718,6 +719,37 @@ func _prueba_efectos_armas() -> void:
 	_comprobar(ex is ExplosionSubmarina and im is ImpactoCasco, "explosión e impacto se crean")
 	raiz.queue_free()
 
+
+
+func _prueba_bengala() -> void:
+	print("Bengala y su brasa")
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
+	var bengala := Bengala.lanzar(raiz, Vector3(0, 60, 0), Vector3(0, 60, 0), def)
+	bengala._process(0.1)
+	var brasas := raiz.get_children().filter(func(n): return n is BrasaBengala)
+	_comprobar(bengala.encendida() and brasas.size() == 1, "al encenderse suelta una brasa")
+	var brasa: BrasaBengala = brasas[0]
+	_comprobar(brasa._luz.is_in_group(SistemaVision.GRUPO_LUZ), "la brasa abre la niebla como toda luz")
+	var y_antes := brasa.global_position.y
+	var cae := true
+	var minimo := INF
+	var maximo := 0.0
+	# Sin mapa no hay suelo: cae todo el rato. Se mide antes de que empiece a apagarse.
+	while brasa._t < def.duracion_brasa * (1.0 - BrasaBengala.APAGADO) - 0.1:
+		brasa._process(0.05)
+		cae = cae and (brasa.posada() or brasa.global_position.y < y_antes)
+		y_antes = brasa.global_position.y
+		minimo = minf(minimo, brasa._luz.light_energy)
+		maximo = maxf(maximo, brasa._luz.light_energy)
+	_comprobar(cae and brasa.global_position.y < 60.0, "la brasa cae")
+	_comprobar(maximo > minimo * 3.0, "la brasa parpadea (de %.1f a %.1f)" % [minimo, maximo])
+	_comprobar(minimo >= 2.0, "el parpadeo no cierra la niebla")
+	while brasa.encendida():
+		brasa._process(0.05)
+	_comprobar(not brasa._luz.visible and not brasa._nucleo.visible, "la brasa se apaga al final")
+	raiz.free()
 
 
 func _prueba_generador_explosiones() -> void:

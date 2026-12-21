@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-21 | Armas: la bengala suelta al encenderse una brasa que cae parpadeando hasta apagarse. Alumbra y abre la niebla para los dos bandos mientras arde. |
 | 2026-12-21 | Sonar y visión: en la prueba de Abisal sin círculos de luz queda una luz general tenue y verde azulada en el fondo marino, para adivinar el relieve. Quién ve a quién no cambia. |
 | 2026-12-21 | Armas: los arcos de tiro propios pasan de cian a **blanco hielo**, para que se vean sobre el fondo, y ya no enseñan los torpedos (la antiproximidad tampoco salía). |
 | 2026-12-21 | Armas: una sola andanada por ciclo. Cada cañón de una torreta dispara una vez, escalonado (uno tras otro), en lugar de tres ráfagas de todos a la vez: mediana 1 disparo, doble 2, triple 3 (antes 3, 6 y 9). Cada disparo hace el triple de daño, así que el daño por ciclo no cambia. Menos explosiones para poder hacerlas más tétricas. |

@@ -1,6 +1,7 @@
 ## Bengala: ilumina sin hacer daño (biblia: armas). Sale hacia un punto, se
 ## enciende al llegar y baja despacio mientras arde. Su luz abre la niebla de
-## guerra para todos: lo que alumbra lo ve también el enemigo.
+## guerra para todos: lo que alumbra lo ve también el enemigo. Al encenderse
+## suelta una brasa que cae parpadeando hasta apagarse (BrasaBengala).
 ##   Bengala.lanzar(padre, desde, hacia, load("res://datos/proyectiles/bengala.tres"))
 class_name Bengala
 extends Node3D
@@ -86,3 +87,5 @@ func _encender() -> void:
 	add_child(_humo)
 	_humo.emitting = true
 	EfectosArmas.destello(get_parent(), global_position, 4.0, COLOR, 40.0, 0.25, 6.0)
+	if proyectil.duracion_brasa > 0.0:
+		BrasaBengala.soltar(get_parent(), global_position, proyectil)

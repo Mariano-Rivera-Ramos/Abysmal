@@ -21,6 +21,14 @@ extends Resource
 @export_range(0.0, 45.0, 0.5, "suffix:°") var arco_grados: float = 0.0
 ## Una bengala ilumina sin hacer daño.
 @export var es_bengala: bool = false
+@export_group("Brasa")
+## Segundos que arde la brasa que suelta la bengala al encenderse y que cae
+## parpadeando. 0 = no suelta brasa.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var duracion_brasa: float = 0.0
+## Metros por segundo a los que se hunde.
+@export_range(0.1, 50.0, 0.1, "suffix:m/s") var velocidad_caida_brasa: float = 5.0
+## Radio que alumbra la brasa, en metros.
+@export_range(1.0, 500.0, 1.0, "suffix:m") var radio_luz_brasa: float = 70.0
 @export_group("Aspecto")
 ## Largo del trazo luminoso del proyectil en vuelo, en metros.
 @export_range(0.0, 100.0, 0.1) var largo_trazo: float = 0.0
