@@ -4,7 +4,8 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-21 | Sonar y visión: en la prueba de Abisal sin círculos de luz queda una luz general muy tenue, a la mitad del brillo de la zona de tiro de las naves elegidas, para adivinar el relieve. Quién ve a quién no cambia. |
+| 2026-12-21 | Sonar y visión: en la prueba de Abisal sin círculos de luz queda una luz general tenue y verde azulada en el fondo marino, para adivinar el relieve. Quién ve a quién no cambia. |
+| 2026-12-21 | Armas: los arcos de tiro propios pasan de cian a **blanco hielo**, para que se vean sobre el fondo, y ya no enseñan los torpedos (la antiproximidad tampoco salía). |
 | 2026-12-21 | Armas: una sola andanada por ciclo. Cada cañón de una torreta dispara una vez, escalonado (uno tras otro), en lugar de tres ráfagas de todos a la vez: mediana 1 disparo, doble 2, triple 3 (antes 3, 6 y 9). Cada disparo hace el triple de daño, así que el daño por ciclo no cambia. Menos explosiones para poder hacerlas más tétricas. |
 | 2026-12-21 | Armas: tiro adelantado. Las torretas apuntan a donde estará el blanco cuando llegue el disparo (rumbo, velocidad y parábola), y la proa adelanta igual a los torpedos. Para esquivar hay que cambiar de rumbo o de velocidad mientras el disparo vuela. |
 | 2026-12-20 | Sonar y visión: la luz de explosiones, impactos y salvas de torreta alumbra cascos, agua y roca, y delata a quien dispara (la antiproximidad no). La boca del Crisol se enciende mientras carga el Aliento y se apaga poco a poco al disparar; el rayo brilla tenue a su paso. Solo para el ojo: no abre más niebla. En prueba, Abisal sin círculos de luz: solo alumbra la luz del mundo. |

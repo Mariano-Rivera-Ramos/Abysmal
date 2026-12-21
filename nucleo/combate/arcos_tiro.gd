@@ -8,17 +8,17 @@
 ## Torretas: el borde de cada abanico (dos rectas y la curva del alcance), en
 ## líneas finas. El relleno es uno solo por nave (la zona que cubre alguna
 ## torreta), muy tenue y parejo; con stencil, los de varias naves forman una
-## sola mancha sin sumarse. Tubos fijos y Aliento: una flecha por la proa hasta su alcance
-## (hay que girar la nave); los tubos gemelos comparten flecha. La
-## antiproximidad no sale: es defensa de cerca, no arma principal.
+## sola mancha sin sumarse. Aliento: una flecha por la proa hasta su alcance (hay
+## que girar la nave). Los torpedos y la antiproximidad no salen.
 ## Va plano bajo el casco (solo sigue el rumbo de la nave, no su balanceo) y se
 ## desvanece junto a ella. La roca lo tapa, igual que para los disparos.
 class_name ArcosTiro
 extends Node3D
 
 const NOMBRE := &"ArcosTiro"
-## Tuyas cian, enemigas ámbar (como las estelas).
-const COLOR_PROPIO := Color(0.2, 0.75, 0.85)
+## Tuyas blanco hielo, para que destaquen sobre la luz verde azulada del fondo
+## (Atmosfera.color_luz_natural); enemigas ámbar (como las estelas).
+const COLOR_PROPIO := Color(0.8, 0.92, 1.0)
 const COLOR_ENEMIGO := Color(0.9, 0.55, 0.15)
 ## Grados por tramo de las curvas.
 const PASO_GRADOS := 2.0
@@ -53,7 +53,7 @@ static func mostrar(arm_: ArmamentoNave, ver: bool, detalle := true) -> void:
 	a.visible = ver
 	if a._lineas_malla:
 		a._lineas_malla.visible = detalle
-	# Sin líneas, la flecha de los tubos tampoco; si no hay relleno, nada.
+	# Sin líneas, la flecha del Aliento tampoco; si no hay relleno, nada.
 	if not detalle and a._relleno_malla == null:
 		a.visible = false
 
@@ -106,7 +106,7 @@ func _construir() -> void:
 	for t in arm.torretas:
 		var o := _origen(inv, t.anc, altura)
 		arcos.append([o[0], o[1], deg_to_rad(clampf(t.arco, 0.0, 360.0)), float(t.arma.alcance_max)])
-	var fijas: Array[Dictionary] = arm.tubos.duplicate()
+	var fijas: Array[Dictionary] = []
 	if not arm._aliento.is_empty():
 		fijas.append(arm._aliento)
 	if arcos.is_empty() and fijas.is_empty():
@@ -245,8 +245,8 @@ static func _borde(st: SurfaceTool, a: Array, col: Color) -> void:
 		_linea(st, c, c + frente.rotated(Vector3.UP, arco * 0.5 * lado) * r, col)
 
 
-## Armas fijas: una flecha por cada dirección y alcance (los tubos gemelos
-## comparten la suya), desde el medio de sus anclajes.
+## Armas fijas: una flecha por cada dirección y alcance (las gemelas comparten
+## la suya), desde el medio de sus anclajes.
 static func _flechas(st: SurfaceTool, inv: Transform3D, fijas: Array[Dictionary], altura: float, col: Color) -> void:
 	var grupos := {}
 	for t in fijas:

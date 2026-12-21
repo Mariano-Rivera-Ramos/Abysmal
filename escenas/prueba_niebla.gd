@@ -226,7 +226,7 @@ func poner_nivel(i: int) -> void:
 
 
 ## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
-## lectura) y dejar las luces del mundo sobre una luz general muy tenue.
+## lectura) y dejar las luces del mundo sobre una luz general tenue.
 var _solo_luz_natural := false
 
 

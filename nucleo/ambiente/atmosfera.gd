@@ -25,19 +25,23 @@ extends Node3D
 @export var volumen_particulas: Vector3 = Vector3(120, 60, 120)
 ## Cámara a seguir. Vacío: la cámara activa del viewport (o la del editor).
 @export var camara: Camera3D
-## Prueba (Abisal): la luz general (la de lectura direccional y la ambiente) se
-## multiplica por `luz_general_natural`. Lo demás lo alumbran las luces del mundo (gemas,
+## Prueba (Abisal): la luz general (la de lectura direccional y la ambiente) cambia
+## a `color_luz_natural` y se multiplica por `luz_general_natural`. Lo demás lo alumbran las luces del mundo (gemas,
 ## motores, fogonazos, explosiones...). El fondo y la niebla de distancia siguen igual.
 @export var solo_luz_natural: bool = false:
 	set(v):
 		solo_luz_natural = v
 		_marcar_cambio()
-## Parte de la luz general del perfil que queda con `solo_luz_natural` (0 = nada,
-## 1 = toda). Medido en Abisal: con toda, el suelo se ve a la mitad del brillo que
-## da sola la zona de tiro (ArcosTiro.ALFA_RELLENO); con 0.25 o menos sale negro.
-@export_range(0.0, 1.0, 0.01) var luz_general_natural: float = 1.0:
+## Cuánta luz general del perfil queda con `solo_luz_natural` (0 = nada, 1 = la
+## del perfil). Con `color_luz_natural`, medida para que el suelo abierto del
+## Abisal salga verde azulado, RGB (7, 28, 31) en pantalla.
+@export_range(0.0, 6.0, 0.01) var luz_general_natural: float = 1.8:
 	set(v):
 		luz_general_natural = v
+		_marcar_cambio()
+@export var color_luz_natural: Color = Color(0.28, 0.43, 0.46):
+	set(v):
+		color_luz_natural = v
 		_marcar_cambio()
 
 var perfil_actual: PerfilAtmosfera
@@ -128,11 +132,13 @@ func _aplicar(p: PerfilAtmosfera) -> void:
 	if _entorno == null:
 		return
 	p.aplicar_a(_entorno.environment)
-	_luz.light_color = p.color_luz_lectura
+	_luz.light_color = color_luz_natural if solo_luz_natural else p.color_luz_lectura
 	var parte := luz_general_natural if solo_luz_natural else 1.0
 	_luz.light_energy = p.energia_luz_lectura * parte
 	_luz.visible = _luz.light_energy > 0.0
 	_entorno.environment.ambient_light_energy = p.energia_ambiente * parte
+	if solo_luz_natural:
+		_entorno.environment.ambient_light_color = color_luz_natural
 	_configurar_nieve(p)
 	_configurar_motas(p)
 

@@ -19,7 +19,7 @@ Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre d
 `T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
 `P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas, `Y` arcos de tiro sí / no. Botón derecho gira la cámara.
 Las naves elegidas enseñan sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
-flecha por cada tubo de torpedos o Aliento (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir). Con varias naves
+flecha para el Aliento, sin torpedos ni antiproximidad (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir). Con varias naves
 elegidas solo se ve el relleno suave de la zona que cubren, sin las líneas de cada torreta.
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
@@ -41,7 +41,7 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
 `N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
-alumbran gemas, motores, disparos y explosiones sobre una luz general muy tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
 Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
@@ -65,7 +65,7 @@ casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la
 purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. Escudo y casco solo se muestran (escudo = potencia del núcleo, casco = un tercio).
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
-explosiones, sobre una luz general a la mitad del brillo de la zona de tiro; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
+explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
 niebla y contactos borrados y reloj a cero. Un **Martillo enemigo** patrulla en círculo, a toda máquina, a unos 500 m de
 la salida, para probar ataques contra un blanco que se mueve (no dispara).
