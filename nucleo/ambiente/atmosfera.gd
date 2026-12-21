@@ -25,16 +25,16 @@ extends Node3D
 @export var volumen_particulas: Vector3 = Vector3(120, 60, 120)
 ## Cámara a seguir. Vacío: la cámara activa del viewport (o la del editor).
 @export var camara: Camera3D
-## Prueba (Abisal): baja la luz general (la de lectura direccional y la ambiente)
-## a `luz_general_natural`. Lo demás lo alumbran las luces del mundo (gemas,
+## Prueba (Abisal): la luz general (la de lectura direccional y la ambiente) se
+## multiplica por `luz_general_natural`. Lo demás lo alumbran las luces del mundo (gemas,
 ## motores, fogonazos, explosiones...). El fondo y la niebla de distancia siguen igual.
 @export var solo_luz_natural: bool = false:
 	set(v):
 		solo_luz_natural = v
 		_marcar_cambio()
 ## Parte de la luz general del perfil que queda con `solo_luz_natural` (0 = nada,
-## 1 = toda). Ajustada para que el fondo se vea a la mitad del brillo de la zona
-## de tiro de las naves elegidas (ArcosTiro.ALFA_RELLENO).
+## 1 = toda). Medido en Abisal: con toda, el suelo se ve a la mitad del brillo que
+## da sola la zona de tiro (ArcosTiro.ALFA_RELLENO); con 0.25 o menos sale negro.
 @export_range(0.0, 1.0, 0.01) var luz_general_natural: float = 1.0:
 	set(v):
 		luz_general_natural = v
