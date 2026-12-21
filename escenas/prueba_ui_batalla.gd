@@ -82,7 +82,14 @@ func reiniciar_con_dificultad(i: int) -> void:
 	_registro.clear()
 	_impactos.clear()
 	impactos_martillo = 0
+	# Los disparos y torpedos en el aire se van con la flota que los lanzó.
+	for c in get_children():
+		if c is DisparoArma or c is Torpedo:
+			c.queue_free()
+	# Formación de salida y sin fuego libre, como al abrir la escena.
+	tipo = FormacionFlota.Tipo.ESCOLTA
 	crear_flota(_tamano)
+	fuego_libre(false, motores)
 	_colocar_martillo_enemigo()
 	hud.reiniciar()
 

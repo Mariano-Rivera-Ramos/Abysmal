@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	var paso := arma.proyectil.velocidad * delta
 	var a := global_position
 	var b := a + direccion * paso
-	var golpe := ArmamentoNave.choque_segmento(get_tree(), a, b, tirador, bando)
+	var golpe := ArmamentoNave.choque_segmento(get_tree(), a, b, tirador if is_instance_valid(tirador) else null, bando)
 	if not golpe.is_empty():
 		global_position = golpe.punto
 		_recorrido += a.distance_to(golpe.punto)
