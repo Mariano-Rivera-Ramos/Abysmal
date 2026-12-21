@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-21 | Armas: tiro adelantado. Las torretas apuntan a donde estará el blanco cuando llegue el disparo (rumbo, velocidad y parábola), y la proa adelanta igual a los torpedos. Para esquivar hay que cambiar de rumbo o de velocidad mientras el disparo vuela. |
 | 2026-12-20 | Sonar y visión: la luz de explosiones, impactos y salvas de torreta alumbra cascos, agua y roca, y delata a quien dispara (la antiproximidad no). La boca del Crisol se enciende mientras carga el Aliento y se apaga poco a poco al disparar; el rayo brilla tenue a su paso. Solo para el ojo: no abre más niebla. En prueba, Abisal sin círculos de luz: solo alumbra la luz del mundo. |
 | 2026-12-20 | Batallas: interfaz de batalla en prueba, el **Mando clásico** (como en Total War), con medidor de ruido de la flota (Silencio, Discreto, Ruidoso, Delatado), minimapa con el barrido, una tarjeta por nave y botones de órdenes. El medidor solo resume lo que capta el sonar enemigo: no es un sistema de ruido aparte. |
 | 2026-12-20 | Naves: cinco plantillas de casco por facción, una por tonelaje; el rol lo dan los módulos. Vigía, Arponero, Silente y Bombarda pasan a diseños de fábrica. Cada módulo pide hueco, tonelaje mínimo, investigación y energía, con niveles I a III. El Arca, una como máximo por flota. Forja: Yunque (pesada) y Horno (capital) como propuesta. |

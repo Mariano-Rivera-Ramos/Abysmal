@@ -24,6 +24,9 @@ enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
 ## Con fuego amigo (desde dificultad media) los disparos y el Aliento
 ## dañan también a las naves del propio bando.
 static var fuego_amigo := true
+## Tiro con anticipación: torretas y proa apuntan a donde estará el blanco
+## cuando llegue el disparo, no a donde está. Solo se apaga para medir.
+static var anticipar := true
 
 var nave: Node3D
 var diseno: DisenoNave
@@ -47,6 +50,8 @@ static var _formas_casco := {}
 var dano_recibido := 0.0
 ## Torpedos enemigos que su antiproximidad ha derribado.
 var torpedos_derribados := 0
+## Disparos de torreta hechos (cada cañón cuenta uno), para medir la puntería.
+var disparos_hechos := 0
 var estado_aliento := EstadoAliento.SIN_ALIENTO
 
 var torretas: Array[Dictionary] = []
@@ -294,7 +299,7 @@ func angulo_a_objetivo() -> float:
 	if objetivo == null:
 		return 0.0
 	var proa := -nave.global_basis.z
-	var hacia := centro_global_de(objetivo) - nave.global_position
+	var hacia := _punto_proa() - nave.global_position
 	proa.y = 0.0
 	hacia.y = 0.0
 	return rad_to_deg(proa.signed_angle_to(hacia, Vector3.UP))
@@ -303,6 +308,28 @@ func angulo_a_objetivo() -> float:
 static func centro_global_de(n: Node3D) -> Vector3:
 	var arm := de(n)
 	return arm.centro_global() if arm else n.global_position
+
+
+## Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
+## Lo que no se mueve por sí mismo devuelve cero.
+static func velocidad_de(n: Node3D) -> Vector3:
+	if n == null or not anticipar:
+		return Vector3.ZERO
+	var m := MotorNave.de(n)
+	if m:
+		return m.proa() * m.velocidad
+	if n.has_method("velocidad"):
+		return n.velocidad()
+	return Vector3.ZERO
+
+
+## Adonde mira la proa: el objetivo, adelantado lo que avanza mientras llega
+## un torpedo (sale recto por la proa y no se guía).
+func _punto_proa() -> Vector3:
+	var c := centro_global_de(objetivo)
+	if tubos.is_empty():
+		return c
+	return (tubos[0].arma as ArmaDef).punto_adelantado(nave.global_position, c, velocidad_de(objetivo))
 
 
 # --- Torretas de ráfagas -----------------------------------------------------
@@ -334,10 +361,18 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		t.pendientes = 0
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
 		return
-	if t.pendientes == 0 and t.espera <= 0.0:
-		t.punto = de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
+	# El punto del casco se elige al empezar cada ráfaga y se guarda en
+	# coordenadas del blanco: así sigue al blanco si se mueve o gira.
+	if (t.pendientes == 0 and t.espera <= 0.0) or t.get("blanco_punto") != objetivo:
+		var p := de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
+		t["punto_local"] = objetivo.global_transform.affine_inverse() * p
+		t["blanco_punto"] = objetivo
+	t["vel_blanco"] = velocidad_de(objetivo)
+	t.punto = objetivo.global_transform * t.punto_local
+	# Apunta a donde estará el blanco cuando llegue el disparo.
+	var adelantado := arma.punto_adelantado(pieza.global_position, t.punto, t.vel_blanco)
 	# En parábola el cañón se eleva: apunta por encima del blanco.
-	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, t.punto) * pieza.global_position.distance_to(t.punto)
+	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, adelantado) * pieza.global_position.distance_to(adelantado)
 	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
 	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
 		t.pendientes = arma.disparos_por_rafaga
@@ -432,7 +467,9 @@ func _disparar_torreta(t: Dictionary) -> void:
 	for c in arma.canones:
 		var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
 		var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
-		var dir := _dispersar(arma.direccion_tiro(boca, t.punto), arma.dispersion_grados)
+		var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
+		var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
+		disparos_hechos += 1
 		_disparo(arma, boca, dir, false)
 		EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
 

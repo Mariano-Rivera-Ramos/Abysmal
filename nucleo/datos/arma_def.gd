@@ -111,3 +111,24 @@ func direccion_tiro(desde: Vector3, hasta: Vector3) -> Vector3:
 	var disc := v2 * v2 - g * (g * d * d + 2.0 * recta.y * v2)
 	var ang := PI * 0.25 if disc < 0.0 else atan((v2 - sqrt(disc)) / (g * d))
 	return (plano / d) * cos(ang) + Vector3.UP * sin(ang)
+
+
+## Punto al que apuntar para dar a un blanco que ahora está en `punto` y se
+## mueve a `velocidad_blanco` (m/s): donde estará cuando le llegue el disparo
+## que sale de `desde`. Cuenta la parábola: el tiempo de vuelo sale de la
+## velocidad horizontal del tiro tenso hacia ese punto. Se afina unas vueltas
+## (cada una acerca el punto); con un blanco quieto devuelve `punto`.
+func punto_adelantado(desde: Vector3, punto: Vector3, velocidad_blanco: Vector3) -> Vector3:
+	if proyectil == null or proyectil.velocidad <= 0.0 or velocidad_blanco.length_squared() < 0.01:
+		return punto
+	var v := proyectil.velocidad
+	# Un blanco más rápido que el disparo no se alcanza: el vuelo tiene tope.
+	var t_max := alcance_max * 1.5 / v
+	var p := punto
+	for i in 6:
+		var dir := direccion_tiro(desde, p)
+		var horizontal := Vector2(dir.x, dir.z).length() * v
+		var plano := Vector2(p.x - desde.x, p.z - desde.z).length()
+		var t := (plano / horizontal) if horizontal > 0.001 else desde.distance_to(p) / v
+		p = punto + velocidad_blanco * minf(t, t_max)
+	return p

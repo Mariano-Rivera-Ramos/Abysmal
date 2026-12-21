@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_prueba_zonas_forja()
 	_prueba_armas_forja()
 	_prueba_parabola()
+	_prueba_tiro_adelantado()
 	await _prueba_origen_disparo()
 	await _prueba_aliados_en_trayectoria()
 	_prueba_arcos_tiro()
@@ -950,6 +951,40 @@ func _prueba_parabola() -> void:
 			cerca = minf(cerca, Geometry3D.get_closest_point_to_segment(blanco, p, q).distance_to(blanco))
 			p = q
 		_comprobar(cerca < 1.0 and p.y < blanco.y - 50.0, "pasa por %s (a %.2f m) y sigue cayendo" % [blanco, cerca])
+
+
+## Contra un blanco que se mueve, el tiro adelantado (con su parábola) le da;
+## apuntando a donde está, falla. También los torpedos, que van rectos.
+func _prueba_tiro_adelantado() -> void:
+	print("Tiro adelantado contra blancos en movimiento")
+	var doble: ArmaDef = load("res://datos/armas/forja/torreta_doble.tres")
+	var tubo: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
+	var boca := Vector3(0, 10, 0)
+	_comprobar(doble.punto_adelantado(boca, Vector3(500, 0, 0), Vector3.ZERO) == Vector3(500, 0, 0), "un blanco quieto no se adelanta")
+	for caso in [[doble, Vector3(600, 0, 100), Vector3(0, 0, 25)], [doble, Vector3(-300, -20, 400), Vector3(20, 0, 15)], [tubo, Vector3(400, 10, 0), Vector3(0, 0, 25)]]:
+		var arma: ArmaDef = caso[0]
+		var inicio: Vector3 = caso[1]
+		var vel: Vector3 = caso[2]
+		var fallo_sin := _distancia_al_blanco(arma, boca, inicio, inicio, vel)
+		var fallo_con := _distancia_al_blanco(arma, boca, arma.punto_adelantado(boca, inicio, vel), inicio, vel)
+		_comprobar(fallo_con < 2.0 and fallo_sin > 20.0, "%s a %s: adelantado pasa a %.1f m; sin adelantar, a %.1f m" % [arma.nombre, vel, fallo_con, fallo_sin])
+
+
+## Lo más cerca que pasa un disparo de `arma` apuntado a `mira` de un blanco
+## que sale de `inicio` a `vel`. Vuela como DisparoArma.
+func _distancia_al_blanco(arma: ArmaDef, boca: Vector3, mira: Vector3, inicio: Vector3, vel: Vector3) -> float:
+	var p := boca
+	var v := arma.direccion_tiro(boca, mira) * arma.proyectil.velocidad
+	var g := arma.gravedad()
+	var dt := 1.0 / 120.0
+	var cerca := INF
+	for i in 2400:
+		var q := p + v * dt + Vector3.DOWN * (0.5 * g * dt * dt)
+		v.y -= g * dt
+		var blanco := inicio + vel * (i + 1) * dt
+		cerca = minf(cerca, q.distance_to(blanco))
+		p = q
+	return cerca
 
 
 ## La distancia de tiro cuenta desde la boca aunque el disparo se coloque
