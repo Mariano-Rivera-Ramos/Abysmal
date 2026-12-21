@@ -40,8 +40,8 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` fuego libre de las elegidas, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
-`N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves, la luz de lectura ni la luz ambiente,
-solo alumbran gemas, motores, disparos y explosiones (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+`N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
+alumbran gemas, motores, disparos y explosiones sobre una luz general muy tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
 Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
@@ -64,8 +64,8 @@ casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
 purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. Escudo y casco solo se muestran (escudo = potencia del núcleo, casco = un tercio).
-Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: solo alumbran gemas, motores, fogonazos y
-explosiones; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
+Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
+explosiones, sobre una luz general a la mitad del brillo de la zona de tiro; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
 niebla y contactos borrados y reloj a cero. Un **Martillo enemigo** patrulla en círculo, a toda máquina, a unos 500 m de
 la salida, para probar ataques contra un blanco que se mueve (no dispara).

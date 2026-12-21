@@ -435,6 +435,13 @@ func _prueba_atmosferas() -> void:
 	root.add_child(atm)
 	_comprobar(atm.perfil_en(Vector3.ZERO).cantidad_motas == 0, "la atmósfera toma el perfil de la zona donde mira la cámara")
 	_comprobar(atm.perfil_en(Vector3(500, 0, 0)).cantidad_motas == llanura.cantidad_motas, "y el base fuera de las zonas")
+	atm.usar_zonas = false
+	atm.solo_luz_natural = true
+	atm._crear_nodos()
+	atm._actualizar_perfil()
+	_comprobar(is_equal_approx(atm._luz.light_energy, llanura.energia_luz_lectura * atm.luz_general_natural)
+		and is_equal_approx(atm._entorno.environment.ambient_light_energy, llanura.energia_ambiente * atm.luz_general_natural),
+		"con luz natural queda solo una parte de la luz general")
 	atm.free()
 	zona.free()
 
