@@ -961,7 +961,7 @@ func _prueba_tiro_adelantado() -> void:
 	var tubo: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
 	var boca := Vector3(0, 10, 0)
 	_comprobar(doble.punto_adelantado(boca, Vector3(500, 0, 0), Vector3.ZERO) == Vector3(500, 0, 0), "un blanco quieto no se adelanta")
-	for caso in [[doble, Vector3(600, 0, 100), Vector3(0, 0, 25)], [doble, Vector3(-300, -20, 400), Vector3(18, 0, -18)], [tubo, Vector3(400, 10, 0), Vector3(0, 0, 25)]]:
+	for caso in [[doble, Vector3(600, 0, 100), Vector3(0, 0, 25)], [doble, Vector3(-300, -20, 400), Vector3(20, 0, 15)], [tubo, Vector3(400, 10, 0), Vector3(0, 0, 25)]]:
 		var arma: ArmaDef = caso[0]
 		var inicio: Vector3 = caso[1]
 		var vel: Vector3 = caso[2]
