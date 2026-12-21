@@ -29,6 +29,8 @@
 ## No dispara.
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
+## Puntería contra el Martillo, sin y con tiro adelantado (añade --punteria):
+## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
 
 var hud: HudBatalla
@@ -169,6 +171,10 @@ func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
 	await _esperar(0.5)
+	if "--punteria" in OS.get_cmdline_user_args():
+		await _medir_punteria(carpeta)
+		get_tree().quit()
+		return
 	_texto.visible = false
 	crear_flota(10)
 	await _esperar(1.5)
@@ -222,3 +228,32 @@ func _capturar(carpeta: String) -> void:
 	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
 	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
 	get_tree().quit()
+
+
+## Toda la flota ataca al Martillo enemigo que patrulla, 40 s sin tiro
+## adelantado y 40 s con él, desde el mismo reinicio en Couch General.
+## Imprime impactos, disparos y porcentaje de acierto de cada vuelta.
+func _medir_punteria(carpeta: String) -> void:
+	_texto.visible = false
+	crear_flota(10)
+	for anticipar in [false, true]:
+		ArmamentoNave.anticipar = anticipar
+		reiniciar_con_dificultad(0)
+		await _esperar(1.0)
+		for m in motores:
+			ArmamentoNave.de(m.nave).disparos_hechos = 0
+		impactos_martillo = 0
+		seleccion = motores.duplicate()
+		atacar(martillo_enemigo.nave, GrupoFlota.TODA)
+		var t := 0.0
+		while t < 40.0:
+			await _esperar(0.5)
+			t += 0.5
+			_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
+		var disparos := 0
+		for m in motores:
+			disparos += ArmamentoNave.de(m.nave).disparos_hechos
+		var nombre := "con_anticipacion" if anticipar else "sin_anticipacion"
+		print("Puntería %s: %d impactos de %d disparos (%.1f %%) en 40 s" % [nombre, impactos_martillo, disparos, 100.0 * impactos_martillo / maxf(disparos, 1.0)])
+		await _foto(carpeta, "punteria_%s" % nombre)
+	ArmamentoNave.anticipar = true
