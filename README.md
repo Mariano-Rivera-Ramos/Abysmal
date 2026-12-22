@@ -79,6 +79,15 @@ la salida, para probar ataques contra un blanco que se mueve (no dispara).
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla`.
 
+## IA enemiga estándar
+
+Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma batalla de la interfaz, pero el enemigo pelea: una flota (1 Martillo
+y 3 Ascuas) patrulla y te persigue, y una guarnición (2 Martillos) defiende el Arca. Solo saben lo que oyen y ven: con un clic
+vas en sigilo y no te oyen moverte; con doble clic, a toda máquina, sí. Teclas nuevas: `X` enciende o apaga la IA, `I` enseña u
+oculta qué hace cada grupo. Ninguna nave se hunde todavía.
+
+Prueba automática: `godot --path . res://escenas/prueba_ia.tscn -- --capturas=arte/renders/ia`.
+
 ## Escena de demostración (para enseñar el juego)
 
 Abre `escenas/demostracion.tscn` y pulsa **F6**. Un recorrido guiado que avanza solo, con rótulos: la portada a oscuras,
