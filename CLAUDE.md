@@ -12,6 +12,22 @@
    también la fecha al pie de `MAPA.md`, y la versión visual del mapa
    (https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD) si puedes publicarla.
 
+## Pruebas en Godot: usa el agente probador
+
+1. **No lances Godot a mano para comprobar un cambio.** Sube la rama y encárgaselo al agente
+   [`probador`](.claude/agents/probador.md) (modelo barato): pasa pruebas, abre escenas, saca capturas en Venator y devuelve
+   solo los fallos. Pide solo lo que el cambio puede romper; `-Base origin/main` solo si hay fallos que quizá ya estaban o
+   hay que comparar imágenes.
+2. **Desde un hilo en la nube**, empieza una sesión de Remote Control en `C:\Program Files (x86)\GODOT` con el modelo
+   `claude-haiku-5-5` y estas instrucciones, sin repetir los pasos, que ya están en su definición:
+
+   > Eres el agente probador de Abysmal. Ejecuta `git -C /c/Users/maria/Godot/Abysmal fetch -q origin` y
+   > `git -C /c/Users/maria/Godot/Abysmal show origin/main:.claude/agents/probador.md`, y sigue esa definición.
+   > Encargo: rama `<rama>`, `<opciones>`. Fíjate en: `<qué debería verse o cambiar>`.
+
+3. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
+4. Arreglar, medir rendimiento o trabajar en Blender no es cosa suya.
+
 ## Otras referencias
 
 - La biblia (`biblia/`) es la fuente oficial del mundo y las reglas; si algo la contradice, manda la biblia.
