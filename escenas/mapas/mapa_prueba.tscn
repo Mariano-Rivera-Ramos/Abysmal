@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://datos/atmosferas/sima.tres" id="11_cyelg"]
 [ext_resource type="Resource" path="res://datos/atmosferas/chasmo.tres" id="12_6m5gg"]
 [ext_resource type="Material" path="res://nucleo/ambiente/roca_abismo.tres" id="13_u8xvx"]
+[ext_resource type="Script" path="res://nucleo/ambiente/luces_ambiente.gd" id="14_luces"]
 
 [sub_resource type="Curve3D" id="Curve3D_ns6qh"]
 _data = {
@@ -242,3 +243,47 @@ light_color = Color(0.6, 0.35, 1, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 1.5
 omni_range = 200.0
+
+[node name="TapetesDeVida" type="Node3D" parent="." node_paths=PackedStringArray("mapa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, -1650)
+script = ExtResource("14_luces")
+tipo = 0
+mapa = NodePath("../Relieve")
+cantidad = 26
+radio = 330.0
+energia = 45.0
+alcance = 80.0
+semilla = 5
+
+[node name="GemasDeLaSima" type="Node3D" parent="." node_paths=PackedStringArray("mapa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 450, 0, 1700)
+script = ExtResource("14_luces")
+tipo = 2
+mapa = NodePath("../Relieve")
+cantidad = 12
+radio = 260.0
+energia = 50.0
+alcance = 60.0
+semilla = 6
+
+[node name="VidaDeRocaOeste" type="Node3D" parent="." node_paths=PackedStringArray("mapa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -800, 0, 300)
+script = ExtResource("14_luces")
+tipo = 1
+mapa = NodePath("../Relieve")
+cantidad = 9
+radio = 420.0
+energia = 25.0
+alcance = 55.0
+semilla = 7
+
+[node name="VidaDeRocaChasmo" type="Node3D" parent="." node_paths=PackedStringArray("mapa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 160)
+script = ExtResource("14_luces")
+tipo = 1
+mapa = NodePath("../Relieve")
+cantidad = 8
+radio = 320.0
+energia = 25.0
+alcance = 45.0
+semilla = 8

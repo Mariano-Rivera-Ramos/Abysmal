@@ -10,9 +10,10 @@ extends OmniLight3D
 
 ## Apagar para comparar (herramientas/medir_focos.tscn).
 static var activo := true
-## Focos de estallido a la vez. Al pasar del tope se apaga el más flojo.
-const TOPE := 12
-static var tope := TOPE
+## Focos de estallido a la vez. Al pasar del tope se apaga el más flojo. Con el
+## GestorLuces, que reparte por lo que cuesta cada uno, es solo un seguro.
+const TOPE := 48
+const TOPE_SIN_GESTOR := 12
 static var _vivos: Array[FocoLuz] = []
 
 var origen: OmniLight3D
@@ -35,9 +36,13 @@ static func seguir(luz: OmniLight3D, energia: float, alcance: float, separar: Ve
 	f.light_volumetric_fog_energy = halo
 	f.light_energy = 0.0
 	luz.add_child(f)
+	# El foco alumbra mucho más que su luz de origen: si no caben las dos, sobra
+	# la de origen (sigue abriendo la niebla, que eso no se dibuja).
+	GestorLuces.registrar(f)
+	GestorLuces.registrar(luz, 0.25)
 	if not fijo:
 		_vivos.append(f)
-		if _vivos.size() > tope:
+		if _vivos.size() > (TOPE if GestorLuces.activo else TOPE_SIN_GESTOR):
 			var flojo: FocoLuz = _vivos[0]
 			for o in _vivos:
 				if o.fuerza() < flojo.fuerza():

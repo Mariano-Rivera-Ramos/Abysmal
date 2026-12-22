@@ -154,6 +154,8 @@ static func registrar(nodo: Node3D, bando: int, radio := -1.0, capa: int = Rejil
 ## Una luz que abre la niebla mientras brilla (fogonazo, impacto, bengala...).
 static func luz_reveladora(luz: Light3D) -> Light3D:
 	luz.add_to_group(GRUPO_LUZ)
+	if luz is OmniLight3D:
+		GestorLuces.registrar(luz)
 	return luz
 
 

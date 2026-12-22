@@ -503,17 +503,22 @@ func aliento() -> void:
 
 
 func arca_dispara(activo: bool) -> void:
-	var mejor: Node3D = null
-	var mejor_d := INF
+	arca.objetivo = _mas_cercana_a_tiro()
+	arca.fuego_libre = activo and arca.objetivo != null
+
+
+## La nave propia más cercana al Arca con línea libre de roca; si no hay
+## ninguna, la más cercana a secas. Mirar la roca es lo caro y esto corre en
+## cada fotograma: se prueban de cerca a lejos y se para en la primera libre.
+func _mas_cercana_a_tiro() -> Node3D:
+	var lista: Array = []
 	for m in motores:
-		var d := m.nave.global_position.distance_to(arca.nave.global_position)
-		if not arca.linea_libre_a(m.nave):
-			d += 1e6
-		if d < mejor_d:
-			mejor_d = d
-			mejor = m.nave
-	arca.objetivo = mejor
-	arca.fuego_libre = activo and mejor != null
+		lista.append([m.nave.global_position.distance_squared_to(arca.nave.global_position), m.nave])
+	lista.sort_custom(func(a, b): return a[0] < b[0])
+	for par in lista:
+		if arca.linea_libre_a(par[1]):
+			return par[1]
+	return null if lista.is_empty() else lista[0][1]
 
 
 func poner_nivel(i: int) -> void:

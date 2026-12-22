@@ -31,6 +31,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	await _prueba_movimiento()
+	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
 	await _prueba_arrastre()
 	_prueba_atmosferas()
@@ -41,6 +42,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	_prueba_generador_explosiones()
+	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
 	await _prueba_alto_el_fuego()
@@ -815,6 +817,82 @@ func _prueba_bengala() -> void:
 	raiz.free()
 
 
+func _prueba_gestor_luces() -> void:
+	print("Gestor de luces")
+	_comprobar(is_equal_approx(GestorLuces.alcance_util(10.0, 1.0, 1000.0, 0.02), 500.0), "recorta el alcance donde la luz ya no se nota")
+	_comprobar(is_equal_approx(GestorLuces.alcance_util(10.0, 1.0, 60.0, 0.02), 60.0), "sin pasar nunca del alcance de la luz")
+	var cerca := GestorLuces.pantalla_cubierta(50.0, 200.0, 0.7, 1.78)
+	var lejos := GestorLuces.pantalla_cubierta(50.0, 800.0, 0.7, 1.78)
+	_comprobar(cerca > lejos and GestorLuces.pantalla_cubierta(50.0, 10.0, 0.7, 1.78) == 1.0, "una luz cuesta más cuanto más pantalla toca")
+	var pesos := GestorLuces.repartir(PackedFloat32Array([1.0, 9.0, 4.0]), PackedFloat32Array([1.0, 1.0, 1.0]), 1.5)
+	_comprobar(pesos[1] == 1.0 and is_equal_approx(pesos[2], 0.5) and pesos[0] == 0.0, "el presupuesto va primero a las que más alumbran")
+	# Muchas luces a la vez: el gasto no pasa del presupuesto y los nodos, que
+	# leen la niebla y la IA, siguen como estaban.
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.global_position = Vector3(0, 0, 300)
+	cam.make_current()
+	var luces: Array[OmniLight3D] = []
+	for i in 60:
+		var l := OmniLight3D.new()
+		l.omni_range = 300.0
+		l.light_energy = 5.0 + i
+		l.omni_attenuation = 1.0
+		SistemaVision.luz_reveladora(l)
+		root.add_child(l)
+		luces.append(l)
+	for i in 4:
+		await process_frame
+	var g := GestorLuces.instancia()
+	var tope: float = GestorLuces.NIVELES[GestorLuces.nivel].presupuesto
+	_comprobar(g != null and g.encendidas > 0 and g.encendidas < 60 and g.gastado <= tope + 1.0, "60 luces grandes caben en el presupuesto (%d dibujadas)" % (g.encendidas if g else -1))
+	var intactas := true
+	for i in 60:
+		intactas = intactas and luces[i].visible and is_equal_approx(luces[i].light_energy, 5.0 + i) and is_equal_approx(luces[i].omni_range, 300.0)
+	_comprobar(intactas, "sin tocar los valores que leen la niebla y la IA")
+	for l in luces:
+		l.free()
+	cam.free()
+	await process_frame
+	_comprobar(g.encendidas == 0, "olvida las luces borradas")
+	_prueba_luces_ambiente()
+	await _prueba_rafagas()
+
+
+## Las luces de decorado no son fuente de visión, caen siempre en el mismo sitio
+## y tienen su parte del presupuesto aunque haya una batalla encima.
+func _prueba_luces_ambiente() -> void:
+	print("Luces de ambiente")
+	var campo := LucesAmbiente.new()
+	campo.cantidad = 6
+	campo.radio = 50.0
+	root.add_child(campo)
+	var antes := campo.luces().map(func(l: OmniLight3D) -> Vector3: return l.global_position)
+	_comprobar(antes.size() == 6 and campo.luces().all(func(l: OmniLight3D) -> bool: return not l.is_in_group(SistemaVision.GRUPO_LUZ)), "no abren la niebla de guerra")
+	campo.recolocar()
+	_comprobar(antes == campo.luces().map(func(l: OmniLight3D) -> Vector3: return l.global_position), "la misma semilla da el mismo campo")
+	campo.free()
+
+
+func _prueba_rafagas() -> void:
+	print("Ráfagas de partículas")
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	for i in 30:
+		EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, Vector3.RIGHT)
+		EfectosArmas.explosion(raiz, Vector3.ZERO, 20.0, Color.RED, 60.0, 0.9)
+	await process_frame
+	await process_frame
+	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
+	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
+	var b := RafagasParticulas._burbujas
+	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
+	b._process(60.0)
+	_comprobar(not b.visible, "el emisor descansa cuando no queda ninguna")
+	raiz.free()
+	_comprobar(not is_instance_valid(b), "se va con su escena")
+
+
 func _prueba_generador_explosiones() -> void:
 	print("Generador de explosiones")
 	var raiz := Node3D.new()
@@ -1204,6 +1282,39 @@ func _prueba_formaciones() -> void:
 
 
 ## Naves sin modelo con el casco de la Forja, movidas a mano a 60 pasos por segundo.
+## El descarte rápido de naves lejanas no puede saltarse a ninguna que esté
+## a menos del margen según la distancia exacta entre cascos.
+func _prueba_descarte_de_naves() -> void:
+	print("Descarte de naves lejanas al apartarse")
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 5
+	var lista: Array[MotorNave] = []
+	for i in 24:
+		var n := Node3D.new()
+		root.add_child(n)
+		n.global_position = Vector3(azar.randf_range(-250, 250), azar.randf_range(0, 20), azar.randf_range(-250, 250))
+		n.rotation.y = azar.randf_range(-PI, PI)
+		var m := MotorNave.montar(n, load("res://datos/cascos/forja/%s.tres" % ["ascua", "martillo", "crisol"][i % 3]))
+		m.set_physics_process(false)
+		lista.append(m)
+	var saltadas := 0
+	var cerca := 0
+	var descartadas := 0
+	for a in lista:
+		for b in lista:
+			if a == b:
+				continue
+			for margen in [0.0, 8.0 + a.ancho]:
+				var dentro: bool = a.holgura_con(b).holgura < margen
+				cerca += int(dentro)
+				descartadas += int(not a._puede_estar_a(b, margen))
+				saltadas += int(dentro and not a._puede_estar_a(b, margen))
+	_comprobar(saltadas == 0 and cerca > 0, "ninguna nave cercana se descarta (%d cercanas)" % cerca)
+	_comprobar(descartadas > 0, "las lejanas sí (%d)" % descartadas)
+	for m in lista:
+		m.nave.free()
+
+
 func _prueba_movimiento() -> void:
 	print("Movimiento de naves y grupos")
 	var cascos := {}

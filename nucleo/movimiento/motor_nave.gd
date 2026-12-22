@@ -337,11 +337,23 @@ func _otras() -> Array[MotorNave]:
 	return lista
 
 
+## ¿Puede el casco de `m` estar a menos de `margen`? Descarta las lejanas con
+## una resta (cada casco cabe en un círculo de radio largo/2), sin calcular la
+## distancia exacta entre cascos.
+func _puede_estar_a(m: MotorNave, margen: float) -> bool:
+	var p := nave.global_position
+	var q := m.nave.global_position
+	var r := (maxf(largo, ancho) + maxf(m.largo, m.ancho)) * 0.5 + margen + 0.1
+	return Vector2(p.x - q.x, p.z - q.z).length_squared() < r * r
+
+
 ## Empuje para no acercarse demasiado a las naves cercanas (de cualquier bando).
 func _apartarse() -> Vector3:
 	var empuje := Vector3.ZERO
 	var margen := 8.0 + ancho
 	for m in _otras():
+		if not _puede_estar_a(m, margen):
+			continue
 		var h := holgura_con(m)
 		if h.holgura < margen:
 			empuje += (h.dir as Vector3) * (margen - float(h.holgura)) * 0.8
@@ -351,6 +363,8 @@ func _apartarse() -> Vector3:
 ## Si aun así se tocan, se separan: la más pequeña cede más.
 func _separar() -> void:
 	for m in _otras():
+		if not _puede_estar_a(m, 0.0):
+			continue
 		var h := holgura_con(m)
 		if h.holgura < 0.0:
 			var parte := m.tamano / maxf(m.tamano + tamano, 1.0)
