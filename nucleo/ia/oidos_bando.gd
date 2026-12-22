@@ -7,6 +7,8 @@
 ##          con disparos e impactos, a 1.500 m; tras la roca, la mitad.
 ##   Vista  el radio de visión del perfil de dificultad alrededor de cada nave
 ##          (en Comandante tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
+##   Ping   lo que revelan los de su bando (PingSonar) y dónde está quien lanza
+##          uno enemigo a 2.200 m o menos (si la dificultad dice que delata).
 ##
 ## Uso:
 ##   var oidos := OidosBando.new()
@@ -52,6 +54,10 @@ var _pos_previa := {}
 var _ruido := {}
 var _t_barrido := 0.0
 var _t_vista := 0.0
+
+
+func _ready() -> void:
+	add_to_group(PingSonar.GRUPO_OYENTES)
 
 
 func _physics_process(delta: float) -> void:
@@ -198,6 +204,18 @@ func _escuchar() -> void:
 			continue
 		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha) <= alcance_escucha:
 			_apuntar(u, false)
+
+
+## Un ping de su bando ha tocado a `u`.
+func ping_revela(ping: PingSonar, u: Node3D) -> void:
+	if ping.bando == bando:
+		_apuntar(u, false)
+
+
+## Sus naves han oído un ping enemigo.
+func ping_oido(ping: PingSonar, quien: int) -> void:
+	if quien == bando and (perfil == null or perfil.ping_delata):
+		_apuntar(ping.emisor, false)
 
 
 func _apuntar(u: Node3D, vista: bool) -> void:

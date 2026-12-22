@@ -51,7 +51,7 @@ Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. 
 - **Cuatro estados:** en su **puesto** (patrulla o espera), **investiga** (sabe de alguien, pero no lo tiene a tiro), **ataca** (se planta a distancia de combate, con línea libre de roca, y dispara) y **busca** (mira donde te oyó por última vez y alrededor, 45 s como mucho). Si no te encuentra, vuelve a su puesto.
 - **Flota o guarnición:** la flota persigue sin límite. La guarnición solo sale a por lo que se acerca a lo que defiende, y vuelve.
 - Cada nave dispara al blanco del grupo y, si no llega, al más cercano. Lanza torpedos si tiene la proa hacia el blanco y no hay una nave suya por medio; las que disparan [en ángulo](../tecnologia/armas.md#reglas-comunes) se ponen de proa un momento para soltarlos.
-- **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar el Aliento, el ping ni las bengalas.
+- **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar el Aliento ni las bengalas, ni decidir cuándo hacer ping (si una nave suya lo hace, o si oye uno tuyo, sí lo aprovecha).
 
 ## Interfaz de batalla
 
@@ -59,11 +59,11 @@ Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. 
 
 De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por grupos) se prueba el **Mando clásico**, como en Total War:
 
-- **Medidor de ruido de la flota**, arriba a la izquierda, con lo que más ruido hace y qué nave la delata. Cuatro escalones: **Silencio** (quieta o en sigilo), **Discreto** (toda máquina), **Ruidoso** (sobremarcha) y **Delatado** (disparó en el último barrido, lanzó torpedos o carga el Aliento). **No es un sistema de ruido aparte** (queda para después; el sonar lo sustituye): solo resume lo que el sonar y la vista enemigos pueden captar de tu flota según las reglas de [Sonar y visión](sonar-y-vision.md). No añade reglas ni cambia quién detecta a quién.
+- **Medidor de ruido de la flota**, arriba a la izquierda, con lo que más ruido hace y qué nave la delata. Cuatro escalones: **Silencio** (quieta o en sigilo), **Discreto** (toda máquina), **Ruidoso** (sobremarcha) y **Delatado** (disparó en el último barrido, lanzó torpedos, hizo ping hace menos de 10 s o carga el Aliento). **No es un sistema de ruido aparte** (queda para después; el sonar lo sustituye): solo resume lo que el sonar y la vista enemigos pueden captar de tu flota según las reglas de [Sonar y visión](sonar-y-vision.md). No añade reglas ni cambia quién detecta a quién.
 - **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
 - **Una tarjeta por nave**, abajo en el centro: escudo, casco, calor del motor, torpedos listos y un punto con su ruido; pestañas por grupo.
-- **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala). Ping, escudo y modo silencio tendrán botón cuando existan.
+- **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo). Escudo y modo silencio tendrán botón cuando existan.
 - La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 
 Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes por ruido de Oscuridad primero).

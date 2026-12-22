@@ -153,7 +153,7 @@ func _crear_ruido() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nombres.add_child(l)
 	_colocar(p, Control.PRESET_TOP_LEFT)
-	p.tooltip_text = "Lo que más ruido hace de tu flota.\nSigilo quieto o despacio: silencio · toda máquina: discreto\nsobremarcha: ruidoso · disparar o cargar el Aliento: delatado"
+	p.tooltip_text = "Lo que más ruido hace de tu flota.\nSigilo quieto o despacio: silencio · toda máquina: discreto\nsobremarcha: ruidoso · disparar, hacer ping o cargar el Aliento: delatado"
 
 
 func _crear_reloj() -> void:
@@ -340,8 +340,11 @@ func _crear_ordenes() -> void:
 			b.toggle_mode = true
 		a.add_child(b)
 		_botones[d[0]] = b
-	var s := _fila(v, "Sonar y casco (pendiente: aún no están en el juego)")
-	for d in [["Ping", "Sonar activo: revela a 1.000 m, se oye a 2.200 m"], ["Escudo", "Escudo encendido / apagado: protege pero vibra y se oye"], ["Silencio", "Modo silencio: menos potencia, gemas atenuadas"]]:
+	var s := _fila(v, "Sonar y casco (escudo y silencio, pendientes)")
+	var ping := _boton("Ping", "Sonar activo (K): marca e identifica a los enemigos a 1.000 m (1.300 el Ascua) sin roca por medio.\nLo lanza una de las elegidas, la de más alcance, y el enemigo la oye a 2.200 m.\nCada nave espera %.0f s entre pings." % PingSonar.ESPERA, func(): escena.ping(), 128)
+	s.add_child(ping)
+	_botones["ping"] = ping
+	for d in [["Escudo", "Escudo encendido / apagado: protege pero vibra y se oye"], ["Silencio", "Modo silencio: menos potencia, gemas atenuadas"]]:
 		var b := _boton(d[0], d[1] + " (pendiente)", func(): pass, 128)
 		b.disabled = true
 		s.add_child(b)
@@ -435,6 +438,8 @@ func ruido_de(m: MotorNave) -> int:
 		for t in arm.tubos:
 			if t.espera > (t.arma as ArmaDef).segundos_por_ciclo() - barrido:
 				return 3
+	if escena.vision.delatada_por_ping(m.nave):
+		return 3
 	if m.sobremarcha:
 		return 2
 	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
@@ -523,6 +528,9 @@ func _actualizar_botones() -> void:
 	_botones["bengala"].set_pressed_no_signal(escena.bengalas.activa)
 	_botones["bengala"].disabled = con_bengala == 0
 	_botones["bengala"].text = "Beng. %d/%d" % [con_bengala, lista.size()] if con_bengala > 0 else "Beng. %.0f s" % ceilf(escena.espera_bengalas())
+	var espera_ping: float = escena.espera_ping()
+	_botones["ping"].text = "Ping" if espera_ping <= 0.0 or espera_ping == INF else "Ping %.0f" % ceilf(espera_ping)
+	_botones["ping"].disabled = espera_ping > 0.0
 	var listos := 0
 	var tubos := 0
 	var aliento := ""
@@ -671,6 +679,10 @@ class Minimapa extends Control:
 		var alcance := 1500.0 / _lado * q.size.x
 		draw_arc(centro, alcance, 0, TAU, 48, Color(HudBatalla.C_CIAN, 0.15), 1.0)
 		draw_line(centro, centro + Vector2.from_angle(ang) * alcance, Color(HudBatalla.C_CIAN, 0.5), 1.5)
+		# Ondas de los pings: tuyos y enemigos que se oyen.
+		for p in vision.pings_audibles():
+			var cp := vision.color_ping_propio if p.bando == vision.bando_jugador else vision.color_ping_enemigo
+			draw_arc(_pantalla(p.origen), p.radio / _lado * q.size.x, 0, TAU, 48, Color(cp, 0.9 if p.radio < p.alcance else 0.35), 1.5)
 		# Contactos: aro azul sin identificar, punto naranja identificado, triángulo rojo torpedo.
 		if vision.activa:
 			for c in vision.contactos_actuales():

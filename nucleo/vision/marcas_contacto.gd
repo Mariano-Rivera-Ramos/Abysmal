@@ -11,6 +11,8 @@ extends Control
 ## se pierda contra el fondo.
 @export var color_propio: Color = Color(0.4, 0.85, 1.0, 0.55)
 @export var marcar_propias: bool = true
+## Marca de la nave propia que se delató con un ping.
+@export var color_delatada: Color = Color(1.0, 0.35, 0.25, 0.95)
 ## Color de los puntos del sonar y del recuadro de los contactos sin
 ## identificar. Los identificados usan `color`, como la nave a la vista.
 @export var color_sonar: Color = Color(0.45, 1.0, 0.85, 0.85)
@@ -61,7 +63,11 @@ func _draw() -> void:
 			if marcar_propias:
 				var rp := _rect_en_pantalla(cam, u)
 				if rp.size != Vector2.ZERO:
-					_esquinas(rp, color_propio)
+					# La que hizo ping hace poco: el enemigo puede saber dónde está.
+					var delatada := vision.delatada_por_ping(u)
+					_esquinas(rp, color_delatada if delatada else color_propio)
+					if delatada:
+						_etiqueta(rp.position + Vector2(0, -5), "delatada por su ping", 12, color_delatada)
 			continue
 		var v := vision.visibilidad_de(u)
 		if v < 0.5:

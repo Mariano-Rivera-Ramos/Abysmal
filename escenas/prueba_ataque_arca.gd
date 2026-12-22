@@ -32,6 +32,7 @@
 ##             sobre la última, o B, dispara; doble clic der. repite la salva
 ##             anterior; Esc sale (nucleo/interfaz/punteria_bengalas.gd)
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
+##   K         ping de sonar activo de una de las elegidas (la de más alcance)
 ##   J         naves enemigas en sigilo sí / no (para ver que el sonar pasivo
 ##             deja de oírlas aunque se muevan)
 ## Una orden de movimiento devuelve a las naves a la formación.
@@ -92,6 +93,7 @@ func _ready() -> void:
 	bengalas.escena = self
 	$Interfaz.add_child(bengalas)
 	$Interfaz.move_child(bengalas, 1)
+	vision.ping_enemigo.connect(func(_u): _avisar("Ping enemigo: marcado dónde está quien lo lanzó.", 4.0))
 	super()
 	# En el abismo no hay luz de trabajo: lo que se ve lo alumbran las armas.
 	_luz.visible = false
@@ -543,6 +545,42 @@ func _mas_cercana_a_tiro() -> Node3D:
 	return null if lista.is_empty() else lista[0][1]
 
 
+# --- Ping (sonar activo) -------------------------------------------------------------
+
+## Una de las elegidas hace ping: solo una, para no delatarlas a todas.
+func ping() -> void:
+	var m := _nave_para_ping()
+	if m:
+		PingSonar.lanzar(m.nave)
+
+
+## De las elegidas que pueden hacer ping, la de más alcance (null si ninguna).
+func _nave_para_ping() -> MotorNave:
+	var mejor: MotorNave = null
+	for m in _elegidas():
+		if PingSonar.puede(m.nave) and (mejor == null or PingSonar.alcance_de(m.nave) > PingSonar.alcance_de(mejor.nave)):
+			mejor = m
+	return mejor
+
+
+## Segundos hasta que alguna de las elegidas pueda hacer ping (0 = ya; INF si
+## ninguna puede y no es por la espera: apagón, o no hay naves).
+func espera_ping() -> float:
+	if _nave_para_ping():
+		return 0.0
+	var menos := INF
+	for m in _elegidas():
+		var espera := PingSonar.espera_de(m.nave)
+		if espera > 0.0:
+			menos = minf(menos, espera)
+	return menos
+
+
+func _avisar(texto: String, segundos: float) -> void:
+	_aviso = texto
+	_aviso_t = segundos
+
+
 # --- Bengalas ------------------------------------------------------------------------
 
 ## Una bengala desde la nave más cercana al punto, sin mirar su recarga (para
@@ -586,8 +624,7 @@ func espera_bengalas() -> float:
 
 func avisar_bengalas() -> void:
 	if not motores.is_empty():
-		_aviso = "Bengalas recargando: %.0f s" % ceilf(espera_bengalas())
-		_aviso_t = 2.0
+		_avisar("Bengalas recargando: %.0f s" % ceilf(espera_bengalas()), 2.0)
 
 
 ## Radio que abre en la niebla una bengala en el nivel actual.
@@ -639,7 +676,7 @@ func _actualizar_texto() -> void:
 		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
 	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
 	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
-	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengalas · C recuadros · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
+	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengalas · C recuadros · K ping · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
 		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Abisal")),
 		"sí" if enemigos_en_sigilo() else "no"])
 	lineas.append_array(_registro)
@@ -694,6 +731,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				marcas.visible = not marcas.visible
 			KEY_B:
 				bengalas.alternar()
+			KEY_K:
+				ping()
 			KEY_J:
 				poner_enemigos_en_sigilo(not enemigos_en_sigilo())
 			KEY_Z:
