@@ -286,6 +286,8 @@ func _capturas_antiprox(carpeta: String) -> void:
 		b.lanzar_torpedos_al_apuntar()
 	for i in 3:
 		var d := await _hasta_antiprox()
+		# La señal llega antes del _process: con dos, el destello ya ha corrido.
+		await get_tree().process_frame
 		await get_tree().process_frame
 		get_tree().paused = true
 		# La cámara al costado de la boca, algo de lado para ver la chapa.
@@ -297,13 +299,34 @@ func _capturas_antiprox(carpeta: String) -> void:
 		_foco = d.global_position
 		_process(0.0)
 		print("Antiproximidad: luz de energía %.1f y alcance %.0f m" % [d._luz.light_energy, d._luz.omni_range])
+		var fotos: Array[Image] = []
 		for con_luz: bool in [true, false]:
 			d._luz.visible = con_luz
 			await get_tree().process_frame
 			await get_tree().process_frame
 			await _captura(carpeta, "antiprox_%d_%s" % [i + 1, "con_luz" if con_luz else "sin_luz"])
+			fotos.append(get_viewport().get_texture().get_image())
+		_medir_luz(fotos[0], fotos[1])
 		get_tree().paused = false
 		await _esperar(0.4)
+
+
+## Cuánto cambia la foto con la luz: parte de la pantalla que se nota más clara
+## y cuánta queda quemada en blanco.
+func _medir_luz(con: Image, sin: Image) -> void:
+	con.resize(320, 180)
+	sin.resize(320, 180)
+	var claros := 0
+	var quemados := 0
+	var mayor := 0.0
+	for y in 180:
+		for x in 320:
+			var l := con.get_pixel(x, y).get_luminance()
+			var mas := l - sin.get_pixel(x, y).get_luminance()
+			mayor = maxf(mayor, mas)
+			claros += int(mas > 0.03)
+			quemados += int(l > 0.97)
+	print("Antiproximidad: %.1f %% de la pantalla más clara (hasta +%.2f), %.2f %% quemada" % [claros / 576.0, mayor, quemados / 576.0])
 
 
 func _secuencia_capturas(carpeta: String) -> void:

@@ -24,9 +24,11 @@ var foco := 0.0
 ## las primeras que el GestorLuces apaga si no caben todas. La niebla la abre
 ## `destello_revelador` con `alcance_luz`. Se fija antes de entrar al árbol.
 var luz_corta := false
-## Alcance de esa luz, en veces `alcance_luz`, y metros que se separa hacia arriba.
+## Alcance de esa luz, en veces `alcance_luz`, y metros que se separa: hacia
+## fuera (`direccion`) y hacia arriba, para que dé de lleno en el costado.
 const ALCANCE_CORTA := 2.0
-const SEPARACION_CORTA := 6.0
+const FUERA_CORTA := 5.0
+const ARRIBA_CORTA := 3.0
 const IMPORTANCIA_CORTA := 0.5
 
 var _t := 0.0
@@ -54,7 +56,6 @@ func _ready() -> void:
 		_luz.light_energy = energia_luz
 		_luz.omni_range = alcance_luz * ALCANCE_CORTA
 		_luz.shadow_enabled = false
-		_luz.position = Vector3.UP * SEPARACION_CORTA
 		GestorLuces.registrar(_luz, IMPORTANCIA_CORTA)
 	else:
 		_luz = EfectosArmas.luz(color, alcance_luz, energia_luz)
@@ -67,6 +68,8 @@ func _process(delta: float) -> void:
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
+		if luz_corta:
+			_luz.global_position = global_position + direccion * FUERA_CORTA + Vector3.UP * ARRIBA_CORTA
 		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
 		if efecto_effekseer != "":
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)

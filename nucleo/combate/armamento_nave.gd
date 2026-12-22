@@ -770,7 +770,7 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 		_disparo(arma, boca, dir, true)
 		# Con una luz corta que alumbra el casco junto a la boca, y abre la
 		# niebla (biblia: la antiproximidad delata al disparar).
-		EfectosArmas.fogonazo(_mundo(), boca, 2.0, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 12.0, dir, 0.0, true)
+		EfectosArmas.fogonazo(_mundo(), boca, 2.0, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 24.0, dir, 0.0, true)
 
 
 ## Torpedos alrededor de la nave, buscados una sola vez por paso de física y
