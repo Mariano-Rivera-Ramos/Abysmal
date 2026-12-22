@@ -11,7 +11,7 @@
 ##   - tarjetas de las naves: clic elige, Mayús suma, doble clic va a la nave;
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
-##     ayuda). Ping, escudo y modo silencio salen apagados: aún no existen.
+##     ayuda). Escudo y modo silencio salen apagados: aún no existen.
 ##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
 ##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
 ##
@@ -34,6 +34,7 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
+## Añade --solo-ping para hacer solo un ping tuyo y otro del enemigo.
 ## Puntería contra el Martillo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
@@ -83,6 +84,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	vision.activa = true
 	vision.contactos.clear()
 	vision.identificadas.clear()
+	get_tree().call_group(PingSonar.GRUPO, &"queue_free")
 	_atacantes.clear()
 	_persecuciones.clear()
 	_sueltas.clear()
@@ -241,6 +243,10 @@ func _capturar(carpeta: String) -> void:
 		await _capturar_final(carpeta)
 		get_tree().quit()
 		return
+	if "--solo-ping" in OS.get_cmdline_user_args():
+		await _capturar_ping(carpeta)
+		get_tree().quit()
+		return
 	# Mide y fotografía con los blancos enteros.
 	ArmamentoNave.naves_hundibles = false
 	await _esperar(0.5)
@@ -297,6 +303,33 @@ func _capturar(carpeta: String) -> void:
 	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
 	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
 	get_tree().quit()
+
+
+## Un ping tuyo, con lo que marca, y otro enemigo, que delata a quien lo lanza.
+func _capturar_ping(carpeta: String) -> void:
+	_texto.visible = false
+	crear_flota(10)
+	await _esperar(1.5)
+	_vista(_centro_flota(), 2600.0, -65.0)
+	ping()
+	await _esperar(0.5)
+	await _foto(carpeta, "01_ping_onda")
+	await _esperar(1.5)
+	await _foto(carpeta, "02_ping_marca_enemigos")
+	print("Enemigas marcadas por el ping: %d de %d" % [vision.contactos_actuales().filter(func(c): return vision.identificadas.has(c.unidad)).size(), enemigos().size()])
+	await _esperar(12.0)
+	vision.contactos.clear()
+	vision.identificadas.clear()
+	var quien: Node3D = null
+	for n in enemigos():
+		if quien == null or MotorNave.distancia_plana(n.global_position, _centro_flota()) < MotorNave.distancia_plana(quien.global_position, _centro_flota()):
+			quien = n
+	var p := PingSonar.lanzar(quien)
+	if p == null:
+		p = PingSonar.ultimo_de(quien)  # acaba de hacer uno por su cuenta
+	await _esperar(0.8)
+	await _foto(carpeta, "03_ping_enemigo")
+	print("Ping de %s, oído por tu flota: %s" % [quien.name, "sí" if p.oido_por.has(0) else "no"])
 
 
 ## Hunde a un bando y luego al otro, y fotografía cada resultado.

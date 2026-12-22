@@ -58,6 +58,7 @@ func _casco_ascua() -> CascoDef:
 	c.huecos_utilidad_trasera = 1
 	c.tonelaje = Tipos.Tonelaje.LIGERA
 	c.subclase = "exploración"
+	c.alcance_ping = 1300.0  # sonar activo reforzado
 	c.masa_toneladas = 220.0
 	c.velocidad_max = 40.0
 	c.giro_grados_s = 90.0  # media vuelta en 2 s
