@@ -28,6 +28,17 @@
 3. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
 4. Arreglar, medir rendimiento o trabajar en Blender no es cosa suya.
 
+## Rendimiento: usa el agente vigilante
+
+1. **Si un cambio puede afectar a los FPS** (efectos, luces, sombreadores, partículas, modelos, IA o código de cada
+   fotograma), encárgaselo antes de fusionar al agente [`vigilante`](.claude/agents/vigilante.md) (modelo barato): compara la
+   rama con el punto de `main` del que sale y avisa si algo empeora.
+2. Se lanza igual que el probador: subagente `vigilante` en Venator, o Remote Control con el mismo mensaje cambiando
+   `probador.md` por `vigilante.md`. Encargo: rama `<rama>`, qué cambia.
+3. **Ocupa la pantalla unos 7 minutos** y no mide si Mariano está usando el PC: si responde que no es buen momento, inténtalo
+   más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
+4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`.
+
 ## Otras referencias
 
 - La biblia (`biblia/`) es la fuente oficial del mundo y las reglas; si algo la contradice, manda la biblia.

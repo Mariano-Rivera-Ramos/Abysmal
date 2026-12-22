@@ -18,13 +18,14 @@ Una rama o commit **ya subido a GitHub** y qué probar. Si no te dicen qué, pas
 
    ```sh
    git -C /c/Users/maria/Godot/Abysmal fetch -q origin
-   git -C /c/Users/maria/Godot/Abysmal show origin/main:herramientas/probador/probar.ps1 > "$TEMP/probar.ps1"
+   mkdir -p "$TEMP/abysmal_scripts"
+   git -C /c/Users/maria/Godot/Abysmal archive origin/main herramientas | tar -x -C "$TEMP/abysmal_scripts"
    ```
 
 2. Ejecútalo **una vez**, en primer plano y con un tope de 600000 ms en la herramienta Bash:
 
    ```sh
-   powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/probar.ps1" -Ref <rama> <opciones>
+   powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/abysmal_scripts/herramientas/probador/probar.ps1" -Ref <rama> <opciones>
    ```
 
    | Opción | Para qué |
