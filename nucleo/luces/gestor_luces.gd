@@ -42,6 +42,9 @@ const NIVELES := {
 ## Parte del presupuesto reservada a las luces de ambiente. Lo que no gastan pasa
 ## a las demás.
 const PARTE_AMBIENTE := 0.25
+## Separación de la sombra. Con la de Godot (1), el suelo rozado por una luz de
+## 300 m sale con ondas.
+const MARGEN_SOMBRA := 4.0
 ## Lo rápido que una luz entra o sale del reparto (por segundo).
 const VELOCIDAD := 6.0
 ## Ninguna luz cuenta como más de una pantalla, ni como menos de esto.
@@ -282,6 +285,7 @@ func _repartir_sombras(vivas: Array[Luz], cuantas: int) -> void:
 				mejor = l
 		if mejor == null:
 			return
+		RenderingServer.light_set_param(mejor.base, RenderingServer.LIGHT_PARAM_SHADOW_NORMAL_BIAS, maxf(mejor.nodo.shadow_normal_bias, MARGEN_SOMBRA))
 		RenderingServer.light_set_shadow(mejor.base, true)
 		mejor.sombra = true
 		libres -= 1

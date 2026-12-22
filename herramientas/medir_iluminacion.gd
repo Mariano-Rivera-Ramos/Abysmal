@@ -3,7 +3,7 @@
 ## prueba de ataque al Arca (Abisal sin círculos de luz, flota de 20).
 ## También añade luces de más, sin y con sombra, para saber cuántas caben.
 ##
-## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido] [--variantes=gestor]
+## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido] [--variantes=gestor] [--escenario=explosiones]
 ## [--fotos=<carpeta>] hace fotos del mismo instante sin y con el gestor (no
 ## --capturas, que pondría en marcha las de la propia escena).
 ## Tarda unos cuatro minutos. --rapido solo comprueba que funciona (no da cifras fiables).
@@ -36,6 +36,9 @@ const VARIANTES := [
 	"sin gestor de luces",
 	"gestor en bajo",
 	"gestor en ultra (con sombras)",
+	"estallidos sin Effekseer",
+	"estallidos sin partículas",
+	"estallidos sin nada (solo sus scripts)",
 ]
 const LUCES_SIN_SOMBRA := [32, 128, 256, 480]
 const LUCES_CON_SOMBRA := [1, 4, 8, 16]
@@ -48,6 +51,10 @@ var _dir: DirectionalLight3D
 var _vp: RID
 var _puntuales: Array[Light3D] = []
 var _ocultar_puntuales := false
+## Lo que dibujan los disparos y estallidos: partículas, Effekseer y mallas.
+var _piezas: Array[Node3D] = []
+var _sin_piezas := {}
+var _filtro_escenario := ""
 var _extra: Array[Light3D] = []
 var _explosiones_s := 0.0
 var _t_explosion := 0.0
@@ -67,6 +74,8 @@ func _ready() -> void:
 			_rondas = int(a.get_slice("=", 1))
 		if a.begins_with("--variantes="):
 			_filtro = a.get_slice("=", 1)
+		if a.begins_with("--escenario="):
+			_filtro_escenario = a.get_slice("=", 1)
 		if a.begins_with("--fotos="):
 			_carpeta = a.get_slice("=", 1)
 	if "--rapido" in OS.get_cmdline_user_args():
@@ -94,13 +103,15 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(_vp, true)
 	print("GPU %s · ventana %s · %s · Godot %s" % [RenderingServer.get_video_adapter_name(), get_window().size, RenderingServer.get_current_rendering_method(), Engine.get_version_info().string])
 	print("Ajustes: niebla volumétrica %s, sombra direccional %s px, glow %s" % [_env.volumetric_fog_enabled, ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"), _env.glow_enabled])
+	get_tree().node_added.connect(_apuntar_pieza)
 	await _espera(3.0)
 	if _carpeta != "":
 		await _capturar()
 		get_tree().quit()
 		return
 	for esc in ESCENARIOS:
-		await _medir_escenario(esc)
+		if _filtro_escenario == "" or String(esc[0]).contains(_filtro_escenario):
+			await _medir_escenario(esc)
 	if _filtro == "":
 		await _medir_luces_extra()
 	print("FIN")
@@ -119,6 +130,45 @@ func _process(delta: float) -> void:
 				EfectosArmas.explosion(_e, p, 20.0, FUEGO, 120.0, 2.5)
 			else:
 				EfectosArmas.impacto(_e, p, 8.0, FUEGO, 60.0, 0.9)
+
+
+static func _tipo_pieza(n: Node) -> String:
+	if n is GPUParticles3D or n is CPUParticles3D:
+		return "particulas"
+	if n.is_class("EffekseerEmitter3D"):
+		return "effekseer"
+	var padre := n.get_parent()
+	if n is MeshInstance3D and (padre is ExplosionSubmarina or padre is ImpactoCasco or padre is Destello):
+		return "mallas"
+	return ""
+
+
+func _apuntar_pieza(n: Node) -> void:
+	var tipo := _tipo_pieza(n)
+	if tipo != "":
+		_piezas.append(n)
+		if _sin_piezas.has(tipo):
+			if n is VisualInstance3D:
+				RenderingServer.instance_set_visible.call_deferred(n.get_instance(), false)
+			else:
+				n.set_deferred(&"visible", false)
+
+
+func _poner_piezas(tipos: Array, ver: bool) -> void:
+	for tipo: String in tipos:
+		if ver:
+			_sin_piezas.erase(tipo)
+		else:
+			_sin_piezas[tipo] = true
+	for i in range(_piezas.size() - 1, -1, -1):
+		var n := _piezas[i]
+		if not is_instance_valid(n):
+			_piezas.remove_at(i)
+		elif n.is_inside_tree() and _tipo_pieza(n) in tipos:
+			if n is VisualInstance3D:
+				RenderingServer.instance_set_visible(n.get_instance(), ver and n.is_visible_in_tree())
+			else:
+				n.visible = ver
 
 
 func _espera(s: float) -> void:
@@ -173,6 +223,16 @@ func _variante(nombre: String, poner: bool) -> void:
 			GestorLuces.nivel = GestorLuces.Nivel.BAJO if poner else GestorLuces.Nivel.ALTO
 		"gestor en ultra (con sombras)":
 			GestorLuces.nivel = GestorLuces.Nivel.ULTRA if poner else GestorLuces.Nivel.ALTO
+		"estallidos sin Effekseer":
+			EfectosEffekseer.tope = 0 if poner else EfectosEffekseer.TOPE
+			_poner_piezas(["effekseer"], not poner)
+		"estallidos sin partículas":
+			_poner_piezas(["particulas"], not poner)
+		"estallidos sin nada (solo sus scripts)":
+			EfectosEffekseer.tope = 0 if poner else EfectosEffekseer.TOPE
+			_ocultar_puntuales = poner
+			_poner_puntuales(not poner)
+			_poner_piezas(["effekseer", "particulas", "mallas"], not poner)
 		"mitad de resolución":
 			get_viewport().scaling_3d_scale = 0.5 if poner else 1.0
 
