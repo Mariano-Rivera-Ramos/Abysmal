@@ -13,7 +13,8 @@
 ##   Ratón: botón derecho gira la cámara, rueda acerca y aleja.
 ##
 ## Con "--capturas=<carpeta>" en la línea de órdenes, hace una secuencia fija y
-## guarda capturas PNG en esa carpeta (ver _secuencia_capturas).
+## guarda capturas PNG en esa carpeta (ver _secuencia_capturas). Añade
+## --solo-antiprox para sacar solo la luz de la antiproximidad, con y sin ella.
 extends Node3D
 
 const DISENOS := [
@@ -265,9 +266,54 @@ func _hasta_impacto() -> void:
 		pass
 
 
+## Espera a que dispare una antiproximidad y devuelve su fogonazo.
+func _hasta_antiprox() -> Destello:
+	while true:
+		var d := (await get_tree().node_added) as Destello
+		if d and d.luz_corta:
+			return d
+	return null
+
+
+## Congela tres fogonazos de la antiproximidad del Martillo de cerca y saca cada
+## uno con su luz y sin ella: duran 0,12 s y en una foto suelta no se ven.
+func _capturas_antiprox(carpeta: String) -> void:
+	_sel = 1
+	_arcos = false
+	for b in _blancos:
+		b.reiniciar_esperas()
+		b.objetivo = _tiradores[1].nave
+		b.lanzar_torpedos_al_apuntar()
+	for i in 3:
+		var d := await _hasta_antiprox()
+		await get_tree().process_frame
+		get_tree().paused = true
+		# La cámara al costado de la boca, algo de lado para ver la chapa.
+		var fuera := d.global_position - _tiradores[1].centro_global()
+		_yaw = atan2(fuera.x, fuera.z) + 0.5
+		_pitch = -0.45
+		_dist_cam = 55.0
+		_vista = 5
+		_foco = d.global_position
+		_process(0.0)
+		print("Antiproximidad: luz de energía %.1f y alcance %.0f m" % [d._luz.light_energy, d._luz.omni_range])
+		for con_luz: bool in [true, false]:
+			d._luz.visible = con_luz
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await _captura(carpeta, "antiprox_%d_%s" % [i + 1, "con_luz" if con_luz else "sin_luz"])
+		get_tree().paused = false
+		await _esperar(0.4)
+
+
 func _secuencia_capturas(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	$Interfaz.visible = false
+	if "--solo-antiprox" in OS.get_cmdline_user_args():
+		await _esperar(0.5)
+		await _capturas_antiprox(carpeta)
+		get_tree().quit()
+		return
 	await _esperar(0.5)
 	# 1. Martillo disparando ráfagas al blanco central (vista del tirador).
 	_sel = 1
