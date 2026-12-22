@@ -35,6 +35,8 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
+## Añade --solo-angulo para comparar los disparos de la flota de 20 sin y con
+## naves en ángulo, con una foto de cerca de cada caso.
 ## Añade --solo-bengala para hacer solo la caída de la brasa de la bengala.
 ## Añade --solo-hundimiento para hacer solo la caída de tres naves, paso a paso.
 ## Añade --solo-aliento para hacer solo el disparo del Aliento, paso a paso (con
@@ -700,6 +702,10 @@ func _capturar(carpeta: String) -> void:
 		return
 	# El resto de la secuencia necesita al Arca entera hasta el final.
 	ArmamentoNave.naves_hundibles = false
+	if "--solo-angulo" in OS.get_cmdline_user_args():
+		await _capturar_angulo(carpeta)
+		get_tree().quit()
+		return
 	if "--solo-bengala" in OS.get_cmdline_user_args():
 		await _capturar_bengala(carpeta)
 		get_tree().quit()
@@ -834,6 +840,42 @@ func _capturar_aliento(carpeta: String) -> void:
 			await get_tree().process_frame
 			t += get_process_delta_time()
 		await _fotos_aliento(carpeta, crisol, paso[1])
+
+
+## La flota de 20 dispara 30 s de proa y otros 30 s en ángulo: cuenta los
+## disparos de las naves con torretas a proa y a popa y las enseña de cerca.
+func _capturar_angulo(carpeta: String) -> void:
+	vision.activa = false
+	_luz.visible = true
+	_lineas.visible = false
+	arcos_visibles = false
+	for en_angulo in [false, true]:
+		crear_flota(20)
+		var dobles: Array[MotorNave] = []
+		dobles.assign(motores.filter(func(m): return ArmamentoNave.de(m.nave).se_angula))
+		# Todas a tiro y mirando al Arca.
+		var hacia := _centro_flota() - POS_ARCA
+		hacia.y = 0.0
+		ordenar(POS_ARCA + hacia.normalized() * 500.0, MotorNave.rumbo_de(-hacia))
+		await _hasta_llegar(grupos.back(), 90.0, false)
+		for m in dobles:
+			ArmamentoNave.de(m.nave).se_angula = en_angulo
+		fuego_libre(true)
+		await _esperar(8.0)
+		for m in dobles:
+			ArmamentoNave.de(m.nave).disparos_hechos = 0
+		await _esperar(30.0)
+		var caso := "en_angulo" if en_angulo else "de_proa"
+		var total := 0
+		for m in dobles:
+			var arm := ArmamentoNave.de(m.nave)
+			total += arm.disparos_hechos
+			print("  %s %s: blanco a %.0f° de la proa y %.0f m, a %.0f m de su puesto, %d disparos" % [caso, m.nave.name, absf(arm.angulo_a_objetivo()), MotorNave.distancia_plana(m.nave.global_position, POS_ARCA), m.falta(), arm.disparos_hechos])
+		print("Ángulo de tiro, %s: %d disparos en 30 s de %d naves" % [caso, total, dobles.size()])
+		_vista(_centro_de(dobles), 420.0, -65.0)
+		await _esperar(0.5)
+		await _foto(carpeta, "angulo_" + caso)
+		fuego_libre(false)
 
 
 ## La bengala sobre el Arca y su brasa cayendo, de cerca, en varios momentos

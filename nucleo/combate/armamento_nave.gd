@@ -20,6 +20,12 @@ const META := &"abysmal_armamento"
 ## Grados por segundo a los que giran las torretas y las antiproximidades.
 const GIRO_TORRETA := 70.0
 const GIRO_ANTIPROX := 400.0
+## Colocarse en ángulo: grados que el blanco queda por dentro del arco de cada
+## torreta, y grados entre un rumbo que se prueba y el siguiente.
+const MARGEN_ARCO := 6.0
+const PASO_RUMBO := 5.0
+## Segundos entre un torpedo de la salva y el siguiente.
+const ENTRE_TORPEDOS := 0.35
 
 enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
 
@@ -46,6 +52,11 @@ var forzar_fuego := false
 ## Gira la nave hacia el objetivo a su velocidad de giro.
 var orientar := false
 var giro_grados_s := 30.0
+## Tiene torretas a proa y a popa: parada y disparando, se coloca en ángulo
+## para que tiren todas (rumbo_de_tiro).
+var se_angula := false
+## En vez de en ángulo, de proa al blanco para soltar los torpedos (lo pone la IA).
+var proa_para_torpedos := false
 ## Caja del casco en coordenadas de la nave (sirve de blanco).
 var caja := AABB()
 ## Cuerpo con la forma real del casco (para el punto exacto de los impactos).
@@ -72,6 +83,10 @@ var _carga_chispas: CPUParticles3D
 var _gemas: Array[MeshInstance3D] = []
 var _purgas: Array[Node3D] = []
 var _torpedos_al_apuntar := false
+## Segundos que le quedan a la salva de torpedos por salir: la proa no se mueve.
+var _t_salva := 0.0
+## Al acabar la salva deja de mirar de proa al blanco.
+var _soltar_proa := false
 var _estados := {
 	"apagada": preload("res://datos/estados_gema/apagada.tres"),
 	"funcionando": preload("res://datos/estados_gema/funcionando.tres"),
@@ -238,7 +253,12 @@ func _preparar() -> void:
 			m["brillo"] = 0.0
 			m["gemas"] = AplicadorGemas.buscar_gemas(pieza) if pieza else []
 			m["espera"] = randf() * arma.segundos_por_ciclo()
+			m["local"] = nave.global_transform.affine_inverse() * anc.global_transform
 			torretas.append(m)
+	for t in torretas:
+		for otra in torretas:
+			if _frente_plano(t.local).dot(_frente_plano(otra.local)) < 0.0:
+				se_angula = true
 	_luces_normales()
 
 
@@ -291,6 +311,10 @@ func _physics_process(delta: float) -> void:
 		objetivo = null
 		orientar = false
 		_torpedos_al_apuntar = false
+	if _t_salva > 0.0:
+		_t_salva -= delta
+		if _t_salva <= 0.0 and _soltar_proa:
+			_dejar_de_apuntar_proa()
 	if orientar and objetivo and not _sin_energia():
 		_girar_nave(delta)
 	for t in torretas:
@@ -299,7 +323,7 @@ func _physics_process(delta: float) -> void:
 		t.espera = maxf(t.espera - delta, 0.0)
 	if _torpedos_al_apuntar and objetivo and absf(angulo_a_objetivo()) < 2.0:
 		_torpedos_al_apuntar = false
-		lanzar_torpedos()
+		_soltar_proa = lanzar_torpedos() > 0
 	for a in antiprox:
 		_antiprox(a, delta)
 	_proceso_aliento(delta)
@@ -309,6 +333,65 @@ func _girar_nave(delta: float) -> void:
 	var ang := angulo_a_objetivo()
 	var paso := giro_grados_s * delta
 	nave.rotate_y(deg_to_rad(clampf(ang, -paso, paso)))
+
+
+## Ya disparó lo que iba por la proa: si puede colocarse en ángulo, deja de
+## mirar de frente. Sin motor (polígono de tiro) nadie la giraría: sigue igual.
+func _dejar_de_apuntar_proa() -> void:
+	_soltar_proa = false
+	if se_angula and MotorNave.de(nave):
+		orientar = false
+
+
+## Rumbo (como rotation.y) con el que todas las torretas tienen el objetivo en
+## su arco: el más parecido a `ordenado`, y entre los dos costados, mejor el que
+## ya enseña (así no cambia de lado a cada momento). NAN si no le toca colocarse:
+## no tiene torretas a proa y a popa, no dispara, no llega o apunta con la proa.
+func rumbo_de_tiro(ordenado: float) -> float:
+	if not se_angula or not fuego_libre or orientar or objetivo == null or not viva(objetivo):
+		return NAN
+	if _sin_energia() or estado_aliento == EstadoAliento.CARGANDO:
+		return NAN
+	if _t_salva > 0.0:
+		return nave.rotation.y
+	var blanco := centro_global_de(objetivo)
+	if MotorNave.distancia_plana(nave.global_position, blanco) > alcance_principal():
+		return NAN
+	if proa_para_torpedos:
+		return MotorNave.rumbo_de(_punto_proa() - nave.global_position)
+	var mejor := NAN
+	var mejor_coste := INF
+	var desvio := 0.0
+	while desvio <= 180.0 and desvio < mejor_coste:
+		for lado in [1.0, -1.0]:
+			var r := wrapf(ordenado + deg_to_rad(desvio) * lado, -PI, PI)
+			var coste := desvio + 0.25 * absf(rad_to_deg(wrapf(r - nave.rotation.y, -PI, PI)))
+			if coste < mejor_coste and _todas_en_arco(r, blanco):
+				mejor = r
+				mejor_coste = coste
+		desvio += PASO_RUMBO
+	return mejor
+
+
+## ¿Tendrían todas las torretas `blanco` en su arco si la nave mirara a `rumbo`?
+func _todas_en_arco(rumbo: float, blanco: Vector3) -> bool:
+	var giro := Basis(Vector3.UP, rumbo)
+	for t in torretas:
+		if t.arco >= 359.0:
+			continue
+		var local: Transform3D = t.local
+		var hacia := blanco - (nave.global_position + giro * local.origin)
+		hacia.y = 0.0
+		if rad_to_deg((giro * _frente_plano(local)).angle_to(hacia)) > t.arco * 0.5 - MARGEN_ARCO:
+			return false
+	return true
+
+
+## Hacia dónde mira un anclaje, visto desde arriba.
+static func _frente_plano(t: Transform3D) -> Vector3:
+	var f := -t.basis.z
+	f.y = 0.0
+	return f.normalized()
 
 
 ## Grados que le faltan a la proa para mirar al objetivo (+ a babor).
@@ -610,8 +693,10 @@ func lanzar_torpedos() -> int:
 		if t.espera > 0.0:
 			continue
 		t.espera = t.arma.segundos_por_ciclo()
-		get_tree().create_timer(0.35 * n).timeout.connect(_lanzar_torpedo.bind(t))
+		get_tree().create_timer(ENTRE_TORPEDOS * n).timeout.connect(_lanzar_torpedo.bind(t))
 		n += 1
+	if n > 0:
+		_t_salva = ENTRE_TORPEDOS * n
 	return n
 
 
@@ -619,6 +704,7 @@ func lanzar_torpedos() -> int:
 func lanzar_torpedos_al_apuntar() -> void:
 	orientar = true
 	_torpedos_al_apuntar = true
+	_soltar_proa = false
 
 
 ## Deja de girar para lanzar, si aún no había lanzado.
@@ -757,6 +843,7 @@ func cancelar_aliento() -> void:
 		return
 	estado_aliento = EstadoAliento.LISTO
 	_quitar_carga()
+	_dejar_de_apuntar_proa()
 	_luces_normales()
 
 
@@ -848,6 +935,7 @@ func _disparar_aliento(def: AlientoDef) -> void:
 	rayo.llego.connect(_explosion_aliento.bind(def, distancia))
 	estado_aliento = EstadoAliento.APAGON
 	_t_aliento = 0.0
+	_dejar_de_apuntar_proa()
 	_apagar_todo()
 
 

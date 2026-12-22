@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Armas: las naves con torretas a proa y a popa, paradas y disparando, se colocan en ángulo (unos 40°) para que tiren todas. Respetan el rumbo pedido si ya sirve y vuelven a él al terminar. Vale también para la IA enemiga, que se pone de proa solo para soltar torpedos. |
 | 2026-12-22 | Batallas: aprobado que, por ahora, se pierde al quedarse sin naves (antes, propuesta). |
 | 2026-12-22 | Batallas y campaña: los recursos se consiguen en la campaña y las batallas son por objetivos (pendientes), no por recursos. Por ahora la batalla se gana al destruir la flota enemiga; perder al quedarse sin naves es una propuesta. Queda pendiente cómo se juega una caída de titán. |
 | 2026-12-22 | Sonar y visión: en Comandante, las naves que no son aliadas tapan la vista como los muros. Las aliadas y los pecios no. Vale también para la IA enemiga. |
