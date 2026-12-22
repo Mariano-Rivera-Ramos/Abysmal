@@ -19,9 +19,6 @@ const TOPE := 8
 
 ## Hasta dónde llegan las piezas de un efecto, en metros a escala 1.
 const ALCANCE := 5.0
-## Por debajo de este tamaño en pantalla (px) no se distingue nada del efecto y
-## cuesta lo mismo que uno grande.
-const PIXELES_MINIMOS := 12.0
 
 static var tope := TOPE
 static var _vivos := {}
@@ -42,13 +39,13 @@ static func disponible() -> bool:
 ## `adelante` (si no es cero) apunta el -Z del efecto: hacia dónde sale el
 ## fogonazo. `arriba` (si no es cero) apunta su +Y: la normal del casco.
 ## Se borra solo al acabar. Devuelve null si no hay Effekseer, si ya hay
-## demasiados o si desde la cámara no se vería.
+## demasiados o si queda fuera de la cámara.
 static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, color: Color, adelante: Vector3 = Vector3.ZERO, arriba: Vector3 = Vector3.ZERO, velocidad: float = 1.0) -> Node3D:
 	if not disponible() or padre == null:
 		return null
 	if _vivos.get(nombre, 0) >= tope:
 		return null
-	if padre.is_inside_tree() and not se_ve(padre.get_viewport().get_camera_3d(), pos, maxf(escala, 0.01) * ALCANCE):
+	if padre.is_inside_tree() and not en_encuadre(padre.get_viewport().get_camera_3d(), pos, maxf(escala, 0.01) * ALCANCE):
 		return null
 	var efecto: Resource = _efecto(nombre)
 	if efecto == null:
@@ -69,20 +66,16 @@ static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, col
 	return e
 
 
-## Si una esfera de `radio` metros en `pos` entra en el encuadre y se ve de un
-## tamaño que se distinga. Sin cámara dice que sí.
-static func se_ve(camara: Camera3D, pos: Vector3, radio: float) -> bool:
+## Si una esfera de `radio` metros en `pos` entra en el encuadre, por pequeña que
+## se vea. Sin cámara dice que sí.
+static func en_encuadre(camara: Camera3D, pos: Vector3, radio: float) -> bool:
 	if camara == null:
 		return true
 	# Las normales del encuadre miran hacia fuera.
 	for plano: Plane in camara.get_frustum():
 		if plano.distance_to(pos) > radio:
 			return false
-	var alto := camara.get_viewport().get_visible_rect().size.y
-	var metros_en_alto := camara.size
-	if camara.projection == Camera3D.PROJECTION_PERSPECTIVE:
-		metros_en_alto = 2.0 * camara.global_position.distance_to(pos) * tan(deg_to_rad(camara.fov) * 0.5)
-	return 2.0 * radio * alto >= PIXELES_MINIMOS * metros_en_alto
+	return true
 
 
 static func _efecto(nombre: String) -> Resource:

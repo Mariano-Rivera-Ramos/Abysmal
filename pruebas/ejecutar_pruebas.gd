@@ -893,10 +893,10 @@ func _prueba_efectos_armas() -> void:
 	camara.far = 5000.0
 	raiz.add_child(camara)
 	camara.global_position = Vector3(0.0, 0.0, 100.0)
-	_comprobar(EfectosEffekseer.se_ve(camara, Vector3.ZERO, 10.0), "Effekseer: se lanza lo que está en el encuadre")
-	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se lanza detrás de la cámara")
-	_comprobar(EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 105.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
-	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: no si queda de un par de píxeles")
+	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3.ZERO, 10.0), "Effekseer: se lanza lo que está en el encuadre")
+	_comprobar(not EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se lanza detrás de la cámara")
+	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, 105.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
+	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: también lo que se ve diminuto")
 	raiz.queue_free()
 
 
