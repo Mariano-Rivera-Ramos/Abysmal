@@ -15,17 +15,13 @@ que sale la rama.
 
 ## Cómo se hace
 
-1. Saca el script y el medidor de `main` (en Git Bash):
+1. Ejecuta este bloque **entero cada vez**, también al repetir, en primer plano y con un tope de 600000 ms en la herramienta
+   Bash (Git Bash). Las primeras líneas ponen al día el script y el medidor desde `main`: si te las saltas, mides con uno viejo.
 
    ```sh
    git -C /c/Users/maria/Godot/Abysmal fetch -q origin
    mkdir -p "$TEMP/abysmal_scripts"
    git -C /c/Users/maria/Godot/Abysmal archive origin/main herramientas | tar -x -C "$TEMP/abysmal_scripts"
-   ```
-
-2. Ejecútalo en primer plano y con un tope de 600000 ms en la herramienta Bash:
-
-   ```sh
    powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/abysmal_scripts/herramientas/probador/medir.ps1" -Ref <rama>
    ```
 
@@ -36,7 +32,7 @@ que sale la rama.
    | `-Forzar` | Medir aunque el PC esté en uso. **Solo si el encargo lo dice**; las cifras son orientativas |
    | `-DeCero` | Olvidar las parejas guardadas de esa comparación |
 
-3. Si sale `CONFIRMAR`, ejecuta una vez la orden que indica. Si sale `PENDIENTE` porque no cabía, repite la misma orden
+2. Si sale `CONFIRMAR`, ejecuta una vez el bloque con las opciones que indica. Si sale `PENDIENTE` porque no cabía, repite el mismo bloque
    hasta que acabe. Si sale `NO MEDIDO` o `PENDIENTE` porque alguien usa el PC, **no insistas**: informa y termina.
 
 Mientras mide, la batalla ocupa la pantalla y no debe haber nada más en marcha: no hagas otra cosa a la vez. No cierres
