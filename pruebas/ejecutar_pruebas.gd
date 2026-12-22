@@ -901,7 +901,8 @@ func _prueba_efectos_armas() -> void:
 	if EfectosEffekseer.disponible():
 		var lejos := EfectosEffekseer.lanzar(raiz, "explosion", Vector3(0.0, 0.0, -4000.0), 0.2, Color.RED)
 		_comprobar(lejos != null and not lejos.visible, "Effekseer: el que no se distingue nace oculto")
-		camara.global_position = Vector3(0.0, 0.0, -3990.0)
+		# Muy cerca: sin pantalla, la ventana de las pruebas es de 64 píxeles.
+		camara.global_position = Vector3(0.0, 0.0, -3997.0)
 		EfectosEffekseer._revisar()
 		_comprobar(lejos != null and lejos.visible, "Effekseer: y aparece al acercar la cámara")
 		camara.global_position = Vector3(0.0, 0.0, 20.0)
