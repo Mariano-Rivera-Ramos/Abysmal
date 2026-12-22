@@ -63,7 +63,7 @@ func paso(delta: float) -> void:
 	for id in _rastros.keys():
 		var r: Rastro = _rastros[id]
 		r.edad += delta
-		if not is_instance_valid(r.unidad) or r.edad > periodo_barrido * barridos_por_punto:
+		if not ArmamentoNave.viva(r.unidad) or r.edad > periodo_barrido * barridos_por_punto:
 			_rastros.erase(id)
 	for id in _ruido.keys():
 		_ruido[id] -= delta
@@ -83,7 +83,7 @@ func paso(delta: float) -> void:
 func rastros() -> Array[Rastro]:
 	var lista: Array[Rastro] = []
 	for r: Rastro in _rastros.values():
-		if is_instance_valid(r.unidad):
+		if ArmamentoNave.viva(r.unidad):
 			lista.append(r)
 	return lista
 

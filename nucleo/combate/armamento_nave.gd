@@ -12,6 +12,8 @@ extends Node
 
 ## blanco recibe `dano` de `arma` disparada a `distancia` metros.
 signal impacto(blanco: Node3D, dano: float, distancia: float, arma: String)
+## Se quedó sin escudo ni casco y empieza a caer (Hundimiento).
+signal hundida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
 const META := &"abysmal_armamento"
@@ -27,6 +29,9 @@ static var fuego_amigo := true
 ## Tiro con anticipación: torretas y proa apuntan a donde estará el blanco
 ## cuando llegue el disparo, no a donde está. Solo se apaga para medir.
 static var anticipar := true
+## Las naves se hunden al agotar escudo y casco. Se apaga donde los blancos
+## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
+static var naves_hundibles := true
 
 var nave: Node3D
 var diseno: DisenoNave
@@ -48,6 +53,8 @@ var _cuerpo_casco: StaticBody3D
 ## Forma del casco por modelo: las naves iguales comparten una.
 static var _formas_casco := {}
 var dano_recibido := 0.0
+## Ya no pelea: está cayendo o es un pecio.
+var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
 var torpedos_derribados := 0
 ## Disparos de torreta hechos (cada cañón cuenta uno), para medir la puntería.
@@ -86,6 +93,14 @@ static func montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: 
 
 static func de(n: Node) -> ArmamentoNave:
 	return n.get_meta(META) if n != null and n.has_meta(META) else null
+
+
+## ¿Sigue existiendo y peleando? Sin tipo: puede llegar una nave ya borrada.
+static func viva(n) -> bool:
+	if not is_instance_valid(n) or n.is_queued_for_deletion():
+		return false
+	var a := de(n)
+	return a == null or not a.esta_hundida
 
 
 ## La primera nave cuyo casco corta el segmento a-b, sin contar `excluir`
@@ -272,8 +287,10 @@ func _sin_energia() -> bool:
 # --- Cada fotograma ---------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if objetivo != null and not is_instance_valid(objetivo):
+	if objetivo != null and not viva(objetivo):
 		objetivo = null
+		orientar = false
+		_torpedos_al_apuntar = false
 	if orientar and objetivo and not _sin_energia():
 		_girar_nave(delta)
 	for t in torretas:
@@ -506,8 +523,41 @@ func _al_impactar(blanco: Node3D, _punto: Vector3, distancia: float, arma: ArmaD
 func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String) -> void:
 	var arm := de(blanco)
 	if arm:
-		arm.dano_recibido += dano
+		arm.recibir_dano(dano)
 	impacto.emit(blanco, dano, distancia, nombre)
+
+
+## Reserva del escudo: la potencia del núcleo (biblia: naves.md#escudos).
+func escudo_max() -> float:
+	return diseno.casco.potencia_nucleo if diseno and diseno.casco else INF
+
+
+## Vida del casco: un tercio del escudo.
+func casco_max() -> float:
+	return escudo_max() / 3.0
+
+
+## El daño baja primero el escudo y luego el casco; sin casco, se hunde.
+func recibir_dano(dano: float) -> void:
+	if esta_hundida:
+		return
+	dano_recibido += dano
+	if naves_hundibles and dano_recibido >= escudo_max() + casco_max():
+		Hundimiento.hundir(self)
+
+
+## Calla las armas para siempre y quita la forma del casco (Hundimiento).
+func dejar_de_combatir() -> void:
+	esta_hundida = true
+	objetivo = null
+	fuego_libre = false
+	orientar = false
+	_torpedos_al_apuntar = false
+	_quitar_carga(true)
+	set_physics_process(false)
+	if is_instance_valid(_cuerpo_casco):
+		_cuerpo_casco.queue_free()
+	_cuerpo_casco = null
 
 
 ## Manda calor fuera: la torreta calla `segundos_purga` y su chimenea suelta
@@ -579,6 +629,8 @@ func cancelar_torpedos_al_apuntar() -> void:
 
 
 func _lanzar_torpedo(t: Dictionary) -> void:
+	if esta_hundida:
+		return
 	var tor := Torpedo.new()
 	tor.arma = t.arma
 	var proa := -nave.global_basis.z

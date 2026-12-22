@@ -100,7 +100,7 @@ func paso(delta: float) -> void:
 ## Una decisión.
 func pensar() -> void:
 	_naves.assign(_naves.filter(func(m): return is_instance_valid(m) and is_instance_valid(m.nave)))
-	armas_fijas.assign(armas_fijas.filter(func(a): return is_instance_valid(a)))
+	armas_fijas.assign(armas_fijas.filter(func(a): return is_instance_valid(a) and not a.esta_hundida))
 	if not _naves.is_empty():
 		var r := _elegir_rastro()
 		if r:
@@ -116,9 +116,13 @@ func pensar() -> void:
 
 func centro() -> Vector3:
 	var c := Vector3.ZERO
+	var n := 0
 	for m in _naves:
-		c += m.nave.global_position
-	return c / maxf(_naves.size(), 1.0)
+		# Puede quedar una recién hundida hasta la próxima decisión.
+		if is_instance_valid(m):
+			c += m.nave.global_position
+			n += 1
+	return c / maxf(n, 1.0)
 
 
 # --- Decidir ------------------------------------------------------------------

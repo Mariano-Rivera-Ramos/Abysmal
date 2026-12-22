@@ -80,6 +80,9 @@ func reiniciar_con_dificultad(i: int) -> void:
 	_persecuciones.clear()
 	_sueltas.clear()
 	_automaticas.clear()
+	Hundimiento.limpiar(self)
+	if arca.esta_hundida:
+		_crear_arca()
 	arca.dano_recibido = 0.0
 	arca.reiniciar_esperas()
 	arca.fuego_libre = false
@@ -95,7 +98,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	tipo = FormacionFlota.Tipo.ESCOLTA
 	crear_flota(_tamano)
 	fuego_libre(false, motores)
-	_colocar_martillo_enemigo()
+	_reponer_enemigas()
 	hud.reiniciar()
 
 
@@ -105,11 +108,29 @@ func perfil_de(i: int) -> PerfilDificultad:
 
 # --- Martillo enemigo en movimiento ---------------------------------------------------
 
+## Las enemigas, sin daño y en su sitio; el Martillo, nuevo si se hundió.
+func _reponer_enemigas() -> void:
+	if is_instance_valid(martillo_enemigo):
+		_colocar_martillo_enemigo()
+	else:
+		_crear_martillo_enemigo()
+
+
+## R repone también el Martillo si se hundió.
+func _reponer_arca() -> void:
+	var falta := not is_instance_valid(martillo_enemigo)
+	if falta:
+		Hundimiento.limpiar(self, 1)
+	super()
+	if falta:
+		_crear_martillo_enemigo()
+
+
 func _crear_martillo_enemigo() -> void:
 	var n: Node3D = MARTILLO.casco.modelo.instantiate()
 	n.name = "Martillo enemigo"
 	add_child(n)
-	ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO)
+	ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO).hundida.connect(_al_hundirse_enemiga)
 	martillo_enemigo = MotorNave.montar(n, MARTILLO.casco)
 	martillo_enemigo.mapa = _mapa.get_node("Relieve")
 	martillo_enemigo.marcha = GrupoFlota.TODA
@@ -135,13 +156,13 @@ func _punto_de_patrulla(i: int) -> Vector3:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if martillo_enemigo and martillo_enemigo.falta() < 80.0:
+	if is_instance_valid(martillo_enemigo) and martillo_enemigo.falta() < 80.0:
 		_punto_patrulla += 1
 		martillo_enemigo.ir_a(_punto_de_patrulla(_punto_patrulla))
 
 
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
-	if martillo_enemigo and blanco == martillo_enemigo.nave:
+	if is_instance_valid(martillo_enemigo) and blanco == martillo_enemigo.nave:
 		impactos_martillo += 1
 		dano_martillo += dano
 	super(blanco, dano, distancia, arma, tirador)
@@ -174,6 +195,8 @@ func _capturar(carpeta: String) -> void:
 	_automatico = true
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
+	# Mide y fotografía con los blancos enteros.
+	ArmamentoNave.naves_hundibles = false
 	await _esperar(0.5)
 	if "--punteria" in OS.get_cmdline_user_args():
 		await _medir_punteria(carpeta)

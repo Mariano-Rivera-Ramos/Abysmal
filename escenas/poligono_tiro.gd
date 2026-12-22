@@ -47,6 +47,8 @@ var _seguido: Node3D
 
 func _ready() -> void:
 	ArmamentoNave.fuego_amigo = true
+	# Los blancos aguantan todo: aquí se miran los disparos.
+	ArmamentoNave.naves_hundibles = false
 	var xs := [-110.0, 0.0, 160.0]
 	for i in 3:
 		var n: Node3D = DISENOS[i].casco.modelo.instantiate()
@@ -71,6 +73,10 @@ func _ready() -> void:
 	var arg := _argumento("--capturas=")
 	if arg != "":
 		_secuencia_capturas(arg)
+
+
+func _exit_tree() -> void:
+	ArmamentoNave.naves_hundibles = true
 
 
 func _argumento(prefijo: String) -> String:

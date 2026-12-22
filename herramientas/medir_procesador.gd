@@ -60,6 +60,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)
 	RenderingServer.frame_post_draw.connect(_post_dibujo)
+	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
 	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
 	add_child(_e)
 	await _espera(1.0)

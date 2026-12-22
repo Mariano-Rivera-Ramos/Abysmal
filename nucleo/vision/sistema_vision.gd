@@ -535,6 +535,14 @@ func _olvidar(u) -> void:
 	if is_instance_valid(e.senal):
 		e.senal.queue_free()
 	_enemigos.erase(u)
+	if is_instance_valid(u) and not ArmamentoNave.viva(u):
+		# Hundida: el pecio es parte del fondo, ya no lo tapa la niebla, y deja
+		# de salir en el sonar.
+		_aplicar_fundido(e, 1.0)
+		identificadas.erase(u)
+		for i in range(contactos.size() - 1, -1, -1):
+			if contactos[i].unidad == u:
+				contactos.remove_at(i)
 
 
 func _recoger_geometria(n: Node, lista: Array[GeometryInstance3D]) -> void:
