@@ -6,6 +6,7 @@
 ## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido] [--variantes=gestor] [--escenario=explosiones]
 ## [--fotos=<carpeta>] hace fotos del mismo instante sin y con el gestor (no
 ## --capturas, que pondría en marcha las de la propia escena).
+## --sin-rafagas: un emisor de partículas por estallido, como antes.
 ## Tarda unos cuatro minutos. --rapido solo comprueba que funciona (no da cifras fiables).
 ##
 ## Necesita ventana: con --headless no hay GPU que medir.
@@ -78,6 +79,7 @@ func _ready() -> void:
 			_filtro_escenario = a.get_slice("=", 1)
 		if a.begins_with("--fotos="):
 			_carpeta = a.get_slice("=", 1)
+	RafagasParticulas.activo = not "--sin-rafagas" in OS.get_cmdline_user_args()
 	if "--rapido" in OS.get_cmdline_user_args():
 		_rapido = true
 		_rondas = 1

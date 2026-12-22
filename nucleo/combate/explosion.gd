@@ -36,7 +36,7 @@ var _mat_onda: ShaderMaterial
 var _semilla := randf() * TAU
 ## La esfera de la onda, una para todas (fabricar una por explosión costaba 0,7 ms).
 static var _malla_onda: SphereMesh
-var _effekseer_lanzado := false
+var _lanzado := false
 
 
 func _ready() -> void:
@@ -103,33 +103,13 @@ func _ready() -> void:
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
 	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(radio * 1.5, 8.0, 60.0), 1.6)
-	# Burbujas que escapan de la bola y se quedan subiendo.
-	var cantidad := clampi(int(radio * 18.0 * escala_burbujas), 8, 900)
-	var b := EfectosArmas.burbujas(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)
-	b.one_shot = true
-	b.explosiveness = 0.85
-	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	b.emission_sphere_radius = radio * 0.6
-	b.direction = Vector3.UP
-	b.spread = 180.0
-	b.initial_velocity_min = radio * 0.6
-	b.initial_velocity_max = radio * 2.0
-	b.damping_min = radio * 1.0
-	b.damping_max = radio * 2.5
-	var bg := EfectosArmas.a_gpu(b, EfectosArmas.caja(radio * 6.0))
-	add_child(bg)
-	bg.emitting = true
-	if con_brasas:
-		var c := EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo)
-		var cg := EfectosArmas.a_gpu(c, EfectosArmas.caja(radio * 5.0))
-		add_child(cg)
-		cg.emitting = true
 
 
 func _process(delta: float) -> void:
-	if not _effekseer_lanzado:
+	if not _lanzado:
 		# Aquí y no en _ready, que corre antes de que se le dé su posición.
-		_effekseer_lanzado = true
+		_lanzado = true
+		_soltar_particulas()
 		EfectosEffekseer.lanzar(get_parent(), "explosion", global_position, radio, color_nucleo, Vector3.ZERO, Vector3.ZERO, 1.0 / maxf(escala_duracion, 0.2))
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
@@ -152,8 +132,29 @@ func _process(delta: float) -> void:
 	_luz.light_color = EfectosArmas.color_luz(color_nucleo.lerp(Color.WHITE, 0.35), _t, duracion_luz)
 	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
 	_luz.visible = _luz.light_energy > 0.001
-	if _t > maxf(_vida_bola, _vida_burbujas) + 0.5:
+	# Las burbujas ya no son hijas suyas: puede irse antes que ellas.
+	var espera := _vida_bola if RafagasParticulas.activo else maxf(_vida_bola, _vida_burbujas)
+	if _t > maxf(espera, duracion_luz) + 0.5:
 		queue_free()
+
+
+func _soltar_particulas() -> void:
+	# Burbujas que escapan de la bola y se quedan subiendo.
+	var cantidad := clampi(int(radio * 18.0 * escala_burbujas), 8, 900)
+	var b := EfectosArmas.burbujas(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6)
+	b.one_shot = true
+	b.explosiveness = 0.85
+	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	b.emission_sphere_radius = radio * 0.6
+	b.direction = Vector3.UP
+	b.spread = 180.0
+	b.initial_velocity_min = radio * 0.6
+	b.initial_velocity_max = radio * 2.0
+	b.damping_min = radio * 1.0
+	b.damping_max = radio * 2.5
+	RafagasParticulas.soltar(self, b)
+	if con_brasas:
+		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))
 
 
 ## Bola de espuma de shader (sin atlas).

@@ -856,7 +856,7 @@ func _prueba_gestor_luces() -> void:
 	await process_frame
 	_comprobar(g.encendidas == 0, "olvida las luces borradas")
 	_prueba_luces_ambiente()
-	_prueba_gotas_de_impacto()
+	await _prueba_rafagas()
 
 
 ## Las luces de decorado no son fuente de visión, caen siempre en el mismo sitio
@@ -874,16 +874,23 @@ func _prueba_luces_ambiente() -> void:
 	campo.free()
 
 
-func _prueba_gotas_de_impacto() -> void:
+func _prueba_rafagas() -> void:
+	print("Ráfagas de partículas")
 	var raiz := Node3D.new()
 	root.add_child(raiz)
-	EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, Vector3.UP)
-	var antes := EfectosArmas._procesos.size()
-	for n: Vector3 in [Vector3.RIGHT, Vector3.DOWN, Vector3(1, 2, 3), Vector3(-1, 0.2, 0)]:
-		EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, n)
-		_comprobar((ImpactoCasco._giro_desde_arriba(n.normalized()) * Vector3.UP).is_equal_approx(n.normalized()), "las gotas salen hacia %s" % n)
-	_comprobar(EfectosArmas._procesos.size() == antes, "los impactos comparten el material de las gotas")
+	for i in 30:
+		EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, Vector3.RIGHT)
+		EfectosArmas.explosion(raiz, Vector3.ZERO, 20.0, Color.RED, 60.0, 0.9)
+	await process_frame
+	await process_frame
+	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
+	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
+	var b := RafagasParticulas._burbujas
+	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
+	b._process(60.0)
+	_comprobar(not b.visible, "el emisor descansa cuando no queda ninguna")
 	raiz.free()
+	_comprobar(not is_instance_valid(b), "se va con su escena")
 
 
 func _prueba_generador_explosiones() -> void:

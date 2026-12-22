@@ -28,7 +28,7 @@ var _mat: ShaderMaterial
 var _luz: OmniLight3D
 var _energia := 6.0
 var _semilla := randf() * TAU
-var _effekseer_lanzado := false
+var _lanzado := false
 
 static var _malla_gota: SphereMesh
 
@@ -68,18 +68,13 @@ func _ready() -> void:
 	SistemaVision.luz_reveladora(_luz)
 	add_child(_luz)
 	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(radio * 2.0, 6.0, 25.0), 2.0)
+
+
+func _soltar_particulas() -> void:
 	# Chispas del color del arma: muy rápidas.
-	var c := EfectosArmas.chispas(clampi(int(radio * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color)
-	var cg := EfectosArmas.a_gpu(c, EfectosArmas.caja(radio * 6.0))
-	add_child(cg)
-	cg.emitting = true
+	RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color))
 	# Gotas de metal fundido: salen hacia el tirador, el agua las frena y caen.
-	var gotas := EfectosArmas.a_gpu(_gotas(), EfectosArmas.caja(radio * 8.0))
-	# La dirección va en el giro del emisor: así todos los impactos comparten el
-	# material de proceso, en vez de fabricar y guardar uno por cada dirección.
-	gotas.basis = Basis.IDENTITY if normal.is_equal_approx(Vector3.UP) else Basis(_giro_desde_arriba(normal))
-	add_child(gotas)
-	gotas.emitting = true
+	RafagasParticulas.soltar(self, _gotas())
 	# Vapor que sube: burbujas calientes del color del arma.
 	var b := EfectosArmas.burbujas(clampi(int(radio * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7)
 	b.one_shot = true
@@ -91,15 +86,7 @@ func _ready() -> void:
 	b.initial_velocity_max = radio * 1.6
 	b.damping_min = radio * 1.2
 	b.damping_max = radio * 2.5
-	var bg := EfectosArmas.a_gpu(b, EfectosArmas.caja(radio * 6.0))
-	add_child(bg)
-	bg.emitting = true
-
-
-static func _giro_desde_arriba(n: Vector3) -> Quaternion:
-	if n.dot(Vector3.UP) < -0.999:
-		return Quaternion(Vector3.RIGHT, PI)
-	return Quaternion(Vector3.UP, n)
+	RafagasParticulas.soltar(self, b)
 
 
 func _gotas() -> CPUParticles3D:
@@ -117,7 +104,7 @@ func _gotas() -> CPUParticles3D:
 	p.mesh = _malla_gota
 	p.material_override = EfectosArmas.material_aditivo(COLOR_METAL, 3.0)
 	p.local_coords = false
-	p.direction = Vector3.UP
+	p.direction = normal
 	p.spread = 70.0
 	p.initial_velocity_min = radio * 1.5
 	p.initial_velocity_max = radio * 4.0
@@ -138,8 +125,9 @@ func _gotas() -> CPUParticles3D:
 
 
 func _process(delta: float) -> void:
-	if not _effekseer_lanzado:
-		_effekseer_lanzado = true
+	if not _lanzado:
+		_lanzado = true
+		_soltar_particulas()
 		EfectosEffekseer.lanzar(get_parent(), "chispazo_roca" if contra_roca else "impacto", global_position, radio, color, Vector3.ZERO, normal)
 	_t += delta
 	var k := clampf(_t / _vida, 0.0, 1.0)
@@ -149,5 +137,5 @@ func _process(delta: float) -> void:
 	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), _t, duracion_luz)
 	_luz.visible = _luz.light_energy > 0.001
-	if _t > 2.8:
+	if _t > (maxf(_vida, duracion_luz) + 0.2 if RafagasParticulas.activo else 2.8):
 		queue_free()

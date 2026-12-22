@@ -3,7 +3,8 @@
 ## Para no parar nada, agrupa los nodos por script (con la prioridad de proceso)
 ## y pone un cronómetro entre grupo y grupo.
 ##
-## godot --path . res://herramientas/medir_procesador.tscn [-- --segundos=8]
+## godot --path . res://herramientas/medir_procesador.tscn [-- --segundos=8] [--sin-rafagas]
+## --sin-rafagas: un emisor de partículas por estallido, como antes.
 extends Node
 
 const ESCENARIOS := [
@@ -43,6 +44,7 @@ class Crono extends Node:
 
 
 func _ready() -> void:
+	RafagasParticulas.activo = not "--sin-rafagas" in OS.get_cmdline_user_args()
 	set_process(false)
 	_azar.seed = 11
 	for a in OS.get_cmdline_user_args():
