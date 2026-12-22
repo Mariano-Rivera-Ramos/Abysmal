@@ -110,8 +110,9 @@ function Preparar([string]$copia, [string]$sha) {
 	if ($copia -eq "rama") {
 		Write-Output "Importacion: $(Estado $r)"
 		Escribir-Errores $r $null
-		$sucios = @(& git -C $dir status --porcelain 2>$null)
-		if ($sucios.Count) { Write-Output ("  Godot creo o cambio al importar (falta subirlo?): " + (($sucios | Select-Object -First 8) -join "; ")) }
+		# Los .import nuevos se callan: los de datos/effekseer salen siempre.
+		$sucios = @(& git -C $dir status --porcelain 2>$null | Where-Object { $_ -notmatch "^\?\? .*\.import$" })
+		if ($sucios.Count) { Write-Output ("  Godot creo o cambio $($sucios.Count) archivos al importar (falta subirlos?): " + (($sucios | Select-Object -First 8) -join "; ")) }
 	}
 }
 
