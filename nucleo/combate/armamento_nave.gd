@@ -81,6 +81,8 @@ var tubos: Array[Dictionary] = []
 var antiprox: Array[Dictionary] = []
 var _aliento := {}
 var _t_aliento := 0.0
+## Segundos que faltan para poder lanzar otra bengala (la lanza la escena).
+var espera_bengala := 0.0
 var _punto_aliento := Vector3.ZERO
 var _carga_luz: OmniLight3D
 var _carga_chispas: CPUParticles3D
@@ -325,6 +327,7 @@ func _physics_process(delta: float) -> void:
 		_torreta(t, delta)
 	for t in tubos:
 		t.espera = maxf(t.espera - delta, 0.0)
+	espera_bengala = maxf(espera_bengala - delta, 0.0)
 	if _torpedos_al_apuntar and objetivo and absf(angulo_a_objetivo()) < 2.0:
 		_torpedos_al_apuntar = false
 		_soltar_proa = lanzar_torpedos() > 0
@@ -882,6 +885,7 @@ func reiniciar_esperas() -> void:
 		t.espera = 0.0
 	for t in torretas:
 		t.purga = 0.0
+	espera_bengala = 0.0
 
 
 func _proceso_aliento(delta: float) -> void:

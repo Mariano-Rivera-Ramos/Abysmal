@@ -27,7 +27,10 @@
 ##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##             ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   (las naves sin escudo ni casco se hunden y quedan en el fondo; R las repone)
-##   B         bengala donde apunta el ratón
+##   B         apuntar bengalas: clic der. pone zonas (una por nave elegida con
+##             la suya cargada), clic izq. quita la última y otro clic der.
+##             sobre la última, o B, dispara; doble clic der. repite la salva
+##             anterior; Esc sale (nucleo/interfaz/punteria_bengalas.gd)
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
 ##   K         ping de sonar activo de una de las elegidas (la de más alcance)
 ##   J         naves enemigas en sigilo sí / no (para ver que el sonar pasivo
@@ -50,6 +53,7 @@ const BENGALA := preload("res://datos/proyectiles/bengala.tres")
 const POS_ARCA := Vector3(-760, 40, 160)
 
 var arca: ArmamentoNave
+var bengalas: PunteriaBengalas
 var _registro: Array[String] = []
 ## tirador -> impactos en el Arca (para las capturas).
 var _impactos := {}
@@ -84,6 +88,11 @@ func _ready() -> void:
 	_crear_arca()
 	_montar_vision(2)
 	$Interfaz.move_child(marcas, 0)
+	bengalas = PunteriaBengalas.new()
+	bengalas.name = "PunteriaBengalas"
+	bengalas.escena = self
+	$Interfaz.add_child(bengalas)
+	$Interfaz.move_child(bengalas, 1)
 	vision.ping_enemigo.connect(func(_u): _avisar("Ping enemigo: marcado dónde está quien lo lanzó.", 4.0))
 	super()
 	# En el abismo no hay luz de trabajo: lo que se ve lo alumbran las armas.
@@ -582,14 +591,63 @@ func _avisar(texto: String, segundos: float) -> void:
 	_aviso_t = segundos
 
 
+# --- Bengalas ------------------------------------------------------------------------
+
+## Una bengala desde la nave más cercana al punto, sin mirar su recarga (para
+## la demostración y las capturas).
 func lanzar_bengala(p: Vector3) -> Bengala:
-	if motores.is_empty():
-		return null
-	var desde := motores[0].nave.global_position
-	for m in motores:
-		if m.nave.global_position.distance_to(p) < desde.distance_to(p):
-			desde = m.nave.global_position
-	return Bengala.lanzar(self, desde, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
+	return null if motores.is_empty() else _lanzar_bengala_de(_mas_cercana(motores, p), p)
+
+
+## Una bengala a cada zona, cada una desde la nave elegida más cercana que la
+## tenga cargada. Devuelve cuántas salieron.
+func lanzar_bengalas(zonas: Array[Vector3]) -> int:
+	var listas := naves_con_bengala()
+	var salieron := 0
+	for p in zonas:
+		if listas.is_empty():
+			break
+		var m := _mas_cercana(listas, p)
+		listas.erase(m)
+		_lanzar_bengala_de(m, p)
+		salieron += 1
+	return salieron
+
+
+func _lanzar_bengala_de(m: MotorNave, p: Vector3) -> Bengala:
+	ArmamentoNave.de(m.nave).espera_bengala = BENGALA.recarga_bengala
+	return Bengala.lanzar(self, m.nave.global_position, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
+
+
+## Las elegidas (todas, si no hay ninguna) con su bengala cargada.
+func naves_con_bengala() -> Array[MotorNave]:
+	return _elegidas().filter(func(m): return ArmamentoNave.de(m.nave).espera_bengala <= 0.0)
+
+
+## Segundos hasta que la primera de las elegidas tenga su bengala.
+func espera_bengalas() -> float:
+	var s := INF
+	for m in _elegidas():
+		s = minf(s, ArmamentoNave.de(m.nave).espera_bengala)
+	return s if s < INF else 0.0
+
+
+func avisar_bengalas() -> void:
+	if not motores.is_empty():
+		_avisar("Bengalas recargando: %.0f s" % ceilf(espera_bengalas()), 2.0)
+
+
+## Radio que abre en la niebla una bengala en el nivel actual.
+func alcance_bengala() -> float:
+	return BENGALA.radio_luz_impacto * vision.perfil.revelado_por_luz
+
+
+static func _mas_cercana(lista: Array[MotorNave], p: Vector3) -> MotorNave:
+	var mejor := lista[0]
+	for m in lista:
+		if m.nave.global_position.distance_to(p) < mejor.nave.global_position.distance_to(p):
+			mejor = m
+	return mejor
 
 
 # --- Cada fotograma -----------------------------------------------------------------
@@ -628,7 +686,7 @@ func _actualizar_texto() -> void:
 		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
 	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
 	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
-	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengala · C recuadros · K ping · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
+	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengalas · C recuadros · K ping · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
 		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Abisal")),
 		"sí" if enemigos_en_sigilo() else "no"])
 	lineas.append_array(_registro)
@@ -655,6 +713,9 @@ func enemigos_en_sigilo() -> bool:
 # --- Entrada ------------------------------------------------------------------------
 
 func _unhandled_input(e: InputEvent) -> void:
+	if not _automatico and bengalas.entrada(e):
+		get_viewport().set_input_as_handled()
+		return
 	if not _automatico and e is InputEventKey and e.pressed and not e.echo:
 		var hecho := true
 		match e.keycode:
@@ -679,9 +740,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_C:
 				marcas.visible = not marcas.visible
 			KEY_B:
-				var p: Variant = _punto_bajo_raton(get_viewport().get_mouse_position())
-				if p != null:
-					lanzar_bengala(p)
+				bengalas.alternar()
 			KEY_K:
 				ping()
 			KEY_J:

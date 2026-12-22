@@ -37,3 +37,5 @@ extends Resource
 ## Hasta dónde se distingue la luz propia de una nave enemiga que no ves
 ## (sus gemas como puntos, menos cuanto más lejos). 0 = no se ve.
 @export_range(0.0, 5000.0, 1.0, "suffix:m") var alcance_luz_propia: float = 0.0
+## Al apuntar bengalas, un círculo rayado enseña lo que alumbrará cada una.
+@export var mostrar_alcance_bengala: bool = true

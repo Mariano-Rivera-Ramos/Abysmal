@@ -21,6 +21,8 @@ extends Resource
 @export_range(0.0, 45.0, 0.5, "suffix:°") var arco_grados: float = 0.0
 ## Una bengala ilumina sin hacer daño.
 @export var es_bengala: bool = false
+## Segundos que tarda cada nave en poder lanzar otra bengala.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var recarga_bengala: float = 0.0
 @export_group("Brasa")
 ## Segundos que arde la brasa que suelta la bengala al encenderse y que cae
 ## parpadeando. 0 = no suelta brasa.

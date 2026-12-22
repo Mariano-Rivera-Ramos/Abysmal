@@ -10,4 +10,5 @@ dano = 0.0
 radio_luz_impacto = 120.0
 duracion_luz_impacto = 12.0
 es_bengala = true
+recarga_bengala = 15.0
 duracion_brasa = 16.0

@@ -43,8 +43,6 @@ const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 
 ## La escena de batalla (prueba_ataque_arca.gd o una que la extienda).
 var escena: Node
-## Con el botón de bengala armado, el siguiente clic izquierdo en el mapa la lanza.
-var bengala_armada := false
 
 var _t_batalla := 0.0
 var _segmentos_ruido: Array[ColorRect] = []
@@ -204,10 +202,9 @@ func _crear_dificultad() -> void:
 	_colocar(p, Control.PRESET_TOP_RIGHT)
 
 
-## Vuelve a poner el reloj a cero y desarma la bengala (al reiniciar el escenario).
+## Vuelve a poner el reloj a cero (al reiniciar el escenario).
 func reiniciar() -> void:
 	_t_batalla = 0.0
-	bengala_armada = false
 	_ultimo_disparo.clear()
 	_terminada = false
 	_cerrar_final()
@@ -337,7 +334,7 @@ func _crear_ordenes() -> void:
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
 			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
-			["bengala", "Bengala", "Clic en el mapa para lanzar una bengala (B lanza donde está el ratón)", _armar_bengala]]:
+			["bengala", "Bengala", "Pon varias zonas con clic der. y dispáralas pulsando otra vez (B). Una por nave elegida; recarga 15 s", func(): escena.bengalas.alternar()]]:
 		var b := _boton(d[1], d[2], d[3], 88)
 		if d[0] in ["fuego", "bengala"]:
 			b.toggle_mode = true
@@ -373,10 +370,6 @@ func _poner_marcha(f: float) -> void:
 func _purgar() -> void:
 	for m: MotorNave in escena._elegidas():
 		ArmamentoNave.de(m.nave).purgar()
-
-
-func _armar_bengala() -> void:
-	bengala_armada = not bengala_armada
 
 
 ## Elige una nave desde su tarjeta (Mayús suma o quita) o, con doble clic,
@@ -415,8 +408,18 @@ func _process(delta: float) -> void:
 	_actualizar_arca()
 	_actualizar_tarjetas()
 	_actualizar_botones()
-	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else ("Bengala: clic en el mapa" if bengala_armada else "")
+	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else _ayuda_bengalas()
 	_minimapa.queue_redraw()
+
+
+## Qué hacer mientras se apuntan bengalas ("" si no se apuntan).
+func _ayuda_bengalas() -> String:
+	var b: PunteriaBengalas = escena.bengalas
+	if not b.activa:
+		return ""
+	if b.zonas.is_empty():
+		return "Bengalas: clic der. pone una zona" + (" · doble clic repite las últimas" if not b.ultima_salva.is_empty() else "")
+	return "Bengalas %d/%d: clic der. sobre la última (o B) dispara · clic izq. la quita" % [b.zonas.size(), b.disponibles()]
 
 
 ## Ruido de una nave: 0 silencio · 1 discreto · 2 ruidoso · 3 delatado.
@@ -521,7 +524,10 @@ func _actualizar_botones() -> void:
 	_botones["sobremarcha"].text = "Sobremarcha" if g == null or not g.recalentado() else "Enfriando"
 	var lista: Array[MotorNave] = escena._elegidas()
 	_botones["fuego"].set_pressed_no_signal(lista.any(escena.puede_disparar))
-	_botones["bengala"].set_pressed_no_signal(bengala_armada)
+	var con_bengala: int = escena.bengalas.disponibles()
+	_botones["bengala"].set_pressed_no_signal(escena.bengalas.activa)
+	_botones["bengala"].disabled = con_bengala == 0
+	_botones["bengala"].text = "Beng. %d/%d" % [con_bengala, lista.size()] if con_bengala > 0 else "Beng. %.0f s" % ceilf(escena.espera_bengalas())
 	var espera_ping: float = escena.espera_ping()
 	_botones["ping"].text = "Ping" if espera_ping <= 0.0 or espera_ping == INF else "Ping %.0f" % ceilf(espera_ping)
 	_botones["ping"].disabled = espera_ping > 0.0
