@@ -14,7 +14,7 @@ class_name RafagasParticulas
 extends GPUParticles3D
 
 const SHADER := preload("res://nucleo/combate/rafagas.gdshader")
-const FILAS := 7
+const FILAS := 8
 const RAMPAS := 64
 ## [partículas por hueco, huecos]. Si se llenan, desaparecen las más antiguas.
 const TAMANO_BURBUJAS := [20, 2048]
@@ -41,7 +41,10 @@ var _textura_rampas: ImageTexture
 
 
 ## Suelta la ráfaga `p` donde está `donde`, con `p.direction` en el mundo.
-static func soltar(donde: Node3D, p: CPUParticles3D) -> void:
+## `subida` (EfectosArmas.subida_burbujas) sustituye a su gravedad: el freno solo
+## gasta el empujón del estallido y no las deja clavadas. Con `activo` apagado
+## no se aplica.
+static func soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO) -> void:
 	if not activo:
 		var g := EfectosArmas.a_gpu(p, EfectosArmas.caja(p.emission_sphere_radius + p.initial_velocity_max * 3.0 + 10.0))
 		donde.add_child(g)
@@ -62,7 +65,7 @@ static func soltar(donde: Node3D, p: CPUParticles3D) -> void:
 		while padre.get_parent() and padre.get_parent() != donde.get_tree().root:
 			padre = padre.get_parent()
 		padre.add_child(r)
-	r._anotar(donde.global_position, p)
+	r._anotar(donde.global_position, p, subida)
 	p.free()
 
 
@@ -120,7 +123,7 @@ func _imagen() -> Image:
 	return Image.create_from_data(_huecos, FILAS, false, Image.FORMAT_RGBAF, _datos.to_byte_array())
 
 
-func _anotar(pos: Vector3, p: CPUParticles3D) -> void:
+func _anotar(pos: Vector3, p: CPUParticles3D, subida: Vector3) -> void:
 	var rampa := _fila_rampa(p.color_ramp)
 	var tinte := Color.WHITE
 	if p.material_override is StandardMaterial3D:
@@ -139,6 +142,7 @@ func _anotar(pos: Vector3, p: CPUParticles3D) -> void:
 		_poner(4, p.scale_amount_min, p.scale_amount_max, radio, usa)
 		_poner(5, primera, total, p.explosiveness, rampa)
 		_poner(6, tinte.r, tinte.g, tinte.b, semilla)
+		_poner(7, subida.x, subida.y, subida.z, 0.0)
 		primera += usa
 		_siguiente = (_siguiente + 1) % _huecos
 	_hasta = maxf(_hasta, _ahora + p.lifetime * (2.0 - p.explosiveness) + 0.1)

@@ -7,7 +7,8 @@ shader_type particles;
 // Una columna por hueco. Filas: 0 posición e instante; 1 dirección y apertura;
 // 2 gravedad y vida; 3 velocidad y freno (mín., máx.); 4 tamaño (mín., máx.),
 // radio de la esfera y cuántas usa; 5 primera, total, explosividad y fila de la
-// rampa; 6 tinte y semilla.
+// rampa; 6 tinte y semilla; 7 subida: aceleración (mín., máx.) y segundos que
+// acelera (0 = usa la gravedad).
 uniform sampler2D datos : filter_nearest, repeat_disable;
 uniform sampler2D rampas : filter_nearest, repeat_disable;
 uniform sampler2D curva_tamano : filter_linear, repeat_disable, hint_default_white;
@@ -70,6 +71,8 @@ void process() {
 		float tamano = mix(d4.x, d4.y, azar(semilla));
 		float rapidez = mix(d3.x, d3.y, azar(semilla));
 		float freno = mix(d3.z, d3.w, azar(semilla));
+		vec4 d7 = texelFetch(datos, ivec2(hueco, 7), 0);
+		vec3 subida = vec3(0.0, mix(d7.x, d7.y, azar(semilla)) * min(edad, d7.z), 0.0);
 		if (nueva) {
 			USERDATA1.x = d0.w;
 			float s = azar(semilla) * 2.0 - 1.0;
@@ -78,9 +81,13 @@ void process() {
 			TRANSFORM[3] = vec4(d0.xyz + vec3(r * cos(t), r * sin(t), s) * azar(semilla) * d4.z, 1.0);
 			VELOCITY = hacia(d1.xyz, d1.w, semilla) * rapidez;
 		}
-		VELOCITY += d2.xyz * DELTA;
-		float v = length(VELOCITY);
-		VELOCITY = v > freno * DELTA ? VELOCITY / v * (v - freno * DELTA) : vec3(0.0);
+		if (d7.y <= 0.0) {
+			VELOCITY += d2.xyz * DELTA;
+		}
+		// El freno gasta el empujón, no la subida.
+		vec3 empujon = VELOCITY - subida;
+		float v = length(empujon);
+		VELOCITY = subida + (v > freno * DELTA ? empujon / v * (v - freno * DELTA) : vec3(0.0));
 		// La posición la avanza Godot con VELOCITY.
 		float vida = edad / d2.w;
 		tamano *= texture(curva_tamano, vec2(vida, 0.5)).r;

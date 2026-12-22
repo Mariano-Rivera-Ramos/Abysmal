@@ -107,6 +107,15 @@ static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = C
 	return p
 
 
+## Cómo suben, una vez frenado el empujón, las burbujas de un estallido
+## (RafagasParticulas.soltar): aceleración mínima y máxima, y segundos que
+## aceleran antes de seguir a velocidad constante. Crece con el tamaño, como en
+## las estelas. Las menudas suben algo más deprisa, o no se notaría.
+static func subida_burbujas(tamano: float) -> Vector3:
+	var a := clampf(1.5, tamano, tamano * 2.5)
+	return Vector3(a * 0.25, a, 2.5)
+
+
 ## Chispas o brasas que salen disparadas y se apagan enseguida.
 static func chispas(cantidad: int, vida: float, velocidad: float, tamano: float, color: Color) -> CPUParticles3D:
 	if _malla_chispa == null:
