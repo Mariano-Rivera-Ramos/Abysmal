@@ -4,7 +4,8 @@
 ##   Couch General  niebla clásica: cada nave ve en un radio y lo explorado
 ##                  queda en el mapa, en penumbra.
 ##   Comandante     línea de visión: las paredes y el relieve más altos que la
-##                  nave tapan la vista.
+##                  nave tapan la vista, y también los cascos que no son
+##                  aliados: detrás de una nave enemiga no se ve.
 ##   Abisal         visión casi nula: cada nave solo ve lo que alumbran sus
 ##                  luces; de las naves enemigas que no ves solo se distinguen
 ##                  sus gemas, menos cuanto más lejos.
@@ -27,6 +28,8 @@ const GRUPO_LUZ := &"luces_reveladoras"
 const GRUPO_UNIDADES := &"unidades_vision"
 const META_BANDO := &"abysmal_bando"
 const META_RADIO := &"abysmal_radio_vision"
+## Sectores (de 1,5 grados) en los que se reparte la sombra de los cascos.
+const SECTORES := 240
 const SHADER := preload("res://nucleo/vision/niebla.gdshader")
 
 ## Una unidad enemiga entra o sale de la vista del jugador.
@@ -113,7 +116,7 @@ var _objetivo := PackedFloat32Array()
 var _tocadas := PackedInt32Array()
 var _activas := PackedInt32Array()
 var _marca := PackedByteArray()
-## nave -> [clave, celdas, valores]: huella de línea de visión ya calculada.
+## nave -> [clave, celdas, valores, sectores, distancias]: huella de línea de visión ya calculada.
 var _huellas := {}
 var _recalculos := 0
 var _visible := PackedFloat32Array()
@@ -269,7 +272,11 @@ func _process(delta: float) -> void:
 func _calcular(dt: float) -> void:
 	_recalculos = 0
 	var linea := perfil.vision == Tipos.Vision.LINEA_DE_VISION and not _alturas.is_empty()
-	for u: Node3D in _unidades():
+	var unidades := _unidades()
+	var cascos: Array[ArmamentoNave] = []
+	if linea:
+		cascos = cascos_que_tapan(unidades, bando_jugador)
+	for u: Node3D in unidades:
 		if bando_de(u) != bando_jugador:
 			continue
 		var r := float(u.get_meta(META_RADIO)) if u.has_meta(META_RADIO) else perfil.radio_vision
@@ -281,7 +288,7 @@ func _calcular(dt: float) -> void:
 			r = maxf(r, arm.caja.size.length() * 0.6 + tamano_celda)
 		var centro := arm.centro_global() if arm else u.global_position
 		if linea:
-			_estampar(_huella_linea(u, centro, r))
+			_estampar(_huella_linea(u, centro, r), _sombra_cascos(centro, r, cascos))
 		else:
 			_sellar_disco(centro, r, 1.0)
 	for l in get_tree().get_nodes_in_group(GRUPO_LUZ):
@@ -409,15 +416,92 @@ func _huella_linea(u: Node3D, c: Vector3, r: float) -> Array:
 	for i in mejor:
 		celdas.append(i)
 		valores.append(mejor[i])
-	var h := [clave, celdas, valores]
+	# Sector y distancia de cada celda, para la sombra de los cascos.
+	var sectores := PackedInt32Array()
+	var distancias := PackedFloat32Array()
+	for i in celdas:
+		var d := Vector2(i % ancho + 0.5 - cx, i / ancho + 0.5 - cy)
+		sectores.append(posmod(int(floor(d.angle() / TAU * SECTORES)), SECTORES))
+		distancias.append(d.length() * tamano_celda)
+	var h := [clave, celdas, valores, sectores, distancias]
 	_huellas[u] = h
 	return h
 
 
-func _estampar(h: Array) -> void:
+## Naves con casco que tapan la vista a `bando`: las que no son suyas. Los
+## pecios no cuentan (son decorado) y las aliadas tampoco.
+static func cascos_que_tapan(unidades: Array, bando: int) -> Array[ArmamentoNave]:
+	var lista: Array[ArmamentoNave] = []
+	for u: Node3D in unidades:
+		var arm := ArmamentoNave.de(u)
+		if arm and bando_de(u) != bando:
+			lista.append(arm)
+	return lista
+
+
+## ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.
+static func casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool:
+	var inv := arm.nave.global_transform.affine_inverse()
+	var y := arm.caja.get_center().y
+	var la := inv * a
+	var lb := inv * b
+	la.y = y
+	lb.y = y
+	return not arm.caja.has_point(la) and arm.caja.intersects_segment(la, lb) != null
+
+
+## Hasta dónde se ve en cada sector alrededor de `c` antes de que un casco
+## tape: el fondo del casco, para que la nave que tapa sí se vea. Vacío si no
+## tapa ninguno. Los cascos se mueven, así que va aparte de la huella guardada.
+func _sombra_cascos(c: Vector3, r: float, cascos: Array[ArmamentoNave]) -> PackedFloat32Array:
+	var limites := PackedFloat32Array()
+	for arm in cascos:
+		var medio := arm.centro_global()
+		if MotorNave.distancia_plana(c, medio) > r + arm.radio_en_planta():
+			continue
+		var t := arm.nave.global_transform
+		var inv := t.affine_inverse()
+		var y := arm.caja.get_center().y
+		var o := inv * c
+		o.y = y
+		if arm.caja.has_point(o):
+			continue
+		# Ángulos que abarca el casco, medidos desde su centro.
+		var eje := Vector2(medio.x - c.x, medio.z - c.z).angle()
+		var menor := 0.0
+		var mayor := 0.0
+		for i in 8:
+			var p := t * arm.caja.get_endpoint(i)
+			var a := angle_difference(eje, Vector2(p.x - c.x, p.z - c.z).angle())
+			menor = minf(menor, a)
+			mayor = maxf(mayor, a)
+		if limites.is_empty():
+			limites.resize(SECTORES)
+			limites.fill(INF)
+		var lejos := r + arm.radio_en_planta() * 2.0
+		for k in range(int(floor((eje + menor) / TAU * SECTORES)), int(floor((eje + mayor) / TAU * SECTORES)) + 1):
+			var ang := (k + 0.5) / SECTORES * TAU
+			var dir := Vector3(cos(ang), 0.0, sin(ang))
+			var fin := inv * (c + dir * lejos)
+			fin.y = y
+			# Desde el otro lado: por dónde sale el rayo del casco.
+			var salida: Variant = arm.caja.intersects_segment(fin, o)
+			if salida == null:
+				continue
+			var s := posmod(k, SECTORES)
+			limites[s] = minf(limites[s], lejos * o.distance_to(salida) / o.distance_to(fin) + tamano_celda * 0.75)
+	return limites
+
+
+func _estampar(h: Array, sombra: PackedFloat32Array) -> void:
 	var celdas: PackedInt32Array = h[1]
 	var valores: PackedFloat32Array = h[2]
+	var sectores: PackedInt32Array = h[3]
+	var distancias: PackedFloat32Array = h[4]
+	var hay_sombra := not sombra.is_empty()
 	for k in celdas.size():
+		if hay_sombra and distancias[k] > sombra[sectores[k]]:
+			continue
 		var i := celdas[k]
 		var val := valores[k]
 		if val > _objetivo[i]:

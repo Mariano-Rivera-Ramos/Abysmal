@@ -456,7 +456,7 @@ func _niebla(id: int) -> void:
 		return
 	await _foto_si("04_couch")
 	_niebla_en(1, true, false)
-	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 354 m y las paredes de las trincheras y el relieve tapan la vista. El Arca, a 450 m, ya no se ve: hay que acercarse.")
+	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 354 m y las paredes, el relieve y las naves enemigas tapan la vista. El Arca, a 450 m, ya no se ve: hay que acercarse.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_comandante")

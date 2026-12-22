@@ -353,6 +353,29 @@ func _prueba_niebla() -> void:
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	# Un casco que no es aliado tapa como un muro; uno aliado, no.
+	var detras := Vector3(-1300, 0, -300)
+	var ascua: DisenoNave = load("res://datos/cascos/forja/diseno_ascua.tres")
+	var muro: Node3D = ascua.casco.modelo.instantiate()
+	root.add_child(muro)
+	muro.global_position = Vector3(-1300, 30, -500)
+	muro.rotation.y = PI * 0.5
+	var arm_muro := ArmamentoNave.montar(muro, ascua, 1)
+	arm_muro.set_physics_process(false)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(detras) < 0.1, "Comandante: detrás de una nave enemiga no se ve")
+	_comprobar(v._muestra(muro) > 0.9, "pero la nave que tapa sí se ve")
+	_comprobar(v.visibilidad_en(Vector3(-1450, 0, -500)) > 0.9, "y a su lado también")
+	_comprobar(SistemaVision.casco_tapa(arm_muro, propia.global_position, detras), "la IA usa la misma regla: el casco corta la línea")
+	_comprobar(not SistemaVision.casco_tapa(arm_muro, propia.global_position, Vector3(-1500, 0, -500)), "y no corta la que pasa de largo")
+	v.perfil = couch
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(detras) > 0.9, "Couch General: las naves no tapan la vista")
+	v.perfil = comandante
+	arm_muro.bando = 0
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(detras) > 0.9, "Comandante: una nave aliada no tapa la vista")
+	muro.free()
 	couch.radio_vision = 450.0
 	v.perfil = couch
 	var luz := SistemaVision.luz_reveladora(OmniLight3D.new()) as OmniLight3D

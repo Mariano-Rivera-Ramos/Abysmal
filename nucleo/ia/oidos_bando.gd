@@ -6,7 +6,7 @@
 ##   Oído   barrido cada 2 s: oye a quien se mueve (no en sigilo) o hace ruido
 ##          con disparos e impactos, a 1.500 m; tras la roca, la mitad.
 ##   Vista  el radio de visión del perfil de dificultad alrededor de cada nave
-##          (en Comandante la roca tapa) y todo lo que alumbra una luz.
+##          (en Comandante tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
 ##
 ## Uso:
 ##   var oidos := OidosBando.new()
@@ -128,6 +128,9 @@ func _mirar() -> void:
 	for d in SistemaVision._destellos:
 		if d[2] >= ahora:
 			luces.append([d[0], maxf(float(d[1]) * factor_luz, radio_minimo_luz)])
+	var cascos: Array[ArmamentoNave] = []
+	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
+		cascos = SistemaVision.cascos_que_tapan(bandos[1], bando)
 	for u: Node3D in bandos[1]:
 		var pos := ArmamentoNave.centro_global_de(u)
 		var arm := ArmamentoNave.de(u)
@@ -140,7 +143,7 @@ func _mirar() -> void:
 			if d <= l[1] + cuerpo:
 				visto = true
 		if not visto:
-			visto = bandos[0].any(func(p: Node3D) -> bool: return _ve(p, pos, cuerpo))
+			visto = bandos[0].any(func(p: Node3D) -> bool: return _ve(p, pos, cuerpo) and not _tapada(p, u, cascos))
 		if visto:
 			_apuntar(u, true)
 		elif _rastros.has(u.get_instance_id()):
@@ -162,6 +165,22 @@ func _ve(p: Node3D, pos: Vector3, cuerpo: float) -> bool:
 	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
 		return RocaBatalla.libre(p.global_position, pos, 0.0, cuerpo, 10.0)
 	return true
+
+
+## ¿Otro casco tapa a `u` entera desde la nave propia `p`? Basta con que asome
+## el centro o una punta para verla.
+func _tapada(p: Node3D, u: Node3D, cascos: Array[ArmamentoNave]) -> bool:
+	if cascos.is_empty():
+		return false
+	var desde := ArmamentoNave.centro_global_de(p)
+	var arm := ArmamentoNave.de(u)
+	var puntos: Array[Vector3] = [ArmamentoNave.centro_global_de(u)]
+	if arm:
+		var c := arm.caja.get_center()
+		puntos.append(u.global_transform * Vector3(c.x, c.y, arm.caja.position.z))
+		puntos.append(u.global_transform * Vector3(c.x, c.y, arm.caja.end.z))
+	return puntos.all(func(q: Vector3) -> bool:
+		return cascos.any(func(o: ArmamentoNave) -> bool: return o != arm and SistemaVision.casco_tapa(o, desde, q)))
 
 
 func _escuchar() -> void:
