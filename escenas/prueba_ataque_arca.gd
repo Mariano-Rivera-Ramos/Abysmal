@@ -74,6 +74,9 @@ var _persecuciones := {}
 var _sueltas := {}
 ## Naves que disparan por su cuenta al más cercano (sin orden).
 var _automaticas := {}
+## Naves con alto el fuego: no disparan solas, ni al más cercano ni al objetivo
+## marcado, hasta que se levante o reciban una orden de ataque.
+var _alto_fuego := {}
 var _t_revision := 0.0
 ## Aro rojo sobre cada objetivo marcado de las elegidas: objetivo -> anillo.
 var _aros_objetivo := {}
@@ -116,6 +119,7 @@ func _crear_arca() -> void:
 
 func crear_flota(n: int) -> void:
 	super(n)
+	_alto_fuego.clear()
 	for m in motores:
 		var arm := ArmamentoNave.de(m.nave)
 		arm.objetivo = arca.nave
@@ -153,6 +157,44 @@ func fuego_libre(activo: bool, lista: Array[MotorNave] = []) -> void:
 		arm.objetivo = _objetivo_de(arm)
 		arm.fuego_libre = activo
 		_automaticas.erase(m)
+
+
+## ¿Tiene permiso para disparar? Con el disparo automático, sí mientras no esté
+## en alto el fuego, aunque ahora mismo no tenga a nadie a tiro.
+func puede_disparar(m: MotorNave) -> bool:
+	if _alto_fuego.has(m):
+		return false
+	return disparo_automatico or ArmamentoNave.de(m.nave).fuego_libre
+
+
+## Alto el fuego de esas naves (o levantarlo). Dura aunque se muevan: el
+## disparo automático las salta. También anula los torpedos que esperaban a que
+## la nave terminara de girar.
+func alto_el_fuego(activo: bool, lista: Array[MotorNave]) -> void:
+	for m in lista:
+		var arm := ArmamentoNave.de(m.nave)
+		_automaticas.erase(m)
+		if activo:
+			_alto_fuego[m] = true
+			arm.fuego_libre = false
+			arm.cancelar_torpedos_al_apuntar()
+			continue
+		_alto_fuego.erase(m)
+		if _atacantes.has(m) and is_instance_valid(_atacantes[m]):
+			arm.objetivo = _atacantes[m]
+			arm.fuego_libre = true
+		elif not disparo_automatico:
+			arm.objetivo = _objetivo_de(arm)
+			arm.fuego_libre = true
+	# Las que se quedan sin objetivo marcado buscan blanco ya, sin esperar.
+	_t_revision = 0.0
+
+
+## Botón y tecla de fuego: si alguna puede disparar, callan todas; si no, se
+## levanta el alto el fuego.
+func alternar_fuego() -> void:
+	var lista := _elegidas()
+	alto_el_fuego(lista.any(puede_disparar), lista)
 
 
 ## El objetivo marcado de la nave; si no tiene, el Arca enemiga.
@@ -236,6 +278,7 @@ func atacar(objetivo: Node3D, marcha := GrupoFlota.SIGILO) -> void:
 		arm.orientar = false
 		_atacantes[m] = objetivo
 		_automaticas.erase(m)
+		_alto_fuego.erase(m)
 	_persecuciones[g] = {"objetivo": objetivo, "donde": Vector3.INF, "intentos": 0}
 	_perseguir(g)
 
@@ -371,7 +414,7 @@ func _revisar_ataques(delta: float) -> void:
 	var lista := enemigos().filter(_visible)
 	for m in motores:
 		var arm := ArmamentoNave.de(m.nave)
-		if _atacantes.has(m) or arm.orientar or (arm.fuego_libre and not _automaticas.has(m)):
+		if _alto_fuego.has(m) or _atacantes.has(m) or arm.orientar or (arm.fuego_libre and not _automaticas.has(m)):
 			continue
 		var alcance := _alcance_nave(arm)
 		var mejor: Node3D = null
@@ -568,8 +611,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		var hecho := true
 		match e.keycode:
 			KEY_SPACE:
-				var lista := _elegidas()
-				fuego_libre(not lista.any(func(m): return ArmamentoNave.de(m.nave).fuego_libre), lista)
+				alternar_fuego()
 			KEY_Q:
 				torpedos()
 			KEY_E:
