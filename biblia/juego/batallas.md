@@ -25,6 +25,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 - **Sobremarcha:** +30 % sobre toda máquina durante **20 s** como mucho. Después el motor se recalienta y no se puede volver a pedir hasta que se enfría del todo (otros 20 s). Se puede apagar antes y el calor baja poco a poco. En formación, si una nave se recalienta, la sobremarcha se apaga para todo el grupo.
 - **Formaciones:** Escolta (X), Cuña, Línea, Columna y Despliegue. Los puestos se reparten **del más grande al más chico**: el puesto 1 es para la nave de más tonelaje. En la Escolta el 1 va en el centro y los demás en las diagonales; en la Cuña, el 1 en la punta.
 - La formación marcha a la velocidad de la nave más lenta y espera a que todas estén en su puesto antes de salir.
+- **Sacar una nave de la formación:** si se manda una nave por su cuenta (o se hunde), **las demás no se mueven por ello**: conservan su puesto, su orden y su cola, y queda el hueco. El hueco se cierra al volver a elegir formación o separación.
 - **Rutas según el tamaño:** antes de moverse, cada nave busca camino por donde cabe su casco; si hay un rodeo, lo toma. Si una nave no cabe por ningún camino, **se queda y se avisa**; las demás van.
 - Los puestos que caen en roca se corren al hueco libre más cercano: en un paso estrecho la formación se estrecha sola.
 - Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige el frente y el ancho.

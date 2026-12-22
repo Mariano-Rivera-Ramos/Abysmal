@@ -1282,6 +1282,10 @@ func _prueba_movimiento() -> void:
 	fin.y = 0.0
 	_comprobar(g.cola.is_empty() and fin.length() < 5.0, "hace las dos órdenes seguidas y acaba en la segunda (%.0f s, a %.0f m)" % [t, fin.length()])
 	_comprobar(g.desorden() < 15.0, "y llega en formación (%.0f m)" % g.desorden())
+	# Sale una nave de la formación parada: las demás no se mueven de su sitio.
+	_salida_de_formacion(g, false)
+	# Y en marcha, con otra orden en cola: las demás siguen igual hacia su destino.
+	_salida_de_formacion(g, true)
 	# Dos naves empujadas una dentro de otra se separan.
 	var c: MotorNave = g.motores[0]
 	var b: MotorNave = g.motores[4]
@@ -1338,6 +1342,69 @@ func _prueba_movimiento() -> void:
 	for m in g.motores:
 		m.nave.free()
 	g.free()
+
+
+## Manda sola la segunda nave del grupo `g` (como hace la escena al dar una orden
+## a una sola nave) y comprueba que las demás conservan sitio, puesto y órdenes.
+func _salida_de_formacion(g: GrupoFlota, en_marcha: bool) -> void:
+	var caso := "en marcha" if en_marcha else "parada"
+	var todas: Array[MotorNave] = g.motores.duplicate()
+	if en_marcha:
+		g.mover_a(g.centro + Vector3(300, 0, 0))
+		g.encolar(g.centro + Vector3(300, 0, 300))
+		for k in 60 * 5:
+			g.paso(1.0 / 60.0)
+			for m in todas:
+				m.paso(1.0 / 60.0)
+	var suelta := g.motores[1]
+	var quedan: Array[MotorNave] = todas.duplicate()
+	quedan.erase(suelta)
+	var finales := g.puestos_finales().duplicate()
+	finales.remove_at(1)
+	var en_cola: Array = g.cola[0].puestos.duplicate() if en_marcha else []
+	if en_marcha:
+		en_cola.remove_at(1)
+	var antes := quedan.map(func(m): return m.nave.global_position)
+	g.quitar(suelta)
+	var sola := GrupoFlota.new()
+	root.add_child(sola)
+	sola.set_physics_process(false)
+	var una: Array[MotorNave] = [suelta]
+	sola.formar(una, g.tipo, g.separacion)
+	# Hacia fuera de la formación, para que no roce a las demás al salir.
+	var fuera := suelta.nave.global_position - g.centro
+	fuera.y = 0.0
+	sola.mover_a(suelta.nave.global_position + fuera.normalized() * 400.0)
+	_comprobar(g.motores == quedan and g.puestos_finales() == finales, "%s: al salir una nave, las demás conservan su puesto" % caso)
+	if en_marcha:
+		_comprobar(g.moviendo and g.cola.size() == 1 and g.cola[0].puestos == en_cola, "%s: y siguen con su orden y su cola" % caso)
+	var movida := 0.0
+	var t := 0.0
+	while t < 300.0 and (t < 15.0 or not g.cola.is_empty() or g.ocupado() or todas.any(func(m): return absf(m.velocidad) > 0.5)):
+		g.paso(1.0 / 60.0)
+		g.atender_cola(1.0 / 60.0)
+		sola.paso(1.0 / 60.0)
+		for m in todas:
+			m.paso(1.0 / 60.0)
+		if not en_marcha:
+			for i in quedan.size():
+				movida = maxf(movida, quedan[i].nave.global_position.distance_to(antes[i]))
+		t += 1.0 / 60.0
+	if en_marcha:
+		_comprobar(t < 300.0 and g.desorden() < 15.0, "%s: llegan a su sitio en formación (%.0f m)" % [caso, g.desorden()])
+	else:
+		_comprobar(movida < 5.0, "%s: ninguna se mueve mientras la otra se va (%.1f m)" % [caso, movida])
+	_comprobar(suelta.falta() < MotorNave.LLEGADA * 3.0, "%s: la nave suelta llega a su destino" % caso)
+	# Elegir otra vez la formación cierra el hueco; aquí vuelve la que salió.
+	sola.free()
+	g.formar(todas, g.tipo, g.separacion)
+	t = 0.0
+	while t < 120.0 and (t < 2.0 or g.desorden() > 10.0 or todas.any(func(m): return absf(m.velocidad) > 0.5)):
+		g.paso(1.0 / 60.0)
+		for m in todas:
+			m.paso(1.0 / 60.0)
+		t += 1.0 / 60.0
+	_comprobar(g.motores.size() == todas.size() and g.desorden() < 15.0, "%s: al volver a formar, cada una ocupa su puesto" % caso)
 
 
 func _prueba_astillero() -> void:

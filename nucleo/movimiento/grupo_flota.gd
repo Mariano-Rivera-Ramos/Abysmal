@@ -64,6 +64,8 @@ var _ultimos: Array[Vector3] = []
 var _ruta_centro := PackedVector3Array()
 var _correcciones: Array[Vector3] = []
 var _t_ajuste := 0.0
+## Centro y rumbo (en la y) con los que se calcularon las correcciones.
+var _sitio_ajuste := Vector3.INF
 var _clave_finales := []
 var _finales: Array[Vector3] = []
 var _tramo_centro := 1
@@ -134,7 +136,8 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 	var mapa := _mapa()
 	if mapa:
 		var rutas := RutasMapa.de(mapa)
-		# Dos vueltas: si alguna queda fuera, los puestos de las demás cambian.
+		# Dos vueltas: si alguna queda fuera, junto a la roca los puestos de las
+		# demás pueden cambiar.
 		for vuelta in 2:
 			var finales := puestos_mundo(destino, rumbo_final)
 			var fuera: Array[MotorNave] = []
@@ -359,8 +362,8 @@ func _crudos(en: Vector3, rumbo_: float) -> Array[Vector3]:
 ## Los puestos de llegada (para dibujar las sombras). Se guardan mientras no
 ## cambie la orden, porque corregirlos por la roca cuesta.
 func puestos_finales() -> Array[Vector3]:
-	var clave := [destino, rumbo_final, tipo, separacion, motores.size()]
-	if clave != _clave_finales:
+	var clave := [destino, rumbo_final, tipo, separacion]
+	if clave != _clave_finales or _finales.size() != motores.size():
 		_clave_finales = clave
 		_finales = puestos_mundo(destino, rumbo_final)
 	return _finales
@@ -507,10 +510,43 @@ func ruta_pendiente() -> PackedVector3Array:
 	return r
 
 
+## Saca una nave del grupo. Las demás no se mueven por ello: cada una conserva su
+## puesto (queda el hueco), la orden que llevaba y las que tiene en cola. El hueco
+## se cierra al volver a elegir formación o separación (`cambiar`).
 func quitar(m: MotorNave) -> void:
-	if m in motores:
-		motores.erase(m)
-		_recalcular()
+	var i := motores.find(m)
+	if i >= 0:
+		_quitar_puesto(i)
+		_rezagadas.erase(m)
+		_progreso.erase(m)
+		_limites()
+
+
+## Borra el puesto `i` de todas las listas que van en el orden de `motores`.
+func _quitar_puesto(i: int) -> void:
+	var n := motores.size()
+	var listas: Array[Array] = [_locales, _ultimos, _correcciones, _planes, _finales]
+	for orden in cola:
+		listas.append(orden.puestos)
+		listas.append(orden.planes)
+	for lista in listas:
+		if lista.size() == n:
+			lista.remove_at(i)
+	motores.remove_at(i)
+
+
+## Las naves hundidas dejan su hueco, igual que las que salen con `quitar`.
+func _quitar_hundidas() -> void:
+	for i in range(motores.size() - 1, -1, -1):
+		if not is_instance_valid(motores[i]):
+			_quitar_puesto(i)
+	for m in _rezagadas.keys():
+		if not is_instance_valid(m):
+			_rezagadas.erase(m)
+	for m in _progreso.keys():
+		if not is_instance_valid(m):
+			_progreso.erase(m)
+	_limites()
 
 
 func _recalcular() -> void:
@@ -653,7 +689,9 @@ func paso(delta: float) -> void:
 	if motores.is_empty() or not en_formacion:
 		return
 	if motores.any(func(m): return not is_instance_valid(m)):
-		_recalcular()
+		_quitar_hundidas()
+		if motores.is_empty():
+			return
 	# Con ruta, el centro va de punto en punto; el último es el destino.
 	var punto := destino
 	var intermedio := false
@@ -708,10 +746,18 @@ func paso(delta: float) -> void:
 	_t_ajuste -= delta
 	if _t_ajuste <= 0.0 or _correcciones.size() != motores.size():
 		_t_ajuste = 0.2
-		_ultimos = puestos_mundo()
-		_correcciones.clear()
+		# Con la formación quieta la corrección no cambia: así, si sale una nave,
+		# las que están junto a la roca no saltan al sitio que deja libre.
+		var sitio := Vector3(centro.x, rumbo, centro.z)
+		if _correcciones.size() != motores.size() or not sitio.is_equal_approx(_sitio_ajuste):
+			_sitio_ajuste = sitio
+			_correcciones.clear()
+			var ajustados := puestos_mundo()
+			for i in motores.size():
+				_correcciones.append(ajustados[i] - crudos[i])
 		for i in motores.size():
-			_correcciones.append(_ultimos[i] - crudos[i])
+			crudos[i] += _correcciones[i]
+		_ultimos = crudos
 		_vigilar_rezagadas()
 	else:
 		for i in motores.size():
