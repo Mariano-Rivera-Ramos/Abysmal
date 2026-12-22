@@ -10,6 +10,8 @@
 ##   abajo en el centro     una tarjeta por nave (escudo, casco, calor del motor,
 ##                          torpedos); pestañas por grupo
 ##   abajo a la derecha     órdenes: formaciones, marchas y armas
+##   en el centro           al terminar la batalla, el resultado
+##                          (`mostrar_final`), con repetir o seguir mirando
 ##
 ## Es una prueba de interfaz: no tiene reglas propias. Lee el estado de la
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
@@ -62,6 +64,9 @@ var _ultimo_disparo := {}
 var _firma_grupos := ""
 ## 0 = todas; si no, índice del grupo + 1.
 var _pestana := 0
+## Panel del resultado; solo existe con la batalla terminada.
+var _final: PanelContainer
+var _terminada := false
 
 
 func _ready() -> void:
@@ -204,6 +209,37 @@ func reiniciar() -> void:
 	_t_batalla = 0.0
 	bengala_armada = false
 	_ultimo_disparo.clear()
+	_terminada = false
+	_cerrar_final()
+
+
+## Enseña el resultado de la batalla y para el reloj.
+func mostrar_final(victoria: bool, detalle: String) -> void:
+	_cerrar_final()
+	_terminada = true
+	_final = _panel(420)
+	_final.name = "Final"
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 10)
+	_final.add_child(v)
+	for l: Label in [_etiqueta("Victoria" if victoria else "Derrota", 40, C_CIAN if victoria else C_ROJO),
+			_etiqueta("%s\nTiempo: %s" % [detalle, _reloj.text], 16)]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override(&"separation", 8)
+	v.add_child(h)
+	h.add_child(_boton("Repetir", "Empezar la batalla otra vez, con la misma dificultad", func(): escena.repetir_batalla(), 150))
+	h.add_child(_boton("Seguir mirando", "Cerrar este panel y quedarse en el mapa", _cerrar_final, 150))
+	_colocar(_final, Control.PRESET_CENTER)
+	_final.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _cerrar_final() -> void:
+	if is_instance_valid(_final):
+		_final.queue_free()
+	_final = null
 
 
 func _crear_minimapa() -> void:
@@ -370,7 +406,8 @@ func _process(delta: float) -> void:
 	if escena == null or not is_instance_valid(escena):
 		return
 	_t_batalla += delta
-	_reloj.text = "%02d:%02d" % [int(_t_batalla) / 60, int(_t_batalla) % 60]
+	if not _terminada:
+		_reloj.text = "%02d:%02d" % [int(_t_batalla) / 60, int(_t_batalla) % 60]
 	_actualizar_ruido()
 	_actualizar_arca()
 	_actualizar_tarjetas()

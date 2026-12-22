@@ -76,15 +76,18 @@ explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
 niebla y contactos borrados y reloj a cero. Un **Martillo enemigo** patrulla en círculo, a toda máquina, a unos 500 m de
 la salida, para probar ataques contra un blanco que se mueve (no dispara).
+La batalla **termina** cuando se hunde toda la flota enemiga, Arca incluida (victoria), o toda la tuya (derrota). El panel
+del resultado deja repetirla o seguir mirando el mapa.
 
-Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla`.
+Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
+de victoria y derrota).
 
 ## IA enemiga estándar
 
 Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma batalla de la interfaz, pero el enemigo pelea: una flota (1 Martillo
 y 3 Ascuas) patrulla y te persigue, y una guarnición (2 Martillos) defiende el Arca. Solo saben lo que oyen y ven: con un clic
 vas en sigilo y no te oyen moverte; con doble clic, a toda máquina, sí. Teclas nuevas: `X` enciende o apaga la IA, `I` enseña u
-oculta qué hace cada grupo. Ninguna nave se hunde todavía.
+oculta qué hace cada grupo. Termina igual que la prueba de la interfaz: al hundirse toda una flota.
 
 Prueba automática: `godot --path . res://escenas/prueba_ia.tscn -- --capturas=arte/renders/ia`.
 
