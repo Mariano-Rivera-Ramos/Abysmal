@@ -65,11 +65,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var primero := _t == 0.0
 	if primero:
+		if luz_corta:
+			_luz.global_position = global_position + direccion * FUERA_CORTA + Vector3.UP * ARRIBA_CORTA
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
-		if luz_corta:
-			_luz.global_position = global_position + direccion * FUERA_CORTA + Vector3.UP * ARRIBA_CORTA
 		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
 		if efecto_effekseer != "":
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)
