@@ -28,6 +28,7 @@ var _disparos_ia := 0
 
 
 func _ready() -> void:
+	tamano_inicial = 10
 	_texto_ia = Label.new()
 	_texto_ia.position = Vector2(20, 230)
 	_texto_ia.add_theme_font_size_override("font_size", 15)

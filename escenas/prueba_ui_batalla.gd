@@ -23,7 +23,8 @@
 ##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
 ##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
 ##
-## Empieza con 10 naves (T cambia entre 5, 10 y 20), en Abisal sin círculos de
+## Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
+## 10 y 20), en Abisal sin círculos de
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
 ## poner; ver prueba_ataque_arca.gd).
 ##
@@ -46,6 +47,8 @@
 extends "res://escenas/prueba_ataque_arca.gd"
 
 var hud: HudBatalla
+## Naves de tu flota al abrir la escena (clave de FLOTAS).
+var tamano_inicial := 8
 
 ## La armada: detrás de la meseta central vista desde la salida de tu flota.
 const POS_ARMADA := Vector3(1250, 40, -60)
@@ -96,7 +99,7 @@ func _ready() -> void:
 	_solo_luz_natural = true
 	_aplicar_luz_natural()
 	if not _automatico:
-		crear_flota(10)
+		crear_flota(tamano_inicial)
 		get_window().mode = Window.MODE_MAXIMIZED
 
 
@@ -428,7 +431,7 @@ func _capturar(carpeta: String) -> void:
 		get_tree().quit()
 		return
 	_texto.visible = false
-	crear_flota(10)
+	crear_flota(tamano_inicial)
 	await _esperar(1.5)
 	# 1. Al empezar: flota quieta, en silencio, todas elegidas.
 	_vista(_centro_flota(), 1400.0, -60.0)

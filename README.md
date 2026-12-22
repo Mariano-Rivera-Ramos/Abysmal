@@ -63,7 +63,7 @@ Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- 
 
 ## Interfaz de batalla (Mando clásico)
 
-Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 10 naves y la interfaz de
+Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas) y la interfaz de
 batalla del boceto A, al estilo Total War: medidor de **ruido de la flota** (Silencio, Discreto, Ruidoso, Delatado)
 arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con el barrido del sonar abajo a la izquierda
 (clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con escudo,
