@@ -41,8 +41,8 @@ public static class Pc {
 # Por que no es buen momento para medir; vacio si lo es.
 function Estorbos {
 	if ([System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus -eq "Offline") { "el portatil va con bateria" }
-	$quieto = [Pc]::SegundosQuieto()
-	if ($quieto -lt $Quieto) { "alguien uso el raton o el teclado hace $([int]$quieto) s" }
+	$hace = [Pc]::SegundosQuieto()
+	if ($hace -lt $Quieto) { "alguien uso el raton o el teclado hace $([int]$hace) s" }
 	$antes = @{}
 	Get-Process | ForEach-Object { $antes[$_.Id] = $_.CPU }
 	$gpu = @()
