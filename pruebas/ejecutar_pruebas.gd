@@ -1412,7 +1412,11 @@ func _salida_de_formacion(g: GrupoFlota, en_marcha: bool) -> void:
 func _prueba_arrastre() -> void:
 	print("Frente al arrastrar")
 	var escena: Node = load("res://escenas/prueba_movimiento.tscn").instantiate()
-	root.add_child(escena)
+	# Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen.
+	var pantalla := SubViewport.new()
+	pantalla.size = Vector2i(1920, 1080)
+	root.add_child(pantalla)
+	pantalla.add_child(escena)
 	await process_frame
 	escena.set_process(false)
 	for nodo in escena.motores + escena.grupos:
@@ -1471,7 +1475,7 @@ func _prueba_arrastre() -> void:
 	escena._brazo.rotation.x = deg_to_rad(-15.0)
 	var arriba := Vector2(medio.x, 1.0)
 	_comprobar(escena._punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
-	escena.queue_free()
+	pantalla.queue_free()
 	await process_frame
 
 
