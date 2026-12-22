@@ -28,7 +28,12 @@
 ## salida de la flota, para probar los ataques contra un blanco que se mueve.
 ## No dispara.
 ##
+## Final: la batalla termina al hundirse toda la flota enemiga (victoria) o toda
+## la tuya (derrota); el panel deja repetirla o seguir mirando. Ver
+## biblia/juego/batallas.md#final-de-la-batalla.
+##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
+## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
 ## Puntería contra el Martillo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
@@ -46,6 +51,8 @@ const PATRULLA_CENTRO := Vector3(-1100, 0, -420)
 const PATRULLA_RADIO := 260.0
 const PATRULLA_PUNTOS := 8
 var _punto_patrulla := 0
+## La batalla ya tiene resultado.
+var terminada := false
 
 
 func _ready() -> void:
@@ -99,7 +106,35 @@ func reiniciar_con_dificultad(i: int) -> void:
 	crear_flota(_tamano)
 	fuego_libre(false, motores)
 	_reponer_enemigas()
+	terminada = false
 	hud.reiniciar()
+
+
+# --- Final de la batalla --------------------------------------------------------------
+
+## Repite la batalla con la misma dificultad (botón del panel final).
+func repetir_batalla() -> void:
+	reiniciar_con_dificultad(_nivel)
+
+
+## Termina cuando un bando se queda sin naves. Si caen a la vez las últimas de
+## los dos, es victoria: la flota enemiga está destruida.
+func _revisar_final() -> void:
+	var quedan := enemigos().size()
+	if terminada:
+		# R o T han repuesto las naves: empieza otra.
+		if quedan > 0 and not motores.is_empty():
+			terminada = false
+			hud.reiniciar()
+		return
+	if quedan > 0 and not motores.is_empty():
+		return
+	terminada = true
+	var perdidas := _cuantas(_tamano) - motores.size()
+	if quedan == 0:
+		hud.mostrar_final(true, "Flota enemiga destruida\nNaves perdidas: %d de %d" % [perdidas, _cuantas(_tamano)])
+	else:
+		hud.mostrar_final(false, "Has perdido toda tu flota\nNaves enemigas a flote: %d" % quedan)
 
 
 func perfil_de(i: int) -> PerfilDificultad:
@@ -108,9 +143,14 @@ func perfil_de(i: int) -> PerfilDificultad:
 
 # --- Martillo enemigo en movimiento ---------------------------------------------------
 
+## ¿Sigue a flote? Al hundirse, su motor aún existe hasta el final del fotograma.
+func _hay_martillo_enemigo() -> bool:
+	return is_instance_valid(martillo_enemigo) and not martillo_enemigo.is_queued_for_deletion()
+
+
 ## Las enemigas, sin daño y en su sitio; el Martillo, nuevo si se hundió.
 func _reponer_enemigas() -> void:
-	if is_instance_valid(martillo_enemigo):
+	if _hay_martillo_enemigo():
 		_colocar_martillo_enemigo()
 	else:
 		_crear_martillo_enemigo()
@@ -118,7 +158,7 @@ func _reponer_enemigas() -> void:
 
 ## R repone también el Martillo si se hundió.
 func _reponer_arca() -> void:
-	var falta := not is_instance_valid(martillo_enemigo)
+	var falta := not _hay_martillo_enemigo()
 	if falta:
 		Hundimiento.limpiar(self, 1)
 	super()
@@ -159,6 +199,8 @@ func _process(delta: float) -> void:
 	if is_instance_valid(martillo_enemigo) and martillo_enemigo.falta() < 80.0:
 		_punto_patrulla += 1
 		martillo_enemigo.ir_a(_punto_de_patrulla(_punto_patrulla))
+	if not _automatico:
+		_revisar_final()
 
 
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
@@ -195,6 +237,10 @@ func _capturar(carpeta: String) -> void:
 	_automatico = true
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
+	if "--solo-final" in OS.get_cmdline_user_args():
+		await _capturar_final(carpeta)
+		get_tree().quit()
+		return
 	# Mide y fotografía con los blancos enteros.
 	ArmamentoNave.naves_hundibles = false
 	await _esperar(0.5)
@@ -251,6 +297,23 @@ func _capturar(carpeta: String) -> void:
 	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
 	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
 	get_tree().quit()
+
+
+## Hunde a un bando y luego al otro, y fotografía cada resultado.
+func _capturar_final(carpeta: String) -> void:
+	crear_flota(5)
+	_automatico = false
+	await _esperar(1.0)
+	for n in enemigos():
+		ArmamentoNave.de(n).recibir_dano(1e6)
+	await _esperar(2.0)
+	await _foto(carpeta, "01_victoria")
+	repetir_batalla()
+	await _esperar(1.0)
+	for m in motores.duplicate():
+		ArmamentoNave.de(m.nave).recibir_dano(1e6)
+	await _esperar(2.0)
+	await _foto(carpeta, "02_derrota")
 
 
 ## Deja correr el ataque con la cámara entre la flota y el Martillo enemigo.

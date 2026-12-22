@@ -8,6 +8,15 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 - **Duración objetivo: entre 10 y 15 minutos de media.** Los tiempos de armas (calor, recargas, el Aliento de Batis) se ajustan a esa duración.
 
+## Final de la batalla
+
+**Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn` y `escenas/prueba_ia.tscn`)
+
+- **Las batallas son por objetivos, no por recursos.** Los recursos se consiguen en la [campaña](campana.md). Los objetivos están *(pendientes)*.
+- Por ahora la batalla se gana cuando **la flota enemiga queda destruida**, Arca incluida.
+- Se pierde al quedarse sin naves *(propuesta)*. Si las últimas de los dos bandos caen a la vez, es victoria *(propuesta)*.
+- Al terminar sale el resultado, con las naves perdidas y el tiempo; se puede repetir la batalla o seguir mirando el mapa.
+
 ## Plano de batalla
 
 - La batalla transcurre en un **plano**: las naves **no cambian de profundidad**. A Mariano le gustaría que pudieran, pero se descarta.
