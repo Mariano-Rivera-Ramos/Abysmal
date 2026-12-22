@@ -10,10 +10,10 @@
 | Plantillas y requisitos de módulos | `ModuloDef` (nivel, tonelaje mínimo, investigación, energía, efecto), `CatalogoModulos`, `Tipos.Hueco`; escena `escenas/astillero.tscn` | Efectos reales de los módulos nuevos en batalla (por ahora solo texto); plantillas pesada y capital; anclajes de utilidad trasera en los modelos; árbol de investigación real en lugar del nivel I-III |
 | Tonelaje | `Tipos.Tonelaje` | — |
 | Armas y caída con la distancia | `ArmaDef` (con andanadas escalonadas, purga y derribo de torpedos), `ProyectilDef`, `AlientoDef`, curvas de caída, fogonazo fijo. Armas de la Forja en `datos/armas/forja/` y en escena con `ArmamentoNave` (polígono de tiro); arcos de tiro en pantalla con `ArcosTiro` | Calor que sube con el fuego y sobrecarga, efectos del fuego sobre los módulos, escudo, sonido, minas |
-| Escudos | — | Escudo con reserva propia, ruido al estar activo |
+| Escudos | La reserva (potencia del núcleo) se gasta antes que el casco: `ArmamentoNave.escudo_max`, `casco_max`, `recibir_dano` | Que se vea, se apague y haga ruido al estar activo |
 | Niebla de guerra por nivel (clásica, línea de visión, casi nula); las luces de las armas y las bengalas la abren | `SistemaVision`, shader `niebla`, `MarcasContacto`, `Bengala`; escena `escenas/prueba_niebla.tscn` | Ruido y sonar como fuente de contactos; modo silencio que atenúa la luz propia |
 | Rejilla de vecinos para todo lo que se mueve (naves, torpedos, minas, drones, criaturas, enjambre, titanes) | `RejillaEspacial`: impactos, antiproximidad, Aliento y ruido ya la usan | Criaturas, minas y drones aún no existen; colisiones entre naves |
-| Daño al casco | — | Zonas como cajas de impacto por chasis, blindaje por zona (peso y ruido), estados de módulo, ciudadela, capas por dificultad |
+| Daño al casco | Vida única del casco y hundimiento al agotarla (`Hundimiento`) | Zonas como cajas de impacto por chasis, blindaje por zona (peso y ruido), estados de módulo, ciudadela, capas por dificultad |
 | Dificultad por sistemas | `PerfilDificultad` (incluye los parámetros de visión y el realce de lectura) | Quitar `penalizacion_sin_arca` (coordinación aparcada); población y suministros |
 | Sonar | — | Barrido de 2 s, puntos que duran 5 barridos (10 s) |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
