@@ -49,6 +49,6 @@ Como mucho 12 líneas, sin contar el proceso:
 - Primera línea: el `VEREDICTO` literal, la rama y su base con sus commits, y cuántas parejas se midieron.
 - Si es `IGUAL` o `MEJORA`: una línea por escenario con los FPS y nada más.
 - Si es `EMPEORA` o `DUDOSO`: qué escenario, cuánto en ms y en FPS, las pasadas sueltas, y cuál de estas cifras sube con él:
-  GPU, CPU de dibujo, scripts, llamadas de dibujo o nodos. Di cuál sube, sin adivinar qué línea de código lo causa.
+  GPU, CPU de dibujo, pico de scripts, llamadas de dibujo o nodos. Di cuál sube, sin adivinar qué línea de código lo causa.
 - Los errores que saliesen, con su texto literal.
 - Si no se pudo medir, por qué. Nunca des una cifra que no salga del script.

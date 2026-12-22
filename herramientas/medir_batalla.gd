@@ -6,7 +6,7 @@
 ## godot --path . res://herramientas/medir_batalla.tscn [-- --segundos=8]
 ##
 ## Una línea por escenario, en ms:
-## MEDIDA;escenario;media;p95;GPU;CPU de dibujo;scripts;llamadas de dibujo;nodos;fotogramas
+## MEDIDA;escenario;media;p95;GPU;CPU de dibujo;pico de scripts;llamadas de dibujo;nodos;fotogramas
 extends "res://herramientas/medidor_batalla.gd"
 
 ## [nombre, flota disparando, explosiones por segundo]

@@ -162,7 +162,7 @@ if ($hechas) {
 		}
 		$t = @("media", "p95", "gpu", "dibujo", "scripts", "llamadas", "nodos") | ForEach-Object { Mediana $v["base$_"]; Mediana $v["rama$_"] }
 		Write-Output ("  {0}: {1:0.0} -> {2:0.0} ({3:0} -> {4:0} FPS), p95 {5:0.0} -> {6:0.0}  {7}" -f $e, $t[0], $t[1], (1000 / $t[0]), (1000 / $t[1]), $t[2], $t[3], ($notas -join ", "))
-		Write-Output ("      GPU {0:0.0} -> {1:0.0}, CPU de dibujo {2:0.0} -> {3:0.0}, scripts {4:0.0} -> {5:0.0}, llamadas de dibujo {6:0} -> {7:0}, nodos {8:0} -> {9:0}" -f $t[4..13])
+		Write-Output ("      GPU {0:0.0} -> {1:0.0}, CPU de dibujo {2:0.0} -> {3:0.0}, pico de scripts {4:0.0} -> {5:0.0}, llamadas de dibujo {6:0} -> {7:0}, nodos {8:0} -> {9:0}" -f $t[4..13])
 		Write-Output ("      pasadas: base {0} | rama {1}" -f (($v["basemedia"] | ForEach-Object { "{0:0.0}" -f $_ }) -join " "), (($v["ramamedia"] | ForEach-Object { "{0:0.0}" -f $_ }) -join " "))
 	}
 }
