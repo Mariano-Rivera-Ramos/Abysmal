@@ -57,14 +57,7 @@ const CON_BENGALAS := {
 }
 const VUELTAS := 3
 
-const TUBO := preload("res://datos/armas/forja/tubo_torpedos.tres")
-## Dentro de los 150 m que cubre la antiproximidad.
-const DISTANCIA_TORPEDOS := 170.0
-
 var _segundos := 8.0
-var _torpedos_s := 0.0
-var _t_torpedo := 0.0
-var _lanzados := 0
 var _fogonazos := 0
 ## Enemigas además de `_e.arca` (con --bengalas=grupo, las dos Ascuas).
 var _otras: Array[ArmamentoNave] = []
@@ -119,23 +112,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_lanzar_explosiones(delta)
-	_t_torpedo += delta * _torpedos_s
-	while _t_torpedo >= 1.0:
-		_t_torpedo -= 1.0
-		_lanzar_torpedo()
-
-
-## Un torpedo de la flota hacia el Arca, cada uno desde un lado distinto.
-func _lanzar_torpedo() -> void:
-	_lanzados += 1
-	var fuera := Vector3.RIGHT.rotated(Vector3.UP, _lanzados * 2.4)
-	var t := Torpedo.new()
-	t.arma = TUBO
-	t.direccion = -fuera
-	t.color = FUEGO
-	t.bando = 0
-	_e.add_child(t)
-	t.global_position = ArmamentoNave.centro_global_de(_e.arca.nave) + fuera * DISTANCIA_TORPEDOS
+	_lanzar_torpedos(delta)
 
 
 ## El fogonazo de la antiproximidad es el único de menos de 3 m con esa luz.

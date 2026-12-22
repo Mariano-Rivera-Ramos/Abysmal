@@ -15,12 +15,14 @@ extends "res://herramientas/medidor_batalla.gd"
 ## Segundos medidos por tramo y margen que se descarta tras cada cambio.
 const TRAMO := 0.6
 const MARGEN := 0.2
-## [nombre, distancia de cámara, flota disparando, explosiones por segundo]
+## [nombre, distancia de cámara, flota disparando, explosiones por segundo,
+## torpedos por segundo contra el Arca]
 const ESCENARIOS := [
-	["tranquilo", 520.0, false, 0.0],
-	["batalla", 520.0, true, 0.0],
-	["batalla, cámara estratégica", 1400.0, true, 0.0],
-	["batalla y 20 explosiones/s", 520.0, true, 20.0],
+	["tranquilo", 520.0, false, 0.0, 0.0],
+	["batalla", 520.0, true, 0.0, 0.0],
+	["batalla, cámara estratégica", 1400.0, true, 0.0, 0.0],
+	["batalla y 20 explosiones/s", 520.0, true, 20.0, 0.0],
+	["explosiones y antiproximidad", 520.0, true, 20.0, 4.0],
 ]
 const VARIANTES := [
 	"sin sombra direccional",
@@ -39,6 +41,10 @@ const VARIANTES := [
 	"gestor en ultra (con sombras)",
 	"estallidos sin Effekseer",
 	"estallidos sin partículas",
+	"estallidos sin ráfagas compartidas",
+	"estallidos sin estelas",
+	"estallidos sin mallas",
+	"estallidos sin luces",
 	"estallidos sin nada (solo sus scripts)",
 ]
 const LUCES_SIN_SOMBRA := [32, 128, 256, 480]
@@ -111,11 +117,12 @@ func _process(delta: float) -> void:
 	if _ocultar_puntuales:
 		_poner_puntuales(false)
 	_lanzar_explosiones(delta)
+	_lanzar_torpedos(delta)
 
 
 static func _tipo_pieza(n: Node) -> String:
 	if n is GPUParticles3D or n is CPUParticles3D:
-		return "particulas"
+		return "rafagas" if n is RafagasParticulas else "estelas"
 	if n.is_class("EffekseerEmitter3D"):
 		return "effekseer"
 	var padre := n.get_parent()
@@ -208,12 +215,21 @@ func _variante(nombre: String, poner: bool) -> void:
 			EfectosEffekseer.tope = 0 if poner else EfectosEffekseer.TOPE
 			_poner_piezas(["effekseer"], not poner)
 		"estallidos sin partículas":
-			_poner_piezas(["particulas"], not poner)
+			_poner_piezas(["rafagas", "estelas"], not poner)
+		"estallidos sin ráfagas compartidas":
+			_poner_piezas(["rafagas"], not poner)
+		"estallidos sin estelas":
+			_poner_piezas(["estelas"], not poner)
+		"estallidos sin mallas":
+			_poner_piezas(["mallas"], not poner)
+		"estallidos sin luces":
+			_ocultar_puntuales = poner
+			_poner_puntuales(not poner)
 		"estallidos sin nada (solo sus scripts)":
 			EfectosEffekseer.tope = 0 if poner else EfectosEffekseer.TOPE
 			_ocultar_puntuales = poner
 			_poner_puntuales(not poner)
-			_poner_piezas(["effekseer", "particulas", "mallas"], not poner)
+			_poner_piezas(["effekseer", "rafagas", "estelas", "mallas"], not poner)
 		"mitad de resolución":
 			get_viewport().scaling_3d_scale = 0.5 if poner else 1.0
 
@@ -271,6 +287,7 @@ func _medir_escenario(esc: Array) -> void:
 	_e.fuego_libre(esc[2])
 	_e.arca_dispara(esc[2])
 	_explosiones_s = esc[3]
+	_torpedos_s = esc[4]
 	await _espera(5.0)
 	var bases := []
 	var difs := {}
@@ -305,6 +322,7 @@ func _medir_luces_extra() -> void:
 	_e.fuego_libre(false)
 	_e.arca_dispara(false)
 	_explosiones_s = 0.0
+	_torpedos_s = 0.0
 	_e._vista(_e.POS_ARCA, 520.0, -40.0)
 	await _espera(15.0)
 	print("\n== luces de más, escena tranquila ==")
