@@ -143,9 +143,14 @@ func perfil_de(i: int) -> PerfilDificultad:
 
 # --- Martillo enemigo en movimiento ---------------------------------------------------
 
+## ¿Sigue a flote? Al hundirse, su motor aún existe hasta el final del fotograma.
+func _hay_martillo_enemigo() -> bool:
+	return is_instance_valid(martillo_enemigo) and not martillo_enemigo.is_queued_for_deletion()
+
+
 ## Las enemigas, sin daño y en su sitio; el Martillo, nuevo si se hundió.
 func _reponer_enemigas() -> void:
-	if is_instance_valid(martillo_enemigo):
+	if _hay_martillo_enemigo():
 		_colocar_martillo_enemigo()
 	else:
 		_crear_martillo_enemigo()
@@ -153,7 +158,7 @@ func _reponer_enemigas() -> void:
 
 ## R repone también el Martillo si se hundió.
 func _reponer_arca() -> void:
-	var falta := not is_instance_valid(martillo_enemigo)
+	var falta := not _hay_martillo_enemigo()
 	if falta:
 		Hundimiento.limpiar(self, 1)
 	super()
