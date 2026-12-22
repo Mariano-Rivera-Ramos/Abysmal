@@ -27,6 +27,7 @@ func _ready() -> void:
 	get_window().borderless = true
 	get_window().size = Vector2i(1920, 1080)
 	get_window().position = Vector2i.ZERO
+	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
 	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
 	add_child(_e)
 	await _espera(1.0)

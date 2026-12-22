@@ -91,6 +91,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is OmniLight3D or n is SpotLight3D:
 			_puntuales.append(n))
+	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
 	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
 	add_child(_e)
 	await _espera(1.0)

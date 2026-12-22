@@ -121,6 +121,17 @@ El módulo sigue los [estados de su gema focal](../mundo/gemas.md#estados-de-una
 
 Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué secciones apagar para mantener el resto (ver [Núcleo, módulos y huecos](#núcleo-módulos-y-huecos)).
 
+### Hundimiento
+
+**Estado: En prueba** (`nucleo/combate/hundimiento.gd`)
+
+Cuando se acaban el escudo y el casco, la nave **se hunde y se queda en el fondo**:
+
+- **Revienta por dentro:** un estallido grande y varios más pequeños a lo largo del casco, del color de su afinación. Sus gemas parpadean y se apagan una a una.
+- **Cae** con la inercia que llevaba, metiendo la proa o la popa, con burbujas y un fuego interior. Ese fuego es luz como cualquier otra: **alumbra y abre la niebla** alrededor mientras dura.
+- **Se posa** siguiendo la pendiente del suelo, algo escorada, y levanta una nube de sedimento. A los pocos segundos el fuego se apaga y queda un **pecio oscuro** el resto de la batalla.
+- Desde que empieza a caer **ya no cuenta**: no se la puede elegir, detectar ni atacar, y las demás conservan su puesto. El pecio es decorado: no tapa disparos ni estorba el paso.
+
 ### Reparación
 
 - **En la fase de batalla nada se repara**: ni el casco, ni los módulos, ni el escudo. Solo los incendios se apagan solos con el tiempo.

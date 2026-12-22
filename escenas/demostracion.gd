@@ -84,6 +84,11 @@ func _ready() -> void:
 ## mismo rumbo y la misma afinación (zafiro). No dispara: está de escolta.
 func _crear_arca() -> void:
 	super()
+	if not is_instance_valid(martillo_enemigo) or martillo_enemigo.esta_hundida:
+		_crear_martillo_escolta()
+
+
+func _crear_martillo_escolta() -> void:
 	var n: Node3D = MARTILLO.casco.modelo.instantiate()
 	n.name = "Martillo enemigo"
 	add_child(n)
@@ -94,10 +99,49 @@ func _crear_arca() -> void:
 	martillo_enemigo = ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO)
 	martillo_enemigo.giro_grados_s = 0.0
 	martillo_enemigo.impacto.connect(_al_impacto.bind(n.name))
+	martillo_enemigo.hundida.connect(_al_hundirse_enemiga)
 	# Motor sin proceso, como el del Arca: solo para que la flota lo rodee.
 	var m := MotorNave.montar(n, MARTILLO.casco)
 	m.parar()
 	m.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Las naves solo se hunden en el juego libre: el recorrido las necesita
+## enteras. Cada capítulo repone las que falten y empieza sin daño.
+func _reponer_naves() -> void:
+	ArmamentoNave.naves_hundibles = _cap == TITULOS.size() - 1
+	var sin_arca := arca.esta_hundida
+	var sin_martillo := martillo_enemigo.esta_hundida
+	Hundimiento.limpiar(self, 1)
+	if sin_arca:
+		_crear_arca()
+	elif sin_martillo:
+		_crear_martillo_escolta()
+	if motores.size() < _cuantas(_tamano):
+		crear_flota(_tamano)
+	arca.dano_recibido = 0.0
+	martillo_enemigo.dano_recibido = 0.0
+	for m in motores:
+		ArmamentoNave.de(m.nave).dano_recibido = 0.0
+
+
+## R en el juego libre también repone el Martillo de escolta.
+func _reponer_arca() -> void:
+	_parar_patrulla()
+	_reponer_naves()
+	if _cap == TITULOS.size() - 1:
+		_patrullar()
+
+
+func _al_hundirse_enemiga(n: Node3D) -> void:
+	super(n)
+	if n == arca.nave and _patrulla:
+		_patrulla.kill()
+		_patrulla = null
+
+
+func _exit_tree() -> void:
+	ArmamentoNave.naves_hundibles = true
 
 
 func _crear_interfaz() -> void:
@@ -194,8 +238,9 @@ func _preparar_capitulo() -> void:
 	_seguir = null
 	_orbita = 0.0
 	_cam_activa = true
-	seleccion = motores.duplicate()
 	_parar_patrulla()
+	_reponer_naves()
+	seleccion = motores.duplicate()
 	arca.fuego_libre = false
 	# Las órdenes de ataque y el disparo automático, solo en el juego libre.
 	soltar_objetivo(motores)

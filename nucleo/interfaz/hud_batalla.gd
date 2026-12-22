@@ -17,8 +17,8 @@
 ##
 ## Escudo y casco: escudo = potencia del núcleo y casco = un tercio (biblia:
 ## facciones/forja-de-batis.md#vida-y-daño-base). El daño recibido baja primero
-## el escudo y luego el casco. Solo se muestra: todavía no hay escudos ni
-## naves hundidas en el código.
+## el escudo y luego el casco; al acabarse, la nave se hunde
+## (nucleo/combate/hundimiento.gd) y su tarjeta desaparece.
 class_name HudBatalla
 extends Control
 
@@ -417,8 +417,8 @@ func _actualizar_ruido() -> void:
 
 ## Escudo y casco que quedan (0-1) según el daño recibido.
 static func vida(arm: ArmamentoNave) -> Vector2:
-	var escudo_max := arm.diseno.casco.potencia_nucleo
-	var casco_max := escudo_max / 3.0
+	var escudo_max := arm.escudo_max()
+	var casco_max := arm.casco_max()
 	var d := arm.dano_recibido
 	return Vector2(clampf(1.0 - d / escudo_max, 0.0, 1.0), clampf(1.0 - maxf(d - escudo_max, 0.0) / casco_max, 0.0, 1.0))
 
@@ -429,6 +429,9 @@ func _actualizar_arca() -> void:
 	_arca_escudo.value = v.x
 	_arca_casco.value = v.y
 	var visto: bool = escena.vision.visibilidad_de(arm.nave) > 0.5 or not escena.vision.activa
+	if arm.esta_hundida:
+		_arca_estado.text = "Arca enemiga · hundida"
+		return
 	_arca_estado.text = "Arca enemiga · %s · daño %.0f" % ["a la vista" if visto else "oculta", arm.dano_recibido]
 
 

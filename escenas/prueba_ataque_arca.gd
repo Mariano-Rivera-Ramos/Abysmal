@@ -26,6 +26,7 @@
 ##   N         niebla sí / no        C  recuadros de contacto sí / no
 ##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##             ambiente; solo alumbran gemas, motores, disparos y explosiones
+##   (las naves sin escudo ni casco se hunden y quedan en el fondo; R las repone)
 ##   B         bengala donde apunta el ratón
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
 ##   J         naves enemigas en sigilo sí / no (para ver que el sonar pasivo
@@ -35,6 +36,7 @@
 ## Capturas: godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
 ## Añade --solo-bengala para hacer solo la caída de la brasa de la bengala.
+## Añade --solo-hundimiento para hacer solo la caída de tres naves, paso a paso.
 ## Añade --solo-aliento para hacer solo el disparo del Aliento, paso a paso (con
 ## --fixed-fps 60 los momentos salen exactos).
 extends "res://escenas/prueba_movimiento.gd"
@@ -111,10 +113,32 @@ func _crear_arca() -> void:
 	arca = ArmamentoNave.montar(n, CRISOL, 1, ZAFIRO)
 	arca.giro_grados_s = 0.0
 	arca.impacto.connect(_al_impacto.bind(n.name))
+	arca.hundida.connect(_al_hundirse_enemiga)
 	# Un motor quieto (sin proceso) solo para que la flota la rodee y no la atraviese.
 	var m := MotorNave.montar(n, CRISOL.casco)
 	m.parar()
 	m.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Una nave enemiga se hunde. Las que la atacaban buscan otro blanco solas
+## (_revisar_ataques).
+func _al_hundirse_enemiga(n: Node3D) -> void:
+	_anotar("%s se hunde" % n.name)
+	_t_revision = 0.0
+
+
+func _al_hundirse(n: Node3D, m: MotorNave) -> void:
+	super(n, m)
+	for d in [_atacantes, _sueltas, _automaticas, _alto_fuego]:
+		d.erase(m)
+	_anotar("%s se hunde" % n.name)
+
+
+## Si el Arca enemiga está hundida, quita el pecio y pone otra en su sitio.
+func _reponer_arca() -> void:
+	if arca.esta_hundida:
+		Hundimiento.limpiar(self, 1)
+		_crear_arca()
 
 
 func crear_flota(n: int) -> void:
@@ -140,7 +164,11 @@ func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlot
 func _al_impacto(blanco: Node3D, dano: float, distancia: float, arma: String, tirador: String) -> void:
 	if blanco == arca.nave:
 		_impactos[tirador] = _impactos.get(tirador, 0) + 1
-	_registro.push_front("%s → %s: %s %.0f (%.0f m)" % [tirador, blanco.name, arma, dano, distancia])
+	_anotar("%s → %s: %s %.0f (%.0f m)" % [tirador, blanco.name, arma, dano, distancia])
+
+
+func _anotar(linea: String) -> void:
+	_registro.push_front(linea)
 	if _registro.size() > 6:
 		_registro.resize(6)
 
@@ -180,7 +208,7 @@ func alto_el_fuego(activo: bool, lista: Array[MotorNave]) -> void:
 			arm.cancelar_torpedos_al_apuntar()
 			continue
 		_alto_fuego.erase(m)
-		if _atacantes.has(m) and is_instance_valid(_atacantes[m]):
+		if _atacantes.has(m) and ArmamentoNave.viva(_atacantes[m]):
 			arm.objetivo = _atacantes[m]
 			arm.fuego_libre = true
 		elif not disparo_automatico:
@@ -197,9 +225,18 @@ func alternar_fuego() -> void:
 	alto_el_fuego(lista.any(puede_disparar), lista)
 
 
-## El objetivo marcado de la nave; si no tiene, el Arca enemiga.
+## El objetivo marcado de la nave; si no tiene, el Arca enemiga; si se hundió,
+## el enemigo visible más cercano (null si no hay).
 func _objetivo_de(arm: ArmamentoNave) -> Node3D:
-	return arm.objetivo if is_instance_valid(arm.objetivo) else arca.nave
+	if ArmamentoNave.viva(arm.objetivo):
+		return arm.objetivo
+	if not arca.esta_hundida:
+		return arca.nave
+	var mejor: Node3D = null
+	for n in enemigos().filter(_visible):
+		if mejor == null or _plano(arm.nave.global_position, n.global_position) < _plano(arm.nave.global_position, mejor.global_position):
+			mejor = n
+	return mejor
 
 
 # --- Clic derecho sobre un enemigo -------------------------------------------------
@@ -368,12 +405,17 @@ func _revisar_ataques(delta: float) -> void:
 	if _t_revision > 0.0:
 		return
 	_t_revision = REVISION
+	var sin_blanco: Array[MotorNave] = []
 	for m in _atacantes.keys():
-		if not is_instance_valid(m) or not is_instance_valid(_atacantes[m]):
+		if not is_instance_valid(m):
 			_atacantes.erase(m)
+		elif not ArmamentoNave.viva(_atacantes[m]):
+			sin_blanco.append(m)
+	# Su objetivo se hundió: vuelven al disparo automático.
+	soltar_objetivo(sin_blanco)
 	for g in _persecuciones.keys():
 		var p: Dictionary = _persecuciones[g]
-		if not is_instance_valid(g) or g.motores.is_empty() or not is_instance_valid(p.objetivo):
+		if not is_instance_valid(g) or g.motores.is_empty() or not ArmamentoNave.viva(p.objetivo):
 			_persecuciones.erase(g)
 			continue
 		var obj: Node3D = p.objetivo
@@ -434,7 +476,7 @@ func _revisar_ataques(delta: float) -> void:
 func _dibujar_objetivos() -> void:
 	var marcados := {}
 	for m in seleccion:
-		if _atacantes.has(m) and is_instance_valid(_atacantes[m]):
+		if _atacantes.has(m) and ArmamentoNave.viva(_atacantes[m]):
 			marcados[_atacantes[m]] = true
 	for n in _aros_objetivo.keys():
 		if not marcados.has(n):
@@ -480,7 +522,7 @@ func _apuntar(m: MotorNave) -> ArmamentoNave:
 func torpedos(lista: Array[MotorNave] = []) -> void:
 	for m in (lista if not lista.is_empty() else _elegidas()):
 		var arm := ArmamentoNave.de(m.nave)
-		if arm.tubos.is_empty() or arm.torpedos_listos() == 0:
+		if arm.tubos.is_empty() or arm.torpedos_listos() == 0 or _objetivo_de(arm) == null:
 			continue
 		_apuntar(m).lanzar_torpedos_al_apuntar()
 
@@ -497,12 +539,15 @@ func aliento() -> void:
 	if arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO:
 		arm.cancelar_aliento()
 		return
-	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO:
-		var obj := _objetivo_de(_apuntar(crisol))
+	var obj := _objetivo_de(arm)
+	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and obj:
+		_apuntar(crisol)
 		arm.cargar_aliento(ArmamentoNave.de(obj).centro_global() if ArmamentoNave.de(obj) else obj.global_position)
 
 
 func arca_dispara(activo: bool) -> void:
+	if arca.esta_hundida:
+		return
 	arca.objetivo = _mas_cercana_a_tiro()
 	arca.fuego_libre = activo and arca.objetivo != null
 
@@ -539,6 +584,8 @@ func _aplicar_luz_natural() -> void:
 
 
 func lanzar_bengala(p: Vector3) -> Bengala:
+	if motores.is_empty():
+		return null
 	var desde := motores[0].nave.global_position
 	for m in motores:
 		if m.nave.global_position.distance_to(p) < desde.distance_to(p):
@@ -641,6 +688,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_Z:
 				_pivote.position = Vector3(arca.nave.global_position.x, 0, arca.nave.global_position.z)
 			KEY_R:
+				_reponer_arca()
+				if motores.size() < _cuantas(_tamano):
+					crear_flota(_tamano)
 				arca.dano_recibido = 0.0
 				arca.reiniciar_esperas()
 				for m in motores:
@@ -654,6 +704,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	super(e)
+
+
+## Naves que tiene una flota completa de ese tamaño.
+static func _cuantas(tamano: int) -> int:
+	return FLOTAS[tamano].reduce(func(a, b): return a + b)
 
 
 # --- Capturas: los ataques en distintos momentos -------------------------------------
@@ -698,6 +753,12 @@ func _capturar(carpeta: String) -> void:
 		await _capturar_aliento(carpeta)
 		get_tree().quit()
 		return
+	if "--solo-hundimiento" in OS.get_cmdline_user_args():
+		await _capturar_hundimiento(carpeta)
+		get_tree().quit()
+		return
+	# El resto de la secuencia necesita al Arca entera hasta el final.
+	ArmamentoNave.naves_hundibles = false
 	if "--solo-bengala" in OS.get_cmdline_user_args():
 		await _capturar_bengala(carpeta)
 		get_tree().quit()
@@ -874,3 +935,54 @@ func _fotos_aliento(carpeta: String, crisol: ArmamentoNave, nombre: String) -> v
 			await get_tree().process_frame
 		await _foto(carpeta, "%s_%s" % [v[0], nombre])
 	get_tree().paused = false
+
+
+## Un Ascua, un Martillo y el Crisol se hunden uno tras otro: de cerca, paso a
+## paso, y al final los tres pecios desde la cámara estratégica.
+func _capturar_hundimiento(carpeta: String) -> void:
+	_lineas.visible = false
+	arcos_visibles = false
+	seleccion.clear()
+	var elegidas: Array[MotorNave] = []
+	for d in [ASCUA, MARTILLO, CRISOL]:
+		for m in motores:
+			if ArmamentoNave.de(m.nave).diseno == d:
+				elegidas.append(m)
+				break
+	for m in elegidas:
+		var n := m.nave
+		var arm := ArmamentoNave.de(n)
+		var nombre := arm.diseno.casco.nombre.to_lower()
+		_vista(n.global_position, maxf(m.largo * 2.2, 70.0), -28.0)
+		# A media altura de la caída, para que quepan la nave a flote y el pecio.
+		_pivote.position.y = n.global_position.y * 0.5
+		await _esperar(1.0)
+		await _foto(carpeta, "%s_0_antes" % nombre)
+		var y := n.global_position.y
+		arm.recibir_dano(arm.escudo_max() + arm.casco_max())
+		var h: Hundimiento = n.get_node("Hundimiento")
+		for paso in [[0.3, "1_revienta"], [1.5, "2_agonia"], [3.0, "3_cae"]]:
+			await _esperar(paso[0])
+			await _foto(carpeta, "%s_%s" % [nombre, paso[1]])
+		while not h.posada_en_el_fondo():
+			await get_tree().process_frame
+		await _esperar(1.0)
+		await _foto(carpeta, "%s_4_toca_fondo" % nombre)
+		await _esperar(Hundimiento.RESCOLDO + 1.0)
+		await _foto(carpeta, "%s_5_pecio" % nombre)
+		print("%s: cayó %.1f m, suelo a %.1f, pecio a %.1f, alto del casco %.1f" % [nombre, y - n.global_position.y, RocaBatalla.altura_suelo(n.global_position), n.global_position.y, arm.caja.size.y])
+	_vista(_centro_pecios(), 700.0, -55.0)
+	await _esperar(0.5)
+	await _foto(carpeta, "9_pecios_estrategica")
+	_luz.visible = true
+	await _esperar(0.3)
+	await _foto(carpeta, "9_pecios_con_luz_de_trabajo")
+
+
+## Centro de los pecios que hay en la escena.
+func _centro_pecios() -> Vector3:
+	var c := Vector3.ZERO
+	var lista := get_tree().get_nodes_in_group(Hundimiento.GRUPO)
+	for n in lista:
+		c += n.global_position
+	return c / maxf(lista.size(), 1)

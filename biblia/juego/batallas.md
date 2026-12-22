@@ -42,7 +42,7 @@ Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. 
 - **Cuatro estados:** en su **puesto** (patrulla o espera), **investiga** (sabe de alguien, pero no lo tiene a tiro), **ataca** (se planta a distancia de combate, con línea libre de roca, y dispara) y **busca** (mira donde te oyó por última vez y alrededor, 45 s como mucho). Si no te encuentra, vuelve a su puesto.
 - **Flota o guarnición:** la flota persigue sin límite. La guarnición solo sale a por lo que se acerca a lo que defiende, y vuelve.
 - Cada nave dispara al blanco del grupo y, si no llega, al más cercano. Lanza torpedos si ya tiene la proa hacia el blanco y no hay una nave suya por medio.
-- **Todavía no hace:** retirarse por daño (faltan escudos y naves que se hundan), ir en sigilo, usar el Aliento, el ping ni las bengalas.
+- **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar el Aliento, el ping ni las bengalas.
 
 ## Interfaz de batalla
 

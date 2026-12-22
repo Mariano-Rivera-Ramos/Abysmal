@@ -46,6 +46,7 @@ func _initialize() -> void:
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
 	await _prueba_alto_el_fuego()
+	await _prueba_hundimiento()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -62,6 +63,59 @@ func _comprobar(condicion: bool, descripcion: String) -> void:
 func _avanzar(segundos: float) -> void:
 	for i in int(segundos * Engine.physics_ticks_per_second):
 		await physics_frame
+
+
+## Sin escudo ni casco la nave cae al fondo, se queda ahí y deja de contar.
+func _prueba_hundimiento() -> void:
+	print("Hundimiento")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.vision.activa = false
+	e.set_process(false)
+	var m: MotorNave = e.motores[-1]
+	var g: GrupoFlota = e.grupos[0]
+	var n := m.nave
+	var arm := ArmamentoNave.de(n)
+	var cuantas: int = e.motores.size()
+	arm.recibir_dano(arm.escudo_max() + arm.casco_max() - 1.0)
+	_comprobar(not arm.esta_hundida, "con un punto de casco sigue a flote")
+	arm.recibir_dano(1.0)
+	_comprobar(arm.esta_hundida and not ArmamentoNave.viva(n), "sin escudo ni casco se hunde")
+	_comprobar(e.motores.size() == cuantas - 1 and not m in g.motores and not m in e.seleccion, "sale de la flota, de su formación y de la selección")
+	_comprobar(not n.is_in_group(ArmamentoNave.GRUPO) and not RejillaEspacial.contiene(n), "ya no es blanco ni para disparos")
+	var h: Hundimiento = n.get_node("Hundimiento")
+	h.set_process(false)
+	var desde := n.global_position
+	var t := 0.0
+	while not h.posada_en_el_fondo() and t < 60.0:
+		h.paso(1.0 / 30.0)
+		t += 1.0 / 30.0
+	var suelo := RocaBatalla.altura_suelo(n.global_position)
+	var alto := n.global_position.y - suelo
+	_comprobar(h.posada_en_el_fondo() and n.global_position.y < desde.y - 5.0 and alto > -5.0 and alto < arm.caja.size.y + 8.0, "cae %.0f m en %.0f s y queda a %.1f m del suelo" % [desde.y - n.global_position.y, t, alto])
+	var quieta := n.global_transform
+	for k in 300:
+		h.paso(1.0 / 30.0)
+	await _avanzar(0.5)
+	_comprobar(is_instance_valid(n) and n.global_transform.is_equal_approx(quieta), "el pecio se queda donde cayó")
+	# Una enemiga: quien la atacaba la suelta y vuelve al disparo automático.
+	var blanco: Node3D = e.martillo_enemigo.nave
+	e.seleccion = e.motores.duplicate()
+	e.atacar(blanco)
+	var arm_blanco := ArmamentoNave.de(blanco)
+	arm_blanco.recibir_dano(10000.0)
+	e._revisar_ataques(1.0)
+	await _avanzar(0.1)
+	_comprobar(e._atacantes.is_empty() and not blanco in e.enemigos(), "quien la atacaba la suelta")
+	_comprobar(e.motores.all(func(x): return ArmamentoNave.de(x.nave).objetivo != blanco), "nadie le sigue apuntando")
+	e.arca.recibir_dano(10000.0)
+	e.reiniciar_con_dificultad(1)
+	await process_frame
+	await process_frame
+	_comprobar(get_nodes_in_group(Hundimiento.GRUPO).is_empty() and e.motores.size() == cuantas and not e.arca.esta_hundida and is_instance_valid(e.martillo_enemigo), "al reiniciar no quedan pecios y vuelven todas")
+	e.queue_free()
+	await process_frame
 
 
 ## El alto el fuego se mantiene: el disparo automático no lo deshace.

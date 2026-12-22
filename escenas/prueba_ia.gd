@@ -11,7 +11,8 @@
 ##   X   IA enemiga sí / no
 ##   I   ver qué está haciendo cada grupo enemigo sí / no
 ##
-## Ninguna nave se hunde todavía: el daño solo se cuenta.
+## Las naves sin escudo ni casco se hunden, las tuyas y las suyas; cualquier
+## botón de dificultad repone la batalla entera.
 ##
 ## Prueba automática (imprime los cambios de estado y hace fotos):
 ## godot --path . res://escenas/prueba_ia.tscn -- --capturas=<carpeta>
@@ -44,6 +45,8 @@ func _colocar_martillo_enemigo() -> void:
 		n.name = "%s_borrada" % n.name
 		n.queue_free()
 	for m in _enemigas:
+		if not is_instance_valid(m):
+			continue
 		m.nave.name = "%s_borrada" % m.nave.name
 		m.nave.queue_free()
 	_nodos_ia.clear()
@@ -74,6 +77,8 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3]) -> IaFlot
 		var m := MotorNave.montar(n, d.casco)
 		m.mapa = _mapa.get_node("Relieve")
 		arm.giro_grados_s = m.giro_grados_s
+		arm.hundida.connect(_al_hundirse_enemiga)
+		arm.hundida.connect(func(_n): _enemigas.erase(m))
 		lista.append(m)
 	_enemigas.append_array(lista)
 	var g := GrupoFlota.new()
@@ -93,6 +98,20 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3]) -> IaFlot
 	ias.append(ia)
 	_nodos_ia.append_array([g, ia])
 	return ia
+
+
+## R: si falta alguna enemiga, vuelven todas.
+func _reponer_arca() -> void:
+	if arca.esta_hundida or _enemigas.size() < 6:
+		Hundimiento.limpiar(self, 1)
+		if arca.esta_hundida:
+			_crear_arca()
+		_colocar_martillo_enemigo()
+
+
+## Las flotas enemigas se rehacen enteras.
+func _reponer_enemigas() -> void:
+	_colocar_martillo_enemigo()
 
 
 ## Aquí el Arca la lleva la guarnición: solo dispara a lo que su bando detecta.
@@ -164,4 +183,10 @@ func _capturar(carpeta: String) -> void:
 		for m in motores:
 			dano += ArmamentoNave.de(m.nave).dano_recibido
 		print("Disparos enemigos: %d · daño a tu flota: %.0f · FPS: %d" % [_disparos_ia, dano, Engine.get_frames_per_second()])
+		# 3. Sigue la batalla: se hunden naves de los dos bandos.
+		await _esperar(60.0)
+		_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1300.0, -55.0)
+		await _esperar(0.5)
+		await _foto(carpeta, "%d_3_un_minuto_despues" % i)
+		print("Un minuto después: %d naves tuyas y %d enemigas a flote, %d pecios" % [motores.size(), _enemigas.size(), get_tree().get_nodes_in_group(Hundimiento.GRUPO).size()])
 	get_tree().quit()

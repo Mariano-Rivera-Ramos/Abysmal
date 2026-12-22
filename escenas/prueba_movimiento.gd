@@ -118,6 +118,7 @@ func _ready() -> void:
 # --- Flota ----------------------------------------------------------------------
 
 func crear_flota(n: int) -> void:
+	Hundimiento.limpiar(self, 0)
 	for m in motores:
 		# Otro nombre ya, para que las nuevas puedan usar el suyo (el borrado
 		# espera al final del fotograma).
@@ -165,8 +166,9 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	pos.y = PLANO + (10.0 if diseno == CRISOL else 0.0)
 	n.position = pos
 	n.rotation.y = -PI * 0.5
-	ArmamentoNave.montar(n, diseno, 0)
+	var arm := ArmamentoNave.montar(n, diseno, 0)
 	var m := MotorNave.montar(n, diseno.casco)
+	arm.hundida.connect(_al_hundirse.bind(m))
 	var anillo := MeshInstance3D.new()
 	var toro := TorusMesh.new()
 	toro.inner_radius = m.radio * 1.05
@@ -179,6 +181,21 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	_anillos[m] = anillo
 	m.mapa = _mapa.get_node("Relieve")
 	return m
+
+
+## Una nave propia se hunde: deja de poder elegirse y mandarse.
+func _al_hundirse(_n: Node3D, m: MotorNave) -> void:
+	motores.erase(m)
+	seleccion.erase(m)
+	_rojas.erase(m)
+	if _anillos.has(m):
+		_anillos[m].queue_free()
+		_anillos.erase(m)
+	for g in grupos.duplicate():
+		g.quitar(m)
+		if g.motores.is_empty():
+			grupos.erase(g)
+			g.queue_free()
 
 
 func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:

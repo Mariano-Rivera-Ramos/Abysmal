@@ -20,6 +20,8 @@ extends Node
 ## Naves que no tienen camino a su puesto: se quedan donde están.
 signal sin_ruta(naves: Array[MotorNave])
 
+const GRUPO := &"grupos_flota"
+
 ## Fracción de la velocidad de la más lenta a la que marcha la formación.
 const MARCHA := 0.85
 ## Fracción del giro que se permite al centro, para que las de fuera lleguen.
@@ -80,6 +82,10 @@ var _planes: Array[PackedVector3Array] = []
 var _rezagadas := {}
 ## Para ver si una nave se acerca a su puesto: {nave: [mejor distancia, segundos sin mejorar]}.
 var _progreso := {}
+
+
+func _enter_tree() -> void:
+	add_to_group(GRUPO)
 
 
 static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
