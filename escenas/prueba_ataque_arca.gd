@@ -954,6 +954,8 @@ func _capturar_hundimiento(carpeta: String) -> void:
 		var arm := ArmamentoNave.de(n)
 		var nombre := arm.diseno.casco.nombre.to_lower()
 		_vista(n.global_position, maxf(m.largo * 2.2, 70.0), -28.0)
+		# A media altura de la caída, para que quepan la nave a flote y el pecio.
+		_pivote.position.y = n.global_position.y * 0.5
 		await _esperar(1.0)
 		await _foto(carpeta, "%s_0_antes" % nombre)
 		var y := n.global_position.y
