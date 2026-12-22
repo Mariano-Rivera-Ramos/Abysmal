@@ -14,7 +14,7 @@ class_name RafagasParticulas
 extends GPUParticles3D
 
 const SHADER := preload("res://nucleo/combate/rafagas.gdshader")
-const FILAS := 7
+const FILAS := 8
 const RAMPAS := 64
 ## [partículas por hueco, huecos]. Si se llenan, desaparecen las más antiguas.
 const TAMANO_BURBUJAS := [20, 2048]
@@ -128,6 +128,11 @@ func _anotar(pos: Vector3, p: CPUParticles3D) -> void:
 	var dir := p.direction.normalized()
 	var radio := p.emission_sphere_radius if p.emission_shape == CPUParticles3D.EMISSION_SHAPE_SPHERE else 0.0
 	var total := mini(p.amount, _por_hueco * _huecos)
+	# Cómo afloja el freno con la vida (EfectosArmas.frenar_y_subir).
+	var afloja := Vector3(0.0, 1.0, 1.0)
+	if p.damping_curve and p.damping_curve.point_count == 2:
+		var fin := p.damping_curve.get_point_position(1)
+		afloja = Vector3(p.damping_curve.get_point_position(0).x, fin.x, fin.y)
 	var semilla := randf_range(1.0, 1000.0)
 	var primera := 0
 	while primera < total:
@@ -139,6 +144,7 @@ func _anotar(pos: Vector3, p: CPUParticles3D) -> void:
 		_poner(4, p.scale_amount_min, p.scale_amount_max, radio, usa)
 		_poner(5, primera, total, p.explosiveness, rampa)
 		_poner(6, tinte.r, tinte.g, tinte.b, semilla)
+		_poner(7, afloja.x, afloja.y, afloja.z, 0.0)
 		primera += usa
 		_siguiente = (_siguiente + 1) % _huecos
 	_hasta = maxf(_hasta, _ahora + p.lifetime * (2.0 - p.explosiveness) + 0.1)

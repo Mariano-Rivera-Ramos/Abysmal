@@ -1,7 +1,7 @@
 ## Explosión submarina: un estallido de luz, la onda de presión, la burbuja
 ## de gas que crece, colapsa y rebota rota en una nube de burbujas (atlas
 ## renderizado en Blender, herramientas/blender/efectos_armas.py), y burbujas
-## sueltas que quedan flotando. Sin el atlas, usa la bola de espuma de shader.
+## sueltas que suben como las de las estelas. Sin el atlas, usa la bola de espuma de shader.
 class_name ExplosionSubmarina
 extends Node3D
 
@@ -152,6 +152,7 @@ func _soltar_particulas() -> void:
 	b.initial_velocity_max = radio * 2.0
 	b.damping_min = radio * 1.0
 	b.damping_max = radio * 2.5
+	EfectosArmas.frenar_y_subir(b)
 	RafagasParticulas.soltar(self, b)
 	if con_brasas:
 		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))

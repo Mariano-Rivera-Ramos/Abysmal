@@ -887,6 +887,14 @@ func _prueba_rafagas() -> void:
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
 	var b := RafagasParticulas._burbujas
 	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
+	# Pasado el empujón, a todas les puede más el empuje que el freno.
+	var suben := true
+	for i in b._siguiente:
+		var empuje: float = b._datos[(2 * b._huecos + i) * 4 + 1]
+		var freno_max: float = b._datos[(3 * b._huecos + i) * 4 + 3]
+		var queda: float = b._datos[(7 * b._huecos + i) * 4 + 2]
+		suben = suben and freno_max * queda < empuje
+	_comprobar(suben, "las burbujas de estallidos e impactos acaban subiendo")
 	b._process(60.0)
 	_comprobar(not b.visible, "el emisor descansa cuando no queda ninguna")
 	raiz.free()

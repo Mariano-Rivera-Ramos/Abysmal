@@ -7,7 +7,8 @@ shader_type particles;
 // Una columna por hueco. Filas: 0 posición e instante; 1 dirección y apertura;
 // 2 gravedad y vida; 3 velocidad y freno (mín., máx.); 4 tamaño (mín., máx.),
 // radio de la esfera y cuántas usa; 5 primera, total, explosividad y fila de la
-// rampa; 6 tinte y semilla.
+// rampa; 6 tinte y semilla; 7 cuándo empieza y acaba de aflojar el freno (0 a 1
+// de la vida) y qué parte de él queda después.
 uniform sampler2D datos : filter_nearest, repeat_disable;
 uniform sampler2D rampas : filter_nearest, repeat_disable;
 uniform sampler2D curva_tamano : filter_linear, repeat_disable, hint_default_white;
@@ -78,11 +79,13 @@ void process() {
 			TRANSFORM[3] = vec4(d0.xyz + vec3(r * cos(t), r * sin(t), s) * azar(semilla) * d4.z, 1.0);
 			VELOCITY = hacia(d1.xyz, d1.w, semilla) * rapidez;
 		}
+		vec4 d7 = texelFetch(datos, ivec2(hueco, 7), 0);
+		float vida = edad / d2.w;
+		freno *= mix(1.0, d7.z, smoothstep(d7.x, d7.y, vida));
 		VELOCITY += d2.xyz * DELTA;
 		float v = length(VELOCITY);
 		VELOCITY = v > freno * DELTA ? VELOCITY / v * (v - freno * DELTA) : vec3(0.0);
 		// La posición la avanza Godot con VELOCITY.
-		float vida = edad / d2.w;
 		tamano *= texture(curva_tamano, vec2(vida, 0.5)).r;
 		tamano = max(tamano, 0.001);
 		TRANSFORM[0] = vec4(tamano, 0.0, 0.0, 0.0);

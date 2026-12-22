@@ -107,6 +107,21 @@ static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = C
 	return p
 
 
+## Para burbujas que salen despedidas por un estallido: el agua las frena como
+## diga su `damping`, y cuando ya han perdido el empujón les queda el freno de
+## las estelas, así que suben igual que ellas. Sin esto, el freno del estallido
+## puede más que el empuje hacia arriba y se quedan clavadas hasta borrarse.
+## Se llama al final, con el `damping` ya puesto.
+static func frenar_y_subir(p: CPUParticles3D) -> void:
+	# El empuje de burbujas() es 1,5 veces su tamaño y su freno mínimo, 0,5.
+	var freno_estela := p.gravity.y / 3.0
+	var c := Curve.new()
+	# Dos puntos con tangentes planas: rafagas.gdshader lo repite con smoothstep.
+	c.add_point(Vector2(0.08, 1.0))
+	c.add_point(Vector2(0.3, clampf(freno_estela / maxf(p.damping_min, 0.001), 0.0, 1.0)))
+	p.damping_curve = c
+
+
 ## Chispas o brasas que salen disparadas y se apagan enseguida.
 static func chispas(cantidad: int, vida: float, velocidad: float, tamano: float, color: Color) -> CPUParticles3D:
 	if _malla_chispa == null:
@@ -256,7 +271,8 @@ static func a_gpu(p: CPUParticles3D, zona: AABB) -> GPUParticles3D:
 	var clave := [p.direction, p.spread, p.initial_velocity_min, p.initial_velocity_max, p.gravity,
 		p.damping_min, p.damping_max, p.scale_amount_min, p.scale_amount_max, p.emission_shape,
 		p.emission_sphere_radius, p.emission_box_extents, p.color_ramp.colors, p.color_ramp.offsets,
-		p.scale_amount_curve != null].hash()
+		p.scale_amount_curve != null,
+		p.damping_curve.get_point_position(1) if p.damping_curve else Vector2.ZERO].hash()
 	if _procesos.has(clave):
 		g.process_material = _procesos[clave]
 	else:
