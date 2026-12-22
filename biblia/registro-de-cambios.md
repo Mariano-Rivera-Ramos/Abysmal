@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Batallas: al arrastrar con varias naves, el frente depende solo del sentido del arrastre (como en Total War) y se puede apuntar a cualquier lado; una sola nave mira hacia donde se arrastra. |
 | 2026-12-22 | Batallas: al sacar una nave de la formación (o si se hunde), las demás conservan su puesto y sus órdenes; el hueco se cierra al volver a elegir formación o separación. |
 | 2026-12-21 | Armas: la bengala suelta al encenderse una brasa que cae parpadeando hasta apagarse. Alumbra y abre la niebla para los dos bandos mientras arde. |
 | 2026-12-21 | Sonar y visión: en la prueba de Abisal sin círculos de luz queda una luz general tenue y verde azulada en el fondo marino, para adivinar el relieve. Quién ve a quién no cambia. |

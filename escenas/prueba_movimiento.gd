@@ -10,8 +10,12 @@
 ##                        del primero; con Mayús, la última orden en cola)
 ##   Mayús + clic derecho otra orden en cola: la hace al terminar las que tiene
 ##                        (también con el arrastre)
-##   Arrastrar derecho    mover eligiendo hacia dónde mira al llegar; lo largo
-##                        del arrastre es el ancho de la formación
+##   Arrastrar derecho    con varias, traza el frente como en Total War: de
+##                        izquierda a derecha miran hacia el fondo de la
+##                        pantalla y de derecha a izquierda hacia la cámara; lo
+##                        largo del arrastre es el ancho de la formación. Con
+##                        una sola, va a donde empieza el arrastre y mira hacia
+##                        el cursor (si empieza sobre ella, gira en el sitio)
 ##   1-5                  Escolta (X) · Cuña · Línea · Columna · Despliegue (la de antes)
 ##   + / -                más o menos separación
 ##   U                    sobremarcha sí / no: +30 % sobre toda máquina, 20 s
@@ -38,6 +42,8 @@ const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
 const FLOTAS := {5: [1, 1, 3], 10: [1, 3, 6], 20: [1, 7, 12]}
 const SALIDA := Vector3(-1500, 0, 0)
 const PLANO := 30.0
+const SEPARACION_MIN := 40.0
+const SEPARACION_MAX := 600.0
 const COLOR_SELECCION := Color(1.0, 0.45, 0.2)
 const COLOR_PUESTO := Color(0.35, 0.85, 1.0)
 ## Camino de las naves que van a toda máquina y en sobremarcha.
@@ -293,7 +299,7 @@ func poner_formacion(t: FormacionFlota.Tipo) -> void:
 
 
 func poner_separacion(s: float) -> void:
-	separacion = clampf(s, 40.0, 600.0)
+	separacion = clampf(s, SEPARACION_MIN, SEPARACION_MAX)
 	if not seleccion.is_empty():
 		_grupo_de_seleccion().cambiar(tipo, separacion)
 
@@ -369,11 +375,11 @@ func _dibujar() -> void:
 				_circulo(puntos, colores, r[k], 4.0, col)
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
-		var vista := _vista_arrastre()
+		var vista := _vista_arrastre(get_viewport().get_mouse_position())
 		if not vista.is_empty():
 			for i in vista.puestos.size():
 				fantasmas.append([vista.puestos[i], vista.rumbo, vista.motores[i], 0.35])
-			var desde: Vector3 = _der_desde
+			var desde: Vector3 = vista.centro
 			var hasta: Vector3 = desde + MotorNave.dir_de(vista.rumbo) * maxf(_arrastre_ancho * 0.5, 80.0)
 			_linea(puntos, colores, desde, hasta, COLOR_SELECCION)
 			var lado := MotorNave.dir_de(vista.rumbo + PI * 0.5) * 25.0
@@ -452,44 +458,34 @@ func _circulo(p: PackedVector3Array, c: PackedColorArray, centro: Vector3, r: fl
 		_linea(p, c, centro + Vector3(cos(a), 0, sin(a)) * r, centro + Vector3(cos(b), 0, sin(b)) * r, col)
 
 
-## Lo que pasaría al soltar el arrastre derecho: grupo, rumbo y puestos.
-func _vista_arrastre() -> Dictionary:
+## Lo que pasaría al soltar el arrastre derecho en `raton` (en pantalla): naves,
+## rumbo y puestos. Vacío si no llega a ser un arrastre.
+func _vista_arrastre(raton: Vector2) -> Dictionary:
 	if seleccion.is_empty() or _der_desde == null:
 		return {}
-	var hasta: Variant = _punto_bajo_raton(get_viewport().get_mouse_position())
-	if hasta == null:
+	if raton.distance_to(_der_pantalla) < 12.0:
 		return {}
 	var desde: Vector3 = _der_desde
-	var arrastre: Vector3 = hasta - desde
+	var una := seleccion.size() == 1
+	# Una nave sola con el arrastre empezado sobre ella: gira en el sitio. En
+	# cola (Mayús) no, porque para entonces estará en otro lado.
+	if una and not Input.is_key_pressed(KEY_SHIFT) and _sobre_nave(seleccion[0], desde):
+		desde = seleccion[0].nave.global_position
+	var arrastre := _punto_arrastre(raton) - desde
 	arrastre.y = 0.0
-	_arrastre_ancho = arrastre.length()
-	if get_viewport().get_mouse_position().distance_to(_der_pantalla) < 12.0:
+	if arrastre.length() < 0.1:
 		return {}
-	# Se arrastra el frente de la formación: la flecha apunta hacia delante,
-	# perpendicular al arrastre (como en Total War), con la proa hacia el lado
-	# de la flota que queda más lejos del punto de partida.
-	var frente := arrastre.normalized().cross(Vector3.UP)
-	var centro := Vector3.ZERO
-	for m in seleccion:
-		centro += m.nave.global_position
-	centro /= seleccion.size()
-	# En cola (Mayús), la flota estará en su último destino, no donde está ahora.
-	if Input.is_key_pressed(KEY_SHIFT):
-		var g := _grupo_exacto()
-		if g and (g.ocupado() or not g.cola.is_empty()):
-			centro = g.destino if g.cola.is_empty() else g.cola[-1].destino
-	var medio := desde + arrastre * 0.5
-	var hacia_flota := centro - medio
-	hacia_flota.y = 0.0
-	if frente.dot(hacia_flota) > 0.0:
-		frente = -frente
-	var rumbo := MotorNave.rumbo_de(frente)
+	var rumbo := FormacionFlota.rumbo_arrastre(arrastre, una)
 	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
 	var largos := ordenadas.map(func(m: MotorNave) -> float: return m.largo)
 	var sep := separacion
 	var ancho_unidad := FormacionFlota.ancho(tipo, ordenadas.size(), 1.0, [])
+	# Más largo que la formación más abierta no sirve: el centro se iría lejos.
+	arrastre = arrastre.limit_length(SEPARACION_MAX * maxf(ancho_unidad, 1.0))
+	_arrastre_ancho = arrastre.length()
 	if ancho_unidad > 0.01:
-		sep = clampf(_arrastre_ancho / ancho_unidad, 40.0, 600.0)
+		sep = clampf(_arrastre_ancho / ancho_unidad, SEPARACION_MIN, SEPARACION_MAX)
+	var medio := desde if una else desde + arrastre * 0.5
 	var locales := FormacionFlota.puestos(tipo, ordenadas.size(), sep, largos)
 	var b := Basis(Vector3.UP, rumbo)
 	var puestos: Array[Vector3] = []
@@ -520,7 +516,7 @@ func _actualizar_texto() -> void:
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
 		estado += " · " + texto_sobremarcha(g_sel)
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor)\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -622,7 +618,7 @@ func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
 func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 	if _der_desde == null:
 		return
-	var vista := _vista_arrastre()
+	var vista := _vista_arrastre(pos)
 	var desde: Vector3 = _der_desde
 	_der_desde = null
 	if vista.is_empty():
@@ -652,6 +648,30 @@ func _punto_bajo_raton(pos: Vector2) -> Variant:
 	if dir.y > -0.01:
 		return null
 	return origen + dir * ((PLANO - origen.y) / dir.y)
+
+
+## Como _punto_bajo_raton, pero con el cursor en el horizonte o por encima da un
+## punto lejano en esa dirección, para que el arrastre no se pierda ahí.
+func _punto_arrastre(pos: Vector2) -> Vector3:
+	var origen := _camara.project_ray_origin(pos)
+	var p: Variant = _punto_bajo_raton(pos)
+	if p != null and origen.distance_to(p) < _camara.far:
+		return p
+	var dir := _camara.project_ray_normal(pos)
+	dir.y = 0.0
+	var lejos := origen + dir.normalized() * _camara.far
+	lejos.y = PLANO
+	return lejos
+
+
+## ¿Cae `punto` (en el plano) sobre la nave? Vale también cerca en pantalla,
+## como al elegirla con un clic, porque de lejos las pequeñas casi no se ven.
+func _sobre_nave(m: MotorNave, punto: Vector3) -> bool:
+	var p := m.nave.global_position
+	if Vector2(p.x - punto.x, p.z - punto.z).length() <= m.largo * 0.5:
+		return true
+	return not _camara.is_position_behind(p) \
+			and _camara.unproject_position(p).distance_to(_camara.unproject_position(punto)) < 40.0
 
 
 func _aplicar_zoom() -> void:

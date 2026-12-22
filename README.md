@@ -52,6 +52,10 @@ elegidas lo atacan: se acercan hasta tenerlo a tiro, disparan y lo siguen si se 
 objetivo dura hasta la siguiente orden: un clic de movimiento lo suelta. Sin objetivo marcado, cada nave dispara sola al
 enemigo visible más cercano que tenga a tiro; en Abisal solo se ve lo que alumbra algo, así que no delata a ciegas.
 
+Arrastrar con el botón derecho elige hacia dónde miran al llegar. Con varias naves se traza el frente, como en Total War:
+de izquierda a derecha miran hacia el fondo de la pantalla y de derecha a izquierda hacia la cámara. Con una sola, va a
+donde empieza el arrastre y mira hacia el cursor; si empieza sobre ella, gira en el sitio.
+
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
 ## Interfaz de batalla (Mando clásico)
