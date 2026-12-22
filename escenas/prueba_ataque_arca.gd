@@ -697,6 +697,8 @@ func _actualizar_texto() -> void:
 ## pasivo no las oye moverse; si disparan, sí.
 func poner_enemigos_en_sigilo(si: bool) -> void:
 	for u in vision._enemigos:
+		if not is_instance_valid(u):  # retirada en este mismo fotograma
+			continue
 		var m := MotorNave.de(u)
 		if m:
 			m.marcha = GrupoFlota.SIGILO if si else GrupoFlota.TODA
@@ -704,6 +706,8 @@ func poner_enemigos_en_sigilo(si: bool) -> void:
 
 func enemigos_en_sigilo() -> bool:
 	for u in vision._enemigos:
+		if not is_instance_valid(u):  # retirada en este mismo fotograma
+			continue
 		var m := MotorNave.de(u)
 		if m and m.marcha > GrupoFlota.SIGILO:
 			return false
