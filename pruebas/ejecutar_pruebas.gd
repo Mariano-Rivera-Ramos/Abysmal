@@ -955,9 +955,9 @@ func _prueba_punteria_bengalas() -> void:
 	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
 	_comprobar(def.duracion_luz_impacto == 12.0 and def.recarga_bengala == 15.0, "arde 12 s y recarga en 15 s")
 	e.seleccion = e.motores.slice(0, 3)
-	# Puntos de pantalla que caen en el plano de las naves, lejos unos de otros.
-	var t: Vector2 = root.get_visible_rect().size
-	var donde := [Vector2(t.x * 0.2, t.y * 0.6), Vector2(t.x * 0.5, t.y * 0.6), Vector2(t.x * 0.8, t.y * 0.6)]
+	# Separados más que RADIO_CLIC en píxeles fijos: la ventana sin pantalla es diminuta.
+	var centro: Vector2 = root.get_visible_rect().size * 0.5
+	var donde := [centro - Vector2(40, 0), centro, centro + Vector2(40, 0)]
 	var en_agua := func() -> int: return e.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
 	var recargar := func() -> void:
 		for m in e.motores:
