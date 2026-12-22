@@ -159,6 +159,8 @@ Ruido = ruido del casco + ruido por velocidad + Σ (potencia de la gema × ruido
 ```sh
 # Pruebas
 godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
+# Probar una rama subida en Windows, en copias aparte (pruebas, escenas y capturas; opciones al principio del script)
+powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/probar.ps1 -Ref mi-rama -Pruebas -Cargar todas
 # Regenerar el modelo provisional y los datos de ejemplo
 godot --headless --path . -s res://herramientas/generar_modelo_provisional.gd
 godot --headless --path . --import
