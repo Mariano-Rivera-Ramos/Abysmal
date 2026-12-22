@@ -328,7 +328,7 @@ func _prueba_niebla() -> void:
 	SistemaVision.registrar(propia, 0)
 	var enemiga := Node3D.new()
 	root.add_child(enemiga)
-	# A 900 m: fuera del radio de Couch General (700 m) y de Comandante (500 m).
+	# A 900 m: fuera del radio de Couch General (700 m) y de Comandante (354 m).
 	enemiga.global_position = Vector3(-400, 30, -650)
 	SistemaVision.registrar(enemiga, 1)
 	var v := SistemaVision.new()
@@ -346,7 +346,10 @@ func _prueba_niebla() -> void:
 	# El borde del radio se difumina en su último 15 %: a 550 m aún se ve pleno.
 	_comprobar(v.visibilidad_en(Vector3(-750, 0, -650)) > 0.9, "Couch General: a 550 m ve y el relieve no tapa")
 	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) < 0.1, "Couch General: a 900 m no ve")
-	v.perfil = load("res://datos/dificultad/comandante.tres")
+	# Mismo radio fijo: así solo la cresta puede tapar el valle, a 600 m.
+	var comandante: PerfilDificultad = load("res://datos/dificultad/comandante.tres").duplicate()
+	comandante.radio_vision = 800.0
+	v.perfil = comandante
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
 	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
