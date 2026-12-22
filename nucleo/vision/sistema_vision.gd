@@ -681,14 +681,9 @@ func _sonar(delta: float) -> void:
 			continue
 		var previa: Vector3 = _pos_previa.get(u, u.global_position)
 		_pos_previa[u] = u.global_position
-		var se_mueve := previa.distance_to(u.global_position) / periodo_barrido > velocidad_ruidosa
-		# En sigilo el pasivo no la oye moverse (disparar la sigue delatando).
-		var motor := MotorNave.de(u)
-		if motor and motor.en_sigilo():
-			se_mueve = false
-		if not (se_mueve or _ruido.has(u)):
+		if not (se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa) or _ruido.has(u)):
 			continue
-		var d := _distancia_escucha(propias, u.global_position)
+		var d := distancia_escucha(propias, u.global_position, alcance_escucha)
 		if d <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = u
@@ -706,7 +701,7 @@ func _sonar(delta: float) -> void:
 		var nt := t as Node3D
 		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
 			continue
-		var dt := _distancia_escucha(propias, nt.global_position)
+		var dt := distancia_escucha(propias, nt.global_position, alcance_escucha)
 		if dt <= alcance_escucha:
 			var c := Contacto.new()
 			c.unidad = nt
@@ -723,10 +718,20 @@ func _sonar(delta: float) -> void:
 	barrido.emit()
 
 
+## ¿El sonar pasivo la oye moverse? `previa`: dónde estaba en el barrido
+## anterior. En sigilo no la oye (disparar la sigue delatando). La usan la
+## niebla del jugador y los oídos de la IA (OidosBando): la misma regla.
+static func se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: float) -> bool:
+	var motor := MotorNave.de(u)
+	if motor and motor.en_sigilo():
+		return false
+	return previa.distance_to(u.global_position) / periodo > umbral
+
+
 ## Distancia de escucha desde la nave propia que mejor oye `pos`. La roca
 ## amortigua el sonido: detrás de una pared cuenta como más lejos
 ## (RocaBatalla.distancia_sonar).
-func _distancia_escucha(propias: Array[Vector3], pos: Vector3) -> float:
+static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float) -> float:
 	var d := INF
 	# Primero la más cercana: si oye sin roca, no hace falta mirar las demás.
 	var orden := propias.duplicate()
@@ -734,7 +739,7 @@ func _distancia_escucha(propias: Array[Vector3], pos: Vector3) -> float:
 	for p: Vector3 in orden:
 		if p.distance_to(pos) >= d:
 			break
-		d = minf(d, RocaBatalla.distancia_sonar(p, pos, alcance_escucha))
+		d = minf(d, RocaBatalla.distancia_sonar(p, pos, alcance))
 	return d
 
 

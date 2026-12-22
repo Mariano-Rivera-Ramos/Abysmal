@@ -30,6 +30,18 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 - Los puestos que caen en roca se corren al hueco libre más cercano: en un paso estrecho la formación se estrecha sola.
 - Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige el frente y el ancho.
 
+## IA estándar
+
+**Estado: En prueba** (escena `escenas/prueba_ia.tscn`)
+
+Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. No tiene nombre ni personalidad: hace lo razonable, como el rival de dificultad media de Age of Empires. Los almirantes vendrán después, encima de ella.
+
+- **No hace trampas:** solo sabe lo que oyen y ven sus naves, con las reglas de [Sonar y visión](sonar-y-vision.md). En sigilo no te oye moverte; a toda máquina sí, y disparar te delata.
+- **Cuatro estados:** en su **puesto** (patrulla o espera), **investiga** (sabe de alguien, pero no lo tiene a tiro), **ataca** (se planta a distancia de combate, con línea libre de roca, y dispara) y **busca** (mira donde te oyó por última vez y alrededor, 45 s como mucho). Si no te encuentra, vuelve a su puesto.
+- **Flota o guarnición:** la flota persigue sin límite. La guarnición solo sale a por lo que se acerca a lo que defiende, y vuelve.
+- Cada nave dispara al blanco del grupo y, si no llega, al más cercano. Lanza torpedos si ya tiene la proa hacia el blanco y no hay una nave suya por medio.
+- **Todavía no hace:** retirarse por daño (faltan escudos y naves que se hundan), ir en sigilo, usar el Aliento, el ping ni las bengalas.
+
 ## Interfaz de batalla
 
 **Estado: En prueba** (escena `escenas/prueba_ui_batalla.tscn`)

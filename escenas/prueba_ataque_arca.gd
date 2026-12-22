@@ -265,10 +265,7 @@ static func alcance_de(lista: Array[MotorNave]) -> float:
 
 
 static func _alcance_nave(arm: ArmamentoNave) -> float:
-	var mejor := 0.0
-	for t in arm.torretas:
-		mejor = maxf(mejor, (t.arma as ArmaDef).alcance_max)
-	return mejor
+	return arm.alcance_principal()
 
 
 static func _plano(a: Vector3, b: Vector3) -> float:

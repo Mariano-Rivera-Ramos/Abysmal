@@ -31,6 +31,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	await _prueba_movimiento()
+	await _prueba_ia_flota()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -1405,6 +1406,84 @@ func _salida_de_formacion(g: GrupoFlota, en_marcha: bool) -> void:
 			m.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(g.motores.size() == todas.size() and g.desorden() < 15.0, "%s: al volver a formar, cada una ocupa su puesto" % caso)
+
+
+## La IA estándar: oye con las reglas del jugador y pasa por sus cuatro estados.
+func _prueba_ia_flota() -> void:
+	print("IA estándar")
+	RocaBatalla.mapa = null
+	var ascua: DisenoNave = load("res://datos/cascos/forja/diseno_ascua.tres")
+	var nueva := func(pos: Vector3, bando: int) -> MotorNave:
+		var n: Node3D = ascua.casco.modelo.instantiate()
+		root.add_child(n)
+		n.global_position = pos
+		ArmamentoNave.montar(n, ascua, bando).set_physics_process(false)
+		var m := MotorNave.montar(n, ascua.casco)
+		m.set_physics_process(false)
+		return m
+	# Lejos de lo que dejan las otras pruebas.
+	var o := Vector3(20000, 30, 0)
+	var lista: Array[MotorNave] = [nueva.call(o, 1), nueva.call(o + Vector3(80, 0, 0), 1)]
+	var mia: MotorNave = nueva.call(o + Vector3(1200, 0, 0), 0)
+	await process_frame
+	var oidos := OidosBando.new()
+	oidos.perfil = load("res://datos/dificultad/abisal.tres")
+	oidos.set_physics_process(false)
+	root.add_child(oidos)
+	var g := GrupoFlota.new()
+	g.set_physics_process(false)
+	root.add_child(g)
+	g.formar(lista, FormacionFlota.Tipo.LINEA, 100.0)
+	var ia := IaFlota.new()
+	ia.grupo = g
+	ia.oidos = oidos
+	ia.puntos = [o] as Array[Vector3]
+	ia.set_physics_process(false)
+	root.add_child(ia)
+	# Avanza la simulación; `mover`: metros por segundo de la nave propia en Z.
+	var simular := func(segundos: float, mover: float) -> void:
+		for k in int(segundos * 30.0):
+			mia.nave.global_position.z += mover / 30.0
+			mia.velocidad = mover
+			oidos.paso(1.0 / 30.0)
+			ia.paso(1.0 / 30.0)
+			g.paso(1.0 / 30.0)
+			for m in lista:
+				m.paso(1.0 / 30.0)
+	var mio := func() -> bool: return oidos.rastros().any(func(r): return r.unidad == mia.nave)
+	simular.call(5.0, 0.0)
+	_comprobar(not mio.call() and ia.estado == IaFlota.Estado.PUESTO, "a una nave quieta no la oye: sigue en su puesto")
+	mia.marcha = GrupoFlota.SIGILO
+	simular.call(6.0, 15.0)
+	_comprobar(not mio.call(), "en sigilo tampoco la oye moverse")
+	mia.marcha = GrupoFlota.TODA
+	simular.call(5.0, 30.0)
+	_comprobar(mio.call() and ia.estado == IaFlota.Estado.INVESTIGA, "a toda máquina a 1.200 m la oye e investiga")
+	var r: OidosBando.Rastro = oidos.rastros().filter(func(x): return x.unidad == mia.nave)[0]
+	_comprobar(absf(r.velocidad.z - 30.0) < 3.0, "deduce su velocidad por los ecos (%.0f m/s)" % r.velocidad.z)
+	var t := 0.0
+	while t < 60.0 and ia.estado != IaFlota.Estado.ATACA:
+		simular.call(0.5, 5.0)
+		t += 0.5
+	_comprobar(ia.estado == IaFlota.Estado.ATACA, "se acerca hasta tenerla a tiro y ataca (%.0f s)" % t)
+	_comprobar(lista.any(func(m): return ArmamentoNave.de(m.nave).objetivo == mia.nave and ArmamentoNave.de(m.nave).fuego_libre), "alguna de sus naves le apunta y dispara")
+	# Desaparece: la busca un rato y vuelve a su puesto.
+	mia.nave.global_position += Vector3(5000, 0, 0)
+	mia.marcha = GrupoFlota.SIGILO
+	simular.call(12.0, 0.0)
+	_comprobar(ia.estado == IaFlota.Estado.BUSCA, "si pierde el rastro, busca")
+	_comprobar(lista.all(func(m): return not ArmamentoNave.de(m.nave).fuego_libre), "y deja de disparar")
+	simular.call(IaFlota.TIEMPO_BUSQUEDA + 60.0, 0.0)
+	_comprobar(ia.estado == IaFlota.Estado.PUESTO and ia.centro().distance_to(o) < 150.0, "si no la encuentra, vuelve a su puesto (a %.0f m)" % ia.centro().distance_to(o))
+	# Guarnición: no sale a por lo que pasa lejos.
+	ia.radio_defensa = 600.0
+	mia.nave.global_position = o + Vector3(1200, 0, 0)
+	mia.marcha = GrupoFlota.TODA
+	simular.call(6.0, 30.0)
+	_comprobar(mio.call() and ia.estado == IaFlota.Estado.PUESTO, "una guarnición oye lo que pasa lejos y no sale a por ello")
+	for n in [oidos, ia, g, mia.nave, lista[0].nave, lista[1].nave]:
+		n.queue_free()
+	await process_frame
 
 
 func _prueba_astillero() -> void:

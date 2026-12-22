@@ -454,6 +454,14 @@ func aliado_en_trayectoria(arma: ArmaDef, desde: Vector3, hasta: Vector3) -> Nod
 	return null
 
 
+## Alcance de su torreta de más alcance (0 si no tiene torretas).
+func alcance_principal() -> float:
+	var mejor := 0.0
+	for t in torretas:
+		mejor = maxf(mejor, (t.arma as ArmaDef).alcance_max)
+	return mejor
+
+
 ## ¿Línea libre de roca desde esta nave hasta `otra`? Para elegir blancos.
 func linea_libre_a(otra: Node3D) -> bool:
 	var arm_obj := de(otra)
