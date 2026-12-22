@@ -31,6 +31,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	await _prueba_movimiento()
+	await _prueba_arrastre()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -1466,6 +1467,77 @@ func _salida_de_formacion(g: GrupoFlota, en_marcha: bool) -> void:
 			m.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(g.motores.size() == todas.size() and g.desorden() < 15.0, "%s: al volver a formar, cada una ocupa su puesto" % caso)
+
+
+## Arrastrar con el botón derecho en la escena de verdad, con su cámara y su mapa.
+func _prueba_arrastre() -> void:
+	print("Frente al arrastrar")
+	var escena: Node = load("res://escenas/prueba_movimiento.tscn").instantiate()
+	# Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen.
+	var pantalla := SubViewport.new()
+	pantalla.size = Vector2i(1920, 1080)
+	root.add_child(pantalla)
+	pantalla.add_child(escena)
+	await process_frame
+	escena.set_process(false)
+	for nodo in escena.motores + escena.grupos:
+		nodo.set_physics_process(false)
+	var camara: Camera3D = escena._camara
+	var medio: Vector2 = escena.get_viewport().get_visible_rect().size * 0.5
+	# Hacia dónde mira en pantalla lo que se pide arrastrando de `a` a `b`.
+	var mira := func(a: Vector2, b: Vector2) -> Vector2:
+		escena._der_desde = escena._punto_bajo_raton(a)
+		escena._der_pantalla = a
+		var v: Dictionary = escena._vista_arrastre(b)
+		if v.is_empty():
+			return Vector2.ZERO
+		var c: Vector3 = v.centro
+		return (camara.unproject_position(c + MotorNave.dir_de(v.rumbo) * 20.0) - camara.unproject_position(c)).normalized()
+	# Con la flota a cada lado del arrastre: las ocho direcciones se pueden pedir
+	# y no dependen de dónde esté la flota.
+	escena.seleccion = escena.motores.duplicate()
+	var bien := true
+	for lado in [Vector3.ZERO, Vector3(0, 0, 500), Vector3(0, 0, -500), Vector3(500, 0, 0), Vector3(-500, 0, 0)]:
+		escena._pivote.position = escena.SALIDA + lado
+		for i in 8:
+			var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
+			var m: Vector2 = mira.call(medio - dir * 60.0, medio + dir * 60.0)
+			# El frente queda a la izquierda del arrastre (de izquierda a derecha, al fondo).
+			bien = bien and m.dot(dir.rotated(-PI * 0.5)) > 0.85
+	_comprobar(bien, "varias naves: se puede pedir cualquier frente, esté donde esté la flota")
+	# Una sola, lejos de ella: va a donde empieza el arrastre y mira al cursor.
+	escena.seleccion.assign([escena.motores[-1]])
+	var nave: MotorNave = escena.motores[-1]
+	escena._pivote.position = nave.nave.global_position * Vector3(1, 0, 1) + Vector3(300, 0, 300)
+	var malas := PackedStringArray()
+	for i in 8:
+		var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
+		var m: Vector2 = mira.call(medio, medio + dir * 100.0)
+		var v: Dictionary = escena._vista_arrastre(medio + dir * 100.0)
+		if m.dot(dir) <= 0.98 or not v.centro.is_equal_approx(escena._der_desde):
+			malas.append("%s: mira a %s, va a %s en vez de %s" % [dir, m, v.centro, escena._der_desde])
+	_comprobar(malas.is_empty(), "una sola nave: va a donde empieza el arrastre y mira hacia el cursor %s" % "; ".join(malas))
+	# Empezando sobre ella: gira en el sitio.
+	var sitio := nave.nave.global_position
+	escena._pivote.position = Vector3(sitio.x, 0, sitio.z)
+	var sobre := camara.unproject_position(sitio)
+	mira.call(sobre, sobre + Vector2(-150, 0))
+	escena._soltar_derecho(sobre + Vector2(-150, 0))
+	var g: GrupoFlota = escena._grupo_exacto()
+	g.set_physics_process(false)
+	var lejos := 0.0
+	for k in 600:
+		g.paso(1.0 / 60.0)
+		nave.paso(1.0 / 60.0)
+		lejos = maxf(lejos, nave.nave.global_position.distance_to(sitio))
+	var final := camara.unproject_position(nave.nave.global_position + nave.proa() * 20.0) - camara.unproject_position(nave.nave.global_position)
+	_comprobar(final.normalized().x < -0.98 and lejos < 5.0, "arrastrando desde la propia nave, gira en el sitio (se movió %.1f m)" % lejos)
+	# Con la cámara tumbada y el cursor por encima del horizonte no se pierde.
+	escena._brazo.rotation.x = deg_to_rad(-15.0)
+	var arriba := Vector2(medio.x, 1.0)
+	_comprobar(escena._punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
+	pantalla.queue_free()
+	await process_frame
 
 
 func _prueba_astillero() -> void:

@@ -55,6 +55,10 @@ El **alto el fuego** (`Espacio` o el botón Fuego apagado) calla las torretas y 
 girara; se mantiene aunque la nave se mueva y se levanta con la misma tecla o con una orden de ataque. La antiproximidad
 sigue defendiendo.
 
+Arrastrar con el botón derecho elige hacia dónde miran al llegar. Con varias naves se traza el frente, como en Total War:
+de izquierda a derecha miran hacia el fondo de la pantalla y de derecha a izquierda hacia la cámara. Con una sola, va a
+donde empieza el arrastre y mira hacia el cursor; si empieza sobre ella, gira en el sitio.
+
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
 ## Interfaz de batalla (Mando clásico)

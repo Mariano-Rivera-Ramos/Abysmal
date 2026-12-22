@@ -28,7 +28,9 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 - **Sacar una nave de la formación:** si se manda una nave por su cuenta (o se hunde), **las demás no se mueven por ello**: conservan su puesto, su orden y su cola, y queda el hueco. El hueco se cierra al volver a elegir formación o separación.
 - **Rutas según el tamaño:** antes de moverse, cada nave busca camino por donde cabe su casco; si hay un rodeo, lo toma. Si una nave no cabe por ningún camino, **se queda y se avisa**; las demás van.
 - Los puestos que caen en roca se corren al hueco libre más cercano: en un paso estrecho la formación se estrecha sola.
-- Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige el frente y el ancho.
+- Al dar la orden se ve una **sombra en forma de flecha** del tamaño de cada nave donde acabará, como en Total War. Arrastrar con el botón derecho elige hacia dónde miran al llegar:
+  - **Varias naves:** el arrastre traza el frente y su largo es el ancho. De izquierda a derecha miran hacia el fondo de la pantalla; de derecha a izquierda, hacia la cámara. Cuenta solo el sentido del arrastre, no dónde esté la flota, así que se puede apuntar a cualquier lado.
+  - **Una sola nave:** va a donde empieza el arrastre y su proa mira hacia el cursor. Si el arrastre empieza sobre ella, gira sin moverse del sitio.
 
 ## Interfaz de batalla
 
