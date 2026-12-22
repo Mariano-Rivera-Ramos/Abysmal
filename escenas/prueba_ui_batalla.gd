@@ -98,9 +98,9 @@ func reiniciar_con_dificultad(i: int) -> void:
 	_impactos.clear()
 	impactos_martillo = 0
 	dano_martillo = 0.0
-	# Los disparos y torpedos en el aire se van con la flota que los lanzó.
+	# Lo que siga en el agua (disparos, torpedos, bengalas) se va con la flota que lo lanzó.
 	for c in get_children():
-		if c is DisparoArma or c is Torpedo:
+		if c is DisparoArma or c is Torpedo or c is Bengala or c is BrasaBengala:
 			c.queue_free()
 	# Formación de salida y sin fuego libre, como al abrir la escena.
 	tipo = FormacionFlota.Tipo.ESCOLTA
