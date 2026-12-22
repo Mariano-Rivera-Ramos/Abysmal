@@ -953,7 +953,7 @@ func _prueba_punteria_bengalas() -> void:
 	var b: PunteriaBengalas = e.bengalas
 	b.set_process(false)
 	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
-	_comprobar(def.duracion_luz_impacto == 10.0 and def.recarga_bengala == 15.0, "arde 10 s y recarga en 15 s")
+	_comprobar(def.duracion_luz_impacto == 12.0 and def.recarga_bengala == 15.0, "arde 12 s y recarga en 15 s")
 	e.seleccion = e.motores.slice(0, 3)
 	# Puntos de pantalla que caen en el plano de las naves, lejos unos de otros.
 	var t: Vector2 = root.get_visible_rect().size

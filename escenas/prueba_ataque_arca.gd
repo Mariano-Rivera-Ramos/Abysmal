@@ -948,7 +948,7 @@ func _capturar_bengala(carpeta: String) -> void:
 	while not bengala.encendida():
 		await get_tree().process_frame
 	var t := 0.0
-	for s in [1.0, 4.0, 4.3, 7.0, 9.5, 13.0, 15.5]:
+	for s in [1.0, 4.0, 4.3, 7.0, 10.0, 13.0, 15.5]:
 		while t < s:
 			await get_tree().process_frame
 			t += get_process_delta_time()
