@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_prueba_generador_explosiones()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
+	await _prueba_alto_el_fuego()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -52,6 +53,66 @@ func _comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		_fallos += 1
 		print("  FALLA ", descripcion)
+
+
+func _avanzar(segundos: float) -> void:
+	for i in int(segundos * Engine.physics_ticks_per_second):
+		await physics_frame
+
+
+## El alto el fuego se mantiene: el disparo automático no lo deshace.
+func _prueba_alto_el_fuego() -> void:
+	print("Alto el fuego")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.vision.activa = false  # sin niebla: el enemigo siempre está a la vista
+	var m: MotorNave = e.motores[0]
+	var lista: Array[MotorNave] = [m]
+	e.seleccion = lista
+	var arm := ArmamentoNave.de(m.nave)
+	# Blanco quieto y a tiro.
+	var blanco: MotorNave = e.martillo_enemigo
+	blanco.parar()
+	blanco.process_mode = Node.PROCESS_MODE_DISABLED
+	e.set_process(false)
+	var alcance: float = e._alcance_nave(arm)
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
+	e._t_revision = 0.0
+	e._revisar_ataques(0.1)
+	_comprobar(arm.fuego_libre, "sin orden dispara sola al enemigo a tiro")
+	e.alternar_fuego()
+	_comprobar(not arm.fuego_libre and not e.puede_disparar(m), "el alto el fuego la calla")
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "sigue callada tras la revisión del disparo automático")
+	var antes := arm.disparos_hechos
+	await _avanzar(5.0)
+	_comprobar(arm.disparos_hechos == antes, "ni un disparo en 5 s con el enemigo a tiro")
+	e.ordenar(m.nave.global_position + Vector3(0, 0, 60))
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "sigue callada tras una orden de movimiento")
+	e.alternar_fuego()
+	e._revisar_ataques(1.0)
+	_comprobar(arm.fuego_libre, "al levantarlo vuelve a disparar sola")
+	# Con el enemigo fuera de alcance, el botón también apaga (no enciende).
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 5.0, 0, 0)
+	e._revisar_ataques(1.0)
+	e.alternar_fuego()
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "el alto el fuego dado sin nadie a tiro también vale")
+	e.atacar(blanco.nave)
+	_comprobar(arm.fuego_libre, "una orden de ataque levanta el alto el fuego")
+	e.alternar_fuego()
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre and e._atacantes.has(m), "callada conserva el objetivo marcado")
+	e.alternar_fuego()
+	_comprobar(arm.fuego_libre and arm.objetivo == blanco.nave, "al levantarlo sigue con su objetivo")
+	e.torpedos(lista)
+	e.alternar_fuego()
+	_comprobar(not arm._torpedos_al_apuntar and not arm.orientar, "anula los torpedos que esperaban a girar")
+	e.queue_free()
+	await process_frame
 
 
 func _diseno() -> DisenoNave:

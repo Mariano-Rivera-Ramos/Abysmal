@@ -297,7 +297,7 @@ func _crear_ordenes() -> void:
 	m.add_child(sm)
 	_botones["sobremarcha"] = sm
 	var a := _fila(v, "Armas")
-	for d in [["fuego", "Fuego", "Fuego libre de las elegidas sí / no (Espacio)", _fuego_libre],
+	for d in [["fuego", "Fuego", "Encendido: las elegidas disparan solas. Apagado: alto el fuego, también al moverse (Espacio)", func(): escena.alternar_fuego()],
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
 			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
@@ -329,11 +329,6 @@ func _grupos_elegidos() -> Array[GrupoFlota]:
 func _poner_marcha(f: float) -> void:
 	for g in _grupos_elegidos():
 		g.poner_marcha(f)
-
-
-func _fuego_libre() -> void:
-	var lista: Array[MotorNave] = escena._elegidas()
-	escena.fuego_libre(not lista.any(func(m): return ArmamentoNave.de(m.nave).fuego_libre), lista)
 
 
 func _purgar() -> void:
@@ -480,7 +475,7 @@ func _actualizar_botones() -> void:
 	_botones["sobremarcha"].set_pressed_no_signal(g != null and g.sobremarcha)
 	_botones["sobremarcha"].text = "Sobremarcha" if g == null or not g.recalentado() else "Enfriando"
 	var lista: Array[MotorNave] = escena._elegidas()
-	_botones["fuego"].set_pressed_no_signal(lista.any(func(m): return ArmamentoNave.de(m.nave).fuego_libre))
+	_botones["fuego"].set_pressed_no_signal(lista.any(escena.puede_disparar))
 	_botones["bengala"].set_pressed_no_signal(bengala_armada)
 	var listos := 0
 	var tubos := 0
