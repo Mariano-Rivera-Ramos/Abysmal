@@ -7,6 +7,9 @@
 ##
 ## Con --bengalas mide otra cosa: la misma batalla sin bengalas, apuntando 20 y con
 ## 5, 10 y 20 encendidas a la vez, en tres vueltas, y resume cada caso con la mediana.
+## --bengalas=maximo las junta con el escenario más cargado (explosiones y
+## antiproximidad); --bengalas=grupo cambia el Arca enemiga por un Martillo y dos Ascuas.
+## --fotos=<carpeta> guarda una foto de cada caso, fuera del tiempo medido.
 ##
 ## Una línea por escenario, en ms:
 ## MEDIDA;escenario;media;p95;GPU;CPU de dibujo;pico de scripts;llamadas de dibujo;nodos;fotogramas
@@ -21,18 +24,37 @@ const ESCENARIOS := [
 	["lo mismo con antiproximidad", true, 20.0, 4.0],
 ]
 
-## [nombre, flota disparando, bengalas encendidas, zonas apuntadas].
-const CON_BENGALAS := [
-	["tranquilo, sin bengalas", false, 0, 0],
-	["tranquilo, apuntando 20", false, 0, 20],
-	["tranquilo, 5 bengalas", false, 5, 0],
-	["tranquilo, 10 bengalas", false, 10, 0],
-	["tranquilo, 20 bengalas", false, 20, 0],
-	["batalla, sin bengalas", true, 0, 0],
-	["batalla, 5 bengalas", true, 5, 0],
-	["batalla, 10 bengalas", true, 10, 0],
-	["batalla, 20 bengalas", true, 20, 0],
-]
+## [nombre, flota disparando, bengalas encendidas, zonas apuntadas, ¿explosiones
+## y torpedos del último ESCENARIO?].
+const CON_BENGALAS := {
+	"": [
+		["tranquilo, sin bengalas", false, 0, 0, false],
+		["tranquilo, apuntando 20", false, 0, 20, false],
+		["tranquilo, 5 bengalas", false, 5, 0, false],
+		["tranquilo, 10 bengalas", false, 10, 0, false],
+		["tranquilo, 20 bengalas", false, 20, 0, false],
+		["batalla, sin bengalas", true, 0, 0, false],
+		["batalla, 5 bengalas", true, 5, 0, false],
+		["batalla, 10 bengalas", true, 10, 0, false],
+		["batalla, 20 bengalas", true, 20, 0, false],
+	],
+	"maximo": [
+		["batalla, sin bengalas", true, 0, 0, false],
+		["al máximo, sin bengalas", true, 0, 0, true],
+		["al máximo, 5 bengalas", true, 5, 0, true],
+		["al máximo, 10 bengalas", true, 10, 0, true],
+		["al máximo, 20 bengalas", true, 20, 0, true],
+	],
+	"grupo": [
+		["tranquilo, sin bengalas", false, 0, 0, false],
+		["batalla, sin bengalas", true, 0, 0, false],
+		["batalla, 10 bengalas", true, 10, 0, false],
+		["batalla, 20 bengalas", true, 20, 0, false],
+		["al máximo, sin bengalas", true, 0, 0, true],
+		["al máximo, 10 bengalas", true, 10, 0, true],
+		["al máximo, 20 bengalas", true, 20, 0, true],
+	],
+}
 const VUELTAS := 3
 
 const TUBO := preload("res://datos/armas/forja/tubo_torpedos.tres")
@@ -44,6 +66,9 @@ var _torpedos_s := 0.0
 var _t_torpedo := 0.0
 var _lanzados := 0
 var _fogonazos := 0
+## Enemigas además de `_e.arca` (con --bengalas=grupo, las dos Ascuas).
+var _otras: Array[ArmamentoNave] = []
+var _fotos := ""
 
 
 func _ready() -> void:
@@ -52,8 +77,18 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--segundos="):
 			_segundos = float(a.get_slice("=", 1))
+		if a.begins_with("--fotos="):
+			_fotos = a.get_slice("=", 1)
+			DirAccess.make_dir_recursive_absolute(_fotos)
+	# null = la medida de siempre; si no, qué tabla de CON_BENGALAS.
+	var bengalas: Variant = null
+	for a in OS.get_cmdline_user_args():
+		if a == "--bengalas" or a.begins_with("--bengalas="):
+			bengalas = a.trim_prefix("--bengalas").trim_prefix("=")
 	_preparar_ventana()
 	await _montar_batalla()
+	if bengalas == "grupo":
+		await _cambiar_arca_por_grupo()
 	_e._solo_luz_natural = true
 	_e._aplicar_luz_natural()
 	_e._vista(_e.POS_ARCA, 520.0, -40.0)
@@ -64,8 +99,8 @@ func _ready() -> void:
 	await _espera(5.0)
 	_poner(ESCENARIOS[0])
 	await _espera(8.0)
-	if "--bengalas" in OS.get_cmdline_user_args():
-		await _medir_bengalas()
+	if bengalas != null:
+		await _medir_bengalas(CON_BENGALAS[bengalas])
 		print("FIN")
 		get_tree().quit()
 		return
@@ -113,13 +148,41 @@ func _contar_fogonazo(n: Node) -> void:
 func _poner(esc: Array) -> void:
 	_e.fuego_libre(esc[1])
 	_e.arca_dispara(esc[1])
+	for i in _otras.size():
+		_otras[i].objetivo = _e.motores[i + 1].nave
+		_otras[i].fuego_libre = esc[1]
 	_explosiones_s = esc[2]
 	_torpedos_s = esc[3]
 
 
+## Quita el Arca enemiga y pone en su sitio un Martillo con dos Ascuas delante,
+## quietos como ella. La flota se reparte entre los tres.
+func _cambiar_arca_por_grupo() -> void:
+	var viejo: Node3D = _e.arca.nave
+	var hacia: Vector3 = _e._centro_flota() - _e.POS_ARCA
+	hacia.y = 0.0
+	hacia = hacia.normalized()
+	var lado := hacia.cross(Vector3.UP)
+	var grupo: Array[ArmamentoNave] = []
+	for d: Array in [[_e.MARTILLO, Vector3.ZERO], [_e.ASCUA, hacia * 60.0 + lado * 110.0], [_e.ASCUA, hacia * 60.0 - lado * 110.0]]:
+		var n: Node3D = d[0].casco.modelo.instantiate()
+		_e.add_child(n)
+		n.global_position = _e.POS_ARCA + d[1]
+		n.look_at(n.global_position + hacia, Vector3.UP)
+		var arm := ArmamentoNave.montar(n, d[0], 1, _e.ZAFIRO)
+		arm.giro_grados_s = 0.0
+		grupo.append(arm)
+	_e.arca = grupo[0]
+	_otras = grupo.slice(1)
+	for i in _e.motores.size():
+		ArmamentoNave.de(_e.motores[i].nave).objetivo = grupo[i % 3].nave
+	viejo.queue_free()
+	await _espera(0.5)
+
+
 ## Cada salva se mide mientras arden todas (12 s) con sus brasas cayendo. La
 ## segunda vuelta va al revés, para que el calentamiento no favorezca a ningún caso.
-func _medir_bengalas() -> void:
+func _medir_bengalas(casos: Array) -> void:
 	_e.vision.perfil.mostrar_alcance_bengala = true  # en Abisal no se dibuja
 	_e.seleccion = _e.motores.duplicate()
 	_encender_bengalas(20)  # calentar
@@ -127,11 +190,12 @@ func _medir_bengalas() -> void:
 	_quitar_bengalas()
 	var medias := {}
 	for v in VUELTAS:
-		var orden := CON_BENGALAS.duplicate()
+		var orden := casos.duplicate()
 		if v % 2 == 1:
 			orden.reverse()
 		for caso: Array in orden:
-			_poner([caso[0], caso[1], 0.0, 0.0])
+			var maximo: Array = ESCENARIOS[-1]
+			_poner([caso[0], caso[1], maximo[2] if caso[4] else 0.0, maximo[3] if caso[4] else 0.0])
 			await _espera(3.0)
 			_encender_bengalas(caso[2])
 			if caso[3] > 0:
@@ -141,11 +205,20 @@ func _medir_bengalas() -> void:
 			await _espera(1.0)
 			var ms := await _medir(caso[0])
 			medias.get_or_add(caso[0], []).append(ms)
+			if v == 0 and _fotos != "":
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(_fotos.path_join(caso[0].replace(", ", "_").replace(" ", "_") + ".png"))
 			_e.bengalas.cancelar()
 			_quitar_bengalas()
-	for caso: Array in CON_BENGALAS:
+	for caso: Array in casos:
 		var ms := _percentil(medias[caso[0]], 0.5)
 		print("RESUMEN;%s;%.2f ms;%.0f FPS;vueltas %s" % [caso[0], ms, 1000.0 / ms, medias[caso[0]]])
+	# Para comprobar que los dos bandos han peleado de verdad.
+	var flota := 0
+	for m in _e.motores:
+		flota += ArmamentoNave.de(m.nave).disparos_hechos
+	var enemigas: Array = [_e.arca.disparos_hechos] + _otras.map(func(a): return a.disparos_hechos)
+	print("Disparos: flota %d, enemigas %s" % [flota, enemigas])
 
 
 ## Repartidas por lo que ve la cámara, sin orden y siempre en los mismos sitios.
