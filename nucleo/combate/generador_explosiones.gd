@@ -91,7 +91,7 @@ func _ready() -> void:
 	var pos := punto
 	var mundo := get_parent()
 	if receta.con_destello and receta.tamano_destello > 0.0:
-		EfectosArmas.destello(mundo, pos, r * receta.tamano_destello, color, radio_luz * 0.4, clampf(0.08 + r * 0.004, 0.08, 0.3), 3.0)
+		EfectosArmas.destello(mundo, pos, r * receta.tamano_destello * EfectosArmas.ESCALA_ESTALLIDOS, color, radio_luz * 0.4, clampf(0.08 + r * 0.004, 0.08, 0.3), 3.0)
 	if receta.con_pulso:
 		var e := ExplosionSubmarina.new()
 		e.radio = r

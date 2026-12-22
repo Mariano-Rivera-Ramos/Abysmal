@@ -28,6 +28,8 @@ var _luz: OmniLight3D
 var _energia := 6.0
 var _semilla := randf() * TAU
 var _lanzado := false
+## Radio de los datos, sin ESCALA_ESTALLIDOS (ver ExplosionSubmarina).
+var _radio_base := 4.0
 
 static var _malla_gota: SphereMesh
 
@@ -37,26 +39,28 @@ static func hay_atlas() -> bool:
 
 
 func _ready() -> void:
-	_vida = clampf(0.7 + sqrt(radio) * 0.2, 0.7, 2.0)
+	_radio_base = radio
+	radio *= EfectosArmas.ESCALA_ESTALLIDOS
+	_vida = clampf(0.7 + sqrt(_radio_base) * 0.2, 0.7, 2.0)
 	_mat = EfectosArmas.material_atlas(RUTA_ATLAS, 8, 4, color, 3.0, maxf(radio * 0.5, 0.3), radio * 0.5)
 	_mat.set_shader_parameter("color_metal", COLOR_METAL)
 	_cuadro = EfectosArmas.malla_sin_sombra(QuadMesh.new(), _mat)
 	_cuadro.scale = Vector3.ONE * radio * LADO_ATLAS
 	_cuadro.extra_cull_margin = radio * 2.0
 	add_child(_cuadro)
-	_energia = 5.0 + minf(radio, 20.0) * 0.2
+	_energia = 5.0 + minf(_radio_base, 20.0) * 0.2
 	_luz = EfectosArmas.luz(color.lerp(Color.WHITE, 0.3), radio_luz, _energia, 1.6)
 	add_child(_luz)
-	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(radio * 2.0, 6.0, 25.0), 2.0)
+	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(_radio_base * 2.0, 6.0, 25.0), 2.0)
 
 
 func _soltar_particulas() -> void:
 	# Chispas del color del arma: muy rápidas.
-	RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color))
+	RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(_radio_base * 4.0), 6, 60), 0.35, radio * 5.0, clampf(radio * 0.04, 0.05, 0.5), color))
 	# Gotas de metal fundido: salen hacia el tirador, el agua las frena y caen.
 	RafagasParticulas.soltar(self, _gotas())
 	# Vapor que sube: burbujas calientes del color del arma.
-	var b := EfectosArmas.burbujas_estallido(clampi(int(radio * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7,
+	var b := EfectosArmas.burbujas_estallido(clampi(int(_radio_base * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7,
 			0.9, radio, radio * 0.3, Vector2(0.5, 1.6), Vector2(1.2, 2.5))
 	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 
@@ -69,7 +73,7 @@ func _gotas() -> CPUParticles3D:
 		_malla_gota.radius = 0.5
 		_malla_gota.height = 1.0
 	var p := CPUParticles3D.new()
-	p.amount = clampi(int(radio * 2.5), 5, 40)
+	p.amount = clampi(int(_radio_base * 2.5), 5, 40)
 	p.lifetime = 1.6
 	p.one_shot = true
 	p.explosiveness = 0.95
