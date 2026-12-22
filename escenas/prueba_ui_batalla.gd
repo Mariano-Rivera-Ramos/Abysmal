@@ -1,6 +1,14 @@
 ## Prueba de la interfaz de batalla "Mando clásico" (boceto A), al estilo
-## Total War, sobre la prueba de ataque al Arca: el mismo mapa, la misma flota
-## de la Forja y el mismo Arca enemiga quieta, con la niebla en Abisal.
+## Total War, sobre la prueba de ataque al Arca: el mismo mapa y la misma flota
+## de la Forja, con la niebla en Abisal y otro despliegue enemigo:
+##   - avanzada (1 Martillo y 2 Ascuas) al oeste de la meseta central, a unos
+##     750 m de la salida de tu flota
+##   - armada (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta
+## Las enemigas esperan quietas, sin disparar. En cuanto disparas a una (aunque
+## falles), pelea su grupo entero con la IA estándar (nucleo/ia/); el otro sigue
+## esperando. El Crisol no se mueve: dispara desde su sitio. X despierta a los dos
+## grupos o los vuelve a dormir. Un Ascua de la avanzada lanza un ping cada
+## PING_CADA segundos: así sabes que hay alguien.
 ##
 ## Todo lo de la prueba de ataque funciona igual (teclas y ratón); la interfaz
 ## (nucleo/interfaz/hud_batalla.gd) añade:
@@ -15,34 +23,56 @@
 ##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
 ##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
 ##
-## Empieza con 10 naves (T cambia entre 5, 10 y 20), en Abisal sin círculos de
+## Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
+## 10 y 20), en Abisal sin círculos de
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
 ## poner; ver prueba_ataque_arca.gd).
 ##
 ## Dificultad: tres botones arriba a la derecha (Couch General · Comandante ·
 ## Abisal) reinician el escenario con esa dificultad: niebla y luz de ese nivel
-## (en Abisal, sin círculos de luz), flota en su salida, Arca y Martillo
-## enemigos sin daño, memoria de la niebla y contactos borrados, reloj a cero.
+## (en Abisal, sin círculos de luz), flota en su salida, enemigas nuevas en su
+## sitio, memoria de la niebla y contactos borrados, reloj a cero.
 ##
-## Martillo enemigo: patrulla en círculo, a toda máquina, a unos 500 m de la
-## salida de la flota, para probar los ataques contra un blanco que se mueve.
-## No dispara.
-##
-## Final: la batalla termina al hundirse toda la flota enemiga (victoria) o toda
-## la tuya (derrota); el panel deja repetirla o seguir mirando. Ver
+## Final: el objetivo es hundir el Crisol enemigo (victoria, aunque queden otras
+## a flote); se pierde al quedarse sin naves. El panel deja repetir la batalla o
+## seguir mirando. Ver
 ## biblia/juego/batallas.md#final-de-la-batalla.
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
 ## Añade --solo-ping para hacer solo un ping tuyo y otro del enemigo.
-## Puntería contra el Martillo, sin y con tiro adelantado (añade --punteria):
+## Puntería contra el Martillo de la avanzada, que en esta medición patrulla en
+## círculo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
 
 var hud: HudBatalla
+## Naves de tu flota al abrir la escena (clave de FLOTAS).
+var tamano_inicial := 8
 
-## Martillo enemigo que patrulla cerca: blanco en movimiento.
+## La armada: detrás de la meseta central vista desde la salida de tu flota.
+const POS_ARMADA := Vector3(1250, 40, -60)
+## La escolta va delante del Crisol y no se aleja de su puesto más de esto (m).
+const POS_ESCOLTA := POS_ARMADA + Vector3(-150, 0, 0)
+const DEFENSA_ESCOLTA := 1200.0
+
+## Naves enemigas aparte del Crisol (también las que ya se han hundido): primero
+## la avanzada, luego la escolta.
+var enemigas: Array[MotorNave] = []
+## Lo que oye y ve el enemigo, y la IA de cada grupo.
+var oidos: OidosBando
+var ias: Array[IaFlota] = []
+## Grupos que aún esperan: IaFlota -> sus naves. Si disparan a una, despiertan.
+var _dormidas := {}
+var _nodos_ia: Array[Node] = []
+## Martillo de la avanzada (en las mediciones patrulla: blanco en movimiento).
 var martillo_enemigo: MotorNave
+## Ascua de la avanzada que busca con el sonar activo y así se delata.
+var ascua_ping: MotorNave
+## Segundos entre sus pings, y hasta el primero.
+const PING_CADA := 12.0
+const PRIMER_PING := 4.0
+var _t_ping := PRIMER_PING
 ## Impactos que ha recibido el Martillo enemigo (para las capturas).
 var impactos_martillo := 0
 ## Daño que recibe el Martillo enemigo (para comparar andanadas).
@@ -52,6 +82,7 @@ const PATRULLA_CENTRO := Vector3(-1100, 0, -420)
 const PATRULLA_RADIO := 260.0
 const PATRULLA_PUNTOS := 8
 var _punto_patrulla := 0
+var _patrullando := false
 ## La batalla ya tiene resultado.
 var terminada := false
 
@@ -62,13 +93,13 @@ func _ready() -> void:
 	hud.escena = self
 	$Interfaz.add_child(hud)
 	super()
-	_crear_martillo_enemigo()
+	_crear_enemigas()
 	_texto.visible = false
 	# Aquí se juzga cómo se ve la batalla: sin los círculos de luz.
 	_solo_luz_natural = true
 	_aplicar_luz_natural()
 	if not _automatico:
-		crear_flota(10)
+		crear_flota(tamano_inicial)
 		get_window().mode = Window.MODE_MAXIMIZED
 
 
@@ -119,72 +150,208 @@ func repetir_batalla() -> void:
 	reiniciar_con_dificultad(_nivel)
 
 
-## Termina cuando un bando se queda sin naves. Si caen a la vez las últimas de
-## los dos, es victoria: la flota enemiga está destruida.
+## ¿Está cumplido el objetivo de la batalla? Aquí, hundir el Crisol enemigo.
+func _objetivo_cumplido() -> bool:
+	return arca.esta_hundida
+
+
+func _texto_victoria() -> String:
+	return "Crisol enemigo destruido"
+
+
+## Termina al cumplir el objetivo o al quedarte sin naves. Si pasan las dos
+## cosas a la vez, es victoria.
 func _revisar_final() -> void:
-	var quedan := enemigos().size()
+	var cumplido := _objetivo_cumplido()
 	if terminada:
 		# R o T han repuesto las naves: empieza otra.
-		if quedan > 0 and not motores.is_empty():
+		if not cumplido and not motores.is_empty():
 			terminada = false
 			hud.reiniciar()
 		return
-	if quedan > 0 and not motores.is_empty():
+	if not cumplido and not motores.is_empty():
 		return
 	terminada = true
-	var perdidas := _cuantas(_tamano) - motores.size()
-	if quedan == 0:
-		hud.mostrar_final(true, "Flota enemiga destruida\nNaves perdidas: %d de %d" % [perdidas, _cuantas(_tamano)])
+	if cumplido:
+		var perdidas := _cuantas(_tamano) - motores.size()
+		hud.mostrar_final(true, "%s\nNaves perdidas: %d de %d" % [_texto_victoria(), perdidas, _cuantas(_tamano)])
 	else:
-		hud.mostrar_final(false, "Has perdido toda tu flota\nNaves enemigas a flote: %d" % quedan)
+		hud.mostrar_final(false, "Has perdido toda tu flota\nNaves enemigas a flote: %d" % enemigos().size())
 
 
 func perfil_de(i: int) -> PerfilDificultad:
 	return PERFILES[i]
 
 
-# --- Martillo enemigo en movimiento ---------------------------------------------------
+# --- Flota enemiga --------------------------------------------------------------------
 
-## ¿Sigue a flote? Al hundirse, su motor aún existe hasta el final del fotograma.
-func _hay_martillo_enemigo() -> bool:
-	return is_instance_valid(martillo_enemigo) and not martillo_enemigo.is_queued_for_deletion()
+func pos_arca() -> Vector3:
+	return POS_ARMADA
 
 
-## Las enemigas, sin daño y en su sitio; el Martillo, nuevo si se hundió.
+## Sin orden de ataque, el blanco es el enemigo visible más cercano: el Crisol
+## está lejos y no hay que apuntarle (ni delatarlo) sin haberlo visto.
+func _objetivo_de(arm: ArmamentoNave) -> Node3D:
+	if _atacantes.has(MotorNave.de(arm.nave)):
+		return super(arm)
+	return _visible_mas_cercana(arm)
+
+
+## La avanzada y la escolta del Crisol, nuevas, en su puesto y esperando.
+func _crear_enemigas() -> void:
+	_patrullando = false
+	_crear_oidos()
+	var avanzada := _crear_ia("Avanzada", [MARTILLO, ASCUA, ASCUA], [POS_ARCA] as Array[Vector3], FormacionFlota.Tipo.LINEA, 110.0)
+	martillo_enemigo = enemigas[0]
+	ascua_ping = enemigas[1]
+	_t_ping = PRIMER_PING
+	var escolta := _crear_ia("Escolta", [MARTILLO, MARTILLO], [POS_ESCOLTA] as Array[Vector3], FormacionFlota.Tipo.LINEA, 360.0)
+	escolta.radio_defensa = DEFENSA_ESCOLTA
+	escolta.armas_fijas = [arca]
+	_dormir(avanzada)
+	_dormir(escolta)
+
+
+func _crear_oidos() -> void:
+	oidos = OidosBando.new()
+	oidos.bando = 1
+	oidos.perfil = vision.perfil
+	add_child(oidos)
+	_nodos_ia.append(oidos)
+
+
+## Un grupo enemigo con la IA estándar, en el primero de `puntos` y mirando al oeste.
+func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion := FormacionFlota.Tipo.CUNA, separacion_ := 120.0) -> IaFlota:
+	var lista: Array[MotorNave] = []
+	for i in disenos.size():
+		var d: DisenoNave = disenos[i]
+		var n: Node3D = d.casco.modelo.instantiate()
+		n.name = "%s enemiga %s %d" % [nombre, d.casco.nombre, i + 1]
+		add_child(n)
+		n.global_position = Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z)
+		n.rotation.y = PI * 0.5
+		var arm := ArmamentoNave.montar(n, d, 1, ZAFIRO)
+		arm.impacto.connect(_al_impacto.bind(n.name))
+		var m := MotorNave.montar(n, d.casco)
+		m.mapa = _mapa.get_node("Relieve")
+		arm.giro_grados_s = m.giro_grados_s
+		arm.hundida.connect(_al_hundirse_enemiga)
+		arm.herida.connect(_alertar)
+		lista.append(m)
+	enemigas.append_array(lista)
+	var g := GrupoFlota.new()
+	add_child(g)
+	g.formar(lista, formacion, separacion_)
+	# Que empiecen ya en su puesto.
+	var puestos := g.puestos_mundo()
+	for i in g.motores.size():
+		g.motores[i].nave.global_position = puestos[i]
+	var ia := IaFlota.new()
+	ia.name = nombre
+	ia.grupo = g
+	ia.oidos = oidos
+	ia.puntos = puntos.duplicate()
+	ia.estado_cambiado.connect(func(e): print("%6.1f s  %s: %s" % [Time.get_ticks_msec() / 1000.0, nombre, IaFlota.NOMBRES[e]]))
+	add_child(ia)
+	ias.append(ia)
+	_nodos_ia.append_array([g, ia])
+	return ia
+
+
+## Quita las que queden, con su IA, y pone todas de nuevo.
 func _reponer_enemigas() -> void:
-	if _hay_martillo_enemigo():
-		_colocar_martillo_enemigo()
-	else:
-		_crear_martillo_enemigo()
+	for n in _nodos_ia:
+		n.name = "%s_borrada" % n.name
+		n.queue_free()
+	for m in enemigas:
+		if is_instance_valid(m) and not m.is_queued_for_deletion():
+			# Otro nombre ya, para que las nuevas puedan usar el suyo.
+			m.nave.name = "%s_borrada" % m.nave.name
+			m.nave.queue_free()
+	_nodos_ia.clear()
+	enemigas.clear()
+	ias.clear()
+	_dormidas.clear()
+	_crear_enemigas()
 
 
-## R repone también el Martillo si se hundió.
-func _reponer_arca() -> void:
-	var falta := not _hay_martillo_enemigo()
-	if falta:
-		Hundimiento.limpiar(self, 1)
+func poner_nivel(i: int) -> void:
+	super(i)
+	if is_instance_valid(oidos):
+		oidos.perfil = vision.perfil
+
+
+# --- Reacción a los disparos ------------------------------------------------------------
+
+func _crear_arca() -> void:
 	super()
-	if falta:
-		_crear_martillo_enemigo()
+	arca.herida.connect(_alertar)
 
 
-func _crear_martillo_enemigo() -> void:
-	var n: Node3D = MARTILLO.casco.modelo.instantiate()
-	n.name = "Martillo enemigo"
-	add_child(n)
-	ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO).hundida.connect(_al_hundirse_enemiga)
-	martillo_enemigo = MotorNave.montar(n, MARTILLO.casco)
-	martillo_enemigo.mapa = _mapa.get_node("Relieve")
+func crear_flota(n: int) -> void:
+	super(n)
+	for m in motores:
+		ArmamentoNave.de(m.nave).dispara.connect(_alertar)
+
+
+## El grupo espera sin moverse ni disparar hasta que lo ataquen.
+func _dormir(ia: IaFlota) -> void:
+	ia.activa = false
+	var naves: Array[Node3D] = []
+	for m in ia.grupo.motores:
+		if is_instance_valid(m):
+			naves.append(m.nave)
+	for arm in ia.armas_fijas:
+		if is_instance_valid(arm):
+			naves.append(arm.nave)
+	_dormidas[ia] = naves
+
+
+## Han disparado o herido a `nave`: si su grupo esperaba, pelea entero.
+func _alertar(nave: Node3D) -> void:
+	for ia: IaFlota in _dormidas.keys():
+		if nave in _dormidas[ia]:
+			_despertar(ia)
+
+
+func _despertar(ia: IaFlota) -> void:
+	_dormidas.erase(ia)
+	ia.activa = true
+	_anotar("%s: les disparan, atacan" % ia.name)
+
+
+## Tecla X: despierta a los grupos que esperan; si ya pelean todos, los duerme.
+func _alternar_enemigas() -> void:
+	if _dormidas.is_empty():
+		for ia in ias:
+			_dormir(ia)
+	else:
+		for ia: IaFlota in _dormidas.keys():
+			_despertar(ia)
+
+
+## Al Crisol lo lleva la IA de la escolta: solo dispara a lo que su bando detecta.
+func arca_dispara(_activo: bool) -> void:
+	pass
+
+
+## R: si falta alguna enemiga, vuelven todas.
+func _reponer_arca() -> void:
+	var faltan := enemigos().size() < enemigas.size() + 1
+	super()
+	if faltan:
+		Hundimiento.limpiar(self, 1)
+		_reponer_enemigas()
+
+
+## Pone al Martillo de la avanzada a patrullar en círculo a toda máquina, sin que
+## nadie responda a los disparos (para medir).
+func _patrullar_martillo() -> void:
+	_patrullando = true
+	_dormidas.clear()
+	ias[0].grupo.quitar(martillo_enemigo)
 	martillo_enemigo.marcha = GrupoFlota.TODA
-	_colocar_martillo_enemigo()
-
-
-## Lo pone al principio de la patrulla, sin daño, y lo manda al siguiente punto.
-func _colocar_martillo_enemigo() -> void:
 	var n := martillo_enemigo.nave
-	var arm := ArmamentoNave.de(n)
-	arm.dano_recibido = 0.0
-	arm.reiniciar_esperas()
 	n.global_position = _punto_de_patrulla(0)
 	n.look_at(_punto_de_patrulla(1), Vector3.UP)
 	_punto_patrulla = 1
@@ -198,9 +365,14 @@ func _punto_de_patrulla(i: int) -> Vector3:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if is_instance_valid(martillo_enemigo) and martillo_enemigo.falta() < 80.0:
+	if _patrullando and is_instance_valid(martillo_enemigo) and martillo_enemigo.falta() < 80.0:
 		_punto_patrulla += 1
 		martillo_enemigo.ir_a(_punto_de_patrulla(_punto_patrulla))
+	_t_ping -= delta
+	if _t_ping <= 0.0:
+		_t_ping = PING_CADA
+		if is_instance_valid(ascua_ping):
+			PingSonar.lanzar(ascua_ping.nave)
 	if not _automatico:
 		_revisar_final()
 
@@ -217,6 +389,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e is InputEventKey and e.pressed and not e.echo:
 			if e.keycode == KEY_H:
 				hud.visible = not hud.visible
+				get_viewport().set_input_as_handled()
+				return
+			if e.keycode == KEY_X:
+				_alternar_enemigas()
 				get_viewport().set_input_as_handled()
 				return
 			if e.keycode == KEY_ESCAPE and hud.bengala_armada:
@@ -255,13 +431,13 @@ func _capturar(carpeta: String) -> void:
 		get_tree().quit()
 		return
 	_texto.visible = false
-	crear_flota(10)
+	crear_flota(tamano_inicial)
 	await _esperar(1.5)
 	# 1. Al empezar: flota quieta, en silencio, todas elegidas.
 	_vista(_centro_flota(), 1400.0, -60.0)
 	await _esperar(1.0)
 	await _foto(carpeta, "01_ui_inicio")
-	# 2. Un grupo de cinco elegido y a toda máquina hacia el Arca.
+	# 2. Un grupo de cinco elegido y a toda máquina hacia la avanzada.
 	seleccion.clear()
 	seleccion.append_array(motores.slice(0, 5))
 	_automatico = false
@@ -271,16 +447,19 @@ func _capturar(carpeta: String) -> void:
 	_pivote.position = _centro_flota()
 	await _esperar(0.5)
 	await _foto(carpeta, "02_ui_grupo_toda_maquina")
-	# 3. Todas atacan el Arca: se acercan y disparan (el ruido sube a Delatado).
+	# 3. Todas atacan al Martillo de la avanzada: se acercan y disparan (el ruido sube a Delatado).
 	seleccion = motores.duplicate()
-	atacar(arca.nave, GrupoFlota.TODA)
+	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
 	var t := 0.0
-	while t < 40.0 and arca.dano_recibido < 1.0:
+	while t < 40.0 and dano_martillo < 1.0:
 		await _esperar(0.5)
 		t += 0.5
 		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(POS_ARCA, 0.4), 0.3)
 	await _esperar(4.0)
+	print("Grupos enemigos despiertos tras atacar a la avanzada: ", ias.filter(func(ia): return ia.activa).map(func(ia): return ia.name))
+	await _esperar(12.0)
 	await _foto(carpeta, "03_ui_atacando")
+	print("Disparos de la avanzada: ", enemigas.slice(0, 3).reduce(func(a, m): return a + ArmamentoNave.de(m.nave).disparos_hechos, 0))
 	# 4. Una sola nave elegida desde su tarjeta.
 	seleccion.clear()
 	seleccion.append(motores[1])
@@ -296,12 +475,20 @@ func _capturar(carpeta: String) -> void:
 		await _foto(carpeta, "%02d_dificultad_%s" % [5 + i, nombres[i]])
 	# 8. En Couch General, todas atacan al Martillo enemigo mientras se mueve.
 	reiniciar_con_dificultad(0)
+	_patrullar_martillo()
 	await _esperar(1.0)
 	seleccion = motores.duplicate()
 	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
 	await _seguir_al_martillo(30.0)
 	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
 	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
+	# 9-11. El despliegue enemigo sin niebla: todo, la avanzada y la armada.
+	reiniciar_con_dificultad(0)
+	vision.activa = false
+	for v in [["09_despliegue", Vector3(-100, 0, 0), 3000.0], ["10_avanzada", POS_ARCA, 700.0], ["11_armada", POS_ARMADA, 1300.0]]:
+		_vista(v[1], v[2], -60.0)
+		await _esperar(1.5)
+		await _foto(carpeta, v[0])
 	get_tree().quit()
 
 
@@ -332,13 +519,12 @@ func _capturar_ping(carpeta: String) -> void:
 	print("Ping de %s, oído por tu flota: %s" % [quien.name, "sí" if p.oido_por.has(0) else "no"])
 
 
-## Hunde a un bando y luego al otro, y fotografía cada resultado.
+## Hunde el Crisol enemigo y luego tu flota, y fotografía cada resultado.
 func _capturar_final(carpeta: String) -> void:
 	crear_flota(5)
 	_automatico = false
 	await _esperar(1.0)
-	for n in enemigos():
-		ArmamentoNave.de(n).recibir_dano(1e6)
+	arca.recibir_dano(1e6)
 	await _esperar(2.0)
 	await _foto(carpeta, "01_victoria")
 	repetir_batalla()
@@ -365,6 +551,7 @@ func _medir_punteria(carpeta: String) -> void:
 	for anticipar in [false, true]:
 		ArmamentoNave.anticipar = anticipar
 		reiniciar_con_dificultad(0)
+		_patrullar_martillo()
 		await _esperar(1.0)
 		for m in motores:
 			ArmamentoNave.de(m.nave).disparos_hechos = 0
