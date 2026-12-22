@@ -472,6 +472,22 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "scenario-godot-expert": {
+      "commit": "208936255772598e9e64f83a5f6873ea882c474f",
+      "computedHash": "1ad3879c1acd9fe0340362847b0f8cad3e1a022a538fb72d0e781027e340b4a6",
+      "installMode": "copy",
+      "skillPath": "skills/game-engines/godot/scenario-godot-expert/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-godot-rendering-lighting": {
+      "commit": "208936255772598e9e64f83a5f6873ea882c474f",
+      "computedHash": "15d4fc071984c222259147eb33814bbef464f368577f2bce6eb0935077327467",
+      "installMode": "copy",
+      "skillPath": "skills/game-engines/godot/scenario-godot-rendering-lighting/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
     "shader-programming": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "dc7f24232d932a3abf1505617fda1bd433574932a786a9dff5802216218b4b12",
