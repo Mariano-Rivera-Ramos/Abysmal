@@ -6,17 +6,4 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled, ambient_light_disabled;
 stencil_mode read, write, compare_not_equal, 77;
 
-uniform float atenuacion = 1.0;
-instance uniform float radio_nave = 20.0;
-
-varying float dist;
-
-void vertex() {
-	dist = length(VERTEX.xz);
-}
-
-void fragment() {
-	float cerca = smoothstep(radio_nave * 1.1, radio_nave * 2.5, dist);
-	ALBEDO = COLOR.rgb * atenuacion;
-	ALPHA = clamp(COLOR.a * cerca, 0.0, 1.0);
-}
+#include "res://nucleo/combate/arcos_tiro_comun.gdshaderinc"

@@ -252,7 +252,7 @@ func _plan_nave(i: int, ruta_c: PackedVector3Array, de: Vector3, final: Vector3)
 
 
 static func _linea_cabe(rutas: RutasMapa, a: Vector3, b: Vector3, h: float) -> bool:
-	var d := Vector2(b.x - a.x, b.z - a.z).length()
+	var d := MotorNave.distancia_plana(a, b)
 	var t := 0.0
 	while t < d:
 		if rutas.holgura_en(a.lerp(b, t / d)) < h:
@@ -321,7 +321,7 @@ static func _resto_de(plan: PackedVector3Array, p: Vector3) -> PackedVector3Arra
 	var mejor_d := INF
 	for k in range(1, plan.size()):
 		var q := Geometry3D.get_closest_point_to_segment(p, plan[k - 1], plan[k])
-		var d := Vector2(q.x - p.x, q.z - p.z).length()
+		var d := MotorNave.distancia_plana(q, p)
 		if d < mejor_d:
 			mejor_d = d
 			mejor = k
@@ -475,7 +475,7 @@ func _vigilar_rezagadas() -> void:
 	for i in motores.size():
 		var m := motores[i]
 		var pos := m.nave.global_position
-		var d := Vector2(_ultimos[i].x - pos.x, _ultimos[i].z - pos.z).length()
+		var d := MotorNave.distancia_plana(_ultimos[i], pos)
 		var lejos := separacion * 0.5 + m.largo * 0.5 + 20.0
 		if _rezagadas.has(m):
 			if d < lejos and _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5):
@@ -702,7 +702,7 @@ func paso(delta: float) -> void:
 	var punto := destino
 	var intermedio := false
 	if moviendo and _ruta_centro.size() > 1:
-		while _tramo_centro < _ruta_centro.size() - 1 and Vector2(centro.x - _ruta_centro[_tramo_centro].x, centro.z - _ruta_centro[_tramo_centro].z).length() < 25.0:
+		while _tramo_centro < _ruta_centro.size() - 1 and MotorNave.distancia_plana(centro, _ruta_centro[_tramo_centro]) < 25.0:
 			_tramo_centro += 1
 		if _tramo_centro < _ruta_centro.size() - 1:
 			punto = _ruta_centro[_tramo_centro]

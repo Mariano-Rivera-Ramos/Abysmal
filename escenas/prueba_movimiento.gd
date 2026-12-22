@@ -33,7 +33,7 @@
 ## órdenes en cola) solo se dibujan para las naves elegidas.
 ##
 ## Capturas: godot --path . res://escenas/prueba_movimiento.tscn -- --capturas=<carpeta>
-extends Node3D
+extends "res://escenas/escena_mapa.gd"
 
 const ASCUA := preload("res://datos/cascos/forja/diseno_ascua.tres")
 const MARTILLO := preload("res://datos/cascos/forja/diseno_martillo.tres")
@@ -41,7 +41,6 @@ const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
 ## Composición de la flota por tamaño: [Crisol, Martillo, Ascua].
 const FLOTAS := {5: [1, 1, 3], 10: [1, 3, 6], 20: [1, 7, 12]}
 const SALIDA := Vector3(-1500, 0, 0)
-const PLANO := 30.0
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
 const COLOR_SELECCION := Color(1.0, 0.45, 0.2)
@@ -50,11 +49,6 @@ const COLOR_PUESTO := Color(0.35, 0.85, 1.0)
 const COLOR_TODA := Color(1.0, 0.7, 0.3)
 const COLOR_SOBREMARCHA := Color(1.0, 0.25, 0.2)
 
-@onready var _mapa: Node3D = $MapaPrueba
-@onready var _camara: Camera3D = $Pivote/Brazo/Camara
-@onready var _pivote: Node3D = $Pivote
-@onready var _brazo: Node3D = $Pivote/Brazo
-@onready var _texto: Label = $Interfaz/Texto
 @onready var _recuadro: Panel = $Interfaz/Recuadro
 
 var motores: Array[MotorNave] = []
@@ -66,8 +60,6 @@ var en_formacion := true
 ## Arcos de tiro de las naves elegidas (tecla Y).
 var arcos_visibles := true
 var _tamano := 5
-var _distancia := 1400.0
-var _girando := false
 var _izq_desde: Variant = null
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
@@ -76,7 +68,6 @@ var _der_doble := false
 var _anillos := {}
 var _lineas: MeshInstance3D
 var _mat_lineas: StandardMaterial3D
-var _fantasmas: Array[MeshInstance3D] = []
 var _arrastre_ancho := 0.0
 var _luz: DirectionalLight3D
 ## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
@@ -110,9 +101,9 @@ func _ready() -> void:
 	add_child(_luz)
 	crear_flota(5)
 	_aplicar_zoom()
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--capturas="):
-			_capturar(a.get_slice("=", 1))
+	var carpeta := _argumento("--capturas")
+	if carpeta != "":
+		_capturar(carpeta)
 
 
 # --- Flota ----------------------------------------------------------------------
@@ -169,16 +160,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	var arm := ArmamentoNave.montar(n, diseno, 0)
 	var m := MotorNave.montar(n, diseno.casco)
 	arm.hundida.connect(_al_hundirse.bind(m))
-	var anillo := MeshInstance3D.new()
-	var toro := TorusMesh.new()
-	toro.inner_radius = m.radio * 1.05
-	toro.outer_radius = m.radio * 1.05 + maxf(2.0, m.radio * 0.06)
-	toro.rings = 48
-	anillo.mesh = toro
-	anillo.material_override = _mat_sel
-	anillo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(anillo)
-	_anillos[m] = anillo
+	_anillos[m] = _anillo(m.radio * 1.05, maxf(2.0, m.radio * 0.06), _mat_sel)
 	m.mapa = _mapa.get_node("Relieve")
 	return m
 
@@ -191,21 +173,21 @@ func _al_hundirse(_n: Node3D, m: MotorNave) -> void:
 	if _anillos.has(m):
 		_anillos[m].queue_free()
 		_anillos.erase(m)
-	for g in grupos.duplicate():
-		g.quitar(m)
-		if g.motores.is_empty():
-			grupos.erase(g)
-			g.queue_free()
+	_sacar_de_grupos([m])
 
 
-func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
-	# Las naves dejan su grupo anterior.
+## Las naves dejan su grupo; los que se quedan vacíos se borran.
+func _sacar_de_grupos(lista: Array[MotorNave]) -> void:
 	for g in grupos.duplicate():
 		for m in lista:
 			g.quitar(m)
 		if g.motores.is_empty():
 			grupos.erase(g)
 			g.queue_free()
+
+
+func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
+	_sacar_de_grupos(lista)
 	var g := GrupoFlota.new()
 	g.en_formacion = en_formacion
 	g.sin_ruta.connect(_avisar_sin_ruta)
@@ -232,6 +214,15 @@ func _grupo_de_seleccion() -> GrupoFlota:
 	return g
 
 
+## El grupo de las elegidas, con la formación y el modo de ahora.
+func _grupo_listo() -> GrupoFlota:
+	var g := _grupo_de_seleccion()
+	g.en_formacion = en_formacion
+	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
+		g.cambiar(tipo, separacion)
+	return g
+
+
 ## Manda la selección a `punto`. Con `en_cola`, la orden va detrás de las que
 ## ya tiene el grupo (Mayús); sin ella, las borra y sale ya. `marcha`: sigilo o
 ## toda máquina (GrupoFlota.SIGILO / TODA).
@@ -240,10 +231,7 @@ func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlot
 		seleccion = motores.duplicate()
 	if seleccion.is_empty():
 		return
-	var g := _grupo_de_seleccion()
-	g.en_formacion = en_formacion
-	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
-		g.cambiar(tipo, separacion)
+	var g := _grupo_listo()
 	if en_cola:
 		g.encolar(punto, rumbo, marcha)
 	else:
@@ -329,23 +317,9 @@ func _process(delta: float) -> void:
 		_rojas[m] -= delta
 		if _rojas[m] <= 0.0:
 			_rojas.erase(m)
-	_camara_teclas(delta)
+	_mover_camara(delta, _distancia)
 	_dibujar()
 	_actualizar_texto()
-
-
-func _camara_teclas(delta: float) -> void:
-	var mover := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		mover.z -= 1
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		mover.z += 1
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		mover.x -= 1
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		mover.x += 1
-	if mover != Vector3.ZERO:
-		_pivote.translate(mover.normalized() * 600.0 * delta * (_distancia / 600.0))
 
 
 func _dibujar() -> void:
@@ -543,16 +517,9 @@ func _actualizar_texto() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if _automatico:
 		return
+	_entrada_camara(e)
 	if e is InputEventMouseButton:
 		match e.button_index:
-			MOUSE_BUTTON_WHEEL_UP when e.pressed:
-				_distancia = maxf(80.0, _distancia * 0.88)
-				_aplicar_zoom()
-			MOUSE_BUTTON_WHEEL_DOWN when e.pressed:
-				_distancia = minf(5000.0, _distancia * 1.12)
-				_aplicar_zoom()
-			MOUSE_BUTTON_MIDDLE:
-				_girando = e.pressed
 			MOUSE_BUTTON_LEFT:
 				if e.pressed:
 					_izq_desde = e.position
@@ -566,9 +533,6 @@ func _unhandled_input(e: InputEvent) -> void:
 				else:
 					_soltar_derecho(e.position, e.shift_pressed)
 	elif e is InputEventMouseMotion:
-		if _girando:
-			_pivote.rotate_y(-e.relative.x * 0.005)
-			_brazo.rotation.x = clampf(_brazo.rotation.x - e.relative.y * 0.004, deg_to_rad(-88), deg_to_rad(-15))
 		if _izq_desde != null:
 			var r := Rect2(_izq_desde, e.position - _izq_desde).abs()
 			_recuadro.visible = r.size.length() > 8.0
@@ -598,10 +562,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				_texto.visible = not _texto.visible
 			KEY_F:
 				if not seleccion.is_empty():
-					var c := Vector3.ZERO
-					for m in seleccion:
-						c += m.nave.global_position
-					_pivote.position = Vector3(c.x / seleccion.size(), 0, c.z / seleccion.size())
+					var c := _centro_de(seleccion)
+					_pivote.position = Vector3(c.x, 0, c.z)
 
 
 func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
@@ -610,8 +572,6 @@ func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
 	var r := Rect2(_izq_desde, pos - _izq_desde).abs()
 	_izq_desde = null
 	_recuadro.visible = false
-	_mat_sel = _material(COLOR_SELECCION)
-	_mat_rojo = _material(Color(1.0, 0.15, 0.1))
 	if not sumar:
 		seleccion.clear()
 	if r.size.length() > 8.0:
@@ -659,12 +619,26 @@ func _material(c: Color) -> StandardMaterial3D:
 	return m
 
 
-func _punto_bajo_raton(pos: Vector2) -> Variant:
-	var origen := _camara.project_ray_origin(pos)
-	var dir := _camara.project_ray_normal(pos)
-	if dir.y > -0.01:
-		return null
-	return origen + dir * ((PLANO - origen.y) / dir.y)
+## Aro plano alrededor de una nave (`radio` interior y `grosor` en metros).
+func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
+	var toro := TorusMesh.new()
+	toro.inner_radius = radio
+	toro.outer_radius = radio + grosor
+	toro.rings = 48
+	var aro := MeshInstance3D.new()
+	aro.mesh = toro
+	aro.material_override = material
+	aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(aro)
+	return aro
+
+
+## Centro de esas naves por sus posiciones.
+static func _centro_de(lista: Array[MotorNave]) -> Vector3:
+	var c := Vector3.ZERO
+	for m in lista:
+		c += m.nave.global_position
+	return c / maxf(lista.size(), 1)
 
 
 ## Como _punto_bajo_raton, pero con el cursor en el horizonte o por encima da un
@@ -685,34 +659,13 @@ func _punto_arrastre(pos: Vector2) -> Vector3:
 ## como al elegirla con un clic, porque de lejos las pequeñas casi no se ven.
 func _sobre_nave(m: MotorNave, punto: Vector3) -> bool:
 	var p := m.nave.global_position
-	if Vector2(p.x - punto.x, p.z - punto.z).length() <= m.largo * 0.5:
+	if MotorNave.distancia_plana(p, punto) <= m.largo * 0.5:
 		return true
 	return not _camara.is_position_behind(p) \
 			and _camara.unproject_position(p).distance_to(_camara.unproject_position(punto)) < 40.0
 
 
-func _aplicar_zoom() -> void:
-	_camara.position = Vector3(0, 0, _distancia)
-
-
 # --- Capturas y medidas ---------------------------------------------------------
-
-func _esperar(s: float) -> void:
-	await get_tree().create_timer(s).timeout
-
-
-func _foto(carpeta: String, nombre: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
-	print("Captura: ", nombre)
-
-
-func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
-	_pivote.position = Vector3(centro.x, 0, centro.z)
-	_distancia = distancia
-	_brazo.rotation.x = deg_to_rad(inclinacion)
-	_aplicar_zoom()
-
 
 ## Espera a que el grupo llegue y quede quieto; devuelve los segundos que tardó
 ## y el peor desorden durante la marcha.

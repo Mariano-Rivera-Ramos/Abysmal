@@ -440,18 +440,10 @@ func _mostrar_nave(i: int) -> void:
 		(_barra_flota.get_child(j) as Button).set_pressed_no_signal(j == i)
 
 
+## Caja de lo que se ve de la nave, sin las zonas ni las colisiones.
 func _caja_de(raiz: Node) -> AABB:
-	var caja := AABB()
-	var primera := true
-	for nodo in CascoDef._todos_los_nodos(raiz):
-		if nodo is MeshInstance3D and not nodo.name.begins_with("zona_") and not nodo.name.begins_with("col_"):
-			var mi := nodo as MeshInstance3D
-			if not mi.visible:
-				continue
-			var c: AABB = mi.global_transform * mi.get_aabb()
-			caja = c if primera else caja.merge(c)
-			primera = false
-	return caja
+	return CascoDef.caja_de_mallas(raiz, func(m: MeshInstance3D) -> bool:
+		return m.visible and not m.name.begins_with("zona_") and not m.name.begins_with("col_"))
 
 
 ## Anillos que laten sobre el anclaje del hueco señalado.

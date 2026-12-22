@@ -41,20 +41,12 @@
 ## --fixed-fps 60 los momentos salen exactos).
 extends "res://escenas/prueba_movimiento.gd"
 
-const PERFILES := [
-	preload("res://datos/dificultad/couch_general.tres"),
-	preload("res://datos/dificultad/comandante.tres"),
-	preload("res://datos/dificultad/abisal.tres"),
-]
 const ZAFIRO := preload("res://datos/afinaciones/zafiro_hielo.tres")
 const BENGALA := preload("res://datos/proyectiles/bengala.tres")
 ## A campo abierto, a unos 750 m de donde sale la flota.
 const POS_ARCA := Vector3(-760, 40, 160)
 
-var vision: SistemaVision
-var marcas: MarcasContacto
 var arca: ArmamentoNave
-var _nivel := 2
 var _registro: Array[String] = []
 ## tirador -> impactos en el Arca (para las capturas).
 var _impactos := {}
@@ -87,16 +79,7 @@ var _mat_objetivo: StandardMaterial3D
 
 func _ready() -> void:
 	_crear_arca()
-	vision = SistemaVision.new()
-	vision.name = "Vision"
-	vision.perfil = PERFILES[_nivel].duplicate()
-	vision.mapa = _mapa.get_node("Relieve")
-	add_child(vision)
-	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
-	_aplicar_luz_natural()
-	marcas = MarcasContacto.new()
-	marcas.vision = vision
-	$Interfaz.add_child(marcas)
+	_montar_vision(2)
 	$Interfaz.move_child(marcas, 0)
 	super()
 	# En el abismo no hay luz de trabajo: lo que se ve lo alumbran las armas.
@@ -234,7 +217,7 @@ func _objetivo_de(arm: ArmamentoNave) -> Node3D:
 		return arca.nave
 	var mejor: Node3D = null
 	for n in enemigos().filter(_visible):
-		if mejor == null or _plano(arm.nave.global_position, n.global_position) < _plano(arm.nave.global_position, mejor.global_position):
+		if mejor == null or MotorNave.distancia_plana(arm.nave.global_position, n.global_position) < MotorNave.distancia_plana(arm.nave.global_position, mejor.global_position):
 			mejor = n
 	return mejor
 
@@ -302,10 +285,7 @@ func atacar(objetivo: Node3D, marcha := GrupoFlota.SIGILO) -> void:
 	if seleccion.is_empty() or objetivo == null:
 		return
 	soltar_objetivo(seleccion)
-	var g := _grupo_de_seleccion()
-	g.en_formacion = en_formacion
-	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
-		g.cambiar(tipo, separacion)
+	var g := _grupo_listo()
 	g.cola.clear()
 	g.poner_marcha(marcha)
 	for m in g.motores:
@@ -338,18 +318,22 @@ func soltar_objetivo(lista: Array[MotorNave]) -> void:
 static func alcance_de(lista: Array[MotorNave]) -> float:
 	var a := INF
 	for m in lista:
-		var mejor := _alcance_nave(ArmamentoNave.de(m.nave))
+		var mejor := ArmamentoNave.de(m.nave).alcance_principal()
 		if mejor > 0.0:
 			a = minf(a, mejor)
 	return a if a < INF else 500.0
 
 
-static func _alcance_nave(arm: ArmamentoNave) -> float:
-	return arm.alcance_principal()
+## ¿Tiene `obj` al alcance de su arma principal, con algo de margen?
+static func _a_tiro(m: MotorNave, obj: Node3D) -> bool:
+	return MotorNave.distancia_plana(m.nave.global_position, obj.global_position) <= ArmamentoNave.de(m.nave).alcance_principal() * 0.95
 
 
-static func _plano(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
+## Dirección (en el plano) desde `en` hacia `pos`; al este si están encima.
+static func _hacia_fuera(en: Vector3, pos: Vector3) -> Vector3:
+	var d := pos - en
+	d.y = 0.0
+	return d.normalized() if d.length() >= 1.0 else Vector3.RIGHT
 
 
 ## Si alguna nave del grupo no tiene el objetivo a tiro, el grupo se acerca
@@ -361,21 +345,16 @@ func _perseguir(g: GrupoFlota) -> void:
 	var en := obj.global_position
 	p.donde = en
 	var alcance := alcance_de(g.motores)
-	var medio := Vector3.ZERO
+	var medio := _centro_de(g.motores)
 	var lejos := 0.0
 	for m in g.motores:
-		medio += m.nave.global_position
-		lejos = maxf(lejos, _plano(m.nave.global_position, en))
-	medio /= g.motores.size()
+		lejos = maxf(lejos, MotorNave.distancia_plana(m.nave.global_position, en))
 	if lejos <= alcance * 0.9:
 		if g.ocupado():
 			g.mover_a(medio, g.rumbo)
 		return
-	var desde := medio - en
-	desde.y = 0.0
-	if desde.length() < 1.0:
-		desde = Vector3.RIGHT
-	var punto := en + desde.normalized() * alcance * ACERCARSE
+	var desde := _hacia_fuera(en, medio)
+	var punto := en + desde * alcance * ACERCARSE
 	g.mover_a(punto, MotorNave.rumbo_de(-desde))
 
 
@@ -383,11 +362,8 @@ func _perseguir(g: GrupoFlota) -> void:
 ## queda mirándolo.
 func _acercar_sola(m: MotorNave, obj: Node3D) -> void:
 	var en := obj.global_position
-	var desde := m.nave.global_position - en
-	desde.y = 0.0
-	if desde.length() < 1.0:
-		desde = Vector3.RIGHT
-	var punto := en + desde.normalized() * _alcance_nave(ArmamentoNave.de(m.nave)) * ACERCARSE
+	var desde := _hacia_fuera(en, m.nave.global_position)
+	var punto := en + desde * ArmamentoNave.de(m.nave).alcance_principal() * ACERCARSE
 	punto.y = m.nave.global_position.y
 	var rumbo := MotorNave.rumbo_de(-desde)
 	var ruta := RutasMapa.de(m.mapa).ruta(m.nave.global_position, punto, m.holgura()) if m.mapa else PackedVector3Array()
@@ -419,11 +395,11 @@ func _revisar_ataques(delta: float) -> void:
 			_persecuciones.erase(g)
 			continue
 		var obj: Node3D = p.objetivo
-		var se_movio: float = _plano(obj.global_position, p.donde)
+		var se_movio: float = MotorNave.distancia_plana(obj.global_position, p.donde)
 		var alcance := alcance_de(g.motores)
 		var lejanas: Array[MotorNave] = []
 		for m in g.motores:
-			if _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95:
+			if not _a_tiro(m, obj):
 				lejanas.append(m)
 		if se_movio > alcance * 0.15:
 			p.intentos = 0
@@ -444,9 +420,8 @@ func _revisar_ataques(delta: float) -> void:
 			_sueltas.erase(m)
 			continue
 		var obj: Node3D = _atacantes[m]
-		var fuera: bool = _plano(m.nave.global_position, obj.global_position) > _alcance_nave(ArmamentoNave.de(m.nave)) * 0.95
 		var donde: Vector3 = _sueltas[m]
-		if _plano(obj.global_position, donde) > 100.0 or (fuera and m.falta() < MotorNave.LLEGADA * 3):
+		if MotorNave.distancia_plana(obj.global_position, donde) > 100.0 or (not _a_tiro(m, obj) and m.falta() < MotorNave.LLEGADA * 3):
 			_acercar_sola(m, obj)
 	if _automatico or not disparo_automatico:
 		return
@@ -455,11 +430,11 @@ func _revisar_ataques(delta: float) -> void:
 		var arm := ArmamentoNave.de(m.nave)
 		if _alto_fuego.has(m) or _atacantes.has(m) or arm.orientar or (arm.fuego_libre and not _automaticas.has(m)):
 			continue
-		var alcance := _alcance_nave(arm)
+		var alcance := arm.alcance_principal()
 		var mejor: Node3D = null
 		var mejor_d := alcance
 		for n in lista:
-			var d := _plano(m.nave.global_position, n.global_position)
+			var d := MotorNave.distancia_plana(m.nave.global_position, n.global_position)
 			if d < mejor_d:
 				mejor_d = d
 				mejor = n
@@ -487,16 +462,7 @@ func _dibujar_objetivos() -> void:
 			if _mat_objetivo == null:
 				_mat_objetivo = _material(Color(1.0, 0.15, 0.1, 0.85))
 			var r := ArmamentoNave.de(n).radio_en_planta() * 1.15
-			var toro := TorusMesh.new()
-			toro.inner_radius = r
-			toro.outer_radius = r + maxf(3.0, r * 0.08)
-			toro.rings = 48
-			var aro := MeshInstance3D.new()
-			aro.mesh = toro
-			aro.material_override = _mat_objetivo
-			aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(aro)
-			_aros_objetivo[n] = aro
+			_aros_objetivo[n] = _anillo(r, maxf(3.0, r * 0.08), _mat_objetivo)
 		_aros_objetivo[n].global_position = (n as Node3D).global_position + Vector3(0, -6, 0)
 	# Con naves elegidas, el cursor en cruz sobre un enemigo que se puede atacar.
 	var cruz := not seleccion.is_empty() and not _automatico and enemigo_bajo_raton(get_viewport().get_mouse_position()) != null
@@ -506,11 +472,7 @@ func _dibujar_objetivos() -> void:
 ## Saca la nave de su formación y la deja girando hacia el Arca (los tubos y
 ## el Aliento son fijos: hay que orientar la nave entera).
 func _apuntar(m: MotorNave) -> ArmamentoNave:
-	for g in grupos.duplicate():
-		g.quitar(m)
-		if g.motores.is_empty():
-			grupos.erase(g)
-			g.queue_free()
+	_sacar_de_grupos([m])
 	m.parar()
 	var arm := ArmamentoNave.de(m.nave)
 	arm.objetivo = _objetivo_de(arm)
@@ -527,12 +489,16 @@ func torpedos(lista: Array[MotorNave] = []) -> void:
 		_apuntar(m).lanzar_torpedos_al_apuntar()
 
 
-func aliento() -> void:
-	var crisol: MotorNave = null
-	for m in _elegidas() + motores:
+## La primera nave de la lista que tiene Aliento de Batis (null si ninguna).
+static func _con_aliento(lista: Array) -> MotorNave:
+	for m: MotorNave in lista:
 		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
-			crisol = m
-			break
+			return m
+	return null
+
+
+func aliento() -> void:
+	var crisol := _con_aliento(_elegidas() + motores)
 	if crisol == null:
 		return
 	var arm := ArmamentoNave.de(crisol.nave)
@@ -564,23 +530,6 @@ func _mas_cercana_a_tiro() -> Node3D:
 		if arca.linea_libre_a(par[1]):
 			return par[1]
 	return null if lista.is_empty() else lista[0][1]
-
-
-func poner_nivel(i: int) -> void:
-	_nivel = i
-	vision.perfil = PERFILES[i].duplicate()
-	_aplicar_luz_natural()
-
-
-## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
-## lectura) y dejar las luces del mundo sobre una luz general tenue.
-var _solo_luz_natural := false
-
-
-func _aplicar_luz_natural() -> void:
-	var si := _solo_luz_natural and vision.perfil.vision == Tipos.Vision.CASI_NULA
-	vision.sin_circulos = si
-	_mapa.get_node("Atmosfera").solo_luz_natural = si
 
 
 func lanzar_bengala(p: Vector3) -> Bengala:
@@ -716,31 +665,23 @@ static func _cuantas(tamano: int) -> int:
 ## Centro de la flota por las posiciones de las naves (los grupos se deshacen
 ## cuando las naves salen de la formación para lanzar torpedos o el Aliento).
 func _centro_flota() -> Vector3:
-	var c := Vector3.ZERO
-	for m in motores:
-		c += m.nave.global_position
-	return c / maxf(motores.size(), 1)
+	return _centro_de(motores)
 
 
 ## Espera a que haya disparos de al menos `n` naves distintas en el agua.
 func _hasta_varios_disparando(n: int, tope: float) -> void:
-	var t := 0.0
-	while t < tope:
+	var varias := func() -> bool:
 		var tiradores := {}
 		for d in get_children():
 			if d is DisparoArma and is_instance_valid(d.tirador) and d.tirador != arca.nave:
 				tiradores[d.tirador] = true
-		if tiradores.size() >= n:
-			return
-		await get_tree().process_frame
-		t += get_process_delta_time()
+		return tiradores.size() >= n
+	await _hasta(varias, tope)
 
 
 func _hasta_ver_arca(tope: float) -> void:
-	var t := 0.0
-	while t < tope and vision.visibilidad_de(arca.nave) < 0.8:
-		await get_tree().process_frame
-		t += get_process_delta_time()
+	await _hasta(func(): return vision.visibilidad_de(arca.nave) >= 0.8, tope)
+
 
 func _capturar(carpeta: String) -> void:
 	_automatico = true
@@ -806,16 +747,12 @@ func _capturar(carpeta: String) -> void:
 	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 800.0, -50.0)
 	await _esperar(0.1)
 	await _foto(carpeta, "08_abisal_torpedos_en_camino")
-	var t := 0.0
-	while t < 25.0 and get_tree().get_nodes_in_group(Torpedo.GRUPO).size() > 0 and arca.torpedos_derribados == 0:
-		await get_tree().process_frame
-		t += get_process_delta_time()
+	var sin_torpedos := func(): return get_tree().get_nodes_in_group(Torpedo.GRUPO).is_empty()
+	var t := await _hasta(func(): return sin_torpedos.call() or arca.torpedos_derribados > 0, 25.0)
 	_vista(POS_ARCA, 450.0, -40.0)
 	await _esperar(0.25)
 	await _foto(carpeta, "09_abisal_antiproximidad_del_arca")
-	while t < 25.0 and get_tree().get_nodes_in_group(Torpedo.GRUPO).size() > 0:
-		await get_tree().process_frame
-		t += get_process_delta_time()
+	await _hasta(sin_torpedos, 25.0 - t)
 	await _esperar(0.2)
 	await _foto(carpeta, "10_abisal_torpedos_estallan")
 	# 6. El Arca responde: sus fogonazos la delatan desde la oscuridad.
@@ -829,16 +766,12 @@ func _capturar(carpeta: String) -> void:
 	await _esperar(3.0)
 	# 7. Aliento de Batis: la carga se ve venir, el rayo y la explosión alumbran todo.
 	aliento()
-	var crisol := motores[0].nave
-	for m in motores:
-		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
-			crisol = m.nave
+	var crisol := _con_aliento(motores).nave
 	_vista(crisol.global_position.lerp(POS_ARCA, 0.3), 700.0, -35.0)
 	await _esperar(9.0)
 	await _foto(carpeta, "12_abisal_aliento_carga")
 	var arm_crisol := ArmamentoNave.de(crisol)
-	while arm_crisol.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO:
-		await get_tree().process_frame
+	await _hasta(func(): return arm_crisol.estado_aliento != ArmamentoNave.EstadoAliento.CARGANDO)
 	_vista(crisol.global_position.lerp(POS_ARCA, 0.5), 900.0, -40.0)
 	await _esperar(0.4)
 	await _foto(carpeta, "13_abisal_aliento_rayo")
@@ -870,10 +803,8 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(2)
 	await _esperar(4.0)
 	lanzar_bengala(POS_ARCA)
-	t = 0.0
-	while t < 30.0 and get_tree().get_nodes_in_group(SistemaVision.GRUPO_LUZ).filter(func(l): return l.get_parent() is Bengala and l.light_energy > 1.0).is_empty():
-		await get_tree().process_frame
-		t += get_process_delta_time()
+	await _hasta(func(): return get_tree().get_nodes_in_group(SistemaVision.GRUPO_LUZ).any(
+			func(l): return l.get_parent() is Bengala and l.light_energy > 1.0), 30.0)
 	await _esperar(1.0)
 	_vista(POS_ARCA, 700.0, -50.0)
 	await _esperar(0.2)
@@ -891,10 +822,7 @@ func _capturar(carpeta: String) -> void:
 func _capturar_aliento(carpeta: String) -> void:
 	await _esperar(1.5)
 	aliento()
-	var crisol: ArmamentoNave = null
-	for m in motores:
-		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
-			crisol = ArmamentoNave.de(m.nave)
+	var crisol := ArmamentoNave.de(_con_aliento(motores).nave)
 	while crisol.segundos_aliento() > 0.05:
 		await get_tree().process_frame
 	await _fotos_aliento(carpeta, crisol, "0_carga_final")

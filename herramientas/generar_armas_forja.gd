@@ -3,6 +3,8 @@
 ##   godot --headless --path . -s res://herramientas/generar_armas_forja.gd
 extends SceneTree
 
+const Comun := preload("res://herramientas/datos_comun.gd")
+
 const DIR_ARMAS := "res://datos/armas/forja/"
 const DIR_PROY := "res://datos/proyectiles/forja/"
 ## Datos del astillero de cada arma: nivel, tonelaje mínimo, energía por montura y efecto
@@ -94,7 +96,7 @@ func _init() -> void:
 	antiprox.luz_fogonazo = 12.0  # su fogonazo alumbra ~24 m alrededor de la boca
 	antiprox.dispersion_grados = 3.0
 	antiprox.prob_derribo_torpedo = 0.3
-	antiprox.caida_dano = _curva(1.0, 0.4)
+	antiprox.caida_dano = Comun.curva(1.0, 0.4)
 	antiprox.lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
 	_guardar(antiprox, DIR_ARMAS + "antiproximidad.tres")
 
@@ -108,9 +110,9 @@ func _init() -> void:
 	aliento.ruido_disparo = 300.0
 	aliento.luz_fogonazo = 400.0
 	aliento.dispersion_grados = 0.0
-	aliento.caida_dano = _curva(1.0, 0.4)
-	aliento.caida_radio_luz = _curva(1.0, 0.55)
-	aliento.caida_duracion_luz = _curva(1.0, 0.6)
+	aliento.caida_dano = Comun.curva(1.0, 0.4)
+	aliento.caida_radio_luz = Comun.curva(1.0, 0.55)
+	aliento.caida_duracion_luz = Comun.curva(1.0, 0.6)
 	aliento.lore = "Un rayo de lava que colapsa en una bola de luz y burbujas. Vacía el núcleo del Crisol."
 	_guardar(aliento, DIR_ARMAS + "aliento_batis.tres")
 	print("Armas de la Forja generadas.")
@@ -141,18 +143,11 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	a.ruido_disparo = 30.0 + 10.0 * tamano
 	a.luz_fogonazo = 20.0 + 10.0 * tamano
 	a.segundos_purga = 15.0
-	a.caida_dano = _curva(1.0, 0.4)
-	a.caida_radio_luz = _curva(1.0, 0.4)
-	a.caida_duracion_luz = _curva(1.0, 0.5)
+	a.caida_dano = Comun.curva(1.0, 0.4)
+	a.caida_radio_luz = Comun.curva(1.0, 0.4)
+	a.caida_duracion_luz = Comun.curva(1.0, 0.5)
 	a.lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
 	return a
-
-
-func _curva(inicio: float, fin: float) -> Curve:
-	var c := Curve.new()
-	c.add_point(Vector2(0.0, inicio))
-	c.add_point(Vector2(1.0, fin))
-	return c
 
 
 func _guardar(res: Resource, ruta: String) -> void:
@@ -162,7 +157,4 @@ func _guardar(res: Resource, ruta: String) -> void:
 		res.tonelaje_minimo = datos[1]
 		res.energia = datos[2]
 		res.efecto = datos[3]
-	var err := ResourceSaver.save(res, ruta, ResourceSaver.FLAG_CHANGE_PATH)
-	if err != OK:
-		push_error("No se pudo guardar %s (%d)" % [ruta, err])
-	res.take_over_path(ruta)
+	Comun.guardar(res, ruta)

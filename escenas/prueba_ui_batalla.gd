@@ -247,14 +247,17 @@ func _capturar(carpeta: String) -> void:
 	await _esperar(1.0)
 	seleccion = motores.duplicate()
 	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
-	t = 0.0
-	while t < 30.0:
-		await _esperar(0.5)
-		t += 0.5
-		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
+	await _seguir_al_martillo(30.0)
 	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
 	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
 	get_tree().quit()
+
+
+## Deja correr el ataque con la cámara entre la flota y el Martillo enemigo.
+func _seguir_al_martillo(segundos: float) -> void:
+	for i in int(segundos / 0.5):
+		await _esperar(0.5)
+		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
 
 
 ## Toda la flota ataca al Martillo enemigo que patrulla, 40 s sin tiro
@@ -273,11 +276,7 @@ func _medir_punteria(carpeta: String) -> void:
 		dano_martillo = 0.0
 		seleccion = motores.duplicate()
 		atacar(martillo_enemigo.nave, GrupoFlota.TODA)
-		var t := 0.0
-		while t < 40.0:
-			await _esperar(0.5)
-			t += 0.5
-			_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
+		await _seguir_al_martillo(40.0)
 		var disparos := 0
 		for m in motores:
 			disparos += ArmamentoNave.de(m.nave).disparos_hechos

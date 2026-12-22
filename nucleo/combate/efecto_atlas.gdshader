@@ -30,14 +30,10 @@ uniform float suavizado = 2.0;
 // un plano; así su mitad delantera tapa el casco en vez de cortarse contra él.
 uniform float adelanto = 0.0;
 
+#include "res://nucleo/combate/cara_a_camara.gdshaderinc"
+
 void vertex() {
-	vec3 escala = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
-	mat4 mundo = mat4(
-		vec4(normalize(INV_VIEW_MATRIX[0].xyz) * escala.x, 0.0),
-		vec4(normalize(INV_VIEW_MATRIX[1].xyz) * escala.y, 0.0),
-		vec4(normalize(INV_VIEW_MATRIX[2].xyz) * escala.z, 0.0),
-		MODEL_MATRIX[3]);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mundo;
+	MODELVIEW_MATRIX = cara_a_camara(MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX);
 	// Se encoge lo mismo que se acerca: en pantalla mide igual.
 	vec3 centro = MODELVIEW_MATRIX[3].xyz;
 	float lejos = max(length(centro), 0.001);

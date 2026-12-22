@@ -7,7 +7,6 @@ class_name PuenteTerrain3D
 extends RefCounted
 
 const RECURSOS := "res://datos/terreno/recursos_abismo.tres"
-const TEXTURAS := "res://datos/terreno/texturas/"
 
 
 static func disponible() -> bool:

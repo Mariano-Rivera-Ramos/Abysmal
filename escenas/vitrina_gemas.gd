@@ -112,14 +112,7 @@ func _encuadrar(nave: Node3D) -> void:
 
 
 func _caja_de(raiz: Node) -> AABB:
-	var caja := AABB()
-	var primera := true
-	for nodo in CascoDef._todos_los_nodos(raiz):
-		if nodo is MeshInstance3D:
-			var c: AABB = (nodo as MeshInstance3D).global_transform * (nodo as MeshInstance3D).get_aabb()
-			caja = c if primera else caja.merge(c)
-			primera = false
-	return caja
+	return CascoDef.caja_de_mallas(raiz, func(_m): return true)
 
 
 func _process(delta: float) -> void:

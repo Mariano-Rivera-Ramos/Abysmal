@@ -51,12 +51,8 @@ func _ready() -> void:
 	_resplandor = _cilindro(ancho * 0.5 * RESPLANDOR, _mat_resplandor)
 	# Luces a lo largo del rayo: alumbra todo lo que pasa cerca.
 	for i in 6:
-		var l := OmniLight3D.new()
-		l.light_color = color
-		l.omni_range = ancho * 4.0
-		l.light_energy = 0.0
+		var l := EfectosArmas.luz(color, ancho * 4.0, 0.0)
 		l.position.z = -_largo * (i + 0.5) / 6.0
-		SistemaVision.luz_reveladora(l)
 		add_child(l)
 		_luces.append(l)
 		# Foco visual (no abre más niebla): el rayo alumbra cascos y roca cercanos.
@@ -74,7 +70,6 @@ func _ready() -> void:
 
 
 func _cilindro(radio: float, mat: Material) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = radio
 	c.bottom_radius = radio
@@ -83,9 +78,7 @@ func _cilindro(radio: float, mat: Material) -> MeshInstance3D:
 	c.rings = 1
 	c.cap_top = false
 	c.cap_bottom = false
-	m.mesh = c
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := EfectosArmas.malla_sin_sombra(c, mat)
 	m.rotation_degrees.x = -90.0
 	add_child(m)
 	return m

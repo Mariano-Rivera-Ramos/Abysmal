@@ -17,13 +17,8 @@
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
 ## Tirones:  godot --path . res://escenas/prueba_niebla.tscn -- --medir
-extends Node3D
+extends "res://escenas/escena_mapa.gd"
 
-const PERFILES := [
-	preload("res://datos/dificultad/couch_general.tres"),
-	preload("res://datos/dificultad/comandante.tres"),
-	preload("res://datos/dificultad/abisal.tres"),
-]
 const ASCUA := preload("res://datos/cascos/forja/diseno_ascua.tres")
 const MARTILLO := preload("res://datos/cascos/forja/diseno_martillo.tres")
 const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
@@ -33,24 +28,12 @@ const BENGALA := preload("res://datos/proyectiles/bengala.tres")
 const VELOCIDADES := {"Ascua": 32.0, "Martillo": 20.0, "Crisol": 12.0}
 const GIROS := {"Ascua": 90.0, "Martillo": 40.0, "Crisol": 12.0}
 
-@onready var _mapa: Node3D = $MapaPrueba
-@onready var _camara: Camera3D = $Pivote/Brazo/Camara
-@onready var _pivote: Node3D = $Pivote
-@onready var _brazo: Node3D = $Pivote/Brazo
-@onready var _texto: Label = $Interfaz/Texto
-
-var vision: SistemaVision
-var marcas: MarcasContacto
-var _nivel := 0
 var _realce := true
 var _propias: Array[ArmamentoNave] = []
 var _enemigas: Array[ArmamentoNave] = []
 ## nave -> {destino: Vector3, velocidad: float, giro: float}
 var _rumbo := {}
-var _distancia := 1400.0
-var _girando := false
 var _fuego := false
-var _ultima := ""
 var _midiendo := false
 var _paso := "inicio"
 var _tirones: Array[String] = []
@@ -58,27 +41,17 @@ var _compilaciones := 0
 
 
 func _ready() -> void:
-	var relieve: MapaAbismo = _mapa.get_node("Relieve")
 	_flotas()
-	vision = SistemaVision.new()
-	vision.name = "Vision"
-	vision.perfil = PERFILES[_nivel].duplicate()
-	vision.mapa = relieve
-	add_child(vision)
-	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
-	_aplicar_luz_natural()
-	marcas = MarcasContacto.new()
-	marcas.vision = vision
-	$Interfaz.add_child(marcas)
+	_montar_vision(0)
 	_mapa.get_node("Atmosfera").camara = _camara
 	_aplicar_zoom()
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--capturas="):
-			_capturar(a.get_slice("=", 1))
-		elif a == "--medir":
-			# La misma secuencia sin guardar imágenes; apunta cada tirón.
-			_midiendo = true
-			_capturar("")
+	var carpeta := _argumento("--capturas")
+	if carpeta != "":
+		_capturar(carpeta)
+	elif "--medir" in OS.get_cmdline_user_args():
+		# La misma secuencia sin guardar imágenes; apunta cada tirón.
+		_midiendo = true
+		_capturar("")
 
 
 func _flotas() -> void:
@@ -113,24 +86,10 @@ func _nave(diseno: DisenoNave, pos: Vector3, bando: int, afin: Afinacion, giro_y
 func _process(delta: float) -> void:
 	if _midiendo:
 		_medir(delta)
-	_camara_wasd(delta)
+	_mover_camara(delta, _distancia, false)
 	_mover_flota(delta)
 	_elegir_blancos()
 	_actualizar_texto()
-
-
-func _camara_wasd(delta: float) -> void:
-	var mover := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		mover.z -= 1
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		mover.z += 1
-	if Input.is_key_pressed(KEY_LEFT):
-		mover.x -= 1
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		mover.x += 1
-	if mover != Vector3.ZERO:
-		_pivote.translate(mover.normalized() * 600.0 * delta * (_distancia / 600.0))
 
 
 func _mover_flota(delta: float) -> void:
@@ -171,22 +130,11 @@ func _elegir_blancos() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			_distancia = maxf(80.0, _distancia * 0.88)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			_distancia = minf(5000.0, _distancia * 1.12)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_MIDDLE:
-			_girando = e.pressed
-		elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-			var p: Variant = _punto_bajo_raton(e.position)
-			if p != null:
-				mover_flota_a(p)
-	elif e is InputEventMouseMotion and _girando:
-		_pivote.rotate_y(-e.relative.x * 0.005)
-		_brazo.rotation.x = clampf(_brazo.rotation.x - e.relative.y * 0.004, deg_to_rad(-88), deg_to_rad(-15))
+	_entrada_camara(e)
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+		var p: Variant = _punto_bajo_raton(e.position)
+		if p != null:
+			mover_flota_a(p)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_1, KEY_2, KEY_3:
@@ -218,22 +166,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func poner_nivel(i: int) -> void:
-	_nivel = i
-	vision.perfil = PERFILES[i].duplicate()
+	super(i)
 	if not _realce:
 		vision.perfil.realce_lectura = 0.0
-	_aplicar_luz_natural()
-
-
-## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
-## lectura) y dejar las luces del mundo sobre una luz general tenue.
-var _solo_luz_natural := false
-
-
-func _aplicar_luz_natural() -> void:
-	var si := _solo_luz_natural and vision.perfil.vision == Tipos.Vision.CASI_NULA
-	vision.sin_circulos = si
-	_mapa.get_node("Atmosfera").solo_luz_natural = si
 
 
 func mover_flota_a(p: Vector3) -> void:
@@ -296,18 +231,6 @@ func _aliento() -> void:
 		crisol.cargar_aliento(ArmamentoNave.centro_global_de(crisol.objetivo))
 
 
-func _punto_bajo_raton(pos: Vector2) -> Variant:
-	var origen := _camara.project_ray_origin(pos)
-	var dir := _camara.project_ray_normal(pos)
-	if dir.y > -0.01:
-		return null
-	return origen + dir * ((30.0 - origen.y) / dir.y)
-
-
-func _aplicar_zoom() -> void:
-	_camara.position = Vector3(0, 0, _distancia)
-
-
 func _actualizar_texto() -> void:
 	var p := vision.perfil
 	var vistos := _enemigas.filter(func(e): return vision.visibilidad_de(e.nave) > 0.5).size()
@@ -334,25 +257,13 @@ func _medir(delta: float) -> void:
 
 # --- Capturas ---------------------------------------------------------------------
 
-func _esperar(s: float) -> void:
-	await get_tree().create_timer(s).timeout
-
-
+## Al medir tirones no guarda nada: solo apunta el paso.
 func _foto(carpeta: String, nombre: String) -> void:
 	_paso = nombre
 	if _midiendo:
 		await get_tree().process_frame
-		return
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
-	print("Captura: ", nombre)
-
-
-func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
-	_pivote.position = centro
-	_distancia = distancia
-	_brazo.rotation.x = deg_to_rad(inclinacion)
-	_aplicar_zoom()
+	else:
+		await super(carpeta, nombre)
 
 
 func _capturar(carpeta: String) -> void:
@@ -383,10 +294,7 @@ func _capturar(carpeta: String) -> void:
 	# 3. Abisal: el enemigo dispara desde la oscuridad y sus fogonazos lo delatan.
 	enemigo_abre_fuego()
 	# La foto, en el momento en que un fogonazo deja ver al que dispara.
-	var espera := 0.0
-	while espera < 10.0 and _enemigas.all(func(e): return vision.visibilidad_de(e.nave) < 0.8):
-		await get_tree().process_frame
-		espera += get_process_delta_time()
+	await _hasta(func(): return _enemigas.any(func(e): return vision.visibilidad_de(e.nave) >= 0.8), 10.0)
 	await _foto(carpeta, "06_abisal_fogonazos_delatan")
 	enemigo_abre_fuego()
 	# 4. Abisal: una bengala sobre el grupo enemigo.
@@ -403,8 +311,7 @@ func _capturar(carpeta: String) -> void:
 	# Se olvida a quién se vio con la bengala (ya apagada): así se ven los
 	# contactos sin identificar, como saldrían en una partida nueva.
 	vision.identificadas.clear()
-	while vision._t_barrido < 0.5:
-		await get_tree().process_frame
+	await _hasta(func(): return vision._t_barrido >= 0.5)
 	await _foto(carpeta, "10_abisal_onda_sonar")
 	await _esperar(4.0)
 	await _foto(carpeta, "11_abisal_contactos_sonar")

@@ -51,6 +51,36 @@ func _initialize() -> void:
 	quit(1 if _fallos > 0 else 0)
 
 
+## Un barrido del sonar ya, sin esperar a que le toque.
+func _barrer(v: SistemaVision) -> void:
+	v._t_barrido = v.periodo_barrido
+	v._sonar(0.0)
+
+
+## Un mapa de roca maciza con una trinchera recta de 200 m a lo largo de X y una
+## llanura aparte, sin añadir a la escena.
+func _mapa_con_tallas() -> MapaAbismo:
+	var mapa := MapaAbismo.new()
+	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
+	mapa.despliegues = PackedVector2Array()
+	mapa.tamano = Vector2(1200, 1200)
+	mapa.resolucion = 10.0
+	var t := TallaTrinchera.new()
+	t.ancho = 200.0
+	t.irregularidad = 0.0
+	var c := Curve3D.new()
+	c.add_point(Vector3(-600, 0, 0))
+	c.add_point(Vector3(600, 0, 0))
+	t.curve = c
+	mapa.add_child(t)
+	var llanura := TallaLlanura.new()
+	llanura.radio = 150.0
+	llanura.irregularidad = 0.0
+	llanura.position = Vector3(0, 0, 400)
+	mapa.add_child(llanura)
+	return mapa
+
+
 func _comprobar(condicion: bool, descripcion: String) -> void:
 	_total += 1
 	if condicion:
@@ -134,7 +164,7 @@ func _prueba_alto_el_fuego() -> void:
 	blanco.parar()
 	blanco.process_mode = Node.PROCESS_MODE_DISABLED
 	e.set_process(false)
-	var alcance: float = e._alcance_nave(arm)
+	var alcance: float = arm.alcance_principal()
 	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
 	e._t_revision = 0.0
 	e._revisar_ataques(0.1)
@@ -344,21 +374,18 @@ func _prueba_niebla() -> void:
 	# barrido y los puntos duran 5 barridos.
 	luz.queue_free()
 	v._ruido.clear()
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
 	# La cresta oeste queda en medio: a 900 m la roca amortigua el ruido.
 	enemiga.global_position += Vector3(0, 0, 30)
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: tras la cresta, a 900 m, la roca tapa a la que se mueve")
 	# Más cerca (650 m) se oye aunque haya roca en medio.
 	enemiga.global_position = Vector3(-650, 30, -650)
 	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
 		enemiga.global_position += Vector3(0, 0, 30)
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
 	# Identificada mientras se la sigue (como si un ping la hubiera identificado).
@@ -370,8 +397,7 @@ func _prueba_niebla() -> void:
 	v._t_barrido = ultimo.retraso + 0.01
 	_comprobar(v.frescura(ultimo) > 0.9, "sino cuando vuelve el eco (el doble de tiempo)")
 	for k in 3:
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 		v._t_barrido = v.periodo_barrido - 0.01
 	_comprobar(v.contactos_actuales().size() == 1 and v.contactos_actuales()[0] == ultimo,
 			"el recuadro sigue sobre el último punto aunque deje de oírse (hasta perderlo)")
@@ -379,8 +405,7 @@ func _prueba_niebla() -> void:
 	_comprobar(v.identificadas.has(enemiga), "la identidad se conserva mientras se sigue el rastro")
 	enemiga.global_position += Vector3(0, 0, 0)
 	for k in 6:
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
 	_comprobar(not v.identificadas.has(enemiga), "y se pierde con el rastro (quieta y callada 5 barridos)")
 	# En sigilo el pasivo no la oye moverse; a toda máquina, sí.
@@ -392,25 +417,21 @@ func _prueba_niebla() -> void:
 	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
 		enemiga.global_position += Vector3(0, 0, 30)
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: en sigilo la que se mueve no se oye")
 	mot.velocidad = 35.0
 	enemiga.global_position += Vector3(0, 0, 30)
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	_comprobar(v.contactos.size() == 1, "pero se oye mientras aún frena desde toda máquina")
 	mot.marcha = GrupoFlota.TODA
 	mot.velocidad = 15.0
 	enemiga.global_position += Vector3(0, 0, 30)
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	_comprobar(v.contactos.size() == 2, "y a toda máquina se oye")
 	enemiga.remove_meta(MotorNave.META)
 	mot.free()
 	for k in 6:
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 	v.identificadas.erase(enemiga)
 	# Un fogonazo muy corto (antiproximidad) abre la niebla aunque se apague
 	# antes del siguiente cálculo, y deja de abrirla al caducar.
@@ -437,8 +458,7 @@ func _prueba_niebla() -> void:
 	_comprobar(v.torpedo_en_radar(tor), "radar: el propio sí")
 	tor.set_meta(SistemaVision.META_BANDO, 1)
 	v.contactos.clear()
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	var pitidos := v.contactos.filter(func(k): return k.torpedo)
 	_comprobar(pitidos.size() == 1 and pitidos[0].unidad == tor, "sonar: el torpedo enemigo que se oye pita en el barrido")
 	var id_tor := tor.get_instance_id()
@@ -446,14 +466,12 @@ func _prueba_niebla() -> void:
 	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor), "y su marca sale al volver el eco")
 	tor.global_position = propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
 	v.contactos.clear()
-	v._t_barrido = v.periodo_barrido
-	v._sonar(0.0)
+	_barrer(v)
 	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
 	# Al estallar desaparece del radar del todo: triángulo y rastro.
 	tor.global_position = propia.global_position + Vector3(0, 0, 600)
 	for k in 2:
-		v._t_barrido = v.periodo_barrido
-		v._sonar(0.0)
+		_barrer(v)
 	tor.free()
 	v._olvidar_torpedos_acabados()
 	_comprobar(v.contactos.filter(func(k): return k.id == id_tor).is_empty() and v.presencia_id(id_tor) == 0.0,
@@ -593,29 +611,12 @@ func _prueba_relieve() -> void:
 
 func _prueba_mapa_abismo() -> void:
 	print("Mapa del Abismo con tallas")
-	var mapa := MapaAbismo.new()
-	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
-	mapa.despliegues = PackedVector2Array()
-	mapa.tamano = Vector2(1200, 1200)
-	mapa.resolucion = 10.0
-	var t := TallaTrinchera.new()
-	t.ancho = 200.0
-	t.irregularidad = 0.0
-	var c := Curve3D.new()
-	c.add_point(Vector3(-600, 0, 0))
-	c.add_point(Vector3(600, 0, 0))
-	t.curve = c
+	var mapa := _mapa_con_tallas()
 	var cuello := Curve.new()
 	cuello.add_point(Vector2(0.0, 1.0))
 	cuello.add_point(Vector2(0.5, 0.3))
 	cuello.add_point(Vector2(1.0, 1.0))
-	t.perfil_ancho = cuello
-	mapa.add_child(t)
-	var llanura := TallaLlanura.new()
-	llanura.radio = 150.0
-	llanura.irregularidad = 0.0
-	llanura.position = Vector3(0, 0, 400)
-	mapa.add_child(llanura)
+	(mapa.get_child(0) as TallaTrinchera).perfil_ancho = cuello
 	root.add_child(mapa)
 	_comprobar(mapa.relieve != null and mapa.get_child_count(true) > mapa.get_child_count(), "genera el relieve al entrar en la escena")
 	_comprobar(mapa.es_navegable(Vector3(-450, 0, 80)), "se navega por el ancho completo de la trinchera")
@@ -631,24 +632,7 @@ func _prueba_mapa_abismo() -> void:
 
 func _prueba_roca_batalla() -> void:
 	print("La roca para disparos y sonar, y se deja morder")
-	var mapa := MapaAbismo.new()
-	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
-	mapa.despliegues = PackedVector2Array()
-	mapa.tamano = Vector2(1200, 1200)
-	mapa.resolucion = 10.0
-	var t := TallaTrinchera.new()
-	t.ancho = 200.0
-	t.irregularidad = 0.0
-	var c := Curve3D.new()
-	c.add_point(Vector3(-600, 0, 0))
-	c.add_point(Vector3(600, 0, 0))
-	t.curve = c
-	mapa.add_child(t)
-	var llanura := TallaLlanura.new()
-	llanura.radio = 150.0
-	llanura.irregularidad = 0.0
-	llanura.position = Vector3(0, 0, 400)
-	mapa.add_child(llanura)
+	var mapa := _mapa_con_tallas()
 	root.add_child(mapa)
 	_comprobar(RocaBatalla.mapa == mapa, "el mapa se apunta solo como roca de la batalla")
 	_comprobar(RocaBatalla.libre(Vector3(-400, 0, 0), Vector3(400, 0, 0)), "a lo largo de la trinchera la línea está libre")

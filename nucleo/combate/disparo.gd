@@ -48,24 +48,17 @@ func _ready() -> void:
 	_velocidad = direccion * p.velocidad
 	look_at(global_position + direccion, Vector3.UP if absf(direccion.y) < 0.99 else Vector3.RIGHT)
 	if p.largo_trazo > 0.0 and p.estela_luminosa:
-		_trazo = MeshInstance3D.new()
 		var c := CapsuleMesh.new()
 		c.radius = p.grosor * 0.5
 		c.height = p.largo_trazo
 		c.radial_segments = 8
 		c.rings = 2
-		_trazo.mesh = c
-		_trazo.material_override = EfectosArmas.material_aditivo(color.lerp(Color.WHITE, 0.25), 3.5)
-		_trazo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_trazo = EfectosArmas.malla_sin_sombra(c, EfectosArmas.material_aditivo(color.lerp(Color.WHITE, 0.25), 3.5))
 		_trazo.rotation_degrees.x = -90.0
 		_trazo.position.z = p.largo_trazo * 0.5
 		add_child(_trazo)
 		if not solo_visual:
-			_luz = OmniLight3D.new()
-			_luz.light_color = color
-			_luz.omni_range = p.largo_trazo * 1.2
-			_luz.light_energy = 1.5
-			SistemaVision.luz_reveladora(_luz)
+			_luz = EfectosArmas.luz(color, p.largo_trazo * 1.2, 1.5)
 			add_child(_luz)
 	if p.burbujas_por_metro > 0.0:
 		# El láser hierve el agua: burbujas calientes que se enfrían y suben.
@@ -139,14 +132,19 @@ func _distancia() -> float:
 	return _origen.distance_to(global_position)
 
 
-func _impactar(nave: Node3D, punto: Vector3, normal: Vector3) -> void:
+## Estallido en `punto`, más flojo cuanto más lejos. `separacion` lo aparta de la
+## superficie, en radios de la explosión, para que no se hunda en ella.
+func _estallar(punto: Vector3, normal: Vector3, separacion: float, en_roca := false) -> void:
 	var d := _distancia()
 	var p := arma.proyectil
-	var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
-	# Pegado al casco: apenas separado por la normal para que no se hunda en él.
-	EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * 0.08,
-		p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), normal)
-	impacto.emit(nave, punto, d)
+	var radio_luz := arma.radio_luz_a_distancia(d)
+	EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * separacion,
+		p.radio_explosion * radio_luz / maxf(p.radio_luz_impacto, 0.001), color, radio_luz, arma.duracion_luz_a_distancia(d), normal, en_roca)
+
+
+func _impactar(nave: Node3D, punto: Vector3, normal: Vector3) -> void:
+	_estallar(punto, normal, 0.08)
+	impacto.emit(nave, punto, _distancia())
 	_terminar()
 
 
@@ -156,11 +154,7 @@ func _contra_roca(punto: Vector3, normal := Vector3.ZERO) -> void:
 	if normal == Vector3.ZERO:
 		normal = -direccion
 	if not solo_visual:
-		var d := _distancia()
-		var p := arma.proyectil
-		var factor_radio := arma.radio_luz_a_distancia(d) / maxf(p.radio_luz_impacto, 0.001)
-		EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * 0.3,
-			p.radio_explosion * factor_radio, color, arma.radio_luz_a_distancia(d), arma.duracion_luz_a_distancia(d), normal, true)
+		_estallar(punto, normal, 0.3, true)
 		RocaBatalla.morder(punto, arma)
 	contra_roca.emit(punto, _distancia())
 	_terminar()

@@ -287,15 +287,10 @@ func _estallar(pos: Vector3, radio: float, grande: bool) -> void:
 
 func _crear_fuego() -> void:
 	var caja := arm.caja
-	_luz = OmniLight3D.new()
-	_luz.light_color = COLOR_FUEGO
-	_luz.light_energy = ENERGIA_FUEGO
-	_luz.omni_range = 30.0 + _largo * 0.8
-	_luz.shadow_enabled = false
+	_luz = EfectosArmas.luz(COLOR_FUEGO, 30.0 + _largo * 0.8, ENERGIA_FUEGO)
 	nave.add_child(_luz)
 	# Por encima del casco: dentro de él no alumbraría la chapa.
 	_luz.position = caja.get_center() + Vector3.UP * (caja.size.y * 0.8 + 4.0)
-	SistemaVision.luz_reveladora(_luz)
 	var tamano := clampf(_largo * 0.03, 0.8, 3.5)
 	_burbujas = EfectosArmas.burbujas(clampi(int(_largo * 2.0), 60, 300), VIDA_BURBUJAS, tamano, COLOR_FUEGO * 0.4)
 	_burbujas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

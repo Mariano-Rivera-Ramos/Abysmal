@@ -426,11 +426,6 @@ func _estampar(h: Array) -> void:
 			_objetivo[i] = val
 
 
-## Vuelve a leer el relieve (si el mapa se regenera después de crear la niebla).
-func releer_alturas() -> void:
-	_leer_alturas()
-
-
 func _leer_alturas() -> void:
 	_huellas.clear()
 	_alturas = PackedFloat32Array()
@@ -696,14 +691,8 @@ func _sonar(delta: float) -> void:
 			continue
 		var d := distancia_escucha(propias, u.global_position, alcance_escucha)
 		if d <= alcance_escucha:
-			var c := Contacto.new()
-			c.unidad = u
-			c.id = u.get_instance_id()
-			c.posicion = u.global_position
-			c.barrido = numero_barrido
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
-			c.retraso = 2.0 * d / alcance_escucha * duracion_onda
-			contactos.append(c)
+			_nuevo_contacto(u, 2.0 * d / alcance_escucha * duracion_onda)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
@@ -714,15 +703,9 @@ func _sonar(delta: float) -> void:
 			continue
 		var dt := distancia_escucha(propias, nt.global_position, alcance_escucha)
 		if dt <= alcance_escucha:
-			var c := Contacto.new()
-			c.unidad = nt
-			c.id = nt.get_instance_id()
-			c.posicion = nt.global_position
-			c.barrido = numero_barrido
-			c.retraso = 2.0 * dt / alcance_escucha * duracion_onda
+			var c := _nuevo_contacto(nt, 2.0 * dt / alcance_escucha * duracion_onda)
 			c.torpedo = true
 			c.direccion = nt.get("direccion") if nt.get("direccion") != null else Vector3.FORWARD
-			contactos.append(c)
 	while not contactos.is_empty() and numero_barrido - contactos[0].barrido >= barridos_por_punto:
 		contactos.pop_front()
 	_olvidar_identidades_perdidas()
@@ -772,14 +755,20 @@ func _olvidar_identidades_perdidas() -> void:
 ## por última vez (como un contacto recién llegado) hasta que el sonar la
 ## vuelva a oír o se pierda el contacto.
 func _avistamiento(u: Node3D) -> void:
+	_nuevo_contacto(u, _t_barrido).vista = true
+
+
+## Apunta un contacto de `u` donde está ahora. `retraso`: segundos del barrido en
+## los que aparece.
+func _nuevo_contacto(u: Node3D, retraso: float) -> Contacto:
 	var c := Contacto.new()
 	c.unidad = u
 	c.id = u.get_instance_id()
 	c.posicion = u.global_position
 	c.barrido = numero_barrido
-	c.retraso = _t_barrido
-	c.vista = true
+	c.retraso = retraso
 	contactos.append(c)
+	return c
 
 
 ## Latido en dos tiempos: 1, sale la onda; 2, el punto aparece cuando vuelve

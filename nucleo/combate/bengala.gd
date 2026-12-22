@@ -33,13 +33,7 @@ static func lanzar(padre: Node, desde: Vector3, hacia: Vector3, def: ProyectilDe
 
 
 func _ready() -> void:
-	_nucleo = MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = 0.5
-	esfera.height = 1.0
-	_nucleo.mesh = esfera
-	_nucleo.material_override = EfectosArmas.material_aditivo(COLOR, 2.0)
-	_nucleo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nucleo = EfectosArmas.nucleo_brillante(COLOR, 2.0)
 	_nucleo.scale = Vector3.ONE * 0.8
 	add_child(_nucleo)
 
@@ -75,13 +69,7 @@ func _process(delta: float) -> void:
 func _encender() -> void:
 	_encendida = true
 	_t = 0.0
-	_luz = OmniLight3D.new()
-	_luz.light_color = COLOR
-	_luz.omni_range = proyectil.radio_luz_impacto
-	_luz.omni_attenuation = 0.8
-	_luz.light_energy = 4.0
-	_luz.shadow_enabled = false
-	SistemaVision.luz_reveladora(_luz)
+	_luz = EfectosArmas.luz(COLOR, proyectil.radio_luz_impacto, 4.0, 0.8)
 	add_child(_luz)
 	_humo = EfectosArmas.burbujas(80, 4.0, 0.8, COLOR * 0.5)
 	add_child(_humo)

@@ -3,7 +3,7 @@
 @tool
 @icon("res://nucleo/ambiente/iconos/talla_llanura.svg")
 class_name TallaLlanura
-extends Node3D
+extends Formacion
 
 ## Radio medio en metros.
 @export_range(20.0, 5000.0, 1.0, "suffix:m") var radio: float = 400.0:
@@ -14,19 +14,6 @@ extends Node3D
 @export_range(0.0, 0.9, 0.01) var irregularidad: float = 0.35:
 	set(v):
 		irregularidad = v
-		_avisar()
-@export var semilla: int = 0:
-	set(v):
-		semilla = v
-		_avisar()
-
-
-func _enter_tree() -> void:
-	set_notify_transform(true)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
 		_avisar()
 
 
@@ -46,9 +33,3 @@ func tallar(gen: GeneradorRelieve, al_mapa: Transform3D) -> void:
 		var v := ruido.get_noise_2d(cos(a), sin(a))
 		radios.append(r_base * (1.0 + v * irregularidad))
 	gen.estampar_radial(Vector2(local.x, local.z), radios)
-
-
-func _avisar() -> void:
-	var padre := get_parent()
-	if padre and padre.has_method(&"pedir_regeneracion"):
-		padre.pedir_regeneracion()

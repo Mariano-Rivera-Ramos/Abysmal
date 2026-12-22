@@ -133,3 +133,15 @@ static func _transform_relativo(nodo: Node3D, raiz: Node) -> Transform3D:
 			t = (padre as Node3D).transform * t
 		padre = padre.get_parent()
 	return t
+
+
+## Caja (en el mundo) de las mallas de una nave que cumplen `vale`.
+static func caja_de_mallas(raiz: Node, vale: Callable) -> AABB:
+	var caja := AABB()
+	var primera := true
+	for nodo in _todos_los_nodos(raiz):
+		if nodo is MeshInstance3D and vale.call(nodo):
+			var c: AABB = nodo.global_transform * nodo.get_aabb()
+			caja = c if primera else caja.merge(c)
+			primera = false
+	return caja

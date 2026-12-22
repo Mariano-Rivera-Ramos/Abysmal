@@ -5,17 +5,15 @@
 ##
 ## godot --path . res://herramientas/medir_procesador.tscn [-- --segundos=8] [--sin-rafagas]
 ## --sin-rafagas: un emisor de partículas por estallido, como antes.
-extends Node
+extends "res://herramientas/medidor_batalla.gd"
 
 const ESCENARIOS := [
 	["tranquilo", false, 0.0],
 	["batalla", true, 0.0],
 	["batalla y 20 explosiones/s", true, 20.0],
 ]
-const FUEGO := Color(1.0, 0.45, 0.2)
 const NATIVOS := "(nodos sin script)"
 
-var _e: Node
 var _segundos := 8.0
 var _indices := {}  # nombre de script -> índice de grupo
 var _suma := {}  # [fase, grupo] -> µs
@@ -26,9 +24,6 @@ var _antes_dibujo := 0
 var _tras_dibujo := 0
 var _dibujo := 0.0
 var _hueco := 0.0
-var _explosiones_s := 0.0
-var _t_explosion := 0.0
-var _azar := RandomNumberGenerator.new()
 
 
 ## Cronómetro: apunta lo que ha pasado desde el anterior a su grupo.
@@ -50,24 +45,15 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--segundos="):
 			_segundos = float(a.get_slice("=", 1))
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
-	get_window().borderless = true
-	get_window().size = Vector2i(1920, 1080)
-	get_window().position = Vector2i.ZERO
+	_preparar_ventana()
 	_crear_crono("", -100000)
 	_crear_crono(NATIVOS, 5)
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)
 	RenderingServer.frame_post_draw.connect(_post_dibujo)
-	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
-	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
-	add_child(_e)
-	await _espera(1.0)
-	_e.crear_flota(20)
+	await _montar_batalla()
 	_e._solo_luz_natural = true
 	_e._aplicar_luz_natural()
-	_e.disparo_automatico = false
 	_e._vista(_e.POS_ARCA, 520.0, -40.0)
 	print("GPU %s · CPU %s · ventana %s" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size])
 	await _espera(3.0)
@@ -81,10 +67,6 @@ func _ready() -> void:
 	_medir_funciones()
 	print("FIN")
 	get_tree().quit()
-
-
-func _espera(s: float) -> void:
-	await get_tree().create_timer(s).timeout
 
 
 func _crear_crono(grupo: String, prioridad: int) -> void:
@@ -164,17 +146,6 @@ func _medir(nombre: String) -> void:
 	print("NODOS %d · objetos dibujados %d · llamadas de dibujo %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 	for f in filas.slice(0, 14):
 		print("PARTE %.3f ms | %s" % f)
-
-
-func _lanzar_explosiones(delta: float) -> void:
-	_t_explosion += delta * _explosiones_s
-	while _t_explosion >= 1.0:
-		_t_explosion -= 1.0
-		var p: Vector3 = _e.POS_ARCA + Vector3(_azar.randf_range(-130, 130), _azar.randf_range(-15, 45), _azar.randf_range(-130, 130))
-		if _azar.randf() < 0.5:
-			EfectosArmas.explosion(_e, p, 20.0, FUEGO, 120.0, 2.5)
-		else:
-			EfectosArmas.impacto(_e, p, 8.0, FUEGO, 60.0, 0.9)
 
 
 ## Lo que tarda una llamada a cada pieza sospechosa.

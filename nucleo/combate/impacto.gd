@@ -6,7 +6,6 @@
 class_name ImpactoCasco
 extends Node3D
 
-const SHADER_ATLAS := preload("res://nucleo/combate/efecto_atlas.gdshader")
 const RUTA_ATLAS := "res://datos/efectos/impacto.png"
 ## Lado del cuadro del atlas respecto al radio del impacto.
 const LADO_ATLAS := 3.0
@@ -39,33 +38,14 @@ static func hay_atlas() -> bool:
 
 func _ready() -> void:
 	_vida = clampf(0.7 + sqrt(radio) * 0.2, 0.7, 2.0)
-	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER_ATLAS
-	_mat.set_shader_parameter("atlas", EfectosArmas.textura(RUTA_ATLAS))
-	_mat.set_shader_parameter("columnas", 8)
-	_mat.set_shader_parameter("filas", 4)
-	_mat.set_shader_parameter("color_nucleo", color)
-	_mat.set_shader_parameter("energia_calor", 3.0)
+	_mat = EfectosArmas.material_atlas(RUTA_ATLAS, 8, 4, color, 3.0, maxf(radio * 0.5, 0.3), radio * 0.5)
 	_mat.set_shader_parameter("color_metal", COLOR_METAL)
-	_mat.set_shader_parameter("suavizado", maxf(radio * 0.5, 0.3))
-	_mat.set_shader_parameter("adelanto", radio * 0.5)
-	_cuadro = MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE
-	_cuadro.mesh = quad
-	_cuadro.material_override = _mat
-	_cuadro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cuadro = EfectosArmas.malla_sin_sombra(QuadMesh.new(), _mat)
 	_cuadro.scale = Vector3.ONE * radio * LADO_ATLAS
 	_cuadro.extra_cull_margin = radio * 2.0
 	add_child(_cuadro)
-	_luz = OmniLight3D.new()
-	_luz.light_color = color.lerp(Color.WHITE, 0.3)
-	_luz.omni_range = radio_luz
-	_luz.omni_attenuation = 1.6
-	_luz.shadow_enabled = false
 	_energia = 5.0 + minf(radio, 20.0) * 0.2
-	_luz.light_energy = _energia
-	SistemaVision.luz_reveladora(_luz)
+	_luz = EfectosArmas.luz(color.lerp(Color.WHITE, 0.3), radio_luz, _energia, 1.6)
 	add_child(_luz)
 	FocoLuz.seguir(_luz, 10.0, 2.5, (normal + Vector3.UP).normalized() * clampf(radio * 2.0, 6.0, 25.0), 2.0)
 
@@ -76,16 +56,8 @@ func _soltar_particulas() -> void:
 	# Gotas de metal fundido: salen hacia el tirador, el agua las frena y caen.
 	RafagasParticulas.soltar(self, _gotas())
 	# Vapor que sube: burbujas calientes del color del arma.
-	var b := EfectosArmas.burbujas(clampi(int(radio * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7)
-	b.one_shot = true
-	b.explosiveness = 0.9
-	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	b.emission_sphere_radius = radio * 0.3
-	b.spread = 180.0
-	b.initial_velocity_min = radio * 0.5
-	b.initial_velocity_max = radio * 1.6
-	b.damping_min = radio * 1.2
-	b.damping_max = radio * 2.5
+	var b := EfectosArmas.burbujas_estallido(clampi(int(radio * 6.0), 8, 90), 2.5, clampf(radio * 0.08, 0.1, 1.2), color * 0.7,
+			0.9, radio, radio * 0.3, Vector2(0.5, 1.6), Vector2(1.2, 2.5))
 	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 
 

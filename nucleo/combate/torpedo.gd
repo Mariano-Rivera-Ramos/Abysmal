@@ -86,8 +86,7 @@ func _physics_process(delta: float) -> void:
 	if not golpe.is_empty():
 		global_position = golpe.punto
 		_recorrido += a.distance_to(golpe.punto)
-		var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
-		GeneradorExplosiones.detonar(get_parent(), golpe.punto, receta, 1.0, color, golpe.get("normal", -direccion))
+		_detonar(ExplosionDef.Detonacion.CONTACTO, golpe.punto, golpe.get("normal", -direccion))
 		impacto.emit(golpe.nave, golpe.punto, _recorrido)
 		_terminar()
 		return
@@ -96,8 +95,7 @@ func _physics_process(delta: float) -> void:
 	if en_roca != null:
 		global_position = en_roca
 		_recorrido += a.distance_to(en_roca)
-		var receta_roca := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.CONTACTO)
-		GeneradorExplosiones.detonar(get_parent(), en_roca, receta_roca, 1.0, color, -direccion)
+		_detonar(ExplosionDef.Detonacion.CONTACTO, en_roca, -direccion)
 		RocaBatalla.morder(en_roca, arma)
 		contra_roca.emit(en_roca, _recorrido)
 		_terminar()
@@ -106,8 +104,7 @@ func _physics_process(delta: float) -> void:
 	_recorrido += paso
 	if _derribo_nave and is_instance_valid(_derribo_nave):
 		if global_position.distance_to(_derribo_nave.global_position) <= _derribo_distancia:
-			var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.DERRIBO)
-			GeneradorExplosiones.detonar(get_parent(), global_position, receta, 1.0, color, Vector3.UP, 1000.0)
+			_detonar(ExplosionDef.Detonacion.DERRIBO, global_position, Vector3.UP, 1000.0)
 			var defensor := ArmamentoNave.de(_derribo_nave)
 			if defensor:
 				defensor.torpedos_derribados += 1
@@ -125,12 +122,12 @@ func programar_derribo(nave: Node3D, distancia: float) -> void:
 		_derribo_distancia = distancia
 
 
-func derribo_programado() -> bool:
-	return _derribo_distancia >= 0.0
-
-
 func velocidad() -> Vector3:
 	return direccion * arma.proyectil.velocidad
+
+
+func _detonar(tipo: ExplosionDef.Detonacion, punto: Vector3, normal: Vector3, distancia_casco := -1.0) -> void:
+	GeneradorExplosiones.detonar(get_parent(), punto, GeneradorExplosiones.receta_arma(arma, tipo), 1.0, color, normal, distancia_casco)
 
 
 func _terminar() -> void:

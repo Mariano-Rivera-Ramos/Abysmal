@@ -135,9 +135,9 @@ func _elegir_rastro() -> OidosBando.Rastro:
 	var mejor: OidosBando.Rastro = null
 	var mejor_d := INF
 	for r in oidos.rastros():
-		if radio_defensa > 0.0 and not puntos.is_empty() and _plano(r.posicion, puntos[0]) > radio_defensa:
+		if radio_defensa > 0.0 and not puntos.is_empty() and MotorNave.distancia_plana(r.posicion, puntos[0]) > radio_defensa:
 			continue
-		var d := _plano(en, r.posicion)
+		var d := MotorNave.distancia_plana(en, r.posicion)
 		if r.id == _id_objetivo:
 			d *= 0.7
 		if not oidos.fijo(r):
@@ -153,7 +153,7 @@ func _perseguir(r: OidosBando.Rastro) -> void:
 	_ultima_pos = r.posicion
 	_ultima_vel = r.velocidad
 	var cerca := _naves.any(func(m: MotorNave) -> bool:
-		return _plano(m.nave.global_position, r.posicion) <= _alcance_de(m))
+		return MotorNave.distancia_plana(m.nave.global_position, r.posicion) <= _alcance_de(m))
 	_cambiar(Estado.ATACA if cerca and oidos.fijo(r) else Estado.INVESTIGA)
 	_acercarse(r.posicion)
 
@@ -165,14 +165,14 @@ func _acercarse(pos: Vector3) -> void:
 	var lejos := 0.0
 	for m in _naves:
 		alcance = minf(alcance, _alcance_de(m))
-		lejos = maxf(lejos, _plano(m.nave.global_position, pos))
+		lejos = maxf(lejos, MotorNave.distancia_plana(m.nave.global_position, pos))
 	var en := centro()
 	var hacia := pos - en
 	hacia.y = 0.0
 	if hacia.length() < 1.0:
 		hacia = Vector3.FORWARD
 	var rumbo := MotorNave.rumbo_de(hacia)
-	var se_movio := _plano(_orden_pos, pos)
+	var se_movio := MotorNave.distancia_plana(_orden_pos, pos)
 	if lejos <= alcance * 0.9 and RocaBatalla.libre(en, pos, 0.0, 20.0, 10.0):
 		if not _plantada or absf(wrapf(rumbo - grupo.rumbo_final, -PI, PI)) > deg_to_rad(35.0):
 			_plantada = true
@@ -231,7 +231,7 @@ func _patrullar() -> void:
 	if not _en_camino:
 		# Recién llegado a este estado: al punto que tocaba.
 		_en_camino = true
-		if puntos.size() > 1 or _plano(centro(), puntos[_punto]) > 80.0:
+		if puntos.size() > 1 or MotorNave.distancia_plana(centro(), puntos[_punto]) > 80.0:
 			_mover(puntos[_punto])
 	elif puntos.size() > 1 and (not grupo.ocupado() or _t_orden > TOPE_ORDEN):
 		_punto = (_punto + 1) % puntos.size()
@@ -289,7 +289,7 @@ func _blanco_para(arm: ArmamentoNave, fijos: Array) -> Node3D:
 	var alcance := arm.alcance_principal()
 	var candidatos: Array = []
 	for r: OidosBando.Rastro in fijos:
-		var d := _plano(pos, r.posicion)
+		var d := MotorNave.distancia_plana(pos, r.posicion)
 		if d <= alcance:
 			candidatos.append([d * (0.5 if r.id == _id_objetivo else 1.0), r])
 	candidatos.sort_custom(func(a, b): return a[0] < b[0])
@@ -313,7 +313,7 @@ func _torpedos(arm: ArmamentoNave) -> void:
 	var arma: ArmaDef = arm.tubos[0].arma
 	var desde := arm.centro_global()
 	var hasta := ArmamentoNave.centro_global_de(arm.objetivo)
-	if _plano(desde, hasta) > arma.alcance_max * ALCANCE_TORPEDO or absf(arm.angulo_a_objetivo()) > 4.0:
+	if MotorNave.distancia_plana(desde, hasta) > arma.alcance_max * ALCANCE_TORPEDO or absf(arm.angulo_a_objetivo()) > 4.0:
 		return
 	for n in RejillaEspacial.en_segmento(desde, hasta, 15.0, RejillaEspacial.Capa.NAVE):
 		if n != arm.nave and n != arm.objetivo and SistemaVision.bando_de(n) == arm.bando:
@@ -334,7 +334,3 @@ static func _alcance_de(m: MotorNave) -> float:
 	var arm := ArmamentoNave.de(m.nave)
 	var a := arm.alcance_principal() if arm else 0.0
 	return a if a > 0.0 else 500.0
-
-
-static func _plano(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()

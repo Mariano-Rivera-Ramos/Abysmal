@@ -3,7 +3,7 @@
 ## iguales alternando focos sí / no. Escribe los tiempos por fotograma en consola.
 ##
 ## godot --path . res://herramientas/medir_focos.tscn -- --sin-circulos [--variante=nombre]
-extends Node
+extends "res://herramientas/medidor_batalla.gd"
 
 const PASADAS := 3
 const SEGUNDOS := 2.0
@@ -15,24 +15,13 @@ const CASOS := [
 	["40 + Aliento", 20, 20, true, false],
 	["flota disparando + 40 + Aliento", 20, 20, true, true],
 ]
-const FUEGO := Color(1.0, 0.45, 0.2)
 
-var _e: Node
 var _res := {}
 
 
 func _ready() -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
-	get_window().borderless = true
-	get_window().size = Vector2i(1920, 1080)
-	get_window().position = Vector2i.ZERO
-	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
-	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
-	add_child(_e)
-	await _espera(1.0)
-	_e.crear_flota(20)
-	_e.disparo_automatico = false
+	_preparar_ventana()
+	await _montar_batalla()
 	_e._vista(_e.POS_ARCA, 520.0, -40.0)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	await _espera(3.0)
@@ -64,15 +53,10 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _espera(s: float) -> void:
-	await get_tree().create_timer(s).timeout
-
-
 ## Lanza el caso y devuelve [ms por fotograma, ms de GPU, luces a la vez].
 func _medir(caso: Array, semilla: int) -> Array:
 	var azar := RandomNumberGenerator.new()
 	azar.seed = semilla
-	var centro: Vector3 = _e.POS_ARCA
 	var vp := get_viewport().get_viewport_rid()
 	var ms := []
 	var gpu := []
@@ -81,13 +65,9 @@ func _medir(caso: Array, semilla: int) -> Array:
 	var t0 := Time.get_ticks_usec()
 	var antes := t0
 	for i in int(caso[1]) + int(caso[2]):
-		var p := centro + Vector3(azar.randf_range(-130, 130), azar.randf_range(-15, 45), azar.randf_range(-130, 130))
-		if i < int(caso[1]):
-			EfectosArmas.explosion(_e, p, 20.0, FUEGO, 120.0, 2.5)
-		else:
-			EfectosArmas.impacto(_e, p, 8.0, FUEGO, 60.0, 0.9)
+		_estallido(_cerca_del_arca(azar), i < int(caso[1]))
 	if caso[3]:
-		EfectosArmas.explosion(_e, centro, 80.0, FUEGO, 260.0, 5.0)
+		EfectosArmas.explosion(_e, _e.POS_ARCA, 80.0, FUEGO, 260.0, 5.0)
 	while antes - t0 < SEGUNDOS * 1000000.0:
 		await get_tree().process_frame
 		var ahora := Time.get_ticks_usec()
@@ -105,9 +85,3 @@ func _medir(caso: Array, semilla: int) -> Array:
 
 func _media(a: Array) -> float:
 	return a.reduce(func(x, y): return x + y, 0.0) / maxf(a.size(), 1.0)
-
-
-func _p95(a: Array) -> float:
-	var b := a.duplicate()
-	b.sort()
-	return b[int((b.size() - 1) * 0.95)]
