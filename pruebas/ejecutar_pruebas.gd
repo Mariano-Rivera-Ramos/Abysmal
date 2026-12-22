@@ -42,6 +42,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	_prueba_generador_explosiones()
+	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
 	await _prueba_alto_el_fuego()
@@ -814,6 +815,46 @@ func _prueba_bengala() -> void:
 		brasa._process(0.05)
 	_comprobar(not brasa._luz.visible and not brasa._nucleo.visible, "la brasa se apaga al final")
 	raiz.free()
+
+
+func _prueba_gestor_luces() -> void:
+	print("Gestor de luces")
+	_comprobar(is_equal_approx(GestorLuces.alcance_util(10.0, 1.0, 1000.0, 0.02), 500.0), "recorta el alcance donde la luz ya no se nota")
+	_comprobar(is_equal_approx(GestorLuces.alcance_util(10.0, 1.0, 60.0, 0.02), 60.0), "sin pasar nunca del alcance de la luz")
+	var cerca := GestorLuces.pantalla_cubierta(50.0, 200.0, 0.7, 1.78)
+	var lejos := GestorLuces.pantalla_cubierta(50.0, 800.0, 0.7, 1.78)
+	_comprobar(cerca > lejos and GestorLuces.pantalla_cubierta(50.0, 10.0, 0.7, 1.78) == 1.0, "una luz cuesta más cuanto más pantalla toca")
+	var pesos := GestorLuces.repartir(PackedFloat32Array([1.0, 9.0, 4.0]), PackedFloat32Array([1.0, 1.0, 1.0]), 1.5)
+	_comprobar(pesos[1] == 1.0 and is_equal_approx(pesos[2], 0.5) and pesos[0] == 0.0, "el presupuesto va primero a las que más alumbran")
+	# Muchas luces a la vez: el gasto no pasa del presupuesto y los nodos, que
+	# leen la niebla y la IA, siguen como estaban.
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.global_position = Vector3(0, 0, 300)
+	cam.make_current()
+	var luces: Array[OmniLight3D] = []
+	for i in 60:
+		var l := OmniLight3D.new()
+		l.omni_range = 300.0
+		l.light_energy = 5.0 + i
+		l.omni_attenuation = 1.0
+		SistemaVision.luz_reveladora(l)
+		root.add_child(l)
+		luces.append(l)
+	for i in 4:
+		await process_frame
+	var g := GestorLuces.instancia()
+	var tope: float = GestorLuces.NIVELES[GestorLuces.nivel].presupuesto
+	_comprobar(g != null and g.encendidas > 0 and g.encendidas < 60 and g.gastado <= tope + 1.0, "60 luces grandes caben en el presupuesto (%d dibujadas)" % (g.encendidas if g else -1))
+	var intactas := true
+	for i in 60:
+		intactas = intactas and luces[i].visible and is_equal_approx(luces[i].light_energy, 5.0 + i) and is_equal_approx(luces[i].omni_range, 300.0)
+	_comprobar(intactas, "sin tocar los valores que leen la niebla y la IA")
+	for l in luces:
+		l.free()
+	cam.free()
+	await process_frame
+	_comprobar(g.encendidas == 0, "olvida las luces borradas")
 
 
 func _prueba_generador_explosiones() -> void:

@@ -3,7 +3,9 @@
 ## prueba de ataque al Arca (Abisal sin círculos de luz, flota de 20).
 ## También añade luces de más, sin y con sombra, para saber cuántas caben.
 ##
-## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido]
+## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido] [--variantes=gestor]
+## [--fotos=<carpeta>] hace fotos del mismo instante sin y con el gestor (no
+## --capturas, que pondría en marcha las de la propia escena).
 ## Tarda unos cuatro minutos. --rapido solo comprueba que funciona (no da cifras fiables).
 ##
 ## Necesita ventana: con --headless no hay GPU que medir.
@@ -30,6 +32,9 @@ const VARIANTES := [
 	"sin capa de niebla de guerra",
 	"sin cálculo de visión y sonar",
 	"mitad de resolución",
+	"sin gestor de luces",
+	"gestor en bajo",
+	"gestor en ultra (con sombras)",
 ]
 const LUCES_SIN_SOMBRA := [32, 128, 256, 480]
 const LUCES_CON_SOMBRA := [1, 4, 8, 16]
@@ -47,15 +52,22 @@ var _explosiones_s := 0.0
 var _t_explosion := 0.0
 var _azar := RandomNumberGenerator.new()
 var _rondas := 3
+var _carpeta := ""
 var _rapido := false
+## Solo las variantes que contienen este texto (y sin luces de más).
+var _filtro := ""
 
 
 func _ready() -> void:
-	process_priority = 1000  # después de que las luces se actualicen
+	process_priority = 2000  # después de que las luces se actualicen
 	_azar.seed = 11
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--rondas="):
 			_rondas = int(a.get_slice("=", 1))
+		if a.begins_with("--variantes="):
+			_filtro = a.get_slice("=", 1)
+		if a.begins_with("--fotos="):
+			_carpeta = a.get_slice("=", 1)
 	if "--rapido" in OS.get_cmdline_user_args():
 		_rapido = true
 		_rondas = 1
@@ -82,9 +94,14 @@ func _ready() -> void:
 	print("GPU %s · ventana %s · %s · Godot %s" % [RenderingServer.get_video_adapter_name(), get_window().size, RenderingServer.get_current_rendering_method(), Engine.get_version_info().string])
 	print("Ajustes: niebla volumétrica %s, sombra direccional %s px, glow %s" % [_env.volumetric_fog_enabled, ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"), _env.glow_enabled])
 	await _espera(3.0)
+	if _carpeta != "":
+		await _capturar()
+		get_tree().quit()
+		return
 	for esc in ESCENARIOS:
 		await _medir_escenario(esc)
-	await _medir_luces_extra()
+	if _filtro == "":
+		await _medir_luces_extra()
 	print("FIN")
 	get_tree().quit()
 
@@ -145,8 +162,42 @@ func _variante(nombre: String, poner: bool) -> void:
 			_e.vision._quad.visible = not poner
 		"sin cálculo de visión y sonar":
 			_e.vision.set_process(not poner)
+		"sin gestor de luces":
+			GestorLuces.activo = not poner
+		"gestor en bajo":
+			GestorLuces.nivel = GestorLuces.Nivel.BAJO if poner else GestorLuces.Nivel.ALTO
+		"gestor en ultra (con sombras)":
+			GestorLuces.nivel = GestorLuces.Nivel.ULTRA if poner else GestorLuces.Nivel.ALTO
 		"mitad de resolución":
 			get_viewport().scaling_3d_scale = 0.5 if poner else 1.0
+
+
+## El mismo instante congelado, sin el gestor y con cada nivel.
+func _capturar() -> void:
+	DirAccess.make_dir_recursive_absolute(_carpeta)
+	_e._vista(_e.POS_ARCA, 520.0, -40.0)
+	_e.fuego_libre(true)
+	_e.arca_dispara(true)
+	_explosiones_s = 20.0
+	for momento in 3:
+		await _espera(4.0 + momento * 0.37)
+		get_tree().paused = true
+		set_process(false)
+		for caso: Array in [["sin", false, GestorLuces.Nivel.ALTO], ["alto", true, GestorLuces.Nivel.ALTO],
+				["bajo", true, GestorLuces.Nivel.BAJO], ["ultra", true, GestorLuces.Nivel.ULTRA]]:
+			GestorLuces.activo = caso[1]
+			GestorLuces.nivel = caso[2]
+			# La niebla volumétrica mezcla fotogramas: hay que dejarla asentarse.
+			for i in 90:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var g := GestorLuces.instancia()
+			print("CAPTURA %d %s | luces dibujadas %d | pantallas %.1f" % [momento + 1, caso[0], g.encendidas, g.gastado])
+			get_viewport().get_texture().get_image().save_png("%s/%d_%s.png" % [_carpeta, momento + 1, caso[0]])
+		GestorLuces.activo = true
+		GestorLuces.nivel = GestorLuces.Nivel.ALTO
+		set_process(true)
+		get_tree().paused = false
 
 
 ## Un tramo: medianas de [fotograma, GPU, CPU de dibujo, scripts] en ms, y luces.
@@ -182,6 +233,8 @@ func _medir_escenario(esc: Array) -> void:
 	bases.append(a)
 	for r in _rondas:
 		for v: String in VARIANTES:
+			if _filtro != "" and not v.contains(_filtro):
+				continue
 			_variante(v, true)
 			var b: Array = await _tramo()
 			_variante(v, false)
