@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Batallas: aprobado que, por ahora, se pierde al quedarse sin naves (antes, propuesta). |
 | 2026-12-22 | Batallas y campaña: los recursos se consiguen en la campaña y las batallas son por objetivos (pendientes), no por recursos. Por ahora la batalla se gana al destruir la flota enemiga; perder al quedarse sin naves es una propuesta. Queda pendiente cómo se juega una caída de titán. |
 | 2026-12-22 | Sonar y visión: en Comandante, las naves que no son aliadas tapan la vista como los muros. Las aliadas y los pecios no. Vale también para la IA enemiga. |
 | 2026-12-22 | Dificultad: en Comandante, el área que ve cada nave baja a la mitad (radio de 500 a 354 m). Vale también para la IA enemiga. Couch General y Abisal no cambian. |

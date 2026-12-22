@@ -14,7 +14,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 - **Las batallas son por objetivos, no por recursos.** Los recursos se consiguen en la [campaña](campana.md). Los objetivos están *(pendientes)*.
 - Por ahora la batalla se gana cuando **la flota enemiga queda destruida**, Arca incluida.
-- Se pierde al quedarse sin naves *(propuesta)*. Si las últimas de los dos bandos caen a la vez, es victoria *(propuesta)*.
+- Por ahora se pierde al quedarse sin naves. Si las últimas de los dos bandos caen a la vez, es victoria *(propuesta)*.
 - Al terminar sale el resultado, con las naves perdidas y el tiempo; se puede repetir la batalla o seguir mirando el mapa.
 
 ## Plano de batalla
