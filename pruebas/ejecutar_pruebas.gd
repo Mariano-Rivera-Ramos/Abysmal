@@ -31,6 +31,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	await _prueba_movimiento()
+	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
 	await _prueba_arrastre()
 	_prueba_atmosferas()
@@ -1204,6 +1205,39 @@ func _prueba_formaciones() -> void:
 
 
 ## Naves sin modelo con el casco de la Forja, movidas a mano a 60 pasos por segundo.
+## El descarte rápido de naves lejanas no puede saltarse a ninguna que esté
+## a menos del margen según la distancia exacta entre cascos.
+func _prueba_descarte_de_naves() -> void:
+	print("Descarte de naves lejanas al apartarse")
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 5
+	var lista: Array[MotorNave] = []
+	for i in 24:
+		var n := Node3D.new()
+		root.add_child(n)
+		n.global_position = Vector3(azar.randf_range(-250, 250), azar.randf_range(0, 20), azar.randf_range(-250, 250))
+		n.rotation.y = azar.randf_range(-PI, PI)
+		var m := MotorNave.montar(n, load("res://datos/cascos/forja/%s.tres" % ["ascua", "martillo", "crisol"][i % 3]))
+		m.set_physics_process(false)
+		lista.append(m)
+	var saltadas := 0
+	var cerca := 0
+	var descartadas := 0
+	for a in lista:
+		for b in lista:
+			if a == b:
+				continue
+			for margen in [0.0, 8.0 + a.ancho]:
+				var dentro: bool = a.holgura_con(b).holgura < margen
+				cerca += int(dentro)
+				descartadas += int(not a._puede_estar_a(b, margen))
+				saltadas += int(dentro and not a._puede_estar_a(b, margen))
+	_comprobar(saltadas == 0 and cerca > 0, "ninguna nave cercana se descarta (%d cercanas)" % cerca)
+	_comprobar(descartadas > 0, "las lejanas sí (%d)" % descartadas)
+	for m in lista:
+		m.nave.free()
+
+
 func _prueba_movimiento() -> void:
 	print("Movimiento de naves y grupos")
 	var cascos := {}
