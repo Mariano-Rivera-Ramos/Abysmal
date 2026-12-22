@@ -200,6 +200,7 @@ func _preparar_capitulo() -> void:
 	# Las órdenes de ataque y el disparo automático, solo en el juego libre.
 	soltar_objetivo(motores)
 	_automaticas.clear()
+	_alto_fuego.clear()
 	disparo_automatico = _cap == TITULOS.size() - 1
 	for m in motores:
 		var arm := ArmamentoNave.de(m.nave)

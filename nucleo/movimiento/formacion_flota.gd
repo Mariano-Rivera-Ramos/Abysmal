@@ -54,6 +54,14 @@ static func ancho(tipo: Tipo, n: int, separacion: float, largos: Array = []) -> 
 	return maxx - minx
 
 
+## Rumbo final (rotation.y) que pide un arrastre en el plano. Varias naves: el
+## arrastre es el frente, de babor a estribor, y miran perpendicular a él. El
+## lado depende solo del sentido del arrastre, nunca de dónde esté la flota, así
+## que se puede pedir cualquier dirección. Una sola: mira hacia donde se arrastra.
+static func rumbo_arrastre(arrastre: Vector3, una_sola: bool) -> float:
+	return MotorNave.rumbo_de(arrastre if una_sola else Vector3.UP.cross(arrastre))
+
+
 ## El dibujo de Mariano: 1 en el centro y los demás en las cuatro diagonales,
 ## 2 delante a estribor, 3 delante a babor, 4 detrás a estribor, 5 detrás a
 ## babor. Con más naves, otro anillo más afuera en las mismas diagonales.

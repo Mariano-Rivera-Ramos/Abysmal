@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_prueba_formaciones()
 	await _prueba_movimiento()
 	await _prueba_ia_flota()
+	await _prueba_arrastre()
 	_prueba_atmosferas()
 	_prueba_relieve()
 	_prueba_mapa_abismo()
@@ -42,6 +43,7 @@ func _initialize() -> void:
 	_prueba_generador_explosiones()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
+	await _prueba_alto_el_fuego()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -53,6 +55,66 @@ func _comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		_fallos += 1
 		print("  FALLA ", descripcion)
+
+
+func _avanzar(segundos: float) -> void:
+	for i in int(segundos * Engine.physics_ticks_per_second):
+		await physics_frame
+
+
+## El alto el fuego se mantiene: el disparo automático no lo deshace.
+func _prueba_alto_el_fuego() -> void:
+	print("Alto el fuego")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.vision.activa = false  # sin niebla: el enemigo siempre está a la vista
+	var m: MotorNave = e.motores[0]
+	var lista: Array[MotorNave] = [m]
+	e.seleccion = lista
+	var arm := ArmamentoNave.de(m.nave)
+	# Blanco quieto y a tiro.
+	var blanco: MotorNave = e.martillo_enemigo
+	blanco.parar()
+	blanco.process_mode = Node.PROCESS_MODE_DISABLED
+	e.set_process(false)
+	var alcance: float = e._alcance_nave(arm)
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
+	e._t_revision = 0.0
+	e._revisar_ataques(0.1)
+	_comprobar(arm.fuego_libre, "sin orden dispara sola al enemigo a tiro")
+	e.alternar_fuego()
+	_comprobar(not arm.fuego_libre and not e.puede_disparar(m), "el alto el fuego la calla")
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "sigue callada tras la revisión del disparo automático")
+	var antes := arm.disparos_hechos
+	await _avanzar(5.0)
+	_comprobar(arm.disparos_hechos == antes, "ni un disparo en 5 s con el enemigo a tiro")
+	e.ordenar(m.nave.global_position + Vector3(0, 0, 60))
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "sigue callada tras una orden de movimiento")
+	e.alternar_fuego()
+	e._revisar_ataques(1.0)
+	_comprobar(arm.fuego_libre, "al levantarlo vuelve a disparar sola")
+	# Con el enemigo fuera de alcance, el botón también apaga (no enciende).
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 5.0, 0, 0)
+	e._revisar_ataques(1.0)
+	e.alternar_fuego()
+	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre, "el alto el fuego dado sin nadie a tiro también vale")
+	e.atacar(blanco.nave)
+	_comprobar(arm.fuego_libre, "una orden de ataque levanta el alto el fuego")
+	e.alternar_fuego()
+	e._revisar_ataques(1.0)
+	_comprobar(not arm.fuego_libre and e._atacantes.has(m), "callada conserva el objetivo marcado")
+	e.alternar_fuego()
+	_comprobar(arm.fuego_libre and arm.objetivo == blanco.nave, "al levantarlo sigue con su objetivo")
+	e.torpedos(lista)
+	e.alternar_fuego()
+	_comprobar(not arm._torpedos_al_apuntar and not arm.orientar, "anula los torpedos que esperaban a girar")
+	e.queue_free()
+	await process_frame
 
 
 func _diseno() -> DisenoNave:
@@ -1483,6 +1545,77 @@ func _prueba_ia_flota() -> void:
 	_comprobar(mio.call() and ia.estado == IaFlota.Estado.PUESTO, "una guarnición oye lo que pasa lejos y no sale a por ello")
 	for n in [oidos, ia, g, mia.nave, lista[0].nave, lista[1].nave]:
 		n.queue_free()
+	await process_frame
+
+
+## Arrastrar con el botón derecho en la escena de verdad, con su cámara y su mapa.
+func _prueba_arrastre() -> void:
+	print("Frente al arrastrar")
+	var escena: Node = load("res://escenas/prueba_movimiento.tscn").instantiate()
+	# Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen.
+	var pantalla := SubViewport.new()
+	pantalla.size = Vector2i(1920, 1080)
+	root.add_child(pantalla)
+	pantalla.add_child(escena)
+	await process_frame
+	escena.set_process(false)
+	for nodo in escena.motores + escena.grupos:
+		nodo.set_physics_process(false)
+	var camara: Camera3D = escena._camara
+	var medio: Vector2 = escena.get_viewport().get_visible_rect().size * 0.5
+	# Hacia dónde mira en pantalla lo que se pide arrastrando de `a` a `b`.
+	var mira := func(a: Vector2, b: Vector2) -> Vector2:
+		escena._der_desde = escena._punto_bajo_raton(a)
+		escena._der_pantalla = a
+		var v: Dictionary = escena._vista_arrastre(b)
+		if v.is_empty():
+			return Vector2.ZERO
+		var c: Vector3 = v.centro
+		return (camara.unproject_position(c + MotorNave.dir_de(v.rumbo) * 20.0) - camara.unproject_position(c)).normalized()
+	# Con la flota a cada lado del arrastre: las ocho direcciones se pueden pedir
+	# y no dependen de dónde esté la flota.
+	escena.seleccion = escena.motores.duplicate()
+	var bien := true
+	for lado in [Vector3.ZERO, Vector3(0, 0, 500), Vector3(0, 0, -500), Vector3(500, 0, 0), Vector3(-500, 0, 0)]:
+		escena._pivote.position = escena.SALIDA + lado
+		for i in 8:
+			var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
+			var m: Vector2 = mira.call(medio - dir * 60.0, medio + dir * 60.0)
+			# El frente queda a la izquierda del arrastre (de izquierda a derecha, al fondo).
+			bien = bien and m.dot(dir.rotated(-PI * 0.5)) > 0.85
+	_comprobar(bien, "varias naves: se puede pedir cualquier frente, esté donde esté la flota")
+	# Una sola, lejos de ella: va a donde empieza el arrastre y mira al cursor.
+	escena.seleccion.assign([escena.motores[-1]])
+	var nave: MotorNave = escena.motores[-1]
+	escena._pivote.position = nave.nave.global_position * Vector3(1, 0, 1) + Vector3(300, 0, 300)
+	var malas := PackedStringArray()
+	for i in 8:
+		var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
+		var m: Vector2 = mira.call(medio, medio + dir * 100.0)
+		var v: Dictionary = escena._vista_arrastre(medio + dir * 100.0)
+		if m.dot(dir) <= 0.98 or not v.centro.is_equal_approx(escena._der_desde):
+			malas.append("%s: mira a %s, va a %s en vez de %s" % [dir, m, v.centro, escena._der_desde])
+	_comprobar(malas.is_empty(), "una sola nave: va a donde empieza el arrastre y mira hacia el cursor %s" % "; ".join(malas))
+	# Empezando sobre ella: gira en el sitio.
+	var sitio := nave.nave.global_position
+	escena._pivote.position = Vector3(sitio.x, 0, sitio.z)
+	var sobre := camara.unproject_position(sitio)
+	mira.call(sobre, sobre + Vector2(-150, 0))
+	escena._soltar_derecho(sobre + Vector2(-150, 0))
+	var g: GrupoFlota = escena._grupo_exacto()
+	g.set_physics_process(false)
+	var lejos := 0.0
+	for k in 600:
+		g.paso(1.0 / 60.0)
+		nave.paso(1.0 / 60.0)
+		lejos = maxf(lejos, nave.nave.global_position.distance_to(sitio))
+	var final := camara.unproject_position(nave.nave.global_position + nave.proa() * 20.0) - camara.unproject_position(nave.nave.global_position)
+	_comprobar(final.normalized().x < -0.98 and lejos < 5.0, "arrastrando desde la propia nave, gira en el sitio (se movió %.1f m)" % lejos)
+	# Con la cámara tumbada y el cursor por encima del horizonte no se pierde.
+	escena._brazo.rotation.x = deg_to_rad(-15.0)
+	var arriba := Vector2(medio.x, 1.0)
+	_comprobar(escena._punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
+	pantalla.queue_free()
 	await process_frame
 
 

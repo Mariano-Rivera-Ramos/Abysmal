@@ -571,6 +571,13 @@ func lanzar_torpedos_al_apuntar() -> void:
 	_torpedos_al_apuntar = true
 
 
+## Deja de girar para lanzar, si aún no había lanzado.
+func cancelar_torpedos_al_apuntar() -> void:
+	if _torpedos_al_apuntar:
+		_torpedos_al_apuntar = false
+		orientar = false
+
+
 func _lanzar_torpedo(t: Dictionary) -> void:
 	var tor := Torpedo.new()
 	tor.arma = t.arma
