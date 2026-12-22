@@ -889,6 +889,25 @@ func _prueba_efectos_armas() -> void:
 	_comprobar(is_equal_approx(ex.radio, 6.0 * EfectosArmas.ESCALA_ESTALLIDOS) and is_equal_approx(ex._luz.omni_range, 40.0), "se dibujan más grandes sin cambiar la niebla que abren")
 	var corto := EfectosArmas.fogonazo(raiz, Vector3.ZERO, 2.0, Color.RED, 24.0, 0.12, 12.0, Vector3.FORWARD, 0.0, true)
 	_comprobar(not corto._luz.is_in_group(SistemaVision.GRUPO_LUZ), "la luz corta de la antiproximidad es solo para el ojo")
+	var camara := Camera3D.new()
+	camara.far = 5000.0
+	raiz.add_child(camara)
+	camara.make_current()
+	camara.global_position = Vector3(0.0, 0.0, 20.0)
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3.ZERO, 10.0), "Effekseer: se ve lo que está en el encuadre")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se ve detrás de la cámara")
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 25.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: no se ve lo que queda de un par de píxeles")
+	if EfectosEffekseer.disponible():
+		var lejos := EfectosEffekseer.lanzar(raiz, "explosion", Vector3(0.0, 0.0, -4000.0), 0.2, Color.RED)
+		_comprobar(lejos != null and not lejos.visible, "Effekseer: el que no se distingue nace oculto")
+		# Muy cerca: sin pantalla, la ventana de las pruebas es de 64 píxeles.
+		camara.global_position = Vector3(0.0, 0.0, -3997.0)
+		EfectosEffekseer._revisar()
+		_comprobar(lejos != null and lejos.visible, "Effekseer: y aparece al acercar la cámara")
+		camara.global_position = Vector3(0.0, 0.0, 20.0)
+		EfectosEffekseer._revisar()
+		_comprobar(lejos != null and not lejos.visible, "Effekseer: y se oculta al alejarla")
 	raiz.queue_free()
 
 
