@@ -892,11 +892,21 @@ func _prueba_efectos_armas() -> void:
 	var camara := Camera3D.new()
 	camara.far = 5000.0
 	raiz.add_child(camara)
-	camara.global_position = Vector3(0.0, 0.0, 100.0)
-	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3.ZERO, 10.0), "Effekseer: se lanza lo que está en el encuadre")
-	_comprobar(not EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se lanza detrás de la cámara")
-	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, 105.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
-	_comprobar(EfectosEffekseer.en_encuadre(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: también lo que se ve diminuto")
+	camara.make_current()
+	camara.global_position = Vector3(0.0, 0.0, 20.0)
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3.ZERO, 10.0), "Effekseer: se ve lo que está en el encuadre")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se ve detrás de la cámara")
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 25.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: no se ve lo que queda de un par de píxeles")
+	if EfectosEffekseer.disponible():
+		var lejos := EfectosEffekseer.lanzar(raiz, "explosion", Vector3(0.0, 0.0, -4000.0), 0.2, Color.RED)
+		_comprobar(lejos != null and not lejos.visible, "Effekseer: el que no se distingue nace oculto")
+		camara.global_position = Vector3(0.0, 0.0, -3990.0)
+		EfectosEffekseer._revisar()
+		_comprobar(lejos != null and lejos.visible, "Effekseer: y aparece al acercar la cámara")
+		camara.global_position = Vector3(0.0, 0.0, 20.0)
+		EfectosEffekseer._revisar()
+		_comprobar(lejos != null and not lejos.visible, "Effekseer: y se oculta al alejarla")
 	raiz.queue_free()
 
 

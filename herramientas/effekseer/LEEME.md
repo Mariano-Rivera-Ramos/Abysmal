@@ -23,7 +23,8 @@ textura o de mezcla, en cada fotograma. Por eso:
 - Todas las piezas usan el mismo atlas (`texturas/atlas.png`), cada una con su región. Una pieza con su propia textura vuelve
   a costar una llamada más por cada efecto vivo.
 - Las piezas de suma (`Add`) van seguidas, sin una de mezcla normal (`Blend`) en medio. Cada efecto son 2 llamadas.
-- `EfectosEffekseer.lanzar` no lanza lo que queda fuera de la cámara, ni más de 8 de cada. Lo que se ve pequeño sí se lanza.
+- Lo que queda fuera de la cámara o se vería de menos de 12 píxeles (`EfectosEffekseer.pixeles_minimos`) sigue su animación
+  oculto, sin llamadas de dibujo. Si la cámara se acerca a tiempo, aparece por donde vaya. Se ven hasta 8 de cada efecto.
 
 ## Regenerar
 
