@@ -34,6 +34,8 @@ var zonas: Array[Vector3] = []
 ## Zonas de la última salva disparada.
 var ultima_salva: Array[Vector3] = []
 
+static var _rayas := PackedVector2Array()
+
 var _raton := Vector2.ZERO
 var _t := 0.0
 var _msec_disparo := -TRAS_DISPARAR_MS
@@ -183,19 +185,39 @@ func _draw() -> void:
 			draw_arc(c, 4.5, 0.0, TAU, 16, Color(COLOR, 0.45), 1.5, true)
 
 
-## Círculo de rayas sobre el plano de las naves, girando despacio.
+## Círculo de rayas sobre el plano de las naves, girando despacio. Las rayas se
+## calculan una vez, en un círculo de radio 1; aquí solo se proyectan sus dos ejes
+## y se dibuja deformado. Proyectar y dibujar raya a raya costaba 11 ms por
+## fotograma con 20 zonas.
 func _rayado(cam: Camera3D, centro: Vector3, radio: float, alfa: float) -> void:
 	if radio <= 0.0:
 		return
-	var giro := _t / VUELTA_S * TAU
-	var paso := TAU / RAYAS
-	for i in RAYAS:
-		var raya := PackedVector2Array()
-		for k in 4:
-			var a := giro + (i + k / 3.0 * 0.55) * paso
-			var p := centro + Vector3(cos(a), 0.0, sin(a)) * radio
-			if cam.is_position_behind(p):
-				break
-			raya.append(cam.unproject_position(p))
-		if raya.size() == 4:
-			draw_polyline(raya, Color(COLOR, alfa), 2.0, true)
+	var a := _t / VUELTA_S * TAU
+	var x := Vector3(cos(a), 0.0, sin(a)) * radio
+	var z := Vector3(-sin(a), 0.0, cos(a)) * radio
+	for p: Vector3 in [centro + x, centro - x, centro + z, centro - z]:
+		if cam.is_position_behind(p):
+			return
+	var x1 := cam.unproject_position(centro + x)
+	var x2 := cam.unproject_position(centro - x)
+	var z1 := cam.unproject_position(centro + z)
+	var z2 := cam.unproject_position(centro - z)
+	var eje := (x1 - x2) * 0.5
+	var otro := (z1 - z2) * 0.5
+	var grande := maxf(eje.length(), otro.length())
+	if grande < 1.0 or absf(eje.cross(otro)) < 1.0:
+		return
+	draw_set_transform_matrix(Transform2D(eje, otro, (x1 + x2 + z1 + z2) * 0.25))
+	draw_multiline(_rayas_unidad(), Color(COLOR, alfa), 2.0 / grande)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Las rayas de un círculo de radio 1, dos tramos cada una (parejas de puntos).
+static func _rayas_unidad() -> PackedVector2Array:
+	if _rayas.is_empty():
+		var paso := TAU / RAYAS
+		for i in RAYAS:
+			for k in 2:
+				_rayas.append(Vector2.from_angle((i + k * 0.275) * paso))
+				_rayas.append(Vector2.from_angle((i + (k + 1) * 0.275) * paso))
+	return _rayas
