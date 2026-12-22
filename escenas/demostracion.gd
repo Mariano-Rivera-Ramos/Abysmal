@@ -456,12 +456,12 @@ func _niebla(id: int) -> void:
 		return
 	await _foto_si("04_couch")
 	_niebla_en(1, true, false)
-	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 500 m y las paredes de las trincheras y el relieve tapan la vista. A 450 m y sin roca en medio, el Arca aún se ve.")
+	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 354 m y las paredes, el relieve y las naves enemigas tapan la vista. El Arca, a 450 m, ya no se ve: hay que acercarse.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_comandante")
 	_niebla_en(2, true, false)
-	# Couch y Comandante ya lo identificaron; en Abisal empieza sin identificar.
+	# Couch ya lo identificó; en Abisal empieza sin identificar.
 	# Se borra cuando el Arca ya se ha fundido en la oscuridad (tarda ~0,3 s),
 	# o volvería a identificarse.
 	if not await _pausa(1.0, id):

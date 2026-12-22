@@ -110,7 +110,7 @@ func _dificultades() -> void:
 	b.identificacion_progresiva = true
 	b.ping_delata = true
 	b.penalizacion_sin_arca = 0.5
-	b.radio_vision = 650.0
+	b.radio_vision = 354.0
 	b.realce_lectura = 0.9
 	b.penumbra_explorado = 0.5
 	b.penumbra_sin_explorar = 0.12

@@ -329,6 +329,16 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(0)
 	await _esperar(1.5)
 	await _foto(carpeta, "09_couch_misma_posicion")
+	# 7. Comandante: la flota a 180 m de una nave enemiga, que tapa lo de detrás.
+	poner_nivel(1)
+	var blanco: Vector3 = _enemigas[0].nave.global_position
+	var salto := blanco + Vector3(-180, 0, 0) - _propias[0].nave.global_position
+	for arm in _propias:
+		arm.nave.global_position += salto
+		_rumbo[arm.nave].destino = arm.nave.global_position
+	_vista(blanco, 900.0, -75.0)
+	await _esperar(2.0)
+	await _foto(carpeta, "12_comandante_nave_enemiga_tapa")
 	if _midiendo:
 		print("Tirones (fotogramas de más de 50 ms): %d" % _tirones.size())
 		for t in _tirones:

@@ -9,7 +9,7 @@ Los niveles van del más fácil al más difícil:
 | Nivel | Visión | Qué ve el jugador |
 | --- | --- | --- |
 | **Couch General** (el más fácil) | Niebla de guerra clásica, como Age of Empires II | Cada unidad ve en un radio amplio (700 m); el relieve no tapa y lo explorado queda en el mapa |
-| **Comandante** *(nombre provisional)* (intermedio) | Línea de visión, como Company of Heroes 3 | Se ve menos lejos (500 m) y las paredes de las trincheras y el relieve tapan la vista |
+| **Comandante** *(nombre provisional)* (intermedio) | Línea de visión, como Company of Heroes 3 | Se ve menos lejos (354 m por nave) y tapan la vista las paredes de las trincheras, el relieve y las naves que no son aliadas |
 | **Abisal** *(nombre provisional)* (el más difícil) | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos). *En prueba:* sin círculos de luz alrededor de lo que ves, solo la luz del mundo y una luz general tenue y verde azulada (ver [Sonar y visión](sonar-y-vision.md#luz)) |
 
 Otros sistemas que escalan igual:
