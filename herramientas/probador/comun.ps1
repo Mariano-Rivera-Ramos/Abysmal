@@ -77,9 +77,13 @@ function Preparar([string]$copia, [string]$sha) {
 		& git -C $dir checkout --detach --force $sha 2>&1 | Out-Null
 	}
 	if ("$(& git -C $dir rev-parse HEAD 2>$null)" -ne $sha -or "$(& git -C $dir rev-parse --show-toplevel 2>$null)" -notmatch "abysmal_probador") { Parar "no pude preparar la copia $dir" }
-	& git -C $dir clean -fdq 2>&1 | Out-Null
+	# Los .import de datos/effekseer no estan en git: si se borran y no se vuelve a importar, el juego sale
+	# sin Effekseer y una copia parece mas rapida que la otra.
+	& git -C $dir clean -fdq -e "*.import" 2>&1 | Out-Null
 	$marca = Join-Path $Raiz "$copia.importado"
-	if ((Test-Path $marca) -and (Get-Content $marca) -eq $sha) { return }
+	$efectos = Join-Path $dir "datos\effekseer"
+	$sinImportar = @(Get-ChildItem $efectos -Filter *.efkefc -ErrorAction SilentlyContinue | Where-Object { -not (Test-Path "$($_.FullName).import") })
+	if ((Test-Path $marca) -and (Get-Content $marca) -eq $sha -and -not $sinImportar.Count) { return }
 	# La primera vez hacen falta dos pasadas para que se registren las clases y Effekseer.
 	$veces = $(if (Test-Path (Join-Path $dir ".godot")) { 1 } else { 2 })
 	for ($i = 1; $i -le $veces; $i++) {

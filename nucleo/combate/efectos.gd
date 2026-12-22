@@ -17,6 +17,11 @@ const COLOR_ENEMIGO := Color(1.0, 0.62, 0.2)
 ## Bando que se considera "tuyo". SistemaVision lo fija al entrar en escena.
 static var bando_jugador := 0
 
+## Cuánto más grandes se dibujan todos los estallidos (explosiones e impactos)
+## respecto al radio de sus datos. Solo cambia el dibujo: ni el daño, ni la luz,
+## ni la niebla que abren, ni cuántas partículas sueltan.
+const ESCALA_ESTALLIDOS := 1.3
+
 static var _mat_burbuja: ShaderMaterial
 static var _mats_burbuja_tinte := {}
 static var _malla_burbuja: QuadMesh
@@ -238,13 +243,14 @@ static func impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio
 
 
 ## Un destello corto: fogonazo de cañón, chispazo, brillo de carga.
-static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0) -> Destello:
+static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0, luz_corta := false) -> Destello:
 	var d := Destello.new()
 	d.tamano = tamano
 	d.color = color
 	d.alcance_luz = alcance_luz
 	d.duracion = duracion
 	d.energia_luz = energia_luz
+	d.luz_corta = luz_corta
 	padre.add_child(d)
 	d.global_position = pos
 	return d
@@ -276,8 +282,9 @@ static func color_luz(color: Color, t: float, duracion: float) -> Color:
 ## Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en
 ## estrella y el humo de Effekseer, que salen hacia `direccion`.
 ## `foco` > 0 le pone un foco visual (Destello.foco) que alumbra la nave.
-static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0) -> Destello:
-	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_)
+## `luz_corta`: una sola luz pequeña y barata (Destello.luz_corta).
+static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0, luz_corta := false) -> Destello:
+	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_, luz_corta)
 	d.foco = foco
 	d.efecto_effekseer = "fogonazo"
 	d.direccion = direccion

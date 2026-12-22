@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Armas: todas las explosiones e impactos se ven un 30 % más grandes; daño, luz y niebla no cambian. Los fogonazos de la antiproximidad son algo mayores y alumbran el casco junto a la boca con una luz corta (antes no se notaba). |
 | 2026-12-22 | Armas: las naves con torretas a proa y a popa, paradas y disparando, se colocan en ángulo (unos 40°) para que tiren todas. Respetan el rumbo pedido si ya sirve y vuelven a él al terminar. Vale también para la IA enemiga, que se pone de proa solo para soltar torpedos. |
 | 2026-12-22 | Batallas: aprobado que, por ahora, se pierde al quedarse sin naves (antes, propuesta). |
 | 2026-12-22 | Batallas y campaña: los recursos se consiguen en la campaña y las batallas son por objetivos (pendientes), no por recursos. Por ahora la batalla se gana al destruir la flota enemiga; perder al quedarse sin naves es una propuesta. Queda pendiente cómo se juega una caída de titán. |

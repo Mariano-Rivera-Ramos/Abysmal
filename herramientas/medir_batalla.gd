@@ -9,14 +9,24 @@
 ## MEDIDA;escenario;media;p95;GPU;CPU de dibujo;pico de scripts;llamadas de dibujo;nodos;fotogramas
 extends "res://herramientas/medidor_batalla.gd"
 
-## [nombre, flota disparando, explosiones por segundo]
+## [nombre, flota disparando, explosiones por segundo, torpedos por segundo contra
+## el Arca]. Los torpedos la rodean para que tire toda su antiproximidad.
 const ESCENARIOS := [
-	["tranquilo", false, 0.0],
-	["batalla", true, 0.0],
-	["batalla y 20 explosiones/s", true, 20.0],
+	["tranquilo", false, 0.0, 0.0],
+	["batalla", true, 0.0, 0.0],
+	["batalla y 20 explosiones/s", true, 20.0, 0.0],
+	["lo mismo con antiproximidad", true, 20.0, 4.0],
 ]
 
+const TUBO := preload("res://datos/armas/forja/tubo_torpedos.tres")
+## Dentro de los 150 m que cubre la antiproximidad.
+const DISTANCIA_TORPEDOS := 170.0
+
 var _segundos := 8.0
+var _torpedos_s := 0.0
+var _t_torpedo := 0.0
+var _lanzados := 0
+var _fogonazos := 0
 
 
 func _ready() -> void:
@@ -33,13 +43,18 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	print("GPU %s · ventana %s" % [RenderingServer.get_video_adapter_name(), get_window().size])
 	# Calentar: los primeros disparos y estallidos compilan shaders.
-	_poner(ESCENARIOS[2])
+	_poner(ESCENARIOS[-1])
 	await _espera(5.0)
 	_poner(ESCENARIOS[0])
 	await _espera(8.0)
 	for esc: Array in ESCENARIOS:
 		_poner(esc)
+		# Contar solo antes de medir, para no cargar los fotogramas medidos.
+		_fogonazos = 0
+		get_tree().node_added.connect(_contar_fogonazo)
 		await _espera(4.0)
+		get_tree().node_added.disconnect(_contar_fogonazo)
+		print("Antiproximidad en «%s»: %.1f fogonazos/s" % [esc[0], _fogonazos / 4.0])
 		await _medir(esc[0])
 	print("FIN")
 	get_tree().quit()
@@ -47,12 +62,37 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_lanzar_explosiones(delta)
+	_t_torpedo += delta * _torpedos_s
+	while _t_torpedo >= 1.0:
+		_t_torpedo -= 1.0
+		_lanzar_torpedo()
+
+
+## Un torpedo de la flota hacia el Arca, cada uno desde un lado distinto.
+func _lanzar_torpedo() -> void:
+	_lanzados += 1
+	var fuera := Vector3.RIGHT.rotated(Vector3.UP, _lanzados * 2.4)
+	var t := Torpedo.new()
+	t.arma = TUBO
+	t.direccion = -fuera
+	t.color = FUEGO
+	t.bando = 0
+	_e.add_child(t)
+	t.global_position = ArmamentoNave.centro_global_de(_e.arca.nave) + fuera * DISTANCIA_TORPEDOS
+
+
+## El fogonazo de la antiproximidad es el único de menos de 3 m con esa luz.
+func _contar_fogonazo(n: Node) -> void:
+	var d := n as Destello
+	if d and d.tamano < 3.0 and is_equal_approx(d.alcance_luz, 24.0):
+		_fogonazos += 1
 
 
 func _poner(esc: Array) -> void:
 	_e.fuego_libre(esc[1])
 	_e.arca_dispara(esc[1])
 	_explosiones_s = esc[2]
+	_torpedos_s = esc[3]
 
 
 func _medir(nombre: String) -> void:

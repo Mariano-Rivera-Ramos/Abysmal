@@ -19,6 +19,17 @@ var direccion := Vector3.ZERO
 ## Los cañones lo llevan, así cada salva alumbra un instante la nave que
 ## dispara y la delata.
 var foco := 0.0
+## Para armas que disparan muy seguido (antiproximidad): en vez de la luz y su
+## foco, una sola luz pequeña, separada de la chapa para que la alumbre, y de
+## las primeras que el GestorLuces apaga si no caben todas. La niebla la abre
+## `destello_revelador` con `alcance_luz`. Se fija antes de entrar al árbol.
+var luz_corta := false
+## Alcance de esa luz, en veces `alcance_luz`, y metros que se separa: hacia
+## fuera (`direccion`) y hacia arriba, para que dé de lleno en el costado.
+const ALCANCE_CORTA := 2.0
+const FUERA_CORTA := 5.0
+const ARRIBA_CORTA := 3.0
+const IMPORTANCIA_CORTA := 0.5
 
 var _t := 0.0
 var _malla: MeshInstance3D
@@ -39,13 +50,23 @@ func _ready() -> void:
 	_malla.set_instance_shader_parameter(&"vida", 0.0)
 	_malla.scale = Vector3.ONE * tamano
 	add_child(_malla)
-	_luz = EfectosArmas.luz(color, alcance_luz, energia_luz)
+	if luz_corta:
+		_luz = OmniLight3D.new()
+		_luz.light_color = color
+		_luz.light_energy = energia_luz
+		_luz.omni_range = alcance_luz * ALCANCE_CORTA
+		_luz.shadow_enabled = false
+		GestorLuces.registrar(_luz, IMPORTANCIA_CORTA)
+	else:
+		_luz = EfectosArmas.luz(color, alcance_luz, energia_luz)
 	add_child(_luz)
 
 
 func _process(delta: float) -> void:
 	var primero := _t == 0.0
 	if primero:
+		if luz_corta:
+			_luz.global_position = global_position + direccion * FUERA_CORTA + Vector3.UP * ARRIBA_CORTA
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.

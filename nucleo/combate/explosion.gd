@@ -33,14 +33,19 @@ var _vida_burbujas := 3.0
 var _onda: MeshInstance3D
 var _mat_onda: ShaderMaterial
 var _semilla := randf() * TAU
+## Radio de los datos, sin ESCALA_ESTALLIDOS: de él salen la duración, la luz y
+## cuántas partículas suelta.
+var _radio_base := 4.0
 ## La esfera de la onda, una para todas (fabricar una por explosión costaba 0,7 ms).
 static var _malla_onda: SphereMesh
 var _lanzado := false
 
 
 func _ready() -> void:
+	_radio_base = radio
+	radio *= EfectosArmas.ESCALA_ESTALLIDOS
 	# Las grandes duran más: una burbuja de 80 m tarda en deshacerse.
-	_vida_bola = clampf(0.7 + sqrt(radio) * 0.35, 0.8, 6.0) * escala_duracion
+	_vida_bola = clampf(0.7 + sqrt(_radio_base) * 0.35, 0.8, 6.0) * escala_duracion
 	_vida_burbujas = _vida_bola * 3.0
 	_atlas = ResourceLoader.exists(RUTA_ATLAS)
 	if _atlas:
@@ -77,10 +82,10 @@ func _ready() -> void:
 	_onda.scale = Vector3.ONE * radio * 0.3
 	_onda.visible = con_onda
 	add_child(_onda)
-	_energia = 6.0 + minf(radio, 40.0) * 0.2
+	_energia = 6.0 + minf(_radio_base, 40.0) * 0.2
 	_luz = EfectosArmas.luz(color_nucleo.lerp(Color.WHITE, 0.35), radio_luz, _energia, 1.4)
 	add_child(_luz)
-	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(radio * 1.5, 8.0, 60.0), 1.6)
+	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(_radio_base * 1.5, 8.0, 60.0), 1.6)
 
 
 func _process(delta: float) -> void:
@@ -118,12 +123,12 @@ func _process(delta: float) -> void:
 
 func _soltar_particulas() -> void:
 	# Burbujas que escapan de la bola y se quedan subiendo.
-	var cantidad := clampi(int(radio * 18.0 * escala_burbujas), 8, 900)
+	var cantidad := clampi(int(_radio_base * 18.0 * escala_burbujas), 8, 900)
 	var b := EfectosArmas.burbujas_estallido(cantidad, _vida_burbujas, clampf(radio * 0.12, 0.15, 6.0), color_nucleo * 0.6,
 			0.85, radio, radio * 0.6, Vector2(0.6, 2.0), Vector2(1.0, 2.5))
 	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 	if con_brasas:
-		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))
+		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(_radio_base * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))
 
 
 ## Bola de espuma de shader (sin atlas).
