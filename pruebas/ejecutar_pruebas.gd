@@ -42,6 +42,7 @@ func _initialize() -> void:
 	_prueba_fondo_abisal()
 	_prueba_efectos_armas()
 	_prueba_bengala()
+	await _prueba_punteria_bengalas()
 	_prueba_generador_explosiones()
 	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
@@ -941,6 +942,76 @@ func _prueba_bengala() -> void:
 		brasa._process(0.05)
 	_comprobar(not brasa._luz.visible and not brasa._nucleo.visible, "la brasa se apaga al final")
 	raiz.free()
+
+
+func _prueba_punteria_bengalas() -> void:
+	print("Apuntar varias bengalas")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var b: PunteriaBengalas = e.bengalas
+	b.set_process(false)
+	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
+	_comprobar(def.duracion_luz_impacto == 10.0 and def.recarga_bengala == 15.0, "arde 10 s y recarga en 15 s")
+	e.seleccion = e.motores.slice(0, 3)
+	# Puntos de pantalla que caen en el plano de las naves, lejos unos de otros.
+	var t: Vector2 = root.get_visible_rect().size
+	var donde := [Vector2(t.x * 0.2, t.y * 0.6), Vector2(t.x * 0.5, t.y * 0.6), Vector2(t.x * 0.8, t.y * 0.6)]
+	var en_agua := func() -> int: return e.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
+	var recargar := func() -> void:
+		for m in e.motores:
+			ArmamentoNave.de(m.nave).espera_bengala = 0.0
+	b.alternar()
+	_comprobar(b.activa and b.disponibles() == 3, "una bengala por nave elegida")
+	_clic(b, donde[0])
+	_clic(b, donde[1])
+	_comprobar(b.zonas.size() == 2 and en_agua.call() == 0, "el clic derecho pone zonas sin disparar")
+	_clic(b, donde[1], MOUSE_BUTTON_LEFT)
+	_comprobar(b.zonas.size() == 1 and b.activa, "el izquierdo quita la última")
+	_clic(b, donde[1])
+	_clic(b, donde[2])
+	_clic(b, donde[0])
+	_comprobar(not b.activa and en_agua.call() == 3 and b.disponibles() == 0, "con todas puestas, el siguiente clic dispara")
+	_comprobar(b.entrada(_evento_clic(donde[0], MOUSE_BUTTON_RIGHT, true)), "un doble clic al disparar no mueve la flota")
+	b.alternar()
+	_comprobar(not b.activa, "sin bengalas cargadas no se activa")
+	ArmamentoNave.de(e.motores[0].nave)._physics_process(14.9)
+	_comprobar(b.disponibles() == 0, "a los 14,9 s sigue recargando")
+	ArmamentoNave.de(e.motores[0].nave)._physics_process(0.2)
+	_comprobar(b.disponibles() == 1, "a los 15 s vuelve a tener una")
+	recargar.call()
+	var salva := b.ultima_salva.duplicate()
+	b.alternar()
+	_clic(b, donde[1])
+	_clic(b, donde[1], MOUSE_BUTTON_RIGHT, true)
+	_comprobar(not b.activa and en_agua.call() == 6 and b.ultima_salva == salva, "el doble clic repite las últimas zonas")
+	recargar.call()
+	b.alternar()
+	_clic(b, donde[0])
+	_clic(b, donde[2])
+	_clic(b, donde[2], MOUSE_BUTTON_RIGHT, true)
+	_comprobar(en_agua.call() == 8 and b.ultima_salva.size() == 2, "otro clic sobre la última zona dispara solo las puestas, aunque sea rápido")
+	recargar.call()
+	b.alternar()
+	_clic(b, donde[0], MOUSE_BUTTON_LEFT)
+	_comprobar(not b.activa and en_agua.call() == 8, "el izquierdo sin zonas sale sin disparar")
+	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Abisal")
+	e.queue_free()
+	await process_frame
+
+
+func _evento_clic(pos: Vector2, boton: MouseButton, doble: bool) -> InputEventMouseButton:
+	var c := InputEventMouseButton.new()
+	c.button_index = boton
+	c.pressed = true
+	c.double_click = doble
+	c.position = pos
+	return c
+
+
+func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_RIGHT, doble := false) -> void:
+	b.entrada(_evento_clic(pos, boton, doble))
 
 
 func _prueba_gestor_luces() -> void:

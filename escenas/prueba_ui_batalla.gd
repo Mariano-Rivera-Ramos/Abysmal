@@ -12,8 +12,8 @@
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
 ##     ayuda). Ping, escudo y modo silencio salen apagados: aún no existen.
-##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
-##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
+##   H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
+##   luego dispararlas todas (ver nucleo/interfaz/punteria_bengalas.gd).
 ##
 ## Empieza con 10 naves (T cambia entre 5, 10 y 20), en Abisal sin círculos de
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
@@ -34,6 +34,7 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
+## Añade --solo-bengalas para hacer solo la puntería de bengalas en cada nivel.
 ## Puntería contra el Martillo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
@@ -107,6 +108,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	fuego_libre(false, motores)
 	_reponer_enemigas()
 	terminada = false
+	bengalas.reiniciar()
 	hud.reiniciar()
 
 
@@ -217,17 +219,6 @@ func _unhandled_input(e: InputEvent) -> void:
 				hud.visible = not hud.visible
 				get_viewport().set_input_as_handled()
 				return
-			if e.keycode == KEY_ESCAPE and hud.bengala_armada:
-				hud.bengala_armada = false
-				get_viewport().set_input_as_handled()
-				return
-		if hud.bengala_armada and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			var p: Variant = _punto_bajo_raton(e.position)
-			if p != null:
-				lanzar_bengala(p)
-			hud.bengala_armada = false
-			get_viewport().set_input_as_handled()
-			return
 	super(e)
 
 
@@ -239,6 +230,10 @@ func _capturar(carpeta: String) -> void:
 	get_window().size = Vector2i(1920, 1080)
 	if "--solo-final" in OS.get_cmdline_user_args():
 		await _capturar_final(carpeta)
+		get_tree().quit()
+		return
+	if "--solo-bengalas" in OS.get_cmdline_user_args():
+		await _capturar_bengalas(carpeta)
 		get_tree().quit()
 		return
 	# Mide y fotografía con los blancos enteros.
@@ -314,6 +309,38 @@ func _capturar_final(carpeta: String) -> void:
 		ArmamentoNave.de(m.nave).recibir_dano(1e6)
 	await _esperar(2.0)
 	await _foto(carpeta, "02_derrota")
+
+
+## Puntería de bengalas con el ratón, en Comandante y en Abisal: tres zonas
+## puestas y el cursor en una cuarta; luego, la salva encendida.
+func _capturar_bengalas(carpeta: String) -> void:
+	crear_flota(5)
+	for nivel in [1, 2]:
+		reiniciar_con_dificultad(nivel)
+		var nombre: String = ["", "comandante", "abisal"][nivel]
+		_vista(_centro_flota(), 900.0, -60.0)
+		await _esperar(2.0)
+		bengalas.alternar()
+		for p in [Vector2(760, 330), Vector2(960, 300), Vector2(1160, 330)]:
+			_clic_bengala(p)
+		var mover := InputEventMouseMotion.new()
+		mover.position = Vector2(1330, 480)
+		bengalas.entrada(mover)
+		await _esperar(0.3)
+		await _foto(carpeta, "bengalas_%s_1_zonas" % nombre)
+		_clic_bengala(Vector2(1160, 330))
+		var encendidas := func(): return get_children().filter(func(n): return n is Bengala and n.encendida()).size() == 3
+		await _hasta(encendidas, 30.0)
+		await _esperar(1.0)
+		await _foto(carpeta, "bengalas_%s_2_encendidas" % nombre)
+
+
+func _clic_bengala(pos: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT
+	e.pressed = true
+	e.position = pos
+	bengalas.entrada(e)
 
 
 ## Deja correr el ataque con la cámara entre la flota y el Martillo enemigo.

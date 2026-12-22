@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Armas: las bengalas se apuntan varias a la vez (una por nave elegida) y salen juntas. Arden 10 s (antes 12) y recargan en 15 s (antes sin espera). En Couch General y Comandante se ve el círculo de lo que alumbrarán; en Abisal no. |
 | 2026-12-22 | Armas: todas las explosiones e impactos se ven un 30 % más grandes; daño, luz y niebla no cambian. Los fogonazos de la antiproximidad son algo mayores y alumbran el casco junto a la boca con una luz corta (antes no se notaba). |
 | 2026-12-22 | Armas: las naves con torretas a proa y a popa, paradas y disparando, se colocan en ángulo (unos 40°) para que tiren todas. Respetan el rumbo pedido si ya sirve y vuelven a él al terminar. Vale también para la IA enemiga, que se pone de proa solo para soltar torpedos. |
 | 2026-12-22 | Batallas: aprobado que, por ahora, se pierde al quedarse sin naves (antes, propuesta). |
