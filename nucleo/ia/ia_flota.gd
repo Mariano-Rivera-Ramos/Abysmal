@@ -159,7 +159,7 @@ func _perseguir(r: OidosBando.Rastro) -> void:
 
 
 ## Lleva al grupo a distancia de combate de `pos`, con línea libre de roca. Si
-## ya la tiene, se planta mirándolo (los tubos de torpedos van en la proa).
+## ya la tiene, se planta mirándolo (cada nave se coloca luego en su ángulo de tiro).
 func _acercarse(pos: Vector3) -> void:
 	var alcance := INF
 	var lejos := 0.0
@@ -306,18 +306,23 @@ func _disparar_a(arm: ArmamentoNave, blanco: Node3D) -> void:
 
 
 ## Suelta la salva si la proa ya mira al blanco, está cerca y no hay una nave
-## propia por medio. No saca la nave de la formación para apuntar.
+## propia por medio. No saca la nave de la formación para apuntar; las que se
+## colocan en ángulo para disparar se ponen de proa solo mientras sueltan la salva.
 func _torpedos(arm: ArmamentoNave) -> void:
+	arm.proa_para_torpedos = false
 	if arm.objetivo == null or arm.torpedos_listos() == 0:
 		return
 	var arma: ArmaDef = arm.tubos[0].arma
 	var desde := arm.centro_global()
 	var hasta := ArmamentoNave.centro_global_de(arm.objetivo)
-	if MotorNave.distancia_plana(desde, hasta) > arma.alcance_max * ALCANCE_TORPEDO or absf(arm.angulo_a_objetivo()) > 4.0:
+	if MotorNave.distancia_plana(desde, hasta) > arma.alcance_max * ALCANCE_TORPEDO:
 		return
 	for n in RejillaEspacial.en_segmento(desde, hasta, 15.0, RejillaEspacial.Capa.NAVE):
 		if n != arm.nave and n != arm.objetivo and SistemaVision.bando_de(n) == arm.bando:
 			return
+	if absf(arm.angulo_a_objetivo()) > 4.0:
+		arm.proa_para_torpedos = true
+		return
 	arm.lanzar_torpedos()
 
 

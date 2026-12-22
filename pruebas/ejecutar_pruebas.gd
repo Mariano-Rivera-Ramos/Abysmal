@@ -26,6 +26,7 @@ func _initialize() -> void:
 	await _prueba_origen_disparo()
 	await _prueba_aliados_en_trayectoria()
 	_prueba_arcos_tiro()
+	await _prueba_angulo_de_tiro()
 	_prueba_perfiles()
 	await _prueba_niebla()
 	await _prueba_rejilla()
@@ -1328,6 +1329,69 @@ func _prueba_arcos_tiro() -> void:
 	a = n.get_node_or_null("ArcosTiro") as ArcosTiro
 	_comprobar(not arm.tubos.is_empty() and a != null and a.get_child_count() == 0, "los torpedos no salen en los arcos")
 	n.queue_free()
+
+
+## Parada y disparando, la nave con torretas a proa y a popa se pone en ángulo.
+func _prueba_angulo_de_tiro() -> void:
+	print("Ángulo de tiro")
+	var o := Vector3(-20000, 30, 0)
+	var nueva := func(nombre: String, pos: Vector3, bando: int) -> MotorNave:
+		var d: DisenoNave = load("res://datos/cascos/forja/diseno_%s.tres" % nombre)
+		var n: Node3D = d.casco.modelo.instantiate()
+		root.add_child(n)
+		n.global_position = pos
+		ArmamentoNave.montar(n, d, bando).set_physics_process(false)
+		var m := MotorNave.montar(n, d.casco)
+		m.set_physics_process(false)
+		return m
+	var blanco: MotorNave = nueva.call("ascua", o + Vector3(0, 0, -500), 1)
+	var girar := func(m: MotorNave, segundos: float) -> void:
+		for k in int(segundos * 60.0):
+			m.paso(1.0 / 60.0)
+	var grados := func(m: MotorNave) -> float: return rad_to_deg(wrapf(m.nave.rotation.y, -PI, PI))
+	var todas := func(arm: ArmamentoNave) -> bool:
+		return arm.torretas.all(func(t): return arm._en_arco(t.anc, blanco.nave.global_position, t.arco))
+	for nombre in ["martillo", "crisol"]:
+		var m: MotorNave = nueva.call(nombre, o, 0)
+		var arm := ArmamentoNave.de(m.nave)
+		m.ir_a(o, 0.0)
+		arm.objetivo = blanco.nave
+		girar.call(m, 6.0)
+		_comprobar(absf(grados.call(m)) < 1.0 and not todas.call(arm), "%s: sin permiso de fuego sigue de proa, con la torreta de popa tapada" % nombre)
+		arm.fuego_libre = true
+		girar.call(m, 10.0)
+		var g: float = grados.call(m)
+		_comprobar(todas.call(arm) and absf(g) < 50.0, "%s: al disparar se pone en ángulo y tiran todas (%.0f°)" % [nombre, g])
+		_comprobar(m.falta() < MotorNave.LLEGADA, "%s: sin moverse de su sitio" % nombre)
+		# El blanco cruza un poco la proa: no cambia de costado.
+		blanco.nave.global_position = o + Vector3(signf(g) * 40.0, 0, -500)
+		girar.call(m, 10.0)
+		_comprobar(signf(grados.call(m)) == signf(g) and todas.call(arm), "%s: no cambia de costado por un cruce pequeño" % nombre)
+		blanco.nave.global_position = o + Vector3(0, 0, -500)
+		m.ir_a(o, PI * 0.5)
+		girar.call(m, 15.0)
+		_comprobar(absf(grados.call(m) - 90.0) < 1.0, "%s: si el rumbo pedido ya deja tirar a todas, lo respeta" % nombre)
+		m.ir_a(o, 0.0)
+		arm.fuego_libre = false
+		girar.call(m, 15.0)
+		_comprobar(absf(grados.call(m)) < 1.0, "%s: al dejar de disparar vuelve al rumbo pedido" % nombre)
+		if nombre == "martillo":
+			arm.fuego_libre = true
+			arm.proa_para_torpedos = true
+			girar.call(m, 5.0)
+			_comprobar(absf(arm.angulo_a_objetivo()) < 4.0, "para soltar torpedos se pone de proa")
+		m.nave.queue_free()
+		await process_frame
+	var a: MotorNave = nueva.call("ascua", o, 0)
+	var arm_a := ArmamentoNave.de(a.nave)
+	a.ir_a(o, 0.0)
+	arm_a.objetivo = blanco.nave
+	arm_a.fuego_libre = true
+	girar.call(a, 5.0)
+	_comprobar(not arm_a.se_angula and absf(grados.call(a)) < 1.0, "el Ascua, con una sola torreta, sigue de proa")
+	a.nave.queue_free()
+	blanco.nave.queue_free()
+	await process_frame
 
 
 func _prueba_formaciones() -> void:

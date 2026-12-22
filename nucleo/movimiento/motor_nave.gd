@@ -60,6 +60,9 @@ var recalentado := false
 var _destino := Vector3.ZERO
 var _vel_destino := Vector3.ZERO
 var _rumbo := NAN
+## Rumbo de tiro (ArmamentoNave.rumbo_de_tiro) y segundos hasta recalcularlo.
+var _rumbo_tiro := NAN
+var _t_rumbo_tiro := 0.0
 var _activo := false
 var _toberas := -1.0
 var _ruta := PackedVector3Array()
@@ -268,9 +271,11 @@ func paso(delta: float) -> void:
 			if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
 				avance = 0.0
 			objetivo_vel = querida.length() * avance
-	elif _activo and not is_nan(_rumbo):
-		_en_reversa = false
-		giro = wrapf(_rumbo - nave.rotation.y, -PI, PI)
+	else:
+		var quieta := _rumbo_quieta(delta)
+		if not is_nan(quieta):
+			_en_reversa = false
+			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
 	var max_giro := deg_to_rad(giro_grados_s) * delta
 	var giro_paso := clampf(giro, -max_giro, max_giro)
 	# No gira si con el giro la proa o la popa entran en la roca.
@@ -302,6 +307,18 @@ func paso(delta: float) -> void:
 			_atascada = 0.0
 	_separar()
 	_luces_motor()
+
+
+## Hacia dónde mira la nave parada en su sitio: si dispara, en el ángulo que
+## deja tirar a todas sus torretas; si no, el rumbo de la orden (NAN = como esté).
+func _rumbo_quieta(delta: float) -> float:
+	var ordenado := _rumbo if _activo else NAN
+	_t_rumbo_tiro -= delta
+	if _t_rumbo_tiro <= 0.0:
+		_t_rumbo_tiro = 0.25
+		var arm := ArmamentoNave.de(nave)
+		_rumbo_tiro = arm.rumbo_de_tiro(nave.rotation.y if is_nan(ordenado) else ordenado) if arm else NAN
+	return ordenado if is_nan(_rumbo_tiro) else _rumbo_tiro
 
 
 ## Cada nave es una cápsula en planta: un segmento de proa a popa con el

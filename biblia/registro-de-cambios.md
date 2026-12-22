@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Armas: las naves con torretas a proa y a popa, paradas y disparando, se colocan en ángulo (unos 40°) para que tiren todas. Respetan el rumbo pedido si ya sirve y vuelven a él al terminar. Vale también para la IA enemiga, que se pone de proa solo para soltar torpedos. |
 | 2026-12-22 | Sonar y visión: en Comandante, las naves que no son aliadas tapan la vista como los muros. Las aliadas y los pecios no. Vale también para la IA enemiga. |
 | 2026-12-22 | Dificultad: en Comandante, el área que ve cada nave baja a la mitad (radio de 500 a 354 m). Vale también para la IA enemiga. Couch General y Abisal no cambian. |
 | 2026-12-22 | Naves: hundimiento en prueba. Al acabarse el escudo y el casco, la nave revienta, se le apagan las gemas, cae al fondo y queda ahí como pecio. Su fuego alumbra y abre la niebla mientras cae; el pecio es decorado. |
