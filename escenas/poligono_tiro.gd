@@ -270,7 +270,7 @@ func _hasta_impacto() -> void:
 func _hasta_antiprox() -> Destello:
 	while true:
 		var d := (await get_tree().node_added) as Destello
-		if d and d.sin_luz:
+		if d and d.luz_corta:
 			return d
 	return null
 
@@ -298,18 +298,10 @@ func _capturas_antiprox(carpeta: String) -> void:
 		_vista = 5
 		_foco = d.global_position
 		_process(0.0)
-		var luz: LuzCorta
-		for l in _tiradores[1]._luces_costado:
-			if l and l.visible and (luz == null or l._t < luz._t):
-				luz = l
-		if luz == null:
-			print("Antiproximidad: ninguna luz encendida")
-			get_tree().paused = false
-			continue
-		print("Antiproximidad: luz de energía %.1f y alcance %.0f m" % [luz.light_energy, luz.omni_range])
+		print("Antiproximidad: luz de energía %.1f y alcance %.0f m" % [d._luz.light_energy, d._luz.omni_range])
 		var fotos: Array[Image] = []
 		for con_luz: bool in [true, false]:
-			luz.visible = con_luz
+			d._luz.visible = con_luz
 			await get_tree().process_frame
 			await get_tree().process_frame
 			await _captura(carpeta, "antiprox_%d_%s" % [i + 1, "con_luz" if con_luz else "sin_luz"])

@@ -768,26 +768,9 @@ func _antiprox(a: Dictionary, delta: float) -> void:
 		var dir := _dispersar((punto - boca).normalized(), arma.dispersion_grados)
 		boca += dir * 0.8 * clampf(caja.size.z / 60.0, 0.3, 3.0)
 		_disparo(arma, boca, dir, true)
-		# Fogonazo sencillo, sin la capa de Effekseer ni luz propia: son muchos y
-		# muy seguidos. Abre la niebla (biblia: la antiproximidad delata al
-		# disparar) y el casco lo alumbra la luz compartida de ese costado.
-		var tono := _color().lerp(Color(1.0, 0.8, 0.4), 0.5)
-		EfectosArmas.destello(_mundo(), boca, 2.0, tono, arma.luz_fogonazo * 2.0, 0.12, 0.0, true)
-		_luz_costado(a.anc).encender(boca, dir, tono)
-
-
-## La luz de las antiproximidades de babor (0) y de estribor (1).
-var _luces_costado: Array[LuzCorta] = [null, null]
-
-
-func _luz_costado(anc: Node3D) -> LuzCorta:
-	var lado := int(nave.to_local(anc.global_position).x > 0.0)
-	if not is_instance_valid(_luces_costado[lado]):
-		var l := LuzCorta.new()
-		_mundo().add_child(l)
-		nave.tree_exited.connect(l.queue_free)
-		_luces_costado[lado] = l
-	return _luces_costado[lado]
+		# Con una luz corta que alumbra el casco junto a la boca, y abre la
+		# niebla (biblia: la antiproximidad delata al disparar).
+		EfectosArmas.fogonazo(_mundo(), boca, 2.0, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 24.0, dir, 0.0, true)
 
 
 ## Torpedos alrededor de la nave, buscados una sola vez por paso de física y

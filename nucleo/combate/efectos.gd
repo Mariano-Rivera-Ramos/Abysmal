@@ -243,14 +243,14 @@ static func impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio
 
 
 ## Un destello corto: fogonazo de cañón, chispazo, brillo de carga.
-static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0, sin_luz := false) -> Destello:
+static func destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0, luz_corta := false) -> Destello:
 	var d := Destello.new()
 	d.tamano = tamano
 	d.color = color
 	d.alcance_luz = alcance_luz
 	d.duracion = duracion
 	d.energia_luz = energia_luz
-	d.sin_luz = sin_luz
+	d.luz_corta = luz_corta
 	padre.add_child(d)
 	d.global_position = pos
 	return d
@@ -282,8 +282,9 @@ static func color_luz(color: Color, t: float, duracion: float) -> Color:
 ## Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en
 ## estrella y el humo de Effekseer, que salen hacia `direccion`.
 ## `foco` > 0 le pone un foco visual (Destello.foco) que alumbra la nave.
-static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0) -> Destello:
-	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_)
+## `luz_corta`: una sola luz pequeña y barata (Destello.luz_corta).
+static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0, luz_corta := false) -> Destello:
+	var d := destello(padre, pos, tamano, color, alcance_luz, duracion, energia_luz_, luz_corta)
 	d.foco = foco
 	d.efecto_effekseer = "fogonazo"
 	d.direccion = direccion

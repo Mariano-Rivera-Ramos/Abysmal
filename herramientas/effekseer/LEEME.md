@@ -8,7 +8,7 @@ Son blancos y grises; Godot los tiñe con el color del elemento del arma (`Efect
 | Efecto | Qué lleva | Quién lo lanza |
 | --- | --- | --- |
 | `explosion` | Destello en estrella, bola caliente, onda de presión, chispas que frenan, brasas, vapor y burbujas (radio 1 m) | `ExplosionSubmarina` (todas las recetas con pulso) |
-| `fogonazo` | Destello, núcleo de fuego, lenguas hacia delante (-Z) y humo | `EfectosArmas.fogonazo` (torretas; la antiproximidad no lo lleva, dispara demasiado seguido) |
+| `fogonazo` | Destello, núcleo de fuego, lenguas hacia delante (-Z) y humo | `EfectosArmas.fogonazo` (torretas y antiproximidad) |
 | `impacto` | Destello, onda pequeña, chispas, metal fundido y vapor (normal +Y) | `ImpactoCasco` |
 | `chispazo_roca` | Destello, chispas y polvo de roca, sin metal | `ImpactoCasco` con `contra_roca` |
 
