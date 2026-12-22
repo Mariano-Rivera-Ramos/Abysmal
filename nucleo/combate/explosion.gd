@@ -152,8 +152,7 @@ func _soltar_particulas() -> void:
 	b.initial_velocity_max = radio * 2.0
 	b.damping_min = radio * 1.0
 	b.damping_max = radio * 2.5
-	EfectosArmas.frenar_y_subir(b)
-	RafagasParticulas.soltar(self, b)
+	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 	if con_brasas:
 		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(radio * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))
 

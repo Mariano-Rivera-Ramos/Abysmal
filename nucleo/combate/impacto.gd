@@ -86,8 +86,7 @@ func _soltar_particulas() -> void:
 	b.initial_velocity_max = radio * 1.6
 	b.damping_min = radio * 1.2
 	b.damping_max = radio * 2.5
-	EfectosArmas.frenar_y_subir(b)
-	RafagasParticulas.soltar(self, b)
+	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 
 
 func _gotas() -> CPUParticles3D:
