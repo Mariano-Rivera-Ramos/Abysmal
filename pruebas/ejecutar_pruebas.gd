@@ -887,8 +887,14 @@ func _prueba_efectos_armas() -> void:
 	var im := EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color(1, 0.3, 0.1), 40.0, 0.8, Vector3.BACK)
 	_comprobar(ex is ExplosionSubmarina and im is ImpactoCasco, "explosión e impacto se crean")
 	_comprobar(is_equal_approx(ex.radio, 6.0 * EfectosArmas.ESCALA_ESTALLIDOS) and is_equal_approx(ex._luz.omni_range, 40.0), "se dibujan más grandes sin cambiar la niebla que abren")
-	var corto := EfectosArmas.fogonazo(raiz, Vector3.ZERO, 2.0, Color.RED, 24.0, 0.12, 12.0, Vector3.FORWARD, 0.0, true)
-	_comprobar(not corto._luz.is_in_group(SistemaVision.GRUPO_LUZ), "la luz corta de la antiproximidad es solo para el ojo")
+	var corto := EfectosArmas.destello(raiz, Vector3.ZERO, 2.0, Color.RED, 24.0, 0.12, 0.0, true)
+	_comprobar(corto._luz == null and corto.efecto_effekseer == "", "el fogonazo de la antiproximidad no lleva luz propia ni Effekseer")
+	var compartida := LuzCorta.new()
+	raiz.add_child(compartida)
+	compartida.encender(Vector3.ZERO, Vector3.RIGHT, Color.RED)
+	_comprobar(compartida.visible and not compartida.is_in_group(SistemaVision.GRUPO_LUZ), "la luz de su costado se enciende y es solo para el ojo")
+	compartida._process(1.0)
+	_comprobar(not compartida.visible, "y se apaga sola")
 	raiz.queue_free()
 
 
