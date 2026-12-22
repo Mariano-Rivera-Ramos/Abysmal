@@ -7,17 +7,27 @@ Son blancos y grises; Godot los tiñe con el color del elemento del arma (`Efect
 
 | Efecto | Qué lleva | Quién lo lanza |
 | --- | --- | --- |
-| `explosion` | Destello en estrella, bola caliente, onda de presión, chispas que frenan, brasas, vapor y burbujas (radio 1 m) | `ExplosionSubmarina` (todas las recetas con pulso) |
+| `explosion` | Destello en estrella, bola caliente, onda de presión, chispas que frenan, brasas y vapor (radio 1 m); las burbujas las pone Godot | `ExplosionSubmarina` (todas las recetas con pulso) |
 | `fogonazo` | Destello, núcleo de fuego, lenguas hacia delante (-Z) y humo | `EfectosArmas.fogonazo` (torretas y antiproximidad) |
-| `impacto` | Destello, onda pequeña, chispas, metal fundido y vapor (normal +Y) | `ImpactoCasco` |
+| `impacto` | Destello, onda pequeña, chispas y vapor (normal +Y); el metal fundido lo pone Godot | `ImpactoCasco` |
 | `chispazo_roca` | Destello, chispas y polvo de roca, sin metal | `ImpactoCasco` con `contra_roca` |
 
 La luz de cada estallido sigue siendo una `OmniLight3D` de Godot (Effekseer no ilumina la escena): ahora nace casi blanca con
 un chispazo, se enfría al color del elemento y parpadea como el fuego (`EfectosArmas.energia_luz` y `color_luz`).
 
+## Rendimiento
+
+El coste de Effekseer es de procesador y va por **llamada de dibujo**: el plugin crea y borra una malla por cada cambio de
+textura o de mezcla, en cada fotograma. Por eso:
+
+- Todas las piezas usan el mismo atlas (`texturas/atlas.png`), cada una con su región. Una pieza con su propia textura vuelve
+  a costar una llamada más por cada efecto vivo.
+- Las piezas de suma (`Add`) van seguidas, sin una de mezcla normal (`Blend`) en medio. Cada efecto son 2 llamadas.
+- `EfectosEffekseer.lanzar` no lanza lo que queda fuera de la cámara o se vería de menos de 12 píxeles, ni más de 8 de cada.
+
 ## Regenerar
 
-1. Texturas (Python con numpy y Pillow): `python3 herramientas/effekseer/texturas.py datos/effekseer/texturas`
+1. Atlas de texturas (Python con numpy y Pillow): `python3 herramientas/effekseer/texturas.py datos/effekseer/texturas`
 2. EffekseerCore de la misma versión que el plugin (1.80.7 = etiqueta `1807`), con .NET 8:
 
    ```

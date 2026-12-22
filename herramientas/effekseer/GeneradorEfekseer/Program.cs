@@ -9,6 +9,10 @@
 // Unidades: 1 = 1 metro a escala 1. La explosión mide 1 m de radio; Godot
 // escala el emisor por el radio de la receta. Tiempo en fotogramas a 60 fps.
 //
+// Rendimiento: el plugin hace una llamada de dibujo, con su malla nueva en cada
+// fotograma, por cada cambio de textura o de mezcla entre piezas seguidas. Por eso
+// todas usan el mismo atlas y las de suma van juntas, sin una Blend en medio.
+//
 // Uso (desde la raíz del repo):
 //   dotnet run --project herramientas/effekseer/GeneradorEfekseer -- datos/effekseer
 using System;
@@ -20,15 +24,21 @@ using Path = System.IO.Path;
 
 static class Programa
 {
-	static string _texturas = "";
+	// Orden, columnas y margen del atlas: los mismos que en texturas.py.
+	static readonly string[] Dibujos = { "brillo", "destello", "chispa", "anillo", "vapor", "fuego" };
+	const int Columnas = 3;
+	const int Lado = 256;
+	const int Margen = 32;
+
+	static string _atlas = "";
 
 	static int Main(string[] args)
 	{
 		var salida = Path.GetFullPath(args.Length > 0 ? args[0] : "datos/effekseer");
-		_texturas = Path.Combine(salida, "texturas");
-		if (!File.Exists(Path.Combine(_texturas, "brillo.png")))
+		_atlas = Path.Combine(salida, "texturas", "atlas.png");
+		if (!File.Exists(_atlas))
 		{
-			Console.Error.WriteLine("Faltan las texturas: python3 herramientas/effekseer/texturas.py " + _texturas);
+			Console.Error.WriteLine("Falta el atlas: python3 herramientas/effekseer/texturas.py " + Path.GetDirectoryName(_atlas));
 			return 1;
 		}
 
@@ -55,13 +65,13 @@ static class Programa
 
 	// ── Explosión submarina (radio 1 m) ────────────────────────────────────
 	// Destello de un instante, bola caliente que crece y se enfría, onda de
-	// presión, chispas que frenan en el agua, brasas que se apagan despacio,
-	// vapor que sube y burbujas sueltas.
+	// presión, chispas que frenan en el agua, brasas que se apagan despacio y
+	// vapor que sube. Las burbujas sueltas las pone Godot (ExplosionSubmarina).
 	static void Explosion(NodeRoot r)
 	{
-		// El vapor y las burbujas van primero: se dibujan detrás del fuego y salen
+		// El vapor va primero: se dibuja detrás del fuego y sale
 		// cuando el destello ya pasó, para no apagar la bola caliente.
-		var vapor = Sprite(r, "Vapor", "vapor.png", AlphaBlendType.Blend);
+		var vapor = Sprite(r, "Vapor", "vapor", AlphaBlendType.Blend);
 		Rafaga(vapor, 8, 70, 110, 22f);
 		Desplazar(vapor, (-1.0f, 1.0f), (0.6f, 2.2f), (-1.0f, 1.0f), EasingType.EaseOutQuadratic);
 		Escala(vapor, 0.9f, 1.2f, 2.3f, 3.0f, EasingType.EaseOutCubic);
@@ -69,37 +79,31 @@ static class Programa
 		Color(vapor, (150, 160, 170, 120), (60, 65, 72, 0));
 		Aparecer(vapor, 14);
 
-		var burbujas = Sprite(r, "Burbujas", "burbuja.png", AlphaBlendType.Add);
-		Rafaga(burbujas, 30, 60, 120, 8f);
-		Desplazar(burbujas, (-1.6f, 1.6f), (1.5f, 4.5f), (-1.6f, 1.6f), EasingType.EaseOutQuadratic);
-		Escala(burbujas, 0.05f, 0.16f, 0.08f, 0.2f, EasingType.Linear);
-		Color(burbujas, (190, 200, 210, 200), (120, 130, 140, 0));
-
-		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
+		var destello = Sprite(r, "Destello", "destello", AlphaBlendType.Add);
 		Una(destello, 10);
 		Escala(destello, 2.6f, 3.2f, 4.6f, 5.4f, EasingType.EaseOutCubic);
 		GiroAlAzar(destello);
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var nucleo = Sprite(r, "Nucleo", "fuego.png", AlphaBlendType.Add);
+		var nucleo = Sprite(r, "Nucleo", "fuego", AlphaBlendType.Add);
 		Rafaga(nucleo, 3, 22, 30);
 		Escala(nucleo, 0.6f, 0.9f, 2.0f, 2.6f, EasingType.EaseOutCubic);
 		GiroAlAzar(nucleo, 40f);
 		Color(nucleo, (255, 255, 255, 255), (150, 150, 150, 0));
 
-		var onda = Sprite(r, "Onda", "anillo.png", AlphaBlendType.Add);
+		var onda = Sprite(r, "Onda", "anillo", AlphaBlendType.Add);
 		Una(onda, 15);
 		Escala(onda, 0.5f, 0.5f, 4.5f, 4.5f, EasingType.EaseOutQuartic);
 		GiroAlAzar(onda);
 		Color(onda, (230, 235, 240, 80), (230, 235, 240, 0));
 
-		var chispas = Sprite(r, "Chispas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
+		var chispas = Sprite(r, "Chispas", "chispa", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
 		Rafaga(chispas, 48, 16, 36);
 		HaciaFuera(chispas, 3.6f, -3.6f, 3.6f, EasingType.EaseOutCubic);
 		EscalaFija(chispas, 0.12f, 0.9f);
 		Color(chispas, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var brasas = Sprite(r, "Brasas", "brillo.png", AlphaBlendType.Add);
+		var brasas = Sprite(r, "Brasas", "brillo", AlphaBlendType.Add);
 		Rafaga(brasas, 26, 40, 85);
 		HaciaFuera(brasas, 2.2f, -1.6f, 2.6f, EasingType.EaseOutQuadratic);
 		Escala(brasas, 0.18f, 0.34f, 0.02f, 0.05f, EasingType.EaseInQuadratic);
@@ -111,13 +115,13 @@ static class Programa
 	// Godot orienta el emisor con -Z en la dirección del disparo.
 	static void Fogonazo(NodeRoot r)
 	{
-		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
+		var destello = Sprite(r, "Destello", "destello", AlphaBlendType.Add);
 		Una(destello, 7);
 		Escala(destello, 2.2f, 2.6f, 3.0f, 3.6f, EasingType.EaseOutQuadratic);
 		GiroAlAzar(destello);
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var nucleo = Sprite(r, "Nucleo", "fuego.png", AlphaBlendType.Add);
+		var nucleo = Sprite(r, "Nucleo", "fuego", AlphaBlendType.Add);
 		// Varias bocanadas de fuego en fila: llenan el hueco entre la boca y
 		// las lenguas.
 		Rafaga(nucleo, 5, 8, 12);
@@ -126,13 +130,13 @@ static class Programa
 		GiroAlAzar(nucleo);
 		Color(nucleo, (255, 255, 255, 255), (200, 200, 200, 0));
 
-		var lenguas = Sprite(r, "Lenguas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
+		var lenguas = Sprite(r, "Lenguas", "chispa", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
 		Rafaga(lenguas, 16, 6, 11);
 		Desplazar(lenguas, (-0.5f, 0.5f), (-0.5f, 0.5f), (-5.0f, -2.2f), EasingType.EaseOutCubic);
 		EscalaFija(lenguas, 0.4f, 2.0f);
 		Color(lenguas, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var humo = Sprite(r, "Humo", "vapor.png", AlphaBlendType.Blend);
+		var humo = Sprite(r, "Humo", "vapor", AlphaBlendType.Blend);
 		Rafaga(humo, 4, 40, 65);
 		Desplazar(humo, (-0.3f, 0.3f), (0.1f, 0.6f), (-1.8f, -0.7f), EasingType.EaseOutQuadratic);
 		Escala(humo, 0.3f, 0.4f, 0.9f, 1.2f, EasingType.EaseOutCubic);
@@ -142,33 +146,28 @@ static class Programa
 	}
 
 	// ── Impacto en un casco (tamaño 1, la normal es +Y) ────────────────────
-	// Godot orienta el emisor con +Y hacia fuera del casco.
+	// Godot orienta el emisor con +Y hacia fuera del casco, y pone él las gotas
+	// de metal fundido (ImpactoCasco).
 	static void Impacto(NodeRoot r)
 	{
-		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
+		var destello = Sprite(r, "Destello", "destello", AlphaBlendType.Add);
 		Una(destello, 8);
 		Escala(destello, 1.6f, 2.0f, 2.6f, 3.0f, EasingType.EaseOutCubic);
 		GiroAlAzar(destello);
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var onda = Sprite(r, "Onda", "anillo.png", AlphaBlendType.Add);
+		var onda = Sprite(r, "Onda", "anillo", AlphaBlendType.Add);
 		Una(onda, 14);
 		Escala(onda, 0.2f, 0.2f, 2.2f, 2.2f, EasingType.EaseOutQuartic);
 		Color(onda, (220, 225, 230, 150), (220, 225, 230, 0));
 
-		var chispas = Sprite(r, "Chispas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
+		var chispas = Sprite(r, "Chispas", "chispa", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
 		Rafaga(chispas, 36, 14, 30);
 		Desplazar(chispas, (-2.0f, 2.0f), (0.3f, 2.6f), (-2.0f, 2.0f), EasingType.EaseOutCubic);
 		EscalaFija(chispas, 0.08f, 0.6f);
 		Color(chispas, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var gotas = Sprite(r, "MetalFundido", "brillo.png", AlphaBlendType.Add);
-		Rafaga(gotas, 14, 50, 90);
-		Desplazar(gotas, (-1.2f, 1.2f), (-0.6f, 1.0f), (-1.2f, 1.2f), EasingType.EaseOutQuadratic);
-		Escala(gotas, 0.1f, 0.18f, 0.02f, 0.04f, EasingType.EaseInQuadratic);
-		Color(gotas, (255, 255, 255, 255), (220, 220, 220, 0));
-
-		var vapor = Sprite(r, "Vapor", "vapor.png", AlphaBlendType.Blend);
+		var vapor = Sprite(r, "Vapor", "vapor", AlphaBlendType.Blend);
 		Rafaga(vapor, 6, 60, 95);
 		Desplazar(vapor, (-0.5f, 0.5f), (0.5f, 1.6f), (-0.5f, 0.5f), EasingType.EaseOutQuadratic);
 		Escala(vapor, 0.4f, 0.55f, 1.3f, 1.7f, EasingType.EaseOutCubic);
@@ -181,19 +180,19 @@ static class Programa
 	// Sin metal fundido: polvo de roca que se queda flotando.
 	static void ChispazoRoca(NodeRoot r)
 	{
-		var destello = Sprite(r, "Destello", "destello.png", AlphaBlendType.Add);
+		var destello = Sprite(r, "Destello", "destello", AlphaBlendType.Add);
 		Una(destello, 8);
 		Escala(destello, 1.8f, 2.2f, 2.8f, 3.3f, EasingType.EaseOutCubic);
 		GiroAlAzar(destello);
 		Color(destello, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var chispas = Sprite(r, "Chispas", "chispa.png", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
+		var chispas = Sprite(r, "Chispas", "chispa", AlphaBlendType.Add, RendererValues.BillboardType.DirectionalBillboard);
 		Rafaga(chispas, 32, 14, 30);
 		Desplazar(chispas, (-2.2f, 2.2f), (0.3f, 2.8f), (-2.2f, 2.2f), EasingType.EaseOutCubic);
 		EscalaFija(chispas, 0.16f, 0.95f);
 		Color(chispas, (255, 255, 255, 255), (255, 255, 255, 0));
 
-		var polvo = Sprite(r, "Polvo", "vapor.png", AlphaBlendType.Blend);
+		var polvo = Sprite(r, "Polvo", "vapor", AlphaBlendType.Blend);
 		Rafaga(polvo, 8, 80, 130, 10f);
 		Desplazar(polvo, (-0.9f, 0.9f), (0.2f, 1.2f), (-0.9f, 0.9f), EasingType.EaseOutQuadratic);
 		Escala(polvo, 0.5f, 0.7f, 1.6f, 2.2f, EasingType.EaseOutCubic);
@@ -204,14 +203,24 @@ static class Programa
 
 	// ── Piezas ─────────────────────────────────────────────────────────────
 
-	static Node Sprite(NodeBase padre, string nombre, string textura, AlphaBlendType mezcla, RendererValues.BillboardType cara = RendererValues.BillboardType.Billboard)
+	static Node Sprite(NodeBase padre, string nombre, string dibujo, AlphaBlendType mezcla, RendererValues.BillboardType cara = RendererValues.BillboardType.Billboard)
 	{
 		var n = padre.AddChild();
 		n.Name.SetValue(nombre);
 		n.DrawingValues.Type.SetValue(RendererValues.ParamaterType.Sprite);
 		n.DrawingValues.Sprite.Billboard.SetValue(cara);
 		n.RendererCommonValues.AlphaBlend.SetValue(mezcla);
-		n.RendererCommonValues.ColorTexture.SetAbsolutePath(Path.Combine(_texturas, textura));
+		n.RendererCommonValues.ColorTexture.SetAbsolutePath(_atlas);
+		var i = Array.IndexOf(Dibujos, dibujo);
+		if (i < 0)
+			throw new ArgumentException("No está en el atlas: " + dibujo);
+		var celda = Lado + 2 * Margen;
+		var uv = n.RendererCommonValues.UVFixed;
+		n.RendererCommonValues.UV.SetValue(RendererCommonValues.UVType.Fixed);
+		uv.Start.X.SetValue(i % Columnas * celda + Margen);
+		uv.Start.Y.SetValue(i / Columnas * celda + Margen);
+		uv.Size.X.SetValue(Lado);
+		uv.Size.Y.SetValue(Lado);
 		n.RendererCommonValues.Wrap.SetValue(RendererCommonValues.WrapType.Clamp);
 		n.RendererCommonValues.ZWrite.SetValue(false);
 		// Se apaga en sus últimos fotogramas aunque el color ya baje.

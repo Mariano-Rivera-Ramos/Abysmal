@@ -1,5 +1,5 @@
 ## Capa de Effekseer sobre los efectos de combate: chispas que frenan en el
-## agua, destellos en estrella, ondas de presión, brasas, vapor y burbujas.
+## agua, destellos en estrella, ondas de presión, brasas y vapor.
 ## Los .efkefc salen de herramientas/effekseer/GeneradorEfekseer (código, no
 ## editor) y son blancos: aquí se tiñen con el color del elemento del arma.
 ## Si el plugin no está (exportación sin él, o se apaga `activo`), no sale
@@ -16,6 +16,12 @@ static var activo := true
 ## Cuántos de cada efecto a la vez. Una salva enorme tapaba la CPU; los que
 ## pasan del tope conservan bola, burbujas, brasas y luz, sin esta capa.
 const TOPE := 8
+
+## Hasta dónde llegan las piezas de un efecto, en metros a escala 1.
+const ALCANCE := 5.0
+## Por debajo de este tamaño en pantalla (px) no se distingue nada del efecto y
+## cuesta lo mismo que uno grande.
+const PIXELES_MINIMOS := 12.0
 
 static var tope := TOPE
 static var _vivos := {}
@@ -35,11 +41,14 @@ static func disponible() -> bool:
 ## `pos`, a `escala` metros por unidad y teñido de `color`.
 ## `adelante` (si no es cero) apunta el -Z del efecto: hacia dónde sale el
 ## fogonazo. `arriba` (si no es cero) apunta su +Y: la normal del casco.
-## Se borra solo al acabar. Devuelve null si no hay Effekseer.
+## Se borra solo al acabar. Devuelve null si no hay Effekseer, si ya hay
+## demasiados o si desde la cámara no se vería.
 static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, color: Color, adelante: Vector3 = Vector3.ZERO, arriba: Vector3 = Vector3.ZERO, velocidad: float = 1.0) -> Node3D:
 	if not disponible() or padre == null:
 		return null
 	if _vivos.get(nombre, 0) >= tope:
+		return null
+	if padre.is_inside_tree() and not se_ve(padre.get_viewport().get_camera_3d(), pos, maxf(escala, 0.01) * ALCANCE):
 		return null
 	var efecto: Resource = _efecto(nombre)
 	if efecto == null:
@@ -58,6 +67,22 @@ static func lanzar(padre: Node, nombre: String, pos: Vector3, escala: float, col
 	e.global_transform = Transform3D(_orientacion(adelante, arriba).scaled(Vector3.ONE * maxf(escala, 0.01)), pos)
 	e.call(&"play")
 	return e
+
+
+## Si una esfera de `radio` metros en `pos` entra en el encuadre y se ve de un
+## tamaño que se distinga. Sin cámara dice que sí.
+static func se_ve(camara: Camera3D, pos: Vector3, radio: float) -> bool:
+	if camara == null:
+		return true
+	# Las normales del encuadre miran hacia fuera.
+	for plano: Plane in camara.get_frustum():
+		if plano.distance_to(pos) > radio:
+			return false
+	var alto := camara.get_viewport().get_visible_rect().size.y
+	var metros_en_alto := camara.size
+	if camara.projection == Camera3D.PROJECTION_PERSPECTIVE:
+		metros_en_alto = 2.0 * camara.global_position.distance_to(pos) * tan(deg_to_rad(camara.fov) * 0.5)
+	return 2.0 * radio * alto >= PIXELES_MINIMOS * metros_en_alto
 
 
 static func _efecto(nombre: String) -> Resource:

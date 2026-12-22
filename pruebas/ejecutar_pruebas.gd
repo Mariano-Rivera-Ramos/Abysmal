@@ -889,6 +889,14 @@ func _prueba_efectos_armas() -> void:
 	_comprobar(is_equal_approx(ex.radio, 6.0 * EfectosArmas.ESCALA_ESTALLIDOS) and is_equal_approx(ex._luz.omni_range, 40.0), "se dibujan más grandes sin cambiar la niebla que abren")
 	var corto := EfectosArmas.fogonazo(raiz, Vector3.ZERO, 2.0, Color.RED, 24.0, 0.12, 12.0, Vector3.FORWARD, 0.0, true)
 	_comprobar(not corto._luz.is_in_group(SistemaVision.GRUPO_LUZ), "la luz corta de la antiproximidad es solo para el ojo")
+	var camara := Camera3D.new()
+	camara.far = 5000.0
+	raiz.add_child(camara)
+	camara.global_position = Vector3(0.0, 0.0, 100.0)
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3.ZERO, 10.0), "Effekseer: se lanza lo que está en el encuadre")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 200.0), 10.0), "Effekseer: no se lanza detrás de la cámara")
+	_comprobar(EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, 105.0), 10.0), "Effekseer: sí si asoma aunque su centro quede fuera")
+	_comprobar(not EfectosEffekseer.se_ve(camara, Vector3(0.0, 0.0, -4000.0), 1.0), "Effekseer: no si queda de un par de píxeles")
 	raiz.queue_free()
 
 
