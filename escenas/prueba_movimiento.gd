@@ -22,7 +22,7 @@
 ##                        como mucho; luego el motor se enfría (20 s) antes de
 ##                        poder volver a pedirla
 ##   G                    en formación / cada una a su puesto por su cuenta
-##   T                    tamaño de flota: 5 · 10 · 20
+##   T                    tamaño de flota: 5 · 8 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
 ##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
 ##                        cubre cada arma principal, como en Total War; con
@@ -39,7 +39,7 @@ const ASCUA := preload("res://datos/cascos/forja/diseno_ascua.tres")
 const MARTILLO := preload("res://datos/cascos/forja/diseno_martillo.tres")
 const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
 ## Composición de la flota por tamaño: [Crisol, Martillo, Ascua].
-const FLOTAS := {5: [1, 1, 3], 10: [1, 3, 6], 20: [1, 7, 12]}
+const FLOTAS := {5: [1, 1, 3], 8: [1, 3, 4], 10: [1, 3, 6], 20: [1, 7, 12]}
 const SALIDA := Vector3(-1500, 0, 0)
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
@@ -551,7 +551,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_U:
 				alternar_sobremarcha()
 			KEY_T:
-				crear_flota({5: 10, 10: 20, 20: 5}[_tamano])
+				crear_flota({5: 8, 8: 10, 10: 20, 20: 5}[_tamano])
 			KEY_TAB:
 				seleccion = motores.duplicate()
 			KEY_L:

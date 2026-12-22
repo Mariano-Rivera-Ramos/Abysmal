@@ -99,11 +99,16 @@ func _ready() -> void:
 	_luz.visible = false
 
 
+## Dónde está el Arca enemiga (otras escenas la ponen en otro sitio).
+func pos_arca() -> Vector3:
+	return POS_ARCA
+
+
 func _crear_arca() -> void:
 	var n: Node3D = CRISOL.casco.modelo.instantiate()
 	n.name = "Arca enemiga"
 	add_child(n)
-	n.position = POS_ARCA
+	n.position = pos_arca()
 	# Mirando a la flota, algo de costado para que se vean los impactos en el flanco.
 	n.rotation.y = PI * 0.5 + 0.5
 	arca = ArmamentoNave.montar(n, CRISOL, 1, ZAFIRO)
@@ -228,6 +233,11 @@ func _objetivo_de(arm: ArmamentoNave) -> Node3D:
 		return arm.objetivo
 	if not arca.esta_hundida:
 		return arca.nave
+	return _visible_mas_cercana(arm)
+
+
+## El enemigo visible más cercano a esa nave (null si no hay).
+func _visible_mas_cercana(arm: ArmamentoNave) -> Node3D:
 	var mejor: Node3D = null
 	for n in enemigos().filter(_visible):
 		if mejor == null or MotorNave.distancia_plana(arm.nave.global_position, n.global_position) < MotorNave.distancia_plana(arm.nave.global_position, mejor.global_position):
