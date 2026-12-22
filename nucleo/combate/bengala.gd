@@ -7,6 +7,9 @@ class_name Bengala
 extends Node3D
 
 const COLOR := Color(1.0, 0.92, 0.72)
+## Intensidad de su luz mientras arde. Arde 60 m por encima de las naves: con
+## menos, el suelo apenas se aclara. No cambia lo que abre en la niebla.
+const ENERGIA := 16.0
 
 var proyectil: ProyectilDef
 var destino := Vector3.ZERO
@@ -54,7 +57,7 @@ func _process(delta: float) -> void:
 	# Arde con un temblor de magnesio y se apaga al final.
 	var temblor := 0.85 + 0.15 * sin(_t * 23.0) * sin(_t * 7.3)
 	var final := 1.0 - smoothstep(0.8, 1.0, k)
-	_luz.light_energy = 4.0 * temblor * final
+	_luz.light_energy = ENERGIA * temblor * final
 	_luz.omni_range = proyectil.radio_luz_impacto * (0.6 + 0.4 * final)
 	_nucleo.scale = Vector3.ONE * 2.2 * temblor * maxf(final, 0.1)
 	global_position.y -= 1.2 * delta
@@ -69,7 +72,7 @@ func _process(delta: float) -> void:
 func _encender() -> void:
 	_encendida = true
 	_t = 0.0
-	_luz = EfectosArmas.luz(COLOR, proyectil.radio_luz_impacto, 4.0, 0.8)
+	_luz = EfectosArmas.luz(COLOR, proyectil.radio_luz_impacto, ENERGIA, 0.8)
 	add_child(_luz)
 	_humo = EfectosArmas.burbujas(80, 4.0, 0.8, COLOR * 0.5)
 	add_child(_humo)
