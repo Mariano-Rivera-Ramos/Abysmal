@@ -1442,16 +1442,17 @@ func _prueba_arrastre() -> void:
 	_comprobar(bien, "varias naves: se puede pedir cualquier frente, esté donde esté la flota")
 	# Una sola, lejos de ella: va a donde empieza el arrastre y mira al cursor.
 	escena.seleccion.assign([escena.motores[-1]])
-	escena._pivote.position = escena.SALIDA + Vector3(300, 0, 300)
-	bien = true
+	var nave: MotorNave = escena.motores[-1]
+	escena._pivote.position = nave.nave.global_position * Vector3(1, 0, 1) + Vector3(300, 0, 300)
+	var malas := PackedStringArray()
 	for i in 8:
 		var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
 		var m: Vector2 = mira.call(medio, medio + dir * 100.0)
 		var v: Dictionary = escena._vista_arrastre(medio + dir * 100.0)
-		bien = bien and m.dot(dir) > 0.98 and v.centro.is_equal_approx(escena._der_desde)
-	_comprobar(bien, "una sola nave: va a donde empieza el arrastre y mira hacia el cursor")
+		if m.dot(dir) <= 0.98 or not v.centro.is_equal_approx(escena._der_desde):
+			malas.append("%s: mira a %s, va a %s en vez de %s" % [dir, m, v.centro, escena._der_desde])
+	_comprobar(malas.is_empty(), "una sola nave: va a donde empieza el arrastre y mira hacia el cursor %s" % "; ".join(malas))
 	# Empezando sobre ella: gira en el sitio.
-	var nave: MotorNave = escena.motores[-1]
 	var sitio := nave.nave.global_position
 	escena._pivote.position = Vector3(sitio.x, 0, sitio.z)
 	var sobre := camara.unproject_position(sitio)
