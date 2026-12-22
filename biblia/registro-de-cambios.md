@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-22 | Batallas: un grupo enemigo puede esperar quieto; en cuanto disparan a una de sus naves, aunque fallen, pelea el grupo entero y los demás siguen esperando. |
 | 2026-12-22 | Batallas: el objetivo pasa a ser destruir el Arca enemiga; ya no hace falta hundir toda la flota. |
 | 2026-12-22 | Sonar: el ping ya está en el juego, en prueba y para los dos bandos. Alcances sin cambios (1.000 m, 1.300 el Ascua, se oye a 2.200). Detalles nuevos: lo lanza una sola nave, 10 s de espera entre pings, tras la roca no revela pero se oye a la mitad de distancia, y un ping enemigo sale como contacto sin identificar. |
 | 2026-12-22 | Armas: todas las explosiones e impactos se ven un 30 % más grandes; daño, luz y niebla no cambian. Los fogonazos de la antiproximidad son algo mayores y alumbran el casco junto a la boca con una luz corta (antes no se notaba). |
