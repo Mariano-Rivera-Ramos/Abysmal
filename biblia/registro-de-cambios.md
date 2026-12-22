@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-22 | Armas: las bengalas se apuntan varias a la vez (una por nave elegida) y salen juntas. Arden 12 s, como antes, y recargan en 15 s (antes sin espera). Alumbran cuatro veces más, sin abrir más niebla. En Couch General y Comandante se ve el círculo de lo que alumbrarán; en Abisal no. |
+| 2026-12-22 | Armas: las bengalas se apuntan varias a la vez (una por nave elegida) y salen juntas. Arden 12 s, como antes, y recargan en 15 s (antes sin espera). Alumbran diez veces más, sin abrir más niebla. En Couch General y Comandante se ve el círculo de lo que alumbrarán; en Abisal no. |
 | 2026-12-22 | Batallas: un grupo enemigo puede esperar quieto; en cuanto disparan a una de sus naves, aunque fallen, pelea el grupo entero y los demás siguen esperando. |
 | 2026-12-22 | Batallas: el objetivo pasa a ser destruir el Arca enemiga; ya no hace falta hundir toda la flota. |
 | 2026-12-22 | Sonar: el ping ya está en el juego, en prueba y para los dos bandos. Alcances sin cambios (1.000 m, 1.300 el Ascua, se oye a 2.200). Detalles nuevos: lo lanza una sola nave, 10 s de espera entre pings, tras la roca no revela pero se oye a la mitad de distancia, y un ping enemigo sale como contacto sin identificar. |

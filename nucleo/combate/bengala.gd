@@ -9,7 +9,7 @@ extends Node3D
 const COLOR := Color(1.0, 0.92, 0.72)
 ## Intensidad de su luz mientras arde. Arde 60 m por encima de las naves: con
 ## menos, el suelo apenas se aclara. No cambia lo que abre en la niebla.
-const ENERGIA := 16.0
+const ENERGIA := 40.0
 
 var proyectil: ProyectilDef
 var destino := Vector3.ZERO
