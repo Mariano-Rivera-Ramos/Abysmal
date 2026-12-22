@@ -37,6 +37,14 @@ Para retocar un perfil, ábrelo en el inspector: los cambios se ven al momento e
 godot --headless --path . -s res://herramientas/generar_atmosferas.gd
 ```
 
+### Luces vivas
+
+`LucesAmbiente` (nodo) reparte un campo de luces pequeñas y puntos que brillan sobre el fondo, y las hace latir despacio. Elige `tipo` (tapete de vida verde, vida de roca azul pálido o gemas en bruto violeta), `mapa` (el `MapaAbismo` sobre el que se apoyan), `cantidad`, `radio` y la fuerza de cada luz.
+
+- Son puntos localizados, nunca una luz general. En las zonas muertas, ninguna.
+- Son decorado: no abren la niebla de guerra ni delatan a nadie.
+- `GestorLuces` les reserva una cuarta parte del presupuesto de luz: una batalla no las apaga.
+
 ## 2. Relieve: el fondo abisal
 
 La batalla ocurre en un **tablero plano** (altura 0): las naves no cambian de profundidad. Un mapa es un **trozo del fondo de una trinchera gigantesca**, de unos 5 × 5 km. Las paredes de la trinchera quedan en los bordes y dentro se levantan formaciones de roca que dan la variedad táctica: rutas, cuellos de botella y roca que tapa el sonar y la línea de visión.

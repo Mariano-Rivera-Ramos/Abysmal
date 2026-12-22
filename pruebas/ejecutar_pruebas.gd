@@ -855,6 +855,35 @@ func _prueba_gestor_luces() -> void:
 	cam.free()
 	await process_frame
 	_comprobar(g.encendidas == 0, "olvida las luces borradas")
+	_prueba_luces_ambiente()
+	_prueba_gotas_de_impacto()
+
+
+## Las luces de decorado no son fuente de visión, caen siempre en el mismo sitio
+## y tienen su parte del presupuesto aunque haya una batalla encima.
+func _prueba_luces_ambiente() -> void:
+	print("Luces de ambiente")
+	var campo := LucesAmbiente.new()
+	campo.cantidad = 6
+	campo.radio = 50.0
+	root.add_child(campo)
+	var antes := campo.luces().map(func(l: OmniLight3D) -> Vector3: return l.global_position)
+	_comprobar(antes.size() == 6 and campo.luces().all(func(l: OmniLight3D) -> bool: return not l.is_in_group(SistemaVision.GRUPO_LUZ)), "no abren la niebla de guerra")
+	campo.recolocar()
+	_comprobar(antes == campo.luces().map(func(l: OmniLight3D) -> Vector3: return l.global_position), "la misma semilla da el mismo campo")
+	campo.free()
+
+
+func _prueba_gotas_de_impacto() -> void:
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, Vector3.UP)
+	var antes := EfectosArmas._procesos.size()
+	for n: Vector3 in [Vector3.RIGHT, Vector3.DOWN, Vector3(1, 2, 3), Vector3(-1, 0.2, 0)]:
+		EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, n)
+		_comprobar((ImpactoCasco._giro_desde_arriba(n.normalized()) * Vector3.UP).is_equal_approx(n.normalized()), "las gotas salen hacia %s" % n)
+	_comprobar(EfectosArmas._procesos.size() == antes, "los impactos comparten el material de las gotas")
+	raiz.free()
 
 
 func _prueba_generador_explosiones() -> void:

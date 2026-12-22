@@ -8,6 +8,8 @@
 ##   2. Da presupuesto primero a las que más alumbran por lo que cuestan.
 ##   3. Las que no caben se apagan poco a poco, y vuelven igual.
 ##   4. En el nivel ULTRA, las más fuertes echan sombra.
+## Las luces de ambiente (LucesAmbiente) tienen su propia parte del presupuesto:
+## una batalla no las apaga, y ellas no le quitan sitio a los disparos.
 ##
 ## Solo cambia lo que se dibuja (habla con el RenderingServer): la energía, el
 ## alcance y la visibilidad de los nodos no se tocan. SistemaVision y OidosBando
@@ -20,6 +22,7 @@
 ##
 ##   GestorLuces.registrar(luz)            # normal
 ##   GestorLuces.registrar(luz, 3.0)       # importante: va antes en el reparto
+##   GestorLuces.registrar(luz, 1.0, true) # de ambiente
 ##   GestorLuces.nivel = GestorLuces.Nivel.BAJO
 ##
 ## Las luces de SistemaVision.luz_reveladora y los FocoLuz se registran solas.
@@ -36,6 +39,9 @@ const NIVELES := {
 	Nivel.ALTO: {"presupuesto": 12.0, "umbral": 0.02, "sombras": 0},
 	Nivel.ULTRA: {"presupuesto": 24.0, "umbral": 0.01, "sombras": 2},
 }
+## Parte del presupuesto reservada a las luces de ambiente. Lo que no gastan pasa
+## a las demás.
+const PARTE_AMBIENTE := 0.25
 ## Lo rápido que una luz entra o sale del reparto (por segundo).
 const VELOCIDAD := 6.0
 ## Ninguna luz cuenta como más de una pantalla, ni como menos de esto.
@@ -55,6 +61,7 @@ var encendidas := 0
 class Luz:
 	var nodo: OmniLight3D
 	var importancia := 1.0
+	var ambiente := false
 	## Parte de su energía que se dibuja (0 apagada, 1 entera). -1: recién nacida.
 	var peso := -1.0
 	var alcance := 0.0
@@ -67,7 +74,7 @@ class Luz:
 	var sombra := false
 
 
-static func registrar(luz: OmniLight3D, importancia := 1.0) -> void:
+static func registrar(luz: OmniLight3D, importancia := 1.0, ambiente := false) -> void:
 	for l in _luces:
 		if l.nodo == luz:
 			l.importancia = importancia
@@ -75,6 +82,7 @@ static func registrar(luz: OmniLight3D, importancia := 1.0) -> void:
 	var nueva := Luz.new()
 	nueva.nodo = luz
 	nueva.importancia = importancia
+	nueva.ambiente = ambiente
 	_luces.append(nueva)
 	if not is_instance_valid(_nodo):
 		_nodo = GestorLuces.new()
@@ -149,8 +157,7 @@ func _process(delta: float) -> void:
 	var aspecto := tam.x / maxf(tam.y, 1.0)
 	var tan_fov := tan(deg_to_rad(cam.fov) * 0.5)
 	var vivas: Array[Luz] = []
-	var valores := PackedFloat32Array()
-	var costes := PackedFloat32Array()
+	var de_ambiente: Array[Luz] = []
 	for l in _luces:
 		var n := l.nodo
 		if not n.is_inside_tree() or not n.is_visible_in_tree() or n.light_energy <= 0.001:
@@ -164,19 +171,34 @@ func _process(delta: float) -> void:
 			continue
 		l.coste = pantalla_cubierta(l.alcance, ojo.distance_to(p), tan_fov, aspecto)
 		l.valor = n.light_energy * l.importancia * l.coste
-		vivas.append(l)
+		if l.ambiente:
+			de_ambiente.append(l)
+		else:
+			vivas.append(l)
+	var usado := _repartir_grupo(de_ambiente, ajuste.presupuesto * PARTE_AMBIENTE, delta)
+	_repartir_grupo(vivas, ajuste.presupuesto - usado, delta)
+	_repartir_sombras(vivas, ajuste.sombras)
+
+
+## Reparte `presupuesto` entre esas luces, las dibuja y devuelve lo que gastan.
+func _repartir_grupo(grupo: Array[Luz], presupuesto: float, delta: float) -> float:
+	var valores := PackedFloat32Array()
+	var costes := PackedFloat32Array()
+	for l in grupo:
 		valores.append(l.valor)
 		costes.append(l.coste)
-	var pesos := repartir(valores, costes, ajuste.presupuesto)
-	for i in vivas.size():
-		var l := vivas[i]
+	var pesos := repartir(valores, costes, presupuesto)
+	var usado := 0.0
+	for i in grupo.size():
+		var l := grupo[i]
 		# Un fogonazo recién nacido sale ya con su fuerza: dura muy poco.
 		l.peso = pesos[i] if l.peso < 0.0 else move_toward(l.peso, pesos[i], VELOCIDAD * delta)
 		_dibujar(l)
 		if l.peso > 0.0:
-			gastado += l.coste
+			usado += l.coste
 			encendidas += 1
-	_repartir_sombras(vivas, ajuste.sombras)
+	gastado += usado
+	return minf(usado, presupuesto)
 
 
 static func _fuera(planos: Array[Plane], p: Vector3, radio: float) -> bool:

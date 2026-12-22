@@ -53,6 +53,11 @@ func _init() -> void:
 
 	_fumarola_provisional(Vector3(250, 0, -1650))
 	_gemas_titan_provisionales(Vector3(450, 0, 1700))
+	_luces("TapetesDeVida", mapa, LucesAmbiente.Tipo.TAPETE_DE_VIDA, Vector3(250, 0, -1650), 26, 330.0, 45.0, 80.0, 5)
+	_luces("GemasDeLaSima", mapa, LucesAmbiente.Tipo.GEMAS_EN_BRUTO, Vector3(450, 0, 1700), 12, 260.0, 50.0, 60.0, 6)
+	# El lado oscuro: casi nada, pero ese casi se nota.
+	_luces("VidaDeRocaOeste", mapa, LucesAmbiente.Tipo.VIDA_DE_ROCA, Vector3(-800, 0, 300), 9, 420.0, 25.0, 55.0, 7)
+	_luces("VidaDeRocaChasmo", mapa, LucesAmbiente.Tipo.VIDA_DE_ROCA, Vector3(0, 0, 160), 8, 320.0, 25.0, 45.0, 8)
 
 	var escena := PackedScene.new()
 	var err := escena.pack(_raiz)
@@ -140,6 +145,20 @@ func _zona(nombre: String, perfil: String, pos: Vector3, radio: float, borde: fl
 	z.radio = radio
 	z.borde = borde
 	_agregar(z, _raiz)
+
+
+func _luces(nombre: String, mapa: MapaAbismo, tipo: LucesAmbiente.Tipo, pos: Vector3, cantidad: int, radio: float, energia: float, alcance: float, semilla: int) -> void:
+	var l := LucesAmbiente.new()
+	l.name = nombre
+	l.position = pos
+	l.mapa = mapa
+	l.tipo = tipo
+	l.cantidad = cantidad
+	l.radio = radio
+	l.energia = energia
+	l.alcance = alcance
+	l.semilla = semilla
+	_agregar(l, _raiz)
 
 
 ## Marcador hasta que exista la pieza de bioma «fumarola»: un cono de roca y su luz.

@@ -32,6 +32,7 @@ const VARIANTES := [
 	"sin capa de niebla de guerra",
 	"sin cálculo de visión y sonar",
 	"mitad de resolución",
+	"sin luces de ambiente",
 	"sin gestor de luces",
 	"gestor en bajo",
 	"gestor en ultra (con sombras)",
@@ -162,6 +163,10 @@ func _variante(nombre: String, poner: bool) -> void:
 			_e.vision._quad.visible = not poner
 		"sin cálculo de visión y sonar":
 			_e.vision.set_process(not poner)
+		"sin luces de ambiente":
+			for n in _e._mapa.get_children():
+				if n is LucesAmbiente:
+					n.visible = not poner
 		"sin gestor de luces":
 			GestorLuces.activo = not poner
 		"gestor en bajo":

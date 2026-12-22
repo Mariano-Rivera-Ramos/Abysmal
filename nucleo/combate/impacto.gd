@@ -75,6 +75,9 @@ func _ready() -> void:
 	cg.emitting = true
 	# Gotas de metal fundido: salen hacia el tirador, el agua las frena y caen.
 	var gotas := EfectosArmas.a_gpu(_gotas(), EfectosArmas.caja(radio * 8.0))
+	# La dirección va en el giro del emisor: así todos los impactos comparten el
+	# material de proceso, en vez de fabricar y guardar uno por cada dirección.
+	gotas.basis = Basis.IDENTITY if normal.is_equal_approx(Vector3.UP) else Basis(_giro_desde_arriba(normal))
 	add_child(gotas)
 	gotas.emitting = true
 	# Vapor que sube: burbujas calientes del color del arma.
@@ -93,6 +96,12 @@ func _ready() -> void:
 	bg.emitting = true
 
 
+static func _giro_desde_arriba(n: Vector3) -> Quaternion:
+	if n.dot(Vector3.UP) < -0.999:
+		return Quaternion(Vector3.RIGHT, PI)
+	return Quaternion(Vector3.UP, n)
+
+
 func _gotas() -> CPUParticles3D:
 	if _malla_gota == null:
 		_malla_gota = SphereMesh.new()
@@ -108,7 +117,7 @@ func _gotas() -> CPUParticles3D:
 	p.mesh = _malla_gota
 	p.material_override = EfectosArmas.material_aditivo(COLOR_METAL, 3.0)
 	p.local_coords = false
-	p.direction = normal
+	p.direction = Vector3.UP
 	p.spread = 70.0
 	p.initial_velocity_min = radio * 1.5
 	p.initial_velocity_max = radio * 4.0
