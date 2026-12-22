@@ -5,7 +5,7 @@
 #   ... -Ref mi-rama -Base origin/main -Pares 5
 #
 # Alterna las dos versiones con la misma batalla (herramientas/medir_batalla.tscn, que copia en ambas),
-# unos dos minutos por pareja, y ocupa la pantalla mientras mide. No empieza si alguien usa el PC o hay
+# unos tres minutos por pareja, y ocupa la pantalla mientras mide. No empieza si alguien usa el PC o hay
 # otro programa cargandolo, y se quita en cuanto tocan el raton o el teclado.
 # Guarda las parejas en %TEMP%\abysmal_probador\medidas: repetir la misma orden sigue donde iba.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
@@ -119,7 +119,7 @@ if ($hechas -lt $Pares) {
 			if ($r.Corte) { $pendiente = $r.Corte; break }
 			$dura = [Math]::Max($dura, $r.Segundos)
 			$lineas = @($r.Lineas | Where-Object { $_ -match "^MEDIDA;" })
-			if ($r.Tope -or $r.Codigo -ne 0 -or $lineas.Count -ne 3) {
+			if ($r.Tope -or $r.Codigo -ne 0 -or $lineas.Count -ne 4) {
 				Write-Output "La medida de la $c no acabo bien: $(Estado $r)"
 				Escribir-Errores $r $null
 				Write-Output "VEREDICTO: NO MEDIDO, fallo la $c ($($r.Log))"
