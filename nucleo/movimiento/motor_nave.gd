@@ -193,6 +193,11 @@ func proa() -> Vector3:
 	return p.normalized()
 
 
+## Distancia entre dos puntos vista desde arriba (sin la altura).
+static func distancia_plana(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 ## rotation.y que hace mirar la proa (−Z) hacia `dir`.
 static func rumbo_de(dir: Vector3) -> float:
 	return atan2(-dir.x, -dir.z)
@@ -214,7 +219,7 @@ func paso(delta: float) -> void:
 	var punto := _destino
 	var intermedio := false
 	if not _ruta.is_empty():
-		while _tramo < _ruta.size() - 1 and Vector2(pos.x - _ruta[_tramo].x, pos.z - _ruta[_tramo].z).length() < maxf(largo * 0.5, 30.0):
+		while _tramo < _ruta.size() - 1 and distancia_plana(pos, _ruta[_tramo]) < maxf(largo * 0.5, 30.0):
 			_tramo += 1
 		punto = _ruta[_tramo]
 		intermedio = _tramo < _ruta.size() - 1

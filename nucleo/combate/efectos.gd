@@ -5,6 +5,7 @@
 class_name EfectosArmas
 extends RefCounted
 
+const SHADER_ATLAS := preload("res://nucleo/combate/efecto_atlas.gdshader")
 const SHADER_BURBUJA := preload("res://nucleo/combate/burbuja.gdshader")
 
 ## Color de bando en las estelas: dice quién disparó (tuyo o enemigo) sin
@@ -58,6 +59,47 @@ static func material_aditivo(color: Color, energia: float) -> StandardMaterial3D
 	return m
 
 
+## Material de un estallido animado con un atlas de Blender (efecto_atlas.gdshader).
+static func material_atlas(ruta: String, columnas: int, filas: int, color: Color, energia_calor: float, suavizado: float, adelanto: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_ATLAS
+	m.set_shader_parameter("atlas", textura(ruta))
+	m.set_shader_parameter("columnas", columnas)
+	m.set_shader_parameter("filas", filas)
+	m.set_shader_parameter("color_nucleo", color)
+	m.set_shader_parameter("energia_calor", energia_calor)
+	m.set_shader_parameter("suavizado", suavizado)
+	m.set_shader_parameter("adelanto", adelanto)
+	return m
+
+
+## Malla que solo se ve: no da sombra.
+static func malla_sin_sombra(malla: Mesh, material: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = malla
+	m.material_override = material
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
+
+
+## Bolita que brilla: el magnesio de la bengala y su brasa.
+static func nucleo_brillante(color: Color, energia: float) -> MeshInstance3D:
+	return malla_sin_sombra(SphereMesh.new(), material_aditivo(color, energia))
+
+
+## Luz de un arma o un estallido, sin sombra: abre la niebla de guerra
+## (SistemaVision.luz_reveladora). Falta añadirla a su nodo.
+static func luz(color: Color, alcance: float, energia: float, atenuacion := 1.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = color
+	l.omni_range = alcance
+	l.omni_attenuation = atenuacion
+	l.light_energy = energia
+	l.shadow_enabled = false
+	SistemaVision.luz_reveladora(l)
+	return l
+
+
 ## Emisor de burbujas en coordenadas del mundo: se quedan donde nacen y suben.
 ## `calor` es el color con el que brillan al nacer (negro = burbuja fría).
 ## `bando` (>= 0) tiñe la estela con el color de bando: con calor, el brillo
@@ -105,6 +147,22 @@ static func burbujas(cantidad: int, vida: float, tamano: float, calor: Color = C
 	p.color_ramp = rampa
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
+
+
+## Burbujas que un estallido de `radio` metros lanza en todas direcciones de una
+## vez. `empuje` y `freno`: mínimo y máximo, en radios por segundo.
+static func burbujas_estallido(cantidad: int, vida: float, tamano: float, calor: Color, explosividad: float, radio: float, radio_emision: float, empuje: Vector2, freno: Vector2) -> CPUParticles3D:
+	var b := burbujas(cantidad, vida, tamano, calor)
+	b.one_shot = true
+	b.explosiveness = explosividad
+	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	b.emission_sphere_radius = radio_emision
+	b.spread = 180.0
+	b.initial_velocity_min = radio * empuje.x
+	b.initial_velocity_max = radio * empuje.y
+	b.damping_min = radio * freno.x
+	b.damping_max = radio * freno.y
+	return b
 
 
 ## Cómo suben, una vez frenado el empujón, las burbujas de un estallido

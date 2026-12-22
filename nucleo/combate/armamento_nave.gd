@@ -731,11 +731,7 @@ func cargar_aliento(punto: Vector3) -> bool:
 	_t_aliento = 0.0
 	_punto_aliento = punto
 	var anc: Node3D = _aliento.anc
-	_carga_luz = OmniLight3D.new()
-	_carga_luz.light_color = Color(1.0, 0.45, 0.15)
-	_carga_luz.omni_range = 60.0
-	_carga_luz.light_energy = 0.0
-	SistemaVision.luz_reveladora(_carga_luz)
+	_carga_luz = EfectosArmas.luz(Color(1.0, 0.45, 0.15), 60.0, 0.0)
 	anc.add_child(_carga_luz)
 	FocoLuz.seguir(_carga_luz, 16.0, 2.5, -nave.global_basis.z.normalized() * 10.0 + Vector3.UP * 25.0, 5.0, true)
 	# Chispas que la boca absorbe mientras carga.

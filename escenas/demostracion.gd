@@ -303,7 +303,7 @@ func _crisol() -> MotorNave:
 ## saltaron capítulos); si ya está cerca, solo la vuelve a formar.
 func _flota_en(punto: Vector3, rumbo: float) -> void:
 	var c := _centro_flota()
-	var lejos := Vector2(c.x - punto.x, c.z - punto.z).length() > 250.0
+	var lejos := MotorNave.distancia_plana(c, punto) > 250.0
 	for g in grupos.duplicate():
 		grupos.erase(g)
 		g.queue_free()
@@ -707,4 +707,3 @@ func _capturar(carpeta: String) -> void:
 	print("Daño al Arca: %.0f   torpedos derribados por el Arca: %d" % [arca.dano_recibido, arca.torpedos_derribados])
 	print("Impactos por nave: ", _impactos)
 	get_tree().quit()
-

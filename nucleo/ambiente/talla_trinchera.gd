@@ -4,7 +4,7 @@
 @tool
 @icon("res://nucleo/ambiente/iconos/talla_trinchera.svg")
 class_name TallaTrinchera
-extends Path3D
+extends TallaCurva
 
 enum Tipo {
 	## Trinchera gigantesca de paredes verticales.
@@ -43,39 +43,12 @@ enum Tipo {
 	set(v):
 		franja_veta = v
 		_avisar()
-@export var semilla: int = 0:
-	set(v):
-		semilla = v
-		_avisar()
-
-
-func _ready() -> void:
-	if curve == null:
-		curve = Curve3D.new()
-	if not curve.changed.is_connected(_avisar):
-		curve.changed.connect(_avisar)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
-		_avisar()
-
-
-func _enter_tree() -> void:
-	set_notify_transform(true)
 
 
 ## Talla la trinchera en el generador. `al_mapa` pasa de mundo a coordenadas del mapa.
 func tallar(gen: GeneradorRelieve, al_mapa: Transform3D) -> void:
-	if curve == null or curve.point_count < 2:
-		return
-	# Solo si cambia: asignarlo avisa de un cambio en la curva, el mapa se
-	# regenera y vuelve a tallar sin fin (tirones de más de 1 s).
-	var intervalo := maxf(gen.resolucion, 2.0)
-	if not is_equal_approx(curve.bake_interval, intervalo):
-		curve.bake_interval = intervalo
-	var pts := curve.get_baked_points()
-	if pts.size() < 2:
+	var ps := _puntos_en_mapa(gen.resolucion, al_mapa)
+	if ps.size() < 2:
 		return
 	var ruido := FastNoiseLite.new()
 	ruido.seed = semilla
@@ -85,25 +58,14 @@ func tallar(gen: GeneradorRelieve, al_mapa: Transform3D) -> void:
 		franja = 60.0 if tipo == Tipo.CHASMO else 0.0
 	var largo_total := curve.get_baked_length()
 	var recorrido := 0.0
-	var anterior := Vector2.ZERO
 	var r_anterior := 0.0
-	for k in pts.size():
-		var mundo := (global_transform if is_inside_tree() else transform) * pts[k]
-		var local := al_mapa * mundo
-		var p := Vector2(local.x, local.z)
+	for k in ps.size():
 		if k > 0:
-			recorrido += p.distance_to(anterior)
+			recorrido += ps[k].distance_to(ps[k - 1])
 		var t := recorrido / maxf(largo_total, 0.001)
 		var m := perfil_ancho.sample(clampf(t, 0.0, 1.0)) if perfil_ancho else 1.0
 		var r := 0.5 * ancho * m * (1.0 + ruido.get_noise_1d(recorrido) * irregularidad)
 		r = maxf(r, gen.resolucion)
 		if k > 0:
-			gen.estampar_tramo(anterior, p, r_anterior, r, franja)
-		anterior = p
+			gen.estampar_tramo(ps[k - 1], ps[k], r_anterior, r, franja)
 		r_anterior = r
-
-
-func _avisar() -> void:
-	var padre := get_parent()
-	if padre and padre.has_method(&"pedir_regeneracion"):
-		padre.pedir_regeneracion()

@@ -109,9 +109,7 @@ func estampar_disco(centro: Vector2, radio: float, franja_veta: float = 0.0) -> 
 
 ## Abre un tramo de trinchera entre dos discos (de radio r0 a r1).
 func estampar_tramo(a: Vector2, b: Vector2, r0: float, r1: float, franja_veta: float = 0.0) -> void:
-	var largo := a.distance_to(b)
-	var paso := maxf(resolucion * 0.75, minf(r0, r1) * 0.35)
-	var n := maxi(1, int(ceil(largo / paso)))
+	var n := _discos_del_tramo(a, b, minf(r0, r1))
 	for k in n + 1:
 		var t := float(k) / n
 		estampar_disco(a.lerp(b, t), lerpf(r0, r1, t), franja_veta)
@@ -120,46 +118,16 @@ func estampar_tramo(a: Vector2, b: Vector2, r0: float, r1: float, franja_veta: f
 ## Abre una forma alrededor de `centro` cuyo radio cambia con el ángulo.
 ## `radios` reparte los radios por igual en la vuelta completa (empezando en +X).
 func estampar_radial(centro: Vector2, radios: PackedFloat32Array) -> void:
-	if radios.is_empty():
-		return
-	var r_max := 0.0
-	for r in radios:
-		r_max = maxf(r_max, r)
-	var c := (centro - origen) / resolucion
-	var rc := r_max / resolucion
-	var n := radios.size()
-	for y in range(maxi(0, int(floor(c.y - rc))), mini(puntos.y - 1, int(ceil(c.y + rc))) + 1):
-		var dy := (origen.y + y * resolucion) - centro.y
-		for x in range(maxi(0, int(floor(c.x - rc))), mini(puntos.x - 1, int(ceil(c.x + rc))) + 1):
-			var dx := (origen.x + x * resolucion) - centro.x
-			var ang := fposmod(atan2(dy, dx), TAU) / TAU * n
-			var k := int(ang)
-			var r := lerpf(radios[k % n], radios[(k + 1) % n], ang - k)
-			if dx * dx + dy * dy <= r * r:
-				abierto[y * puntos.x + x] = 1
+	for i in _puntos_en_contorno(centro, radios):
+		abierto[i] = 1
 
 
 ## Levanta roca en una forma alrededor de `centro` cuyo radio cambia con el
 ## ángulo (`radios` reparte la vuelta completa). `altura` es la de la cima y
 ## `fondo` los metros desde el borde en los que llega a ella.
 func estampar_roca_radial(centro: Vector2, radios: PackedFloat32Array, altura: float, fondo: float) -> void:
-	if radios.is_empty():
-		return
-	var r_max := 0.0
-	for r in radios:
-		r_max = maxf(r_max, r)
-	var c := (centro - origen) / resolucion
-	var rc := r_max / resolucion
-	var n := radios.size()
-	for y in range(maxi(0, int(floor(c.y - rc))), mini(puntos.y - 1, int(ceil(c.y + rc))) + 1):
-		var dy := (origen.y + y * resolucion) - centro.y
-		for x in range(maxi(0, int(floor(c.x - rc))), mini(puntos.x - 1, int(ceil(c.x + rc))) + 1):
-			var dx := (origen.x + x * resolucion) - centro.x
-			var ang := fposmod(atan2(dy, dx), TAU) / TAU * n
-			var k := int(ang)
-			var r := lerpf(radios[k % n], radios[(k + 1) % n], ang - k)
-			if dx * dx + dy * dy <= r * r:
-				_poner_roca(y * puntos.x + x, altura, fondo)
+	for i in _puntos_en_contorno(centro, radios):
+		_poner_roca(i, altura, fondo)
 
 
 ## Levanta roca en un disco.
@@ -177,12 +145,40 @@ func estampar_roca_disco(centro: Vector2, radio: float, altura: float, fondo: fl
 
 ## Levanta una cresta de roca entre dos puntos.
 func estampar_roca_tramo(a: Vector2, b: Vector2, r0: float, r1: float, h0: float, h1: float, fondo: float) -> void:
-	var largo := a.distance_to(b)
-	var paso := maxf(resolucion * 0.75, minf(r0, r1) * 0.35)
-	var n := maxi(1, int(ceil(largo / paso)))
+	var n := _discos_del_tramo(a, b, minf(r0, r1))
 	for k in n + 1:
 		var t := float(k) / n
 		estampar_roca_disco(a.lerp(b, t), lerpf(r0, r1, t), lerpf(h0, h1, t), fondo)
+
+
+## Cuántos discos hacen falta para que un tramo de a a b quede sin huecos.
+func _discos_del_tramo(a: Vector2, b: Vector2, radio_menor: float) -> int:
+	var paso := maxf(resolucion * 0.75, radio_menor * 0.35)
+	return maxi(1, int(ceil(a.distance_to(b) / paso)))
+
+
+## Índices de la rejilla dentro de una forma alrededor de `centro` cuyo radio
+## cambia con el ángulo (`radios` reparte la vuelta completa, empezando en +X).
+func _puntos_en_contorno(centro: Vector2, radios: PackedFloat32Array) -> PackedInt32Array:
+	var dentro := PackedInt32Array()
+	if radios.is_empty():
+		return dentro
+	var r_max := 0.0
+	for r in radios:
+		r_max = maxf(r_max, r)
+	var c := (centro - origen) / resolucion
+	var rc := r_max / resolucion
+	var n := radios.size()
+	for y in range(maxi(0, int(floor(c.y - rc))), mini(puntos.y - 1, int(ceil(c.y + rc))) + 1):
+		var dy := (origen.y + y * resolucion) - centro.y
+		for x in range(maxi(0, int(floor(c.x - rc))), mini(puntos.x - 1, int(ceil(c.x + rc))) + 1):
+			var dx := (origen.x + x * resolucion) - centro.x
+			var ang := fposmod(atan2(dy, dx), TAU) / TAU * n
+			var k := int(ang)
+			var r := lerpf(radios[k % n], radios[(k + 1) % n], ang - k)
+			if dx * dx + dy * dy <= r * r:
+				dentro.append(y * puntos.x + x)
+	return dentro
 
 
 func _poner_roca(i: int, altura: float, fondo: float) -> void:

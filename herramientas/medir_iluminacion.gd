@@ -10,7 +10,7 @@
 ## Tarda unos cuatro minutos. --rapido solo comprueba que funciona (no da cifras fiables).
 ##
 ## Necesita ventana: con --headless no hay GPU que medir.
-extends Node
+extends "res://herramientas/medidor_batalla.gd"
 
 ## Segundos medidos por tramo y margen que se descarta tras cada cambio.
 const TRAMO := 0.6
@@ -43,9 +43,7 @@ const VARIANTES := [
 ]
 const LUCES_SIN_SOMBRA := [32, 128, 256, 480]
 const LUCES_CON_SOMBRA := [1, 4, 8, 16]
-const FUEGO := Color(1.0, 0.45, 0.2)
 
-var _e: Node
 var _atm: Node
 var _env: Environment
 var _dir: DirectionalLight3D
@@ -57,9 +55,6 @@ var _piezas: Array[Node3D] = []
 var _sin_piezas := {}
 var _filtro_escenario := ""
 var _extra: Array[Light3D] = []
-var _explosiones_s := 0.0
-var _t_explosion := 0.0
-var _azar := RandomNumberGenerator.new()
 var _rondas := 3
 var _carpeta := ""
 var _rapido := false
@@ -83,22 +78,13 @@ func _ready() -> void:
 	if "--rapido" in OS.get_cmdline_user_args():
 		_rapido = true
 		_rondas = 1
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
-	get_window().borderless = true
-	get_window().size = Vector2i(1920, 1080)
-	get_window().position = Vector2i.ZERO
+	_preparar_ventana()
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is OmniLight3D or n is SpotLight3D:
 			_puntuales.append(n))
-	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
-	_e = load("res://escenas/prueba_ataque_arca.tscn").instantiate()
-	add_child(_e)
-	await _espera(1.0)
-	_e.crear_flota(20)
+	await _montar_batalla()
 	_e._solo_luz_natural = true
 	_e._aplicar_luz_natural()
-	_e.disparo_automatico = false
 	_atm = _e._mapa.get_node("Atmosfera")
 	_env = _atm._entorno.environment
 	_dir = _atm._luz
@@ -124,15 +110,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _ocultar_puntuales:
 		_poner_puntuales(false)
-	if _explosiones_s > 0.0:
-		_t_explosion += delta * _explosiones_s
-		while _t_explosion >= 1.0:
-			_t_explosion -= 1.0
-			var p: Vector3 = _e.POS_ARCA + Vector3(_azar.randf_range(-130, 130), _azar.randf_range(-15, 45), _azar.randf_range(-130, 130))
-			if _azar.randf() < 0.5:
-				EfectosArmas.explosion(_e, p, 20.0, FUEGO, 120.0, 2.5)
-			else:
-				EfectosArmas.impacto(_e, p, 8.0, FUEGO, 60.0, 0.9)
+	_lanzar_explosiones(delta)
 
 
 static func _tipo_pieza(n: Node) -> String:
@@ -175,7 +153,7 @@ func _poner_piezas(tipos: Array, ver: bool) -> void:
 
 
 func _espera(s: float) -> void:
-	await get_tree().create_timer(s * (0.1 if _rapido else 1.0)).timeout
+	await super(s * (0.1 if _rapido else 1.0))
 
 
 ## Solo en el servidor de dibujo: las reglas (quién ve a quién) no se enteran.
@@ -366,15 +344,3 @@ func _col(filas: Array, i: int) -> float:
 
 func _mediana(a: Array) -> float:
 	return _percentil(a, 0.5)
-
-
-func _p95(a: Array) -> float:
-	return _percentil(a, 0.95)
-
-
-func _percentil(a: Array, p: float) -> float:
-	if a.is_empty():
-		return 0.0
-	var b := a.duplicate()
-	b.sort()
-	return b[int((b.size() - 1) * p)]

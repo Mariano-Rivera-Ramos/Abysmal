@@ -55,20 +55,9 @@ func posada() -> bool:
 
 
 func _ready() -> void:
-	_nucleo = MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = 0.5
-	esfera.height = 1.0
-	_nucleo.mesh = esfera
-	_nucleo.material_override = EfectosArmas.material_aditivo(Bengala.COLOR, 3.0)
-	_nucleo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nucleo = EfectosArmas.nucleo_brillante(Bengala.COLOR, 3.0)
 	add_child(_nucleo)
-	_luz = OmniLight3D.new()
-	_luz.light_color = Bengala.COLOR
-	_luz.omni_range = proyectil.radio_luz_brasa
-	_luz.light_energy = ENERGIA
-	_luz.shadow_enabled = false
-	SistemaVision.luz_reveladora(_luz)
+	_luz = EfectosArmas.luz(Bengala.COLOR, proyectil.radio_luz_brasa, ENERGIA)
 	add_child(_luz)
 	_burbujas = EfectosArmas.burbujas(60, VIDA_BURBUJAS, 0.6, Bengala.COLOR * 0.5)
 	add_child(_burbujas)

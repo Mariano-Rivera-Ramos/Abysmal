@@ -94,12 +94,6 @@ func fijo(r: Rastro) -> bool:
 	return r.a_la_vista or r.edad <= periodo_barrido * 1.1
 
 
-func olvidar_todo() -> void:
-	_rastros.clear()
-	_pos_previa.clear()
-	_ruido.clear()
-
-
 ## [naves propias, naves enemigas]
 func _bandos() -> Array:
 	var propias: Array[Node3D] = []
@@ -140,7 +134,7 @@ func _mirar() -> void:
 		var cuerpo := arm.radio_en_planta() if arm else 0.0
 		var visto := false
 		for l in luces:
-			var d := _plano(l[0], pos)
+			var d := MotorNave.distancia_plana(l[0], pos)
 			if d <= RUIDO_LUZ + cuerpo:
 				_ruido[u.get_instance_id()] = periodo_barrido
 			if d <= l[1] + cuerpo:
@@ -163,7 +157,7 @@ func _ve(p: Node3D, pos: Vector3, cuerpo: float) -> bool:
 	var arm := ArmamentoNave.de(p)
 	if perfil and perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
 		radio *= 0.3
-	if _plano(p.global_position, pos) > radio + cuerpo:
+	if MotorNave.distancia_plana(p.global_position, pos) > radio + cuerpo:
 		return false
 	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
 		return RocaBatalla.libre(p.global_position, pos, 0.0, cuerpo, 10.0)
@@ -203,7 +197,3 @@ func _apuntar(u: Node3D, vista: bool) -> void:
 	r.posicion = u.global_position
 	r.edad = 0.0
 	r.a_la_vista = vista or r.a_la_vista
-
-
-static func _plano(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()

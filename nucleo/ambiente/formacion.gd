@@ -1,5 +1,7 @@
-## Base de las formaciones de roca que se levantan sobre el fondo de un mapa
-## (MapaAbismo en modo fondo abisal). Cada una sabe tallarse en el generador.
+## Base de lo que se talla en un MapaAbismo alrededor de un punto: las formaciones
+## de roca que se levantan sobre el fondo (modo fondo abisal) y las llanuras que se
+## abren en la roca. Cada una sabe tallarse en el generador. Las que siguen una
+## curva parten de TallaCurva.
 @tool
 class_name Formacion
 extends Node3D
@@ -25,7 +27,12 @@ func tallar(_gen: GeneradorRelieve, _al_mapa: Transform3D) -> void:
 
 
 func _avisar() -> void:
-	var padre := get_parent()
+	avisar_al_mapa(self)
+
+
+## Pide al mapa del que cuelga `talla` que se regenere.
+static func avisar_al_mapa(talla: Node) -> void:
+	var padre := talla.get_parent()
 	if padre and padre.has_method(&"pedir_regeneracion"):
 		padre.pedir_regeneracion()
 

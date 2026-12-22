@@ -4,6 +4,8 @@
 ##   godot --headless --path . -s res://herramientas/generar_cascos_forja.gd
 extends SceneTree
 
+const Comun := preload("res://herramientas/datos_comun.gd")
+
 ## Arco de giro o de fuego por tipo de anclaje (grados).
 const ARCOS := {
 	Tipos.TipoAnclaje.TORRETA: 300.0,
@@ -33,22 +35,6 @@ func _init() -> void:
 	_diseno_crisol(crisol)
 	print("Cascos de la Forja generados.")
 	quit()
-
-
-func _guardar(res: Resource, ruta: String) -> Resource:
-	var err := ResourceSaver.save(res, ruta, ResourceSaver.FLAG_CHANGE_PATH)
-	if err != OK:
-		push_error("No se pudo guardar %s (%d)" % [ruta, err])
-	res.take_over_path(ruta)
-	return res
-
-
-func _curva(inicio: float, fin: float) -> Curve:
-	var c := Curve.new()
-	c.max_value = maxf(1.0, maxf(inicio, fin))
-	c.add_point(Vector2(0.0, inicio))
-	c.add_point(Vector2(1.0, fin))
-	return c
 
 
 func _casco(ruta_modelo: String) -> CascoDef:
@@ -82,14 +68,14 @@ func _casco_ascua() -> CascoDef:
 	var f := FirmaSensorial.new()
 	# Pequeña y rápida para ser del fuego, pero ruidosa (facciones 4.5).
 	f.ruido_base = 6.0
-	f.ruido_por_velocidad = _curva(0.0, 28.0)
+	f.ruido_por_velocidad = Comun.curva(0.0, 28.0)
 	f.luz_base = 2.0
 	f.eco_base = 1.5
 	f.huella = PackedStringArray(["casco largo y bajo", "proa en espolón", "dos chimeneas", "tonelaje ligero"])
 	f.tamano_silueta = 15.0
 	c.firma = f
 	c.lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: como el fuego ya hace ruido, delatarse le cuesta poco."
-	return _guardar(c, "res://datos/cascos/forja/ascua.tres")
+	return Comun.guardar(c, "res://datos/cascos/forja/ascua.tres")
 
 
 func _casco_martillo() -> CascoDef:
@@ -116,14 +102,14 @@ func _casco_martillo() -> CascoDef:
 			torreta.tamano_maximo = 2
 	var f := FirmaSensorial.new()
 	f.ruido_base = 14.0
-	f.ruido_por_velocidad = _curva(0.0, 40.0)
+	f.ruido_por_velocidad = Comun.curva(0.0, 40.0)
 	f.luz_base = 8.0
 	f.eco_base = 5.0
 	f.huella = PackedStringArray(["casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio"])
 	f.tamano_silueta = 60.0
 	c.firma = f
 	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
-	return _guardar(c, "res://datos/cascos/forja/martillo.tres")
+	return Comun.guardar(c, "res://datos/cascos/forja/martillo.tres")
 
 
 func _casco_crisol() -> CascoDef:
@@ -153,22 +139,14 @@ func _casco_crisol() -> CascoDef:
 		aliento.tamano_maximo = 5
 	var f := FirmaSensorial.new()
 	f.ruido_base = 30.0
-	f.ruido_por_velocidad = _curva(0.0, 60.0)
+	f.ruido_por_velocidad = Comun.curva(0.0, 60.0)
 	f.luz_base = 25.0
 	f.eco_base = 12.0
 	f.huella = PackedStringArray(["casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia"])
 	f.tamano_silueta = 180.0
 	c.firma = f
 	c.lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s, con solo el escudo en pie."
-	return _guardar(c, "res://datos/cascos/forja/crisol.tres")
-
-
-func _asig(id: String, modulo: ModuloDef, gema: GemaDef) -> AsignacionModulo:
-	var a := AsignacionModulo.new()
-	a.anclaje_id = id
-	a.modulo = modulo
-	a.gema = gema
-	return a
+	return Comun.guardar(c, "res://datos/cascos/forja/crisol.tres")
 
 
 const ARMAS := "res://datos/armas/forja/"
@@ -179,11 +157,11 @@ const GEMAS := "res://datos/gemas/"
 func _armas(torretas: Array, tubos: int, antiprox: int) -> Array[AsignacionModulo]:
 	var lista: Array[AsignacionModulo] = []
 	for i in torretas.size():
-		lista.append(_asig("anc_torreta_%02d" % (i + 1), load(ARMAS + torretas[i] + ".tres"), load(GEMAS + "gema_fumarola.tres")))
+		lista.append(Comun.asignacion("anc_torreta_%02d" % (i + 1), load(ARMAS + torretas[i] + ".tres"), load(GEMAS + "gema_fumarola.tres")))
 	for i in tubos:
-		lista.append(_asig("anc_tubo_%02d" % (i + 1), load(ARMAS + "tubo_torpedos.tres"), load(GEMAS + "esquirla_fumarola.tres")))
+		lista.append(Comun.asignacion("anc_tubo_%02d" % (i + 1), load(ARMAS + "tubo_torpedos.tres"), load(GEMAS + "esquirla_fumarola.tres")))
 	for i in antiprox:
-		lista.append(_asig("anc_antiprox_%02d" % (i + 1), load(ARMAS + "antiproximidad.tres"), load(GEMAS + "esquirla_fumarola.tres")))
+		lista.append(Comun.asignacion("anc_antiprox_%02d" % (i + 1), load(ARMAS + "antiproximidad.tres"), load(GEMAS + "esquirla_fumarola.tres")))
 	return lista
 
 
@@ -193,10 +171,10 @@ func _diseno_ascua(casco: CascoDef) -> void:
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
+		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
 	d.asignaciones.append_array(_armas(["torreta_mediana"], 2, 4))
-	_guardar(d, "res://datos/cascos/forja/diseno_ascua.tres")
+	Comun.guardar(d, "res://datos/cascos/forja/diseno_ascua.tres")
 
 
 func _diseno_crisol(casco: CascoDef) -> void:
@@ -205,11 +183,11 @@ func _diseno_crisol(casco: CascoDef) -> void:
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_titan.tres")),
-		_asig("anc_aliento_01", load(ARMAS + "aliento_batis.tres"), load(GEMAS + "gema_titan.tres")),
+		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_titan.tres")),
+		Comun.asignacion("anc_aliento_01", load(ARMAS + "aliento_batis.tres"), load(GEMAS + "gema_titan.tres")),
 	]
 	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble"], 0, 10))
-	_guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
+	Comun.guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
 
 
 func _diseno_martillo(casco: CascoDef) -> void:
@@ -218,7 +196,7 @@ func _diseno_martillo(casco: CascoDef) -> void:
 	d.casco = casco
 	d.afinacion = load("res://datos/afinaciones/carmesi_fuego.tres")
 	d.asignaciones = [
-		_asig("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
+		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
 	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 2, 6))
-	_guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")
+	Comun.guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

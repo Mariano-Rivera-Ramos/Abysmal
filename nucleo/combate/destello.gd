@@ -27,27 +27,19 @@ var _semilla := randf() * TAU
 
 
 func _ready() -> void:
-	_malla = MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.5
 	esfera.height = 1.0
 	esfera.radial_segments = 12
 	esfera.rings = 6
-	_malla.mesh = esfera
-	_malla.material_override = MATERIAL_FOGONAZO
+	_malla = EfectosArmas.malla_sin_sombra(esfera, MATERIAL_FOGONAZO)
 	_malla.set_instance_shader_parameter(&"color_fogonazo", color)
 	_malla.set_instance_shader_parameter(&"energia", 3.0)
 	_malla.set_instance_shader_parameter(&"semilla", randf() * 100.0)
 	_malla.set_instance_shader_parameter(&"vida", 0.0)
-	_malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_malla.scale = Vector3.ONE * tamano
 	add_child(_malla)
-	_luz = OmniLight3D.new()
-	_luz.light_color = color
-	_luz.omni_range = alcance_luz
-	_luz.light_energy = energia_luz
-	_luz.shadow_enabled = false
-	SistemaVision.luz_reveladora(_luz)
+	_luz = EfectosArmas.luz(color, alcance_luz, energia_luz)
 	add_child(_luz)
 
 

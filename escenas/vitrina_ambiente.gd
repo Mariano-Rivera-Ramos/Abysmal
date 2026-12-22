@@ -5,7 +5,7 @@
 ##
 ## Capturas: godot --path . res://escenas/vitrina_ambiente.tscn -- --capturas=<carpeta>
 ## Con Terrain3D instalado, `-- --terrain3d` vuelca el mapa a un terreno de Terrain3D.
-extends Node3D
+extends "res://escenas/escena_mapa.gd"
 
 @export var perfiles: Array[PerfilAtmosfera] = []
 @export var velocidad_camara: float = 600.0
@@ -17,15 +17,13 @@ const PUNTOS := {
 	KEY_9: Vector3(-1750, 0, 1550),
 }
 
-@onready var _mapa: Node3D = $MapaPrueba
-@onready var _camara: Camera3D = $Pivote/Brazo/Camara
-@onready var _pivote: Node3D = $Pivote
-@onready var _brazo: Node3D = $Pivote/Brazo
-@onready var _texto: Label = $Interfaz/Texto
-
 var _atm: Atmosfera
-var _distancia := 520.0
-var _girando := false
+
+
+func _init() -> void:
+	_distancia = 520.0
+	_zoom_limites = Vector2(60.0, 2500.0)
+	_inclinacion_limites = Vector2(-85.0, -20.0)
 
 
 func _ready() -> void:
@@ -38,46 +36,19 @@ func _ready() -> void:
 	_atm.camara = _camara
 	_colocar_flota()
 	_aplicar_zoom()
-	var args := OS.get_cmdline_user_args()
-	var solo := ""
-	for a in args:
-		if a.begins_with("--solo="):
-			solo = a.get_slice("=", 1)
-	for a in args:
-		if a.begins_with("--capturas="):
-			_capturar(a.get_slice("=", 1), solo)
-			return
+	var carpeta := _argumento("--capturas")
+	if carpeta != "":
+		_capturar(carpeta, _argumento("--solo"))
 
 
 func _process(delta: float) -> void:
-	var mover := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		mover.z -= 1
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		mover.z += 1
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		mover.x -= 1
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		mover.x += 1
-	if mover != Vector3.ZERO:
-		_pivote.translate(mover.normalized() * velocidad_camara * delta * (_distancia / 420.0))
+	_mover_camara(delta, velocidad_camara * _distancia / 420.0)
 	_actualizar_texto()
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			_distancia = maxf(60.0, _distancia * 0.88)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			_distancia = minf(2500.0, _distancia * 1.12)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_MIDDLE:
-			_girando = e.pressed
-	elif e is InputEventMouseMotion and _girando:
-		_pivote.rotate_y(-e.relative.x * 0.005)
-		_brazo.rotation.x = clampf(_brazo.rotation.x - e.relative.y * 0.004, deg_to_rad(-85), deg_to_rad(-20))
-	elif e is InputEventKey and e.pressed:
+	_entrada_camara(e)
+	if e is InputEventKey and e.pressed:
 		if e.keycode == KEY_0:
 			_atm.perfil_forzado = null
 		elif e.keycode >= KEY_1 and e.keycode <= KEY_6:
@@ -88,10 +59,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			_pivote.position = PUNTOS[e.keycode]
 		elif e.keycode == KEY_H:
 			_texto.visible = not _texto.visible
-
-
-func _aplicar_zoom() -> void:
-	_camara.position = Vector3(0, 0, _distancia)
 
 
 func _actualizar_texto() -> void:
@@ -129,13 +96,8 @@ func _capturar(carpeta: String, solo: String = "") -> void:
 	for t in tomas:
 		if solo != "" and not (t[0] in solo.split(",")):
 			continue
-		_pivote.position = t[1]
-		_distancia = t[2]
-		_brazo.rotation.x = deg_to_rad(t[3])
-		_aplicar_zoom()
+		_vista(t[1], t[2], t[3])
 		for i in 40:
 			await get_tree().process_frame
-		var img := get_viewport().get_texture().get_image()
-		img.save_png(carpeta.path_join("%s.png" % t[0]))
-		print("Captura: ", t[0])
+		await _foto(carpeta, t[0])
 	get_tree().quit()
