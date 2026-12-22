@@ -15,6 +15,7 @@ shader_type spatial;
 render_mode unshaded, fog_disabled, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled;
 
 const int MAX_NAVES = 32;
+const int MAX_PINGS = 4;
 
 uniform sampler2D pantalla : hint_screen_texture, filter_nearest;
 uniform sampler2D profundidad : hint_depth_texture, filter_nearest;
@@ -51,6 +52,12 @@ uniform float alcance_pulso = 1500.0;
 uniform float ancho_pulso = 25.0;
 uniform vec3 color_pulso = vec3(0.3, 0.95, 0.85);
 uniform float intensidad_pulso = 1.0;
+// Pings: origen (x, z), radio de la onda y hasta dónde revela, en metros.
+uniform vec4 pings[MAX_PINGS];
+// Color de cada onda (rgb) y metros a los que se apaga (a).
+uniform vec4 colores_ping[MAX_PINGS];
+uniform int cantidad_pings = 0;
+uniform float intensidad_ping = 1.0;
 
 group_uniforms;
 // Altura del plano que se usa donde no hay geometría (agua de fondo).
@@ -120,6 +127,17 @@ void fragment() {
 		float vida = 1.0 - smoothstep(alcance_pulso * 0.6, alcance_pulso, radio_pulso);
 		float onda = (frente + estela) * vida * (1.0 - visto);
 		color += color_pulso * onda * 0.06 * intensidad_pulso;
+	}
+
+	// Pings: una onda viva hasta donde revela y tenue hasta donde se oye.
+	for (int i = 0; i < min(cantidad_pings, MAX_PINGS); i++) {
+		float r = pings[i].z;
+		float fin = colores_ping[i].a;
+		float d = distance(mundo.xz, pings[i].xy);
+		float frente = 1.0 - smoothstep(0.0, ancho_pulso, abs(d - r));
+		float estela = (1.0 - smoothstep(0.0, ancho_pulso * 8.0, r - d)) * step(d, r) * 0.3;
+		float vida = mix(1.0, 0.35, step(pings[i].w, r)) * (1.0 - smoothstep(fin * 0.85, fin, r));
+		color += colores_ping[i].rgb * (frente + estela) * vida * 0.25 * intensidad_ping;
 	}
 
 	ALBEDO = color;

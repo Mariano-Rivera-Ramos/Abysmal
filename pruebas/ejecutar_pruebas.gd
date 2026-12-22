@@ -29,6 +29,7 @@ func _initialize() -> void:
 	await _prueba_angulo_de_tiro()
 	_prueba_perfiles()
 	await _prueba_niebla()
+	await _prueba_ping()
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	await _prueba_movimiento()
@@ -544,6 +545,108 @@ func _prueba_niebla() -> void:
 			"el torpedo que estalla desaparece del radar, con su rastro")
 	v.contactos.clear()
 	for n in [v, propia, enemiga, raiz]:
+		n.queue_free()
+	await process_frame
+
+
+## El ping vale para los dos bandos: revela a su alcance, no atraviesa la roca
+## y delata a quien lo lanza hasta 2.200 m.
+func _prueba_ping() -> void:
+	print("Ping de sonar")
+	RocaBatalla.mapa = null
+	var ascua: DisenoNave = load("res://datos/cascos/forja/diseno_ascua.tres")
+	var martillo: DisenoNave = load("res://datos/cascos/forja/diseno_martillo.tres")
+	# Lejos de lo que dejan las otras pruebas.
+	var o := Vector3(-20000, 30, 0)
+	var nueva := func(d: DisenoNave, x: float, bando: int) -> Node3D:
+		var n: Node3D = d.casco.modelo.instantiate()
+		root.add_child(n)
+		n.global_position = o + Vector3(x, 0, 0)
+		ArmamentoNave.montar(n, d, bando).set_physics_process(false)
+		return n
+	var mia: Node3D = nueva.call(ascua, 0.0, 0)
+	var cerca: Node3D = nueva.call(martillo, 1200.0, 1)
+	var lejos: Node3D = nueva.call(martillo, 2000.0, 1)
+	await process_frame
+	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
+	var v := SistemaVision.new()
+	v.perfil = abisal
+	v.zona = Rect2(o.x - 2500, -2500, 5000, 5000)
+	v.set_process(false)
+	root.add_child(v)
+	var oidos := OidosBando.new()
+	oidos.perfil = abisal
+	oidos.set_physics_process(false)
+	root.add_child(oidos)
+	var correr := func(p: PingSonar) -> void:
+		p.set_physics_process(false)
+		for k in 60:
+			p.paso(1.0 / 30.0)
+	_comprobar(PingSonar.alcance_de(mia) == 1300.0 and PingSonar.alcance_de(cerca) == 1000.0, "alcance: 1.300 m el Ascua, 1.000 m las demás")
+	var p := PingSonar.lanzar(mia)
+	_comprobar(p != null and PingSonar.lanzar(mia) == null and PingSonar.espera_de(mia) > 9.0, "una nave no repite el ping hasta pasada la espera")
+	correr.call(p)
+	_comprobar(v.contactos.size() == 1 and v.contactos[0].unidad == cerca and v.identificadas.has(cerca), "marca e identifica a la quieta que tiene a 1.200 m")
+	_comprobar(not v.identificadas.has(lejos), "a la de 2.000 m no llega")
+	v._t_barrido = v.contactos[0].retraso + 0.01
+	_comprobar(v.contactos_actuales().size() == 1, "y la marca sale al volver el eco")
+	_comprobar(v.delatada_por_ping(mia), "la nave propia queda marcada como delatada")
+	_comprobar(oidos.rastros().size() == 1 and oidos.rastros()[0].unidad == mia, "el enemigo que la oye sabe dónde está")
+	p.paso(PingSonar.ESPERA)
+	_comprobar(PingSonar.puede(mia) and not v.delatada_por_ping(mia), "pasada la espera puede repetir")
+	# Solo queda la lejana: no la revela, pero ella sí lo oye.
+	cerca.global_position = o + Vector3(6000, 0, 0)
+	oidos._rastros.clear()
+	v.contactos.clear()
+	v.identificadas.clear()
+	p = PingSonar.lanzar(mia)
+	correr.call(p)
+	_comprobar(v.contactos.is_empty() and oidos.rastros().size() == 1, "a 2.000 m se delata ante quien no ve")
+	p.paso(PingSonar.ESPERA)
+	oidos._rastros.clear()
+	oidos.perfil = load("res://datos/dificultad/couch_general.tres")
+	p = PingSonar.lanzar(mia)
+	correr.call(p)
+	_comprobar(oidos.rastros().is_empty(), "Couch General: el ping no delata")
+	p.paso(PingSonar.ESPERA)
+	oidos.perfil = abisal
+	# Ping enemigo.
+	p = PingSonar.lanzar(lejos)
+	correr.call(p)
+	_comprobar(v.contactos.size() == 1 and v.contactos[0].unidad == lejos and v.contactos[0].posicion == p.origen, "un ping enemigo a 2.000 m marca dónde se lanzó")
+	_comprobar(not v.identificadas.has(lejos), "sin identificar a quien lo lanzó")
+	_comprobar(oidos.rastros().is_empty(), "y a esa distancia no te revela")
+	p.paso(PingSonar.ESPERA)
+	lejos.global_position = o + Vector3(900, 0, 0)
+	p = PingSonar.lanzar(lejos)
+	correr.call(p)
+	_comprobar(oidos.rastros().any(func(r): return r.unidad == mia), "a 900 m sí te revela para su bando")
+	for n in [p, v, oidos, mia, cerca, lejos]:
+		n.queue_free()
+	await process_frame
+	# Roca por medio, en el mapa: la cresta oeste, como en la prueba de niebla.
+	var mapa: MapaAbismo = load("res://escenas/mapas/mapa_prueba.tscn").instantiate().get_node("Relieve")
+	var raiz: Node = mapa.get_parent()
+	root.add_child(raiz)
+	await process_frame
+	var a := Node3D.new()
+	root.add_child(a)
+	a.global_position = Vector3(-1300, 30, -650)
+	SistemaVision.registrar(a, 0)
+	var b := Node3D.new()
+	root.add_child(b)
+	b.global_position = Vector3(-400, 30, -650)
+	SistemaVision.registrar(b, 1)
+	v = SistemaVision.new()
+	v.perfil = abisal
+	v.mapa = mapa
+	v.set_process(false)
+	root.add_child(v)
+	p = PingSonar.lanzar(a)
+	correr.call(p)
+	_comprobar(not v.identificadas.has(b) and v.contactos.is_empty(), "el ping no atraviesa la cresta")
+	_comprobar(p.oido_por.has(1), "pero a 900 m se oye a través de ella")
+	for n in [p, v, a, b, raiz]:
 		n.queue_free()
 	await process_frame
 
