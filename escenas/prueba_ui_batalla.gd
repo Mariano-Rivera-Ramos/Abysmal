@@ -4,7 +4,8 @@
 ##   - avanzada (1 Martillo y 2 Ascuas) al oeste de la meseta central, a unos
 ##     750 m de la salida de tu flota
 ##   - armada (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta
-## Las enemigas están quietas y no disparan (X: abre fuego el Crisol).
+## Las enemigas están quietas y no disparan (X: abre fuego el Crisol). Un Ascua
+## de la avanzada lanza un ping cada PING_CADA segundos: así sabes que hay alguien.
 ##
 ## Todo lo de la prueba de ataque funciona igual (teclas y ratón); la interfaz
 ## (nucleo/interfaz/hud_batalla.gd) añade:
@@ -15,7 +16,7 @@
 ##   - tarjetas de las naves: clic elige, Mayús suma, doble clic va a la nave;
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
-##     ayuda). Ping, escudo y modo silencio salen apagados: aún no existen.
+##     ayuda). Escudo y modo silencio salen apagados: aún no existen.
 ##   H oculta la interfaz. Bengala: el botón la arma y el siguiente clic en el
 ##   mapa la lanza (Esc la desarma); la tecla B la lanza donde está el ratón.
 ##
@@ -35,6 +36,7 @@
 ##
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
+## Añade --solo-ping para hacer solo un ping tuyo y otro del enemigo.
 ## Puntería contra el Martillo de la avanzada, que en esta medición patrulla en
 ## círculo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
@@ -52,6 +54,12 @@ const PUESTOS_ESCOLTA: Array[Vector3] = [Vector3(-150, 0, -180), Vector3(-150, 0
 var enemigas: Array[MotorNave] = []
 ## Martillo de la avanzada (en las mediciones patrulla: blanco en movimiento).
 var martillo_enemigo: MotorNave
+## Ascua de la avanzada que busca con el sonar activo y así se delata.
+var ascua_ping: MotorNave
+## Segundos entre sus pings, y hasta el primero.
+const PING_CADA := 12.0
+const PRIMER_PING := 4.0
+var _t_ping := PRIMER_PING
 ## Impactos que ha recibido el Martillo enemigo (para las capturas).
 var impactos_martillo := 0
 ## Daño que recibe el Martillo enemigo (para comparar andanadas).
@@ -94,6 +102,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	vision.activa = true
 	vision.contactos.clear()
 	vision.identificadas.clear()
+	get_tree().call_group(PingSonar.GRUPO, &"queue_free")
 	_atacantes.clear()
 	_persecuciones.clear()
 	_sueltas.clear()
@@ -183,6 +192,8 @@ func _crear_enemigas() -> void:
 	for i in avanzada.size():
 		_crear_enemiga(avanzada[i], "%s enemigo %d" % [avanzada[i].casco.nombre, i + 1], POS_ARCA + PUESTOS_AVANZADA[i])
 	martillo_enemigo = enemigas[0]
+	ascua_ping = enemigas[1]
+	_t_ping = PRIMER_PING
 	for i in PUESTOS_ESCOLTA.size():
 		_crear_enemiga(MARTILLO, "Escolta enemiga %d" % (i + 1), POS_ARMADA + PUESTOS_ESCOLTA[i])
 
@@ -239,6 +250,11 @@ func _process(delta: float) -> void:
 	if _patrullando and is_instance_valid(martillo_enemigo) and martillo_enemigo.falta() < 80.0:
 		_punto_patrulla += 1
 		martillo_enemigo.ir_a(_punto_de_patrulla(_punto_patrulla))
+	_t_ping -= delta
+	if _t_ping <= 0.0:
+		_t_ping = PING_CADA
+		if is_instance_valid(ascua_ping):
+			PingSonar.lanzar(ascua_ping.nave)
 	if not _automatico:
 		_revisar_final()
 
@@ -279,6 +295,10 @@ func _capturar(carpeta: String) -> void:
 	get_window().size = Vector2i(1920, 1080)
 	if "--solo-final" in OS.get_cmdline_user_args():
 		await _capturar_final(carpeta)
+		get_tree().quit()
+		return
+	if "--solo-ping" in OS.get_cmdline_user_args():
+		await _capturar_ping(carpeta)
 		get_tree().quit()
 		return
 	# Mide y fotografía con los blancos enteros.
@@ -345,6 +365,33 @@ func _capturar(carpeta: String) -> void:
 		await _esperar(1.5)
 		await _foto(carpeta, v[0])
 	get_tree().quit()
+
+
+## Un ping tuyo, con lo que marca, y otro enemigo, que delata a quien lo lanza.
+func _capturar_ping(carpeta: String) -> void:
+	_texto.visible = false
+	crear_flota(10)
+	await _esperar(1.5)
+	_vista(_centro_flota(), 2600.0, -65.0)
+	ping()
+	await _esperar(0.5)
+	await _foto(carpeta, "01_ping_onda")
+	await _esperar(1.5)
+	await _foto(carpeta, "02_ping_marca_enemigos")
+	print("Enemigas marcadas por el ping: %d de %d" % [vision.contactos_actuales().filter(func(c): return vision.identificadas.has(c.unidad)).size(), enemigos().size()])
+	await _esperar(12.0)
+	vision.contactos.clear()
+	vision.identificadas.clear()
+	var quien: Node3D = null
+	for n in enemigos():
+		if quien == null or MotorNave.distancia_plana(n.global_position, _centro_flota()) < MotorNave.distancia_plana(quien.global_position, _centro_flota()):
+			quien = n
+	var p := PingSonar.lanzar(quien)
+	if p == null:
+		p = PingSonar.ultimo_de(quien)  # acaba de hacer uno por su cuenta
+	await _esperar(0.8)
+	await _foto(carpeta, "03_ping_enemigo")
+	print("Ping de %s, oído por tu flota: %s" % [quien.name, "sí" if p.oido_por.has(0) else "no"])
 
 
 ## Hunde el Crisol enemigo y luego tu flota, y fotografía cada resultado.

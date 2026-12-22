@@ -33,10 +33,18 @@ Con identificación progresiva (dificultades altas), los contactos empiezan como
 
 Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante naves que él no ve.
 
+### Cómo funciona el ping *(en prueba)*
+
+- Vale igual para los dos bandos. Lo lanza **una sola nave**: con varias elegidas, la de más alcance que lo tenga listo.
+- La onda se ve salir de la nave. A cada enemigo que toca, aunque esté quieto y callado, le pone su marca ya **identificada** al volver el eco; dura lo que cualquier contacto (5 barridos sin volver a oírlo).
+- Si un enemigo la oye, su bando sabe **dónde se lanzó**. Para ti, un ping enemigo es un contacto **sin identificar**: sabes que hay alguien, no quién.
+- Tu nave que hizo ping queda señalada como **delatada** 10 s. La misma nave espera **10 s** entre pings *(ajustable)*.
+- En [Couch General](dificultad.md) tu ping no te delata; los enemigos se oyen en todas las dificultades.
+
 ### La roca amortigua el sonido
 
 - Detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
-- Un **ping no atraviesa la roca** *(pendiente: el ping activo aún no está en el juego)*.
+- Un **ping no atraviesa la roca**: no revela lo que hay detrás. Su ruido sí se oye al otro lado, como cualquier otro, a la mitad de distancia (~1.100 m).
 - Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonido pasa por ella.
 
 ## Luz

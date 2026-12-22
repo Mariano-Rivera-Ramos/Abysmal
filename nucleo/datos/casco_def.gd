@@ -20,6 +20,9 @@ extends Resource
 @export_range(0.0, 1000.0, 1.0) var blindaje_popa: float = 10.0
 @export_range(0.0, 1000.0, 1.0) var blindaje_arriba: float = 10.0
 @export_range(0.0, 1000.0, 1.0) var blindaje_abajo: float = 10.0
+@export_group("Sonar")
+## Hasta dónde revela su ping (biblia: 1.000 m; 1.300 con el sonar reforzado).
+@export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_ping: float = 1000.0
 @export_group("")
 @export var anclajes: Array[Anclaje] = []
 @export var firma: FirmaSensorial

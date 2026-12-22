@@ -41,7 +41,7 @@ Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con
 donde brilla. Teclas, además de las del movimiento: `Espacio` alto el fuego de las elegidas sí / no, `Q` torpedos (salen de la formación,
 giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
 `N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
-alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento; `--solo-bengala`, la bengala y la caída de su brasa; `--solo-hundimiento`, tres naves que se hunden), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `Z` cámara al Arca, `R` reinicia daño y esperas y repone las naves hundidas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento; `--solo-bengala`, la bengala y la caída de su brasa; `--solo-hundimiento`, tres naves que se hunden), `C` recuadros, `B` bengala, `J` enemigos en sigilo, `K` ping (sonar activo) de una de las elegidas, `Z` cámara al Arca, `R` reinicia daño y esperas y repone las naves hundidas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
 Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
@@ -69,7 +69,7 @@ arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con 
 (clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con escudo,
 casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la nave; pestañas por grupo); y los
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
-purga, bengala). Ping, escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
+purga, bengala, ping). Escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. El daño gasta primero el escudo (= potencia del núcleo) y luego el casco (= un tercio); al acabarse, la nave se hunde y su tarjeta desaparece.
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
@@ -81,7 +81,7 @@ La batalla **termina** cuando se hunde el Crisol enemigo (victoria, aunque quede
 del resultado deja repetirla o seguir mirando el mapa.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
-de victoria y derrota).
+de victoria y derrota; con `--solo-ping`, un ping tuyo y otro enemigo).
 
 ## IA enemiga estándar
 

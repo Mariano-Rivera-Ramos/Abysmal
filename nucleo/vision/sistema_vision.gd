@@ -31,11 +31,15 @@ const META_RADIO := &"abysmal_radio_vision"
 ## Sectores (de 1,5 grados) en los que se reparte la sombra de los cascos.
 const SECTORES := 240
 const SHADER := preload("res://nucleo/vision/niebla.gdshader")
+## Ondas de ping que se dibujan a la vez (MAX_PINGS en niebla.gdshader).
+const MAX_PINGS := 4
 
 ## Una unidad enemiga entra o sale de la vista del jugador.
 signal visibilidad_cambiada(unidad: Node3D, visible: bool)
 ## Un barrido de sonar acaba de salir de tus naves.
 signal barrido
+## Tus naves han oído el ping de una nave enemiga (ya tiene su marca).
+signal ping_enemigo(unidad: Node3D)
 
 ## Un contacto de sonar: dónde se oyó algo y en qué barrido.
 class Contacto:
@@ -107,6 +111,9 @@ class Contacto:
 @export_range(0.2, 3.0, 0.05, "suffix:s") var duracion_onda: float = 0.95
 ## Metros por segundo a partir de los que una nave hace ruido al moverse.
 @export var velocidad_ruidosa: float = 1.0
+## Color de la onda de los pings.
+@export var color_ping_propio: Color = Color(0.3, 0.95, 0.85)
+@export var color_ping_enemigo: Color = Color(1.0, 0.35, 0.2)
 
 var ancho := 0
 var alto := 0
@@ -186,6 +193,7 @@ static func bando_de(n: Node) -> int:
 
 
 func _ready() -> void:
+	add_to_group(PingSonar.GRUPO_OYENTES)
 	EfectosArmas.bando_jugador = bando_jugador
 	if perfil == null:
 		perfil = PerfilDificultad.new()
@@ -741,6 +749,69 @@ func _actualizar_capa() -> void:
 	var t := _t_barrido / duracion_onda
 	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
 	_mat.set_shader_parameter("alcance_pulso", alcance_escucha)
+	_ondas_ping()
+
+
+## Las ondas de los pings en pantalla: las propias y las enemigas que se oyen.
+func _ondas_ping() -> void:
+	var ondas := PackedVector4Array()
+	var colores := PackedVector4Array()
+	for p in pings_audibles():
+		if ondas.size() == MAX_PINGS:
+			break
+		var c := color_ping_propio if p.bando == bando_jugador else color_ping_enemigo
+		ondas.append(Vector4(p.origen.x, p.origen.z, p.radio, p.alcance))
+		colores.append(Vector4(c.r, c.g, c.b, fin_de_onda(p)))
+	var cantidad := ondas.size()
+	_mat.set_shader_parameter("cantidad_pings", cantidad)
+	if cantidad > 0:
+		ondas.resize(MAX_PINGS)
+		colores.resize(MAX_PINGS)
+		_mat.set_shader_parameter("pings", ondas)
+		_mat.set_shader_parameter("colores_ping", colores)
+
+
+# --- Sonar activo ------------------------------------------------------------------
+
+## Pings cuya onda aún viaja y el jugador percibe: los de sus naves y los
+## enemigos desde que alguna los oye.
+func pings_audibles() -> Array[PingSonar]:
+	var lista: Array[PingSonar] = []
+	for p: PingSonar in get_tree().get_nodes_in_group(PingSonar.GRUPO):
+		if p.radio < fin_de_onda(p) and (p.bando == bando_jugador or p.oido_por.has(bando_jugador)):
+			lista.append(p)
+	return lista
+
+
+## Hasta dónde se dibuja la onda: hasta donde se oye o, si en esta dificultad
+## tu ping no delata, hasta donde revela.
+func fin_de_onda(p: PingSonar) -> float:
+	return p.alcance if p.bando == bando_jugador and not perfil.ping_delata else PingSonar.ALCANCE_OIDO
+
+
+## Esa nave propia hizo ping hace poco y en esta dificultad eso la delata.
+func delatada_por_ping(u: Node3D) -> bool:
+	return perfil.ping_delata and PingSonar.ultimo_de(u) != null
+
+
+## La onda de un ping propio toca a `u`: queda marcada e identificada cuando
+## vuelve el eco, y se sigue como cualquier contacto.
+func ping_revela(ping: PingSonar, u: Node3D) -> void:
+	if ping.bando != bando_jugador:
+		return
+	var d := MotorNave.distancia_plana(ping.origen, u.global_position)
+	_nuevo_contacto(u, _t_barrido + d / PingSonar.VELOCIDAD)
+	identificadas[u] = true
+
+
+## Tus naves oyen un ping enemigo: se sabe dónde se lanzó, no quién es.
+func ping_oido(ping: PingSonar, quien: int) -> void:
+	if quien != bando_jugador:
+		return
+	_nuevo_contacto(ping.emisor, _t_barrido).posicion = ping.origen
+	if not perfil.identificacion_progresiva:
+		identificadas[ping.emisor] = true
+	ping_enemigo.emit(ping.emisor)
 
 
 # --- Sonar ---------------------------------------------------------------------------
