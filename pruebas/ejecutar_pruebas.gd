@@ -48,6 +48,7 @@ func _initialize() -> void:
 	await _prueba_astillero()
 	await _prueba_alto_el_fuego()
 	await _prueba_hundimiento()
+	await _prueba_final_batalla()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -147,6 +148,44 @@ func _prueba_hundimiento() -> void:
 	_comprobar(get_nodes_in_group(Hundimiento.GRUPO).is_empty() and e.motores.size() == cuantas and not e.arca.esta_hundida and is_instance_valid(e.martillo_enemigo), "al reiniciar no quedan pecios y vuelven todas")
 	e.queue_free()
 	await process_frame
+
+
+## La batalla termina cuando un bando se queda sin naves, y se puede repetir.
+func _prueba_final_batalla() -> void:
+	print("Final de la batalla")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var cuantas: int = e.motores.size()
+	e._revisar_final()
+	_comprobar(not e.terminada and e.hud._final == null, "con naves en los dos bandos sigue")
+	ArmamentoNave.de(e.martillo_enemigo.nave).recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(not e.terminada, "con una enemiga a flote sigue")
+	ArmamentoNave.de(e.motores[-1].nave).recibir_dano(10000.0)
+	e.arca.recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria") and _textos(e.hud._final).contains("Naves perdidas: 1 de %d" % cuantas), "sin enemigas a flote es victoria y cuenta las perdidas")
+	e.repetir_batalla()
+	await process_frame
+	e._revisar_final()
+	_comprobar(not e.terminada and e.hud._final == null and e.motores.size() == cuantas and e.enemigos().size() == 2, "repetir empieza otra batalla entera")
+	for m in e.motores.duplicate():
+		ArmamentoNave.de(m.nave).recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("Derrota"), "sin naves propias es derrota")
+	e.hud._cerrar_final()
+	e._revisar_final()
+	_comprobar(e.terminada and e.hud._final == null, "seguir mirando cierra el panel y no vuelve a salir")
+	e.queue_free()
+	await process_frame
+
+
+func _textos(nodo: Node) -> String:
+	if nodo == null:
+		return ""
+	return "\n".join(nodo.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
 
 
 ## El alto el fuego se mantiene: el disparo automático no lo deshace.
