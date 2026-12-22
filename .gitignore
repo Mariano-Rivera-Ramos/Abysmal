@@ -14,3 +14,6 @@ __pycache__/
 # Texturas que Godot extrae de los GLB al importar (el original va dentro del GLB)
 modelos/**/*_horneado.png
 modelos/**/*_horneado.png.import
+# Lo que dejan las skills de Scenario al ejecutarse (.claude/skills/scenario-godot-*)
+/.agent_out/
+/addons/agentkit/
