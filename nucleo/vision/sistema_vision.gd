@@ -527,7 +527,8 @@ func _conocer(u: Node3D) -> void:
 	_enemigos[u] = {"geos": geos, "gemas": AplicadorGemas.buscar_gemas(u), "v": 0.0, "visible": false, "senal": null, "primera": true}
 
 
-func _olvidar(u: Node) -> void:
+## Sin tipo: puede llegar una nave ya borrada.
+func _olvidar(u) -> void:
 	var e: Dictionary = _enemigos[u]
 	if is_instance_valid(e.senal):
 		e.senal.queue_free()
