@@ -74,8 +74,8 @@ siguen igual; `H` oculta la interfaz. El daño gasta primero el escudo (= potenc
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
-niebla y contactos borrados y reloj a cero. El enemigo está en dos grupos quietos que no
-disparan: una **avanzada** (1 Martillo y 2 Ascuas) a unos 750 m de la salida, con un Ascua que lanza pings y así se delata, y la
+niebla y contactos borrados y reloj a cero. El enemigo espera quieto en dos grupos, y en cuanto disparas
+a una nave responde su grupo entero (`X` los despierta o los duerme a todos): una **avanzada** (1 Martillo y 2 Ascuas) a unos 750 m de la salida, con un Ascua que lanza pings y así se delata, y la
 **armada** (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta central.
 La batalla **termina** cuando se hunde el Crisol enemigo (victoria, aunque queden otras) o toda tu flota (derrota). El panel
 del resultado deja repetirla o seguir mirando el mapa.

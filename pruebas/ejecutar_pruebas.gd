@@ -50,6 +50,7 @@ func _initialize() -> void:
 	await _prueba_alto_el_fuego()
 	await _prueba_hundimiento()
 	await _prueba_final_batalla()
+	await _prueba_reaccion_enemiga()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -197,6 +198,40 @@ func _textos(nodo: Node) -> String:
 	if nodo == null:
 		return ""
 	return "\n".join(nodo.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+
+
+## Disparar a una enemiga despierta a todo su grupo, y solo a él.
+func _prueba_reaccion_enemiga() -> void:
+	print("Reacción del enemigo")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var avanzada: IaFlota = e.ias[0]
+	var escolta: IaFlota = e.ias[1]
+	_comprobar(not avanzada.activa and not escolta.activa, "al empezar esperan los dos grupos")
+	ArmamentoNave.de(e.motores[0].nave).dispara.emit(e.enemigas[2].nave)
+	_comprobar(avanzada.activa and not escolta.activa, "un disparo a un Ascua, aunque falle, despierta solo a la avanzada")
+	e.arca.recibir_dano(1.0)
+	_comprobar(escolta.activa and e.arca in escolta.armas_fijas, "herir al Crisol despierta a su escolta y al propio Crisol")
+	e.reiniciar_con_dificultad(0)
+	await process_frame
+	_comprobar(e.ias.size() == 2 and not e.ias.any(func(ia): return ia.activa) and e.enemigos().size() == 6, "al reiniciar vuelven a esperar")
+	# De verdad: una nave tuya a tiro dispara y la avanzada responde.
+	var m: MotorNave = e.motores[0]
+	var arm := ArmamentoNave.de(m.nave)
+	m.nave.global_position = e.enemigas[1].nave.global_position + Vector3(-400, 0, 0)
+	arm.objetivo = e.enemigas[1].nave
+	arm.fuego_libre = true
+	await _avanzar(20.0)
+	var disparos := 0
+	for x in e.enemigas.slice(0, 3):
+		if is_instance_valid(x):
+			disparos += ArmamentoNave.de(x.nave).disparos_hechos
+	_comprobar(e.ias[0].activa and disparos > 0, "atacada, la avanzada dispara (%d disparos en 20 s)" % disparos)
+	_comprobar(not e.ias[1].activa, "la armada sigue esperando")
+	e.queue_free()
+	await process_frame
 
 
 ## El alto el fuego se mantiene: el disparo automático no lo deshace.

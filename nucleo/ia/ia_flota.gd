@@ -56,6 +56,7 @@ var armas_fijas: Array[ArmamentoNave] = []
 var activa := true:
 	set(v):
 		activa = v
+		_t = 0.0  # al encenderla decide ya
 		if not v:
 			_alto_el_fuego()
 

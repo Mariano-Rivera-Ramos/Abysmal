@@ -14,6 +14,10 @@ extends Node
 signal impacto(blanco: Node3D, dano: float, distancia: float, arma: String)
 ## Se quedó sin escudo ni casco y empieza a caer (Hundimiento).
 signal hundida(nave: Node3D)
+## Una torreta o un tubo acaba de disparar contra `blanco` (acierte o no).
+signal dispara(blanco: Node3D)
+## Ha recibido daño, del arma que sea.
+signal herida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
 const META := &"abysmal_armamento"
@@ -580,6 +584,7 @@ func _disparar_torreta(t: Dictionary, c: int) -> void:
 	var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
 	var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
 	disparos_hechos += 1
+	dispara.emit(objetivo)
 	_disparo(arma, boca, dir, false)
 	EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
 
@@ -625,6 +630,7 @@ func recibir_dano(dano: float) -> void:
 	if esta_hundida:
 		return
 	dano_recibido += dano
+	herida.emit(nave)
 	if naves_hundibles and dano_recibido >= escudo_max() + casco_max():
 		Hundimiento.hundir(self)
 
@@ -717,6 +723,8 @@ func cancelar_torpedos_al_apuntar() -> void:
 func _lanzar_torpedo(t: Dictionary) -> void:
 	if esta_hundida:
 		return
+	if viva(objetivo):
+		dispara.emit(objetivo)
 	var tor := Torpedo.new()
 	tor.arma = t.arma
 	var proa := -nave.global_basis.z
