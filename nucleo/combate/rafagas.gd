@@ -17,7 +17,7 @@ const SHADER := preload("res://nucleo/combate/rafagas.gdshader")
 const FILAS := 7
 const RAMPAS := 64
 ## [partículas por hueco, huecos]. Si se llenan, desaparecen las más antiguas.
-const TAMANO_BURBUJAS := [20, 1536]
+const TAMANO_BURBUJAS := [20, 2048]
 const TAMANO_CHISPAS := [8, 640]
 
 ## Apagar para comparar con un emisor por estallido.
