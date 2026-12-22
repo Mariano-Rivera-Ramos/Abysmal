@@ -5,6 +5,9 @@
 ##
 ## godot --path . res://herramientas/medir_batalla.tscn [-- --segundos=8]
 ##
+## Con --bengalas mide otra cosa: la misma batalla sin bengalas, apuntando 20 y con
+## 5, 10 y 20 encendidas a la vez, en tres vueltas, y resume cada caso con la mediana.
+##
 ## Una línea por escenario, en ms:
 ## MEDIDA;escenario;media;p95;GPU;CPU de dibujo;pico de scripts;llamadas de dibujo;nodos;fotogramas
 extends "res://herramientas/medidor_batalla.gd"
@@ -17,6 +20,20 @@ const ESCENARIOS := [
 	["batalla y 20 explosiones/s", true, 20.0, 0.0],
 	["lo mismo con antiproximidad", true, 20.0, 4.0],
 ]
+
+## [nombre, flota disparando, bengalas encendidas, zonas apuntadas].
+const CON_BENGALAS := [
+	["tranquilo, sin bengalas", false, 0, 0],
+	["tranquilo, apuntando 20", false, 0, 20],
+	["tranquilo, 5 bengalas", false, 5, 0],
+	["tranquilo, 10 bengalas", false, 10, 0],
+	["tranquilo, 20 bengalas", false, 20, 0],
+	["batalla, sin bengalas", true, 0, 0],
+	["batalla, 5 bengalas", true, 5, 0],
+	["batalla, 10 bengalas", true, 10, 0],
+	["batalla, 20 bengalas", true, 20, 0],
+]
+const VUELTAS := 3
 
 const TUBO := preload("res://datos/armas/forja/tubo_torpedos.tres")
 ## Dentro de los 150 m que cubre la antiproximidad.
@@ -47,6 +64,11 @@ func _ready() -> void:
 	await _espera(5.0)
 	_poner(ESCENARIOS[0])
 	await _espera(8.0)
+	if "--bengalas" in OS.get_cmdline_user_args():
+		await _medir_bengalas()
+		print("FIN")
+		get_tree().quit()
+		return
 	for esc: Array in ESCENARIOS:
 		_poner(esc)
 		# Contar solo antes de medir, para no cargar los fotogramas medidos.
@@ -95,7 +117,57 @@ func _poner(esc: Array) -> void:
 	_torpedos_s = esc[3]
 
 
-func _medir(nombre: String) -> void:
+## Cada salva se mide mientras arden todas (12 s) con sus brasas cayendo. La
+## segunda vuelta va al revés, para que el calentamiento no favorezca a ningún caso.
+func _medir_bengalas() -> void:
+	_e.vision.perfil.mostrar_alcance_bengala = true  # en Abisal no se dibuja
+	_e.seleccion = _e.motores.duplicate()
+	_encender_bengalas(20)  # calentar
+	await _espera(4.0)
+	_quitar_bengalas()
+	var medias := {}
+	for v in VUELTAS:
+		var orden := CON_BENGALAS.duplicate()
+		if v % 2 == 1:
+			orden.reverse()
+		for caso: Array in orden:
+			_poner([caso[0], caso[1], 0.0, 0.0])
+			await _espera(3.0)
+			_encender_bengalas(caso[2])
+			if caso[3] > 0:
+				_e.bengalas.alternar()
+				for i in caso[3]:
+					_e.bengalas.zonas.append(_sitio_bengala(i))
+			await _espera(1.0)
+			var ms := await _medir(caso[0])
+			medias.get_or_add(caso[0], []).append(ms)
+			_e.bengalas.cancelar()
+			_quitar_bengalas()
+	for caso: Array in CON_BENGALAS:
+		var ms := _percentil(medias[caso[0]], 0.5)
+		print("RESUMEN;%s;%.2f ms;%.0f FPS;vueltas %s" % [caso[0], ms, 1000.0 / ms, medias[caso[0]]])
+
+
+## Repartidas por lo que ve la cámara, sin orden y siempre en los mismos sitios.
+func _sitio_bengala(i: int) -> Vector3:
+	return _e.POS_ARCA + Vector3((fmod(i * 0.618, 1.0) - 0.5) * 520.0, 0.0, (fmod(i * 0.755, 1.0) - 0.5) * 360.0)
+
+
+## Nacen ya en su sitio, 60 m sobre las naves, y se encienden todas a la vez.
+func _encender_bengalas(n: int) -> void:
+	for i in n:
+		var p := _sitio_bengala(i) + Vector3(0.0, 60.0, 0.0)
+		Bengala.lanzar(_e, p, p, _e.BENGALA)
+
+
+func _quitar_bengalas() -> void:
+	for c in _e.get_children():
+		if c is Bengala or c is BrasaBengala:
+			c.queue_free()
+
+
+## Mide un escenario y devuelve la media de cada fotograma, en ms.
+func _medir(nombre: String) -> float:
 	var vp := get_viewport().get_viewport_rid()
 	var ms := []
 	var sumas := [0.0, 0.0, 0.0, 0.0, 0.0]
@@ -115,3 +187,4 @@ func _medir(nombre: String) -> void:
 	var n := float(ms.size())
 	print("MEDIDA;%s;%.3f;%.3f;%.3f;%.3f;%.3f;%.0f;%.0f;%d" % [nombre, (antes - t0) / 1000.0 / n, _p95(ms),
 		sumas[0] / n, sumas[1] / n, sumas[2] / n, sumas[3] / n, sumas[4] / n, ms.size()])
+	return (antes - t0) / 1000.0 / n
