@@ -1,8 +1,9 @@
 ## Prueba de la IA estándar (nucleo/ia/): la que llevan las guarniciones y las
-## flotas sin almirante. La misma batalla que prueba_ui_batalla.gd, pero el
-## enemigo pelea:
+## flotas sin almirante. La misma interfaz que prueba_ui_batalla.gd, pero con
+## otro despliegue, y el enemigo pelea:
 ##   - una flota (1 Martillo y 3 Ascuas) patrulla y te persigue
 ##   - una guarnición (2 Martillos) defiende el Arca, que dispara con ella
+## Se gana al hundir toda la flota enemiga.
 ##
 ## El enemigo solo sabe lo que oye y ve, con tus mismas reglas: en sigilo no te
 ## oye moverte, a toda máquina sí, y disparar te delata.
@@ -30,16 +31,28 @@ var _texto_ia: Label
 var _disparos_ia := 0
 
 
-func _crear_martillo_enemigo() -> void:
+func pos_arca() -> Vector3:
+	return POS_ARCA
+
+
+func _objetivo_cumplido() -> bool:
+	return enemigos().is_empty()
+
+
+func _texto_victoria() -> String:
+	return "Flota enemiga destruida"
+
+
+func _crear_enemigas() -> void:
 	_texto_ia = Label.new()
 	_texto_ia.position = Vector2(20, 230)
 	_texto_ia.add_theme_font_size_override("font_size", 15)
 	$Interfaz.add_child(_texto_ia)
-	_colocar_martillo_enemigo()
+	_colocar_flotas()
 
 
 ## Al empezar y con cada reinicio: las flotas enemigas, nuevas y en su sitio.
-func _colocar_martillo_enemigo() -> void:
+func _colocar_flotas() -> void:
 	# Otro nombre ya, para que las nuevas puedan usar el suyo.
 	for n in _nodos_ia:
 		n.name = "%s_borrada" % n.name
@@ -106,12 +119,12 @@ func _reponer_arca() -> void:
 		Hundimiento.limpiar(self, 1)
 		if arca.esta_hundida:
 			_crear_arca()
-		_colocar_martillo_enemigo()
+		_colocar_flotas()
 
 
 ## Las flotas enemigas se rehacen enteras.
 func _reponer_enemigas() -> void:
-	_colocar_martillo_enemigo()
+	_colocar_flotas()
 
 
 ## Aquí el Arca la lleva la guarnición: solo dispara a lo que su bando detecta.

@@ -74,9 +74,10 @@ siguen igual; `H` oculta la interfaz. El daño gasta primero el escudo (= potenc
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
-niebla y contactos borrados y reloj a cero. Un **Martillo enemigo** patrulla en círculo, a toda máquina, a unos 500 m de
-la salida, para probar ataques contra un blanco que se mueve (no dispara).
-La batalla **termina** cuando se hunde toda la flota enemiga, Arca incluida (victoria), o toda la tuya (derrota). El panel
+niebla y contactos borrados y reloj a cero. El enemigo está en dos grupos quietos que no
+disparan: una **avanzada** (1 Martillo y 2 Ascuas) a unos 750 m de la salida, con un Ascua que lanza pings y así se delata, y la
+**armada** (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta central.
+La batalla **termina** cuando se hunde el Crisol enemigo (victoria, aunque queden otras) o toda tu flota (derrota). El panel
 del resultado deja repetirla o seguir mirando el mapa.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
@@ -84,10 +85,10 @@ de victoria y derrota).
 
 ## IA enemiga estándar
 
-Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma batalla de la interfaz, pero el enemigo pelea: una flota (1 Martillo
+Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma interfaz, con otro despliegue y un enemigo que pelea: una flota (1 Martillo
 y 3 Ascuas) patrulla y te persigue, y una guarnición (2 Martillos) defiende el Arca. Solo saben lo que oyen y ven: con un clic
 vas en sigilo y no te oyen moverte; con doble clic, a toda máquina, sí. Teclas nuevas: `X` enciende o apaga la IA, `I` enseña u
-oculta qué hace cada grupo. Termina igual que la prueba de la interfaz: al hundirse toda una flota.
+oculta qué hace cada grupo. Termina al hundirse toda una flota.
 
 Prueba automática: `godot --path . res://escenas/prueba_ia.tscn -- --capturas=arte/renders/ia`.
 

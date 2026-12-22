@@ -13,7 +13,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 **Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn` y `escenas/prueba_ia.tscn`)
 
 - **Las batallas son por objetivos, no por recursos.** Los recursos se consiguen en la [campaña](campana.md). Los objetivos están *(pendientes)*.
-- Por ahora la batalla se gana cuando **la flota enemiga queda destruida**, Arca incluida.
+- Por ahora el objetivo es **destruir el Arca enemiga** (el Crisol): al hundirla se gana, aunque queden otras naves a flote. En la prueba de la IA se gana al destruir la flota entera.
 - Por ahora se pierde al quedarse sin naves. Si las últimas de los dos bandos caen a la vez, es victoria *(propuesta)*.
 - Al terminar sale el resultado, con las naves perdidas y el tiempo; se puede repetir la batalla o seguir mirando el mapa.
 
