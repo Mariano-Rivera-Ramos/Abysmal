@@ -120,7 +120,8 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Para volver: `Esc` en la batalla la para
+**Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
