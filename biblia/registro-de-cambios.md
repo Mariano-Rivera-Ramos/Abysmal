@@ -4,6 +4,8 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-23 | Naves: el escudo baja de tres veces el casco al doble (Ascua 67, Martillo 267, Crisol 800). El casco no cambia. |
+| 2026-12-23 | Naves: el blindaje por zonas entra en prueba en Comandante y Abisal: 50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre (antes, 20 % orientativo en proa y costados). En Couch General ya no hay blindaje (antes, uno igual en toda la nave). |
 | 2026-12-23 | Batallas: escenario de defensa en prueba. Una flota de la IA estándar, con su Crisol, va a por la posición que defiendes; se gana y se pierde como en las demás batallas. |
 | 2026-12-23 | Armas: las explosiones ya no rebotan. La burbuja crece, se comprime y se deshace; quedan solo las burbujas sueltas, que suben. |
 | 2026-12-22 | Armas: las bengalas se apuntan varias a la vez (una por nave elegida) y salen juntas. Arden 12 s, como antes, y recargan en 15 s (antes sin espera). Alumbran diez veces más, sin abrir más niebla. En Couch General y Comandante se ve el círculo de lo que alumbrarán; en Abisal no. |

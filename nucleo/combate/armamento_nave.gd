@@ -20,6 +20,8 @@ signal dispara(blanco: Node3D)
 signal herida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
+## Reserva del escudo por cada punto de casco.
+const ESCUDO_POR_CASCO := 2.0
 const META := &"abysmal_armamento"
 ## Grados por segundo a los que giran las torretas y las antiproximidades.
 const GIRO_TORRETA := 70.0
@@ -42,6 +44,9 @@ static var anticipar := true
 ## Las naves se hunden al agotar escudo y casco. Se apaga donde los blancos
 ## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
 static var naves_hundibles := true
+## Cada zona del casco quita su parte del daño (Comandante y Abisal). Lo pone la
+## escena según PerfilDificultad.blindaje_por_zonas.
+static var blindaje_por_zonas := false
 
 var nave: Node3D
 var diseno: DisenoNave
@@ -67,6 +72,8 @@ var caja := AABB()
 var _cuerpo_casco: StaticBody3D
 ## Forma del casco por modelo: las naves iguales comparten una.
 static var _formas_casco := {}
+## Cajas de las zonas por modelo: igual, una vez para todas las naves iguales.
+static var _zonas_casco := {}
 var dano_recibido := 0.0
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
@@ -607,32 +614,64 @@ func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> 
 	return d
 
 
-func _al_impactar(blanco: Node3D, _punto: Vector3, distancia: float, arma: ArmaDef) -> void:
-	_herir(blanco, arma.dano_a_distancia(distancia), distancia, arma.nombre)
+func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDef) -> void:
+	_herir(blanco, arma.dano_a_distancia(distancia), distancia, arma.nombre, punto)
 
 
-func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String) -> void:
+## `punto` (en el mundo) es donde pega; con `area`, el centro de la explosión.
+func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto: Vector3, area := false) -> void:
 	var arm := de(blanco)
 	if arm:
-		arm.recibir_dano(dano)
+		var llega := arm.dano_recibido + dano > arm.escudo_max()
+		arm.recibir_dano(dano, arm.blindaje_en(punto, area) if llega else 0.0)
 	impacto.emit(blanco, dano, distancia, nombre)
 
 
-## Reserva del escudo: la potencia del núcleo (biblia: naves.md#escudos).
+## Reserva del escudo: el doble del casco (biblia: naves.md#escudos).
 func escudo_max() -> float:
-	return diseno.casco.potencia_nucleo if diseno and diseno.casco else INF
+	return casco_max() * ESCUDO_POR_CASCO
 
 
-## Vida del casco: un tercio del escudo.
+## Vida del casco: un tercio de la potencia del núcleo.
 func casco_max() -> float:
-	return escudo_max() / 3.0
+	return diseno.casco.potencia_nucleo / 3.0 if diseno and diseno.casco else INF
+
+
+## Parte del daño al casco (0 a 1) que quita el blindaje de la zona golpeada.
+## Se busca una vez por impacto y solo si pasa del escudo (_herir). Biblia:
+## naves.md#zonas-del-casco.
+func blindaje_en(punto: Vector3, area := false) -> float:
+	if not blindaje_por_zonas or esta_hundida or diseno == null or diseno.casco == null:
+		return 0.0
+	return diseno.casco.blindaje_de_zona(zona_golpeada(punto, area)) / 100.0
+
+
+## Zona del casco que recibe un golpe en `punto` (en el mundo). El vientre solo
+## lo alcanzan las explosiones (`area`) con el centro por debajo de la nave.
+func zona_golpeada(punto: Vector3, area := false) -> String:
+	var local := nave.global_transform.affine_inverse() * punto
+	var desde_abajo := area and local.y < caja.position.y
+	if area:
+		local = local.clamp(caja.position, caja.end)
+	return CascoDef.zona_de_punto(_zonas(), local, "" if desde_abajo else "vientre")
+
+
+func _zonas() -> Dictionary:
+	var clave := diseno.casco.modelo.resource_path if diseno.casco.modelo else ""
+	if clave == "":
+		return CascoDef.leer_zonas_de_escena(nave)
+	if not _zonas_casco.has(clave):
+		_zonas_casco[clave] = CascoDef.leer_zonas_de_escena(nave)
+	return _zonas_casco[clave]
 
 
 ## El daño baja primero el escudo y luego el casco; sin casco, se hunde.
-func recibir_dano(dano: float) -> void:
+## `blindaje` (0 a 1) solo reduce lo que pasa del escudo.
+func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	if esta_hundida:
 		return
-	dano_recibido += dano
+	var al_escudo := clampf(escudo_max() - dano_recibido, 0.0, dano)
+	dano_recibido += al_escudo + (dano - al_escudo) * (1.0 - blindaje)
 	herida.emit(nave)
 	if naves_hundibles and dano_recibido >= escudo_max() + casco_max():
 		Hundimiento.hundir(self)
@@ -738,7 +777,7 @@ func _lanzar_torpedo(t: Dictionary) -> void:
 	tor.tirador = nave
 	_mundo().add_child(tor)
 	tor.global_position = t.anc.global_position
-	tor.impacto.connect(func(blanco, _p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre))
+	tor.impacto.connect(func(blanco, p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre, p))
 	# Bocanada de burbujas frías al salir del tubo.
 	var b := EfectosArmas.burbujas(40, 2.5, t.arma.proyectil.grosor * 1.2)
 	b.one_shot = true
@@ -941,9 +980,10 @@ func _disparar_aliento(def: AlientoDef) -> void:
 		if n == nave or arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
 		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
-		if arm.caja.grow(def.ancho_haz * 0.5).intersects_segment(inv * boca, inv * punto) != null:
+		var entrada = arm.caja.grow(def.ancho_haz * 0.5).intersects_segment(inv * boca, inv * punto)
+		if entrada != null:
 			var d := boca.distance_to(arm.centro_global())
-			_herir(n, def.dano_trayecto * def._muestra(def.caida_dano, d), d, def.nombre + " (rayo)")
+			_herir(n, def.dano_trayecto * def._muestra(def.caida_dano, d), d, def.nombre + " (rayo)", (n as Node3D).global_transform * (entrada as Vector3))
 	rayo.llego.connect(_explosion_aliento.bind(def, distancia))
 	estado_aliento = EstadoAliento.APAGON
 	_t_aliento = 0.0
@@ -965,7 +1005,7 @@ func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> vo
 			continue
 		var dano := def.dano_explosion(distancia, local.distance_to(cercano))
 		if dano > 0.0:
-			_herir(n, dano, distancia, def.nombre)
+			_herir(n, dano, distancia, def.nombre, punto, true)
 
 
 ## `fundido`: al disparar, la luz de la boca se apaga poco a poco (el rayo se

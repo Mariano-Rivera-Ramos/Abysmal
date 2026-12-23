@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
 	_prueba_zonas_forja()
+	_prueba_blindaje()
 	_prueba_armas_forja()
 	_prueba_parabola()
 	_prueba_tiro_adelantado()
@@ -1562,6 +1563,53 @@ func _prueba_zonas_forja() -> void:
 	_comprobar(c.buscar_anclaje("anc_torreta_01").zona == "proa" and c.buscar_anclaje("anc_torreta_02").zona == "popa", "crisol: torreta triple en la proa y doble en la popa")
 	var chim := c.anclajes.filter(func(x): return x.id in ["anc_purga_09", "anc_purga_10"] and x.zona == "torre")
 	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
+
+
+## El blindaje depende de la zona golpeada, solo al casco y solo desde Comandante.
+func _prueba_blindaje() -> void:
+	print("Blindaje por zonas")
+	var perfiles := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).blindaje_por_zonas)
+	_comprobar(perfiles == [false, true, true], "activo en Comandante y Abisal, no en Couch General")
+	var antes := ArmamentoNave.blindaje_por_zonas
+	ArmamentoNave.blindaje_por_zonas = true
+	for nombre in ["ascua", "martillo", "crisol"]:
+		var d := DisenoNave.new()
+		d.casco = load("res://datos/cascos/forja/%s.tres" % nombre)
+		var nave := d.casco.modelo.instantiate() as Node3D
+		root.add_child(nave)
+		nave.global_transform = Transform3D(Basis(Vector3.UP, 1.1), Vector3(300, 0, -200))
+		var arm := ArmamentoNave.montar(nave, d, 0)
+		var c := arm.caja
+		var m := c.get_center()
+		var t := nave.global_transform
+		var golpes := {
+			"proa": Vector3(m.x, m.y, c.position.z), "popa": Vector3(m.x, m.y, c.end.z),
+			"babor": Vector3(c.position.x, m.y, m.z), "estribor": Vector3(c.end.x, m.y, m.z)}
+		for z in golpes:
+			var sale := arm.zona_golpeada(t * golpes[z])
+			_comprobar(sale == z, "%s: un disparo por %s da en %s" % [nombre, z, sale])
+		var debajo := t * Vector3(m.x, c.position.y - 10.0, m.z)
+		_comprobar(arm.zona_golpeada(debajo, true) == "vientre" and arm.zona_golpeada(debajo) != "vientre", "%s: al vientre solo llegan las explosiones desde abajo" % nombre)
+		var de_proa := arm.blindaje_en(t * golpes.proa)
+		var de_lado := arm.blindaje_en(t * golpes.babor)
+		var de_popa := arm.blindaje_en(t * golpes.popa)
+		_comprobar(de_proa > de_lado and de_lado > de_popa and de_popa > 0.0, "%s: aguanta más de proa (%.2f) que de lado (%.2f) y que de popa (%.2f)" % [nombre, de_proa, de_lado, de_popa])
+		var escudo := arm.escudo_max()
+		_comprobar(is_equal_approx(escudo, arm.casco_max() * 2.0) and is_equal_approx(arm.casco_max(), d.casco.potencia_nucleo / 3.0), "%s: escudo %.0f, el doble del casco (%.0f)" % [nombre, escudo, arm.casco_max()])
+		arm._herir(nave, escudo - 5.0, 0.0, "", t * golpes.proa)
+		_comprobar(is_equal_approx(arm.dano_recibido, escudo - 5.0), "%s: el escudo no lleva blindaje" % nombre)
+		arm._herir(nave, 15.0, 0.0, "", t * golpes.proa)
+		_comprobar(is_equal_approx(arm.dano_recibido, escudo + 10.0 * (1.0 - de_proa)), "%s: solo se reduce lo que pasa del escudo" % nombre)
+		ArmamentoNave.blindaje_por_zonas = false
+		_comprobar(arm.blindaje_en(t * golpes.proa) == 0.0, "%s: en Couch General no hay blindaje" % nombre)
+		ArmamentoNave.blindaje_por_zonas = true
+		var t0 := Time.get_ticks_usec()
+		for i in 10000:
+			arm.blindaje_en(t * golpes.proa)
+		var us := (Time.get_ticks_usec() - t0) / 10000.0
+		_comprobar(us < 200.0, "%s: buscar la zona cuesta %.1f microsegundos por impacto" % [nombre, us])
+		nave.free()
+	ArmamentoNave.blindaje_por_zonas = antes
 
 
 func _prueba_armas_forja() -> void:

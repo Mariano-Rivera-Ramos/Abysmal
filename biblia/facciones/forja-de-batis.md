@@ -29,15 +29,15 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
-Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. La reserva del escudo es igual a esa potencia.
+Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, y el escudo, el doble del casco.
 
 ### Vida y daño base (ajustables para el balance)
 
-| Chasis | Escudo (= potencia del núcleo) | Casco (un tercio del escudo) |
+| Chasis | Escudo (el doble del casco) | Casco (un tercio de la potencia) |
 | --- | --- | --- |
-| Ascua | 100 | 35 |
-| Martillo | 400 | 130 |
-| Crisol | 1.200 | 400 |
+| Ascua | 67 | 33 |
+| Martillo | 267 | 133 |
+| Crisol | 800 | 400 |
 
 | Arma | Daño por andanada a corta distancia | Disparos por andanada | Cadencia | Alcance |
 | --- | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que
 | Martillo | 25 m/s | 4 s | 4,5 s |
 | Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
 
-El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 50-60 s en tumbar el escudo** y **15-20 s en hundirlo** después. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
+El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 35-40 s en tumbar el escudo** y **15-20 s en hundirlo** después sin blindaje (19-25 s dándole de lado y 30-40 s de proa). Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
 
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 

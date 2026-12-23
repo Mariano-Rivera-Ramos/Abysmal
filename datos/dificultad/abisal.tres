@@ -11,6 +11,7 @@ identificacion_progresiva = true
 ping_delata = true
 gemas_pueden_fracturarse = true
 criaturas_reaccionan_al_ruido = true
+blindaje_por_zonas = true
 penalizacion_sin_arca = 1.0
 radio_vision = 90.0
 recordar_explorado = false
