@@ -5,7 +5,7 @@
 ## en las batallas, y cada cambio se guarda.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
-## si no hay ninguna abierta, vuelve al título.
+## si no hay ninguna abierta, pasa a la escaramuza, igual que el botón Siguiente.
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -19,7 +19,7 @@ extends Node3D
 ## Solo la nave en su dique, sin interfaz ni teclas: el fondo de la pantalla de título.
 @export var solo_fondo := false
 
-const TITULO := "res://escenas/titulo.tscn"
+const ESCARAMUZA := "res://escenas/escaramuza.tscn"
 
 const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
@@ -63,6 +63,7 @@ var _distancia := 10.0
 var _arrastrando := false
 
 # Interfaz.
+var siguiente: Button
 var _ui: Control
 var _lineas: Control
 var _col_izq: VBoxContainer
@@ -495,11 +496,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 				if _ficha.visible:
 					_cerrar_ficha()
 				else:
-					volver_al_titulo()
+					ir_a_escaramuza()
 
 
-func volver_al_titulo() -> void:
-	get_tree().change_scene_to_file(TITULO)
+func ir_a_escaramuza() -> void:
+	get_tree().change_scene_to_file(ESCARAMUZA)
 
 
 # ---------------------------------------------------------------- interfaz
@@ -550,13 +551,6 @@ void fragment() {
 	cabecera.offset_top = 18
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
-	var volver := Button.new()
-	volver.text = "‹  Título"
-	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
-	volver.custom_minimum_size = Vector2(96, 40)
-	volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	volver.pressed.connect(volver_al_titulo)
-	cabecera.add_child(volver)
 	var bloque := VBoxContainer.new()
 	bloque.add_theme_constant_override("separation", 0)
 	cabecera.add_child(bloque)
@@ -621,6 +615,16 @@ void fragment() {
 		fila_t.add_child(b)
 		_botones_tec.append(b)
 
+	siguiente = Button.new()
+	siguiente.text = "Siguiente: Escaramuza  ›"
+	siguiente.tooltip_text = "Elegir flotas y mapa para pelear (Esc). Tus cambios ya están guardados."
+	siguiente.custom_minimum_size = Vector2(230, 52)
+	siguiente.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	siguiente.add_theme_font_size_override("font_size", 18)
+	siguiente.add_theme_color_override("font_color", C_BRASA)
+	siguiente.pressed.connect(ir_a_escaramuza)
+	cabecera.add_child(siguiente)
+
 	# Columnas de recuadros.
 	_col_izq = _columna(Control.PRESET_CENTER_LEFT, 28)
 	_col_der = _columna(Control.PRESET_CENTER_RIGHT, -28)
@@ -675,6 +679,8 @@ void fragment() {
 	var scroll := ScrollContainer.new()
 	_scroll_ficha = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Con su sitio siempre guardado, que salga la barra no cambia el ancho del texto.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.custom_minimum_size = Vector2(0, 120)
 	fv.add_child(scroll)
 	_ficha_lista = VBoxContainer.new()
@@ -854,15 +860,23 @@ func _abrir_ficha(h: Hueco) -> void:
 	_hueco_sel = h
 	_ficha.visible = true
 	await _llenar_ficha(h)
+	# Mientras tanto se ha cerrado o se ha elegido otro hueco.
+	if _hueco_sel != h:
+		return
 	# Junto al recuadro, del lado de la nave.
 	var r := h.boton.get_global_rect()
 	var pantalla := get_viewport().get_visible_rect().size
 	var izq := r.get_center().x < pantalla.x * 0.5
 	var tam := _ficha.size
 	var x := r.end.x + 46.0 if izq else r.position.x - 46.0 - tam.x
-	var y := clampf(r.get_center().y - tam.y * 0.4, 90.0, pantalla.y - tam.y - 120.0)
+	# En una ventana baja puede tapar la cabecera o la flota, pero no salirse.
+	var tope := maxf(12.0, pantalla.y - tam.y - 120.0)
+	var y := clampf(r.get_center().y - tam.y * 0.4, minf(90.0, tope), tope)
 	_ficha.position = Vector2(x, y)
 	_ficha.pivot_offset = Vector2(0.0 if izq else tam.x, tam.y * 0.4)
+	# Si la animación anterior no ha acabado, parte del tamaño entero y no del que llevaba.
+	_ficha.scale = Vector2.ONE
+	_ficha.modulate.a = 1.0
 	TweenFX.pop_in(_ficha, 0.22, 0.06)
 
 
@@ -959,8 +973,9 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 		bl.add_theme_color_override("font_color", C_AVISO)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
-	# La altura la marca el contenido.
-	marg.resized.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
+	# La altura la marca el contenido. No con `resized`: ahí el texto aún tiene los
+	# renglones del ancho anterior, y la altura y la barra se persiguen sin fin.
+	marg.minimum_size_changed.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
 	b.custom_minimum_size.y = 0
 	b.pressed.connect(_elegir.bind(h, m))
 	b.ready.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
