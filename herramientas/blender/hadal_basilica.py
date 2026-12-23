@@ -290,8 +290,8 @@ PUESTOS = (("tenebrario", tenebrario, 100.0, (0, 0, 0)), ("sepulcro", sepulcro, 
 # nombre: (posición, punto al que mira, lente, escala ortográfica o None, color, naves visibles, con pulso)
 TODAS = ("tenebrario", "sepulcro", "vigilia")
 VISTAS = {
-    "flota_escarcha": ((150, 105, 46), (22, 13, 5), 49, None, "escarcha", TODAS, False),
-    "flota_indigo": ((150, 105, 46), (22, 13, 5), 49, None, "indigo", TODAS, False),
+    "flota_escarcha": ((150, 105, 46), (24, 15, 1), 47, None, "escarcha", TODAS, False),
+    "flota_indigo": ((150, 105, 46), (24, 15, 1), 47, None, "indigo", TODAS, False),
     "basilica": ((66, 42, 34), (0, -7, 14), 46, None, "escarcha", ("tenebrario",), False),
     "perfil": ((300, 0, 6), (0, 0, 6), 50, 118, "escarcha", ("tenebrario",), False),
     "arriba": ((22, 0, 400), (22, 0, 0), 50, 190, "escarcha", TODAS, False),
