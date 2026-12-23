@@ -4,9 +4,14 @@ La última cerrada está arriba. El número vive en `project.godot` (`config/ver
 versión tiene su etiqueta en Git (`v0.0.1`). Las cierra el agente [`guardian-codigo`](.claude/agents/guardian-codigo.md)
 cuando Mariano lo pide; un pull request normal no toca este archivo ni el número.
 
-- **0.0.X**: arreglos, ajustes y piezas nuevas mientras el juego sea un conjunto de pruebas.
-- **0.X.0**: un hito que cambia lo que se puede jugar (por ejemplo, la primera campaña o la segunda facción).
-- **1.0.0**: el juego publicado.
+Los tres números son `GENERAL.CAMPAÑA.BATALLAS`:
+
+- **General:** la versión del juego entero. Solo sube cuando lo decide Mariano.
+- **Campaña:** el tablero entre batallas (ciudades, economía, investigación, eventos). En 0 hasta que haya campaña.
+- **Batallas:** lo que se juega en combate (naves, armas, sonar, IA, mapas, interfaz de batalla) y el astillero.
+
+Cada número cuenta lo suyo y ninguno vuelve a 0 cuando sube otro: con 0.0.7, la primera campaña da 0.1.7. Si una versión cambia
+la campaña y las batallas, suben los dos.
 
 ## 0.0.1 (23 de diciembre de 2026)
 
