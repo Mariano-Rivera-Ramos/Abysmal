@@ -1,4 +1,4 @@
-"""Concepto elegido para el Coro de Hadal: acorazados con una basílica en el lomo.
+"""Concepto para el Coro de Hadal: naves que son una basílica, con el casco y la iglesia en una sola pieza.
 
 Referencia: PF facciones/referencias/hadal-armada-catedral.jpg. Maqueta de concepto, no modelo de producción.
 Uso: blender --background --python hadal_basilica.py -- <carpeta> [muestras] [porcentaje] [vistas separadas por comas]
@@ -38,22 +38,7 @@ def poner_color(nombre):
         b.inputs["Emission Strength"].default_value = f
 
 
-# ---------------------------------------------------------------- casco
-
-def casco(p, est, n=40, placas=0.0014):
-    """est: (y, semiancho, cubierta, quilla). Cubierta plana y panza redonda."""
-    cen, sec = [], []
-    for i in range(n + 1):
-        y = est[0][0] + (est[-1][0] - est[0][0]) * i / n
-        a, b = next((a, b) for a, b in zip(est, est[1:]) if y <= b[0] + 1e-9)
-        u = (y - a[0]) / (b[0] - a[0])
-        w, t, q = (a[k] + (b[k] - a[k]) * u for k in (1, 2, 3))
-        d = [(w * 0.9, t), (w, t - 0.12 * (t - q)), (w * 0.97, t - 0.42 * (t - q))]
-        d += [(w * math.cos(g), t - 0.5 * (t - q) - 0.5 * (t - q) * math.sin(g)) for g in (0.35, 0.75, 1.15)]
-        cen.append((0, y, 0))
-        sec.append(d + [(-x, z) for x, z in reversed(d)])
-    return loft("casco", cen, sec, M.ACERO, p, placas)
-
+# ---------------------------------------------------------------- piezas sueltas
 
 def carambanos(p, x, y0, y1, z, n, largo, semilla=3):
     """Hielo colgando del borde de la cubierta, en grupos irregulares."""
@@ -71,37 +56,94 @@ def HIELO():
     return K._material("hadal_hielo", (0.42, 0.52, 0.57), 0.0, 0.25)
 
 
-# ---------------------------------------------------------------- basílica
-
-def farol(p, pos, r, alto_aguja):
-    """Gema en una jaula de seis barrotes con una aguja encima."""
-    x, y, z = pos
-    cil("farol_base", r * 1.25, r * 0.4, (x, y, z), M.BRONCE, p, seg=8)
-    K.gema("gema_farol", r * 0.62, (x, y, z + r * 1.0), p)
-    for k in range(6):
-        a = k * TAU / 6
-        viga("farol_barra", (x + math.cos(a) * r, y + math.sin(a) * r, z), (x + math.cos(a) * r, y + math.sin(a) * r, z + r * 2.2), r * 0.11, M.BRONCE, p, 4)
-    cil("farol_tapa", r * 1.3, r * 0.7, (x, y, z + r * 2.5), M.BRONCE, p, seg=6, r2=r * 0.6)
-    cil("farol_aguja", r * 0.6, alto_aguja, (x, y, z + r * 2.8 + alto_aguja / 2), M.ACERO, p, seg=6, r2=r * 0.05)
+def timones(p, y, x, z, s):
+    for lado in (1, -1):
+        prisma("timon", [(lado * x * 0.6, y), (lado * (x + s), y - s * 0.4), (lado * (x + s), y + s * 0.1), (lado * x * 0.6, y + s * 0.8)], z - 0.002, z + 0.002, M.PLACA, p, 1.0)
+    K.caja("timon_vertical", (0.005, s * 0.9, s * 1.1), (0, y, z - s * 0.5), M.PLACA, p)
 
 
-def tejado(p, w, y0, y1, z, h, mat):
-    """Tejado a dos aguas a lo largo de la eslora."""
+# ---------------------------------------------------------------- casco-basílica
+# El casco y la basílica son una sola malla: la sección de la nave es la de la iglesia (cumbrera, muro alto, nave
+# lateral) y sigue sin corte por el costado hasta la quilla. Las cuadernas son los contrafuertes.
+
+CLAVES = ("a", "b", "c", "h", "h1", "h2", "h3", "d")
+
+
+def medidas(est, y):
+    """Medidas de la sección en y. a: muro alto, b: alero lateral, c: costado, h: cumbrera, h1/h2: muro alto
+    por arriba y por abajo, h3: alero lateral, d: quilla."""
+    a, b = next(((a, b) for a, b in zip(est, est[1:]) if y <= b[0] + 1e-9), (est[-2], est[-1]))
+    u = max(0.0, min(1.0, (y - a[0]) / (b[0] - a[0])))
+    u = u * u * (3 - 2 * u)
+    return {k: a[i + 1] + (b[i + 1] - a[i + 1]) * u for i, k in enumerate(CLAVES)}
+
+
+def seccion(m, f=1.0):
+    d = [(0.0008, m["h"]), (m["a"], m["h1"]), (m["a"], m["h2"]), (m["b"], m["h3"]), (m["c"], -0.012),
+         (m["c"] * 0.95, -m["d"] * 0.45), (m["c"] * 0.55, -m["d"] * 0.84), (0.0008, -m["d"])]
+    d = [(x * f, z * f) for x, z in d]
+    return d + [(-x, z) for x, z in reversed(d)]
+
+
+def casco_basilica(p, est, n, placas):
+    y0, y1 = est[0][0], est[-1][0]
+    ys = [y0 + (y1 - y0) * i / n for i in range(n + 1)]
+    return loft("casco", [(0, y, 0) for y in ys], [seccion(medidas(est, y)) for y in ys], M.ACERO, p, placas)
+
+
+def lamina(nombre, pares, y, grosor, mat, p):
+    """Pieza plana entre un contorno exterior y otro interior, con grosor a lo largo de la eslora."""
     bm = bmesh.new()
-    a = [bm.verts.new(v) for v in ((-w, y0, z), (w, y0, z), (0, y0, z + h))]
-    b = [bm.verts.new(v) for v in ((-w, y1, z), (w, y1, z), (0, y1, z + h))]
-    for c in ((a[0], a[1], a[2]), (b[0], b[2], b[1]), (a[0], b[0], b[1], a[1]), (a[1], b[1], b[2], a[2]), (a[2], b[2], b[0], a[0])):
-        bm.faces.new(c)
+    v = [[[bm.verts.new((x, y + s * grosor / 2, z)) for s in (-1, 1)] for x, z in par] for par in pares]
+    for a, b in zip(v, v[1:]):
+        (ao, ai), (bo, bi) = a, b
+        for c in ((ao[0], ao[1], bo[1], bo[0]), (ai[0], bi[0], bi[1], ai[1]), (ao[0], bo[0], bi[0], ai[0]), (ao[1], ai[1], bi[1], bo[1])):
+            bm.faces.new(c)
+    for e in (v[0], v[-1]):
+        bm.faces.new((e[0][0], e[0][1], e[1][1], e[1][0]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    K.objeto("tejado", bm, mat, p)
+    K.objeto(nombre, bm, mat, p)
 
 
-def ojiva(p, x, y, z, w, h, lado, mat, grosor=0.002):
-    """Ventana en arco apuntado, en un muro que mira a babor o estribor."""
+def cuaderna(p, est, y, grosor, vuelo, farol_r=0.0):
+    """Costilla de una pieza: nace en la quilla, sube por el costado, se despega como arbotante y muere en el muro alto."""
+    m = medidas(est, y)
+    c, d, a = m["c"], m["d"], m["a"]
+    alto = m["h2"] + (m["h1"] - m["h2"]) * 0.55
+    for s in (1, -1):
+        base = [((0, -d - vuelo * 1.5), (0, -d * 0.9)), ((c * 0.55 + vuelo * 0.6, -d * 0.84 - vuelo), (c * 0.5, -d * 0.8)),
+                ((c * 0.95 + vuelo, -d * 0.45 - vuelo * 0.4), (c * 0.9, -d * 0.42)), ((c + vuelo * 1.2, -0.012), (c * 0.95, -0.012)),
+                ((c + vuelo * 1.1, m["h3"]), (m["b"] * 0.98, m["h3"] * 0.9)), ((c + vuelo * 0.9, alto * 0.98), (c - vuelo * 0.5, m["h3"] * 1.15))]
+        for i in range(1, 6):
+            g = i / 5
+            xi = (c - vuelo * 0.5) + (a * 0.96 - (c - vuelo * 0.5)) * (1 - math.cos(g * math.pi / 2))
+            zi = m["h3"] * 1.15 + (alto * 0.94 - m["h3"] * 1.15) * math.sin(g * math.pi / 2)
+            base.append(((c + vuelo * 0.4 + (a * 0.96 - c - vuelo * 0.4) * g, alto * 0.98 + (m["h1"] * 1.06 - alto * 0.98) * g), (xi, zi)))
+        lamina("cuaderna", [((s * o[0], o[1]), (s * i[0], i[1])) for o, i in base], y, grosor, M.PLACA, p)
+        # Nervio del tejado: la costilla sigue hasta la cumbrera.
+        viga("nervio", (s * a, y, m["h1"]), (0, y, m["h"]), grosor * 0.4, M.PLACA, p, 4)
+        if farol_r:
+            farol_abierto(p, (s * (c + vuelo * 0.75), y, alto), farol_r)
+        else:
+            cil("pinaculo", grosor * 0.55, alto * 0.42, (s * (c + vuelo * 0.5), y, alto * 1.18), M.ACERO, p, seg=4, r2=0.0003)
+
+
+def farol_abierto(p, pos, r):
+    """Farol sin tapa: la gema se ve también desde la cámara estratégica."""
+    x, y, z = pos
+    cil("farol_base", r * 0.9, r * 1.2, (x, y, z), M.BRONCE, p, seg=8, r2=r * 1.4)
+    K.gema("gema_farol", r * 0.85, (x, y, z + r * 1.3), p)
+    for k in range(4):
+        g = k * TAU / 4 + TAU / 8
+        viga("farol_barra", (x + math.cos(g) * r * 1.3, y + math.sin(g) * r * 1.3, z + r * 0.5), (x + math.cos(g) * r * 0.9, y + math.sin(g) * r * 0.9, z + r * 4.2), r * 0.16, M.BRONCE, p, 4, r * 0.03)
+
+
+def ojiva(p, x, y, z, w, h, lado, mat, grosor, incl):
+    """Ventana en arco apuntado. incl: cuánto se mete el muro hacia dentro de abajo arriba."""
     pts = [(-w, 0), (w, 0), (w, h * 0.6), (w * 0.62, h * 0.82), (0, h), (-w * 0.62, h * 0.82), (-w, h * 0.6)]
     bm = bmesh.new()
-    a = [bm.verts.new((x, y + u, z + v)) for u, v in pts]
-    b = [bm.verts.new((x + lado * grosor, y + u, z + v)) for u, v in pts]
+    a = [bm.verts.new((lado * (x - incl * v / h - 0.002), y + u, z + v)) for u, v in pts]
+    b = [bm.verts.new((lado * (x - incl * v / h + grosor), y + u, z + v)) for u, v in pts]
     n = len(a)
     for k in range(n):
         bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
@@ -110,169 +152,178 @@ def ojiva(p, x, y, z, w, h, lado, mat, grosor=0.002):
     K.objeto("luz_ojiva" if mat is M.LUZ else "ojiva", bm, mat, p)
 
 
-def ventana(p, x, y, z, w, h, lado):
-    ojiva(p, x, y, z - w * 0.25, w * 1.35, h * 1.12, lado, M.BRONCE, 0.0012)
-    ojiva(p, x, y, z, w, h, lado, M.HOLLIN, 0.0018)
-    ojiva(p, x, y, z, w * 0.24, h * 0.72, lado, M.LUZ, 0.0022)
+def ventana(p, x, y, z, w, h, lado, incl=0.0):
+    ojiva(p, x, y, z - w * 0.3, w * 1.35, h * 1.12, lado, M.BRONCE, 0.0012, incl)
+    ojiva(p, x, y, z, w, h, lado, M.HOLLIN, 0.0018, incl)
+    ojiva(p, x, y, z, w * 0.22, h * 0.75, lado, M.LUZ, 0.0022, incl * 0.75)
 
 
-def arbotante(p, x0, z0, x1, z1, y, r):
-    """Arco que apoya el muro alto en el contrafuerte."""
-    pts = []
-    for i in range(7):
-        g = i / 6 * math.pi / 2
-        pts.append((x1 + (x0 - x1) * math.cos(g), y, z0 + (z1 - z0) * math.sin(g)))
-    for a, b in zip(pts, pts[1:]):
-        viga("arbotante", a, b, r, M.PLACA, p, 4)
-    viga("arbotante_lomo", (x0, y, z0 + (z1 - z0) * 0.62), (x1, y, z1 + r * 1.5), r * 0.8, M.ACERO, p, 4)
+def tramos(p, est, y0, y1, n, grosor, vuelo, farol_r):
+    """Cuadernas con farol y, entre ellas, ventanas en el muro alto y en el costado."""
+    paso = (y1 - y0) / (n - 1)
+    for i in range(n):
+        cuaderna(p, est, y0 + paso * i, grosor, vuelo, farol_r)
+        if i == n - 1:
+            break
+        y = y0 + paso * (i + 0.5)
+        m = medidas(est, y)
+        for s in (1, -1):
+            alto = m["h1"] - m["h2"]
+            for q in (-0.17, 0.17):
+                ventana(p, m["a"], y + paso * q, m["h2"] + alto * 0.12, paso * 0.095, alto * 0.72, s)
+            muro = m["h3"] + 0.012
+            ventana(p, m["c"], y, -0.012 + muro * 0.12, paso * 0.15, muro * 0.72, s, (m["c"] - m["b"]) * 0.78)
+    ys = [y0 - paso * 0.5 + (y1 - y0 + paso) * i / 40 for i in range(41)]
+    for ya, yb in zip(ys, ys[1:]):
+        ma, mb = medidas(est, ya), medidas(est, yb)
+        for s in (1, -1):
+            viga("cornisa", (s * ma["a"], ya, ma["h1"]), (s * mb["a"], yb, mb["h1"]), grosor * 0.22, M.BRONCE, p, 4)
+            viga("cornisa", (s * ma["b"], ya, ma["h3"]), (s * mb["b"], yb, mb["h3"]), grosor * 0.25, M.BRONCE, p, 4)
+            viga("cintura", (s * ma["c"], ya, -0.012), (s * mb["c"], yb, -0.012), grosor * 0.25, M.BRONCE, p, 4)
+        viga("cumbrera", (0, ya, ma["h"]), (0, yb, mb["h"]), grosor * 0.25, M.BRONCE, p, 4)
+        cil("cresta", grosor * 0.2, grosor * 1.3, (0, ya, ma["h"] + grosor * 0.6), M.ACERO, p, seg=4, r2=0.0002)
 
 
-def basilica(p, y0, y1, z, w, tramos, alto, faroles=True, torres=True):
-    """Nave central con tejado, naves laterales, contrafuertes con farol, fachada de dos torres a proa y ábside a popa.
-    w: semiancho hasta los contrafuertes; alto: altura del muro de la nave central."""
-    nave, lat = w * 0.42, w * 0.78
-    largo, paso = y1 - y0, (y1 - y0) / tramos
-    ym = (y0 + y1) / 2
-    K.caja("nave_central", (nave * 2, largo, alto), (0, ym, z + alto / 2), M.ACERO, p, alto * 0.02)
-    tejado(p, nave * 1.12, y0, y1, z + alto, alto * 0.42, M.PLACA)
-    viga("cumbrera", (0, y0, z + alto * 1.42), (0, y1, z + alto * 1.42), alto * 0.025, M.BRONCE, p, 6)
-    for lado in (1, -1):
-        K.caja("nave_lateral", (lat - nave * 0.9, largo * 0.98, alto * 0.5), (lado * (lat + nave * 0.9) / 2, ym, z + alto * 0.25), M.PLACA, p, alto * 0.02)
-        viga("cornisa", (lado * lat, y0, z + alto * 0.5), (lado * lat, y1, z + alto * 0.5), alto * 0.03, M.BRONCE, p, 4)
-        viga("cornisa", (lado * nave * 1.08, y0, z + alto), (lado * nave * 1.08, y1, z + alto), alto * 0.03, M.BRONCE, p, 4)
-        for i in range(tramos):
-            y = y0 + paso * (i + 0.5)
-            ventana(p, lado * nave, y, z + alto * 0.58, paso * 0.15, alto * 0.33, lado)
-            ventana(p, lado * lat, y, z + alto * 0.08, paso * 0.18, alto * 0.33, lado)
-        for i in range(tramos):
-            y = y0 + paso * i + paso * 0.04
-            x = lado * w
-            h = alto * (0.98 + 0.12 * math.sin(math.pi * (i + 0.5) / tramos))
-            K.caja("contrafuerte_pie", (w * 0.2, paso * 0.26, alto * 0.62), (x, y, z + alto * 0.2), M.ACERO, p, alto * 0.015)
-            K.caja("contrafuerte", (w * 0.13, paso * 0.18, h), (x - lado * w * 0.02, y, z + h / 2), M.PLACA, p, alto * 0.012)
-            arbotante(p, x, z + alto * 0.45, lado * nave, z + alto * 0.92, y, alto * 0.028)
-            if faroles:
-                farol(p, (x - lado * w * 0.02, y, z + h), w * 0.075, alto * 0.34)
-            else:
-                cil("pinaculo", w * 0.08, alto * 0.45, (x - lado * w * 0.02, y, z + h + alto * 0.22), M.ACERO, p, seg=4, r2=0.0003)
-    # Ábside a popa: medio octógono con su cubierta en pico.
-    cil("abside", nave, alto * 0.86, (0, y0, z + alto * 0.43), M.ACERO, p, seg=10)
-    cil("abside_techo", nave * 1.1, alto * 0.45, (0, y0, z + alto * 1.08), M.PLACA, p, seg=10, r2=0.0005)
-    if torres:
-        t = nave * 0.72
-        for lado in (1, -1):
-            x = lado * (nave + t * 0.35)
-            K.caja("torre", (t, t, alto * 1.45), (x, y1, z + alto * 0.725), M.PLACA, p, t * 0.05)
-            for f in (0.5, 1.0, 1.45):
-                K.caja("torre_cornisa", (t * 1.14, t * 1.14, alto * 0.04), (x, y1, z + alto * f), M.BRONCE, p)
-            ventana(p, x + lado * t / 2, y1, z + alto * 1.08, t * 0.15, alto * 0.3, lado)
-            cil("torre_aguja", t * 0.56, alto * 0.95, (x, y1, z + alto * 1.93), M.ACERO, p, seg=8, r2=0.0004)
-            for a in range(4):
-                g = a * TAU / 4 + TAU / 8
-                cil("torre_pinaculo", t * 0.09, alto * 0.3, (x + math.cos(g) * t * 0.62, y1 + math.sin(g) * t * 0.62, z + alto * 1.6), M.BRONCE, p, seg=4, r2=0.0002)
-        # Rosetón en la fachada, mirando a proa.
-        yf = y1 + t * 0.3
-        K.caja("fachada", (nave * 1.5, t * 0.5, alto * 1.12), (0, y1 + t * 0.05, z + alto * 0.56), M.ACERO, p, t * 0.03)
-        c = (0, yf + 0.0006, z + alto * 0.72)
-        cil("roseton_fondo", nave * 0.52, 0.001, c, M.HOLLIN, p, rot=HACIA_PROA, seg=24)
-        aro("roseton", nave * 0.55, nave * 0.05, 0.0015, c, M.BRONCE, p, 32)
-        aro("gema_roseton", nave * 0.24, nave * 0.018, 0.0012, c, M.GEMA, p, 24)
-        for a in range(12):
-            g = a * TAU / 12
-            d = Vector((math.cos(g), 0, math.sin(g))) * nave
-            viga("roseton_radio", Vector(c) + d * 0.24, Vector(c) + d * 0.54, nave * 0.02, M.BRONCE, p, 4)
-
-
-def cimborrio(p, y, z, r, alto):
-    """Torre del crucero: la más alta, con el farol número quince."""
-    cil("cimborrio", r, alto * 0.36, (0, y, z + alto * 0.18), M.PLACA, p, seg=8, r2=r * 0.86)
-    cil("cimborrio_aro", r * 0.98, alto * 0.025, (0, y, z + alto * 0.36), M.BRONCE, p, seg=8)
-    cil("cimborrio_alto", r * 0.68, alto * 0.2, (0, y, z + alto * 0.46), M.ACERO, p, seg=8, r2=r * 0.55)
+def cimborrio(p, est, y, r, alto, farol_r):
+    """La torre nace del tejado: una falda ancha que recoge la cumbrera y se estrecha hasta el farol."""
+    z = medidas(est, y)["h1"]
+    h = medidas(est, y)["h"]
+    niveles = ((z * 0.9, r * 2.1), (h, r * 1.25), (h + alto * 0.12, r), (h + alto * 0.36, r * 0.86))
+    for (za, ra), (zb, rb) in zip(niveles, niveles[1:]):
+        cil("cimborrio", ra, zb - za, (0, y, (za + zb) / 2), M.PLACA, p, seg=8, r2=rb)
+    top = h + alto * 0.36
+    cil("cimborrio_aro", r * 1.02, alto * 0.025, (0, y, top), M.BRONCE, p, seg=8)
     for k in range(8):
-        g = (k + 0.5) * TAU / 8
-        cil("cimborrio_pinaculo", r * 0.09, alto * 0.2, (math.cos(g) * r * 0.85, y + math.sin(g) * r * 0.85, z + alto * 0.45), M.BRONCE, p, seg=4, r2=0.0002)
         g = k * TAU / 8
-        K.caja("luz_cimborrio", (r * 0.06, r * 0.06, alto * 0.13), (math.cos(g) * r * 0.86, y + math.sin(g) * r * 0.86, z + alto * 0.2), M.LUZ, p, rot=(0, 0, g))
-    farol(p, (0, y, z + alto * 0.56), r * 0.42, alto * 0.42)
+        d = Vector((math.cos(g), math.sin(g), 0))
+        viga("cimborrio_nervio", Vector((0, y, z)) + d * r * 1.9, Vector((0, y, h + alto * 0.1)) + d * r * 1.02, r * 0.1, M.ACERO, p, 4)
+        cil("cimborrio_pinaculo", r * 0.1, alto * 0.24, Vector((0, y, h + alto * 0.24)) + d * r * 1.0, M.ACERO, p, seg=4, r2=0.0002)
+        g += TAU / 16
+        d = Vector((math.cos(g), math.sin(g), 0))
+        K.caja("luz_cimborrio", (r * 0.04, r * 0.09, alto * 0.14), Vector((0, y, h + alto * 0.23)) + d * r * 0.88, M.LUZ, p, rot=(0, 0, g))
+    K.gema("gema_farol_mayor", farol_r, (0, y, top + farol_r * 1.0), p)
+    for k in range(6):
+        g = k * TAU / 6
+        viga("farol_barra", (math.cos(g) * r * 0.7, y + math.sin(g) * r * 0.7, top), (math.cos(g) * r * 0.45, y + math.sin(g) * r * 0.45, top + farol_r * 3), r * 0.07, M.BRONCE, p, 4)
+    cil("aguja", r * 0.6, alto * 0.62, (0, y, top + farol_r * 3 + alto * 0.31), M.ACERO, p, seg=8, r2=0.0003)
+
+
+def torre(p, x, y, z0, z1, w, aguja, colgante):
+    """Torre que atraviesa el casco de arriba abajo: aguja por encima y aguja colgante por debajo de la quilla."""
+    cil("torre", w * 1.12, z1 - z0, (x, y, (z0 + z1) / 2), M.PLACA, p, seg=8, r2=w)
+    for f in (0.0, 0.42, 0.7, 1.0):
+        cil("torre_cornisa", w * 1.2, w * 0.16, (x, y, z0 + (z1 - z0) * f), M.BRONCE, p, seg=8)
+    for k in range(8):
+        g = k * TAU / 8
+        d = Vector((math.cos(g), math.sin(g), 0))
+        viga("torre_nervio", Vector((x, y, z0)) + d * w * 1.14, Vector((x, y, z1)) + d * w * 1.02, w * 0.1, M.ACERO, p, 4)
+        cil("torre_pinaculo", w * 0.12, aguja * 0.4, Vector((x, y, z1 + aguja * 0.18)) + d * w * 0.98, M.ACERO, p, seg=4, r2=0.0002)
+        g += TAU / 16
+        d = Vector((math.cos(g), math.sin(g), 0))
+        K.caja("luz_torre", (w * 0.05, w * 0.1, (z1 - z0) * 0.16), Vector((x, y, z0 + (z1 - z0) * 0.85)) + d * w * 0.96, M.LUZ, p, rot=(0, 0, g))
+    cil("torre_aguja", w * 0.92, aguja, (x, y, z1 + aguja / 2), M.ACERO, p, seg=8, r2=0.0003)
+    cil("torre_colgante", 0.0003, colgante, (x, y, z0 - colgante / 2), M.ACERO, p, seg=8, r2=w * 1.1)
+
+
+def barbeta(p, y, z0, z1, r):
+    cil("barbeta", r * 1.35, z1 - z0, (0, y, (z0 + z1) / 2), M.PLACA, p, seg=12, r2=r)
+    cil("barbeta_aro", r * 1.04, (z1 - z0) * 0.1, (0, y, z1), M.BRONCE, p, seg=24)
 
 
 # ---------------------------------------------------------------- naves
 
-def timones(p, y, x, z, s):
-    for lado in (1, -1):
-        prisma("timon", [(lado * x * 0.6, y), (lado * (x + s), y - s * 0.4), (lado * (x + s), y + s * 0.1), (lado * x * 0.6, y + s * 0.8)], z - 0.002, z + 0.002, M.PLACA, p, 1.0)
-    K.caja("timon_vertical", (0.005, s * 0.9, s * 1.1), (0, y, z - s * 0.5), M.PLACA, p)
-
-
 def tenebrario(p):
-    est = [(-0.5, 0.022, 0.03, -0.02), (-0.44, 0.055, 0.034, -0.05), (-0.3, 0.082, 0.036, -0.078), (0.12, 0.085, 0.036, -0.08), (0.3, 0.066, 0.04, -0.07), (0.44, 0.034, 0.048, -0.05), (0.47, 0.028, 0.05, -0.046)]
-    casco(p, est, 44)
-    x = lambda y: next(a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(est, est[1:]) if y <= b[0] + 1e-9)
-    # Zócalo escalonado sobre el que se levanta la basílica.
-    prisma("zocalo", [(-0.074, -0.31), (0.074, -0.31), (0.074, 0.13), (0.05, 0.2), (-0.05, 0.2), (-0.074, 0.13)], 0.034, 0.048, M.PLACA, p, 0.96)
-    basilica(p, -0.27, 0.1, 0.048, 0.068, 7, 0.074)
-    cimborrio(p, -0.09, 0.048 + 0.09, 0.026, 0.14)
-    H.costados("T", p, -0.36, 0.26, lambda y: x(y) * 1.0, 0.012)
-    armas("T", p, (0.245, 0.038), (-0.385, 0.036), (-0.32, 0.24), x, 0.026)
-    # Apagavelas: cañón de proa rodeado de garras, con faldón de blindaje.
-    cil("apagavelas_collar", 0.036, 0.05, (0, 0.462, 0), M.PLACA, p, rot=HACIA_PROA, seg=16)
-    cil("apagavelas_canon", 0.026, 0.06, (0, 0.505, 0), M.ACERO, p, rot=HACIA_PROA, seg=16)
-    for yy in (0.49, 0.51, 0.53):
-        aro("apagavelas_aro", 0.027, 0.0035, 0.003, (0, yy, 0), M.BRONCE, p, 24)
-    H.devoradora((0, 0.535, 0), 0.018, p)
-    for k in range(6):
-        g = k * TAU / 6 + TAU / 12
+    est = [(-0.5, 0.008, 0.02, 0.026, 0.036, 0.026, 0.02, 0.014, 0.026),
+           (-0.4, 0.026, 0.056, 0.064, 0.088, 0.064, 0.044, 0.03, 0.06),
+           (-0.22, 0.035, 0.074, 0.084, 0.15, 0.104, 0.056, 0.036, 0.086),
+           (0.14, 0.037, 0.078, 0.088, 0.152, 0.106, 0.058, 0.038, 0.092),
+           (0.26, 0.046, 0.08, 0.09, 0.098, 0.092, 0.058, 0.04, 0.09),
+           (0.4, 0.046, 0.068, 0.076, 0.092, 0.086, 0.055, 0.04, 0.078),
+           (0.44, 0.03, 0.046, 0.05, 0.084, 0.074, 0.05, 0.038, 0.05)]
+    casco_basilica(p, est, 54, 0.0013)
+    tramos(p, est, -0.35, 0.18, 7, 0.012, 0.012, 0.0062)
+    cimborrio(p, est, -0.085, 0.026, 0.15, 0.011)
+    for s in (1, -1):
+        torre(p, s * 0.08, 0.245, -0.07, 0.135, 0.027, 0.12, 0.085)
+    # El castillo de proa sigue las mismas cuadernas y ventanas, más bajas para dejar tirar a la torreta.
+    for y in (0.3, 0.39):
+        cuaderna(p, est, y, 0.012, 0.009)
+    for s in (1, -1):
+        for y in (0.33, 0.36):
+            ventana(p, medidas(est, y)["c"], y, -0.006, 0.0075, 0.037, s, (medidas(est, y)["c"] - medidas(est, y)["b"]) * 0.78)
+    for ya, yb in ((0.29, 0.345), (0.345, 0.4), (0.4, 0.438)):
+        ma, mb = medidas(est, ya), medidas(est, yb)
+        for s in (1, -1):
+            for k, z in (("b", "h3"), ("a", "h1")):
+                viga("cornisa", (s * ma[k], ya, ma[z]), (s * mb[k], yb, mb[z]), 0.003, M.BRONCE, p, 4)
+    # La fachada es la proa y el rosetón es la boca de la Apagavelas: arquivoltas que se hunden hasta el vacío.
+    c = (0, 0.0, 0.03)
+    for k, (R, y) in enumerate(((0.056, 0.425), (0.05, 0.438), (0.044, 0.451), (0.0385, 0.464))):
+        aro("arquivolta", R, 0.0065, 0.009, (0, y, c[2]), M.PLACA if k % 2 else M.BRONCE, p, 48)
+    cil("roseton_fondo", 0.05, 0.004, (0, 0.442, c[2]), M.HOLLIN, p, rot=HACIA_PROA, seg=32)
+    aro("gema_roseton", 0.031, 0.0011, 0.0011, (0, 0.466, c[2]), M.GEMA, p, 48)
+    for k in range(12):
+        g = k * TAU / 12
         d = Vector((math.cos(g), 0, math.sin(g)))
-        viga("garra", d * 0.036 + Vector((0, 0.45, 0)), d * 0.046 + Vector((0, 0.53, 0)), 0.006, M.ACERO, p, 4, 0.004)
-        viga("garra_punta", d * 0.046 + Vector((0, 0.53, 0)), d * 0.028 + Vector((0, 0.568, 0)), 0.004, M.BRONCE, p, 4, 0.001)
-    prisma("espolon", [(-0.012, 0.36), (0.012, 0.36), (0.004, 0.55), (-0.004, 0.55)], -0.05, -0.078, M.PLACA, p, 0.75)
-    carambanos(p, x, -0.42, 0.42, 0.028, 60, 0.018)
-    timones(p, -0.44, 0.05, -0.01, 0.05)
-    motores(p, [(s * 0.03, -0.49, -0.004) for s in (-1, 1)], 0.02)
+        viga("roseton_radio", Vector((0, 0.45, c[2])) + d * 0.013, Vector((0, 0.46, c[2])) + d * 0.036, 0.0016, M.BRONCE, p, 4)
+    H.devoradora((0, 0.452, c[2]), 0.0125, p)
+    # Tajamar: la quilla sigue bajo el rosetón y acaba en espolón.
+    cen = [(0, y, 0) for y in (0.36, 0.42, 0.47, 0.52)]
+    loft("tajamar", cen, [[(w, a), (w * 0.8, b), (0.0006, b - 0.012), (-0.0006, b - 0.012), (-w * 0.8, b), (-w, a)] for w, a, b in ((0.05, -0.02, -0.07), (0.034, -0.026, -0.072), (0.016, -0.036, -0.07), (0.001, -0.052, -0.06))], M.PLACA, p, 0.0012)
+    barbeta(p, 0.345, 0.075, 0.106, 0.046)
+    barbeta(p, -0.415, 0.045, 0.094, 0.036)
+    x = lambda y: medidas(est, y)["c"] + 0.002
+    armas("T", p, (0.345, 0.106), (-0.415, 0.094), (-0.306, 0.047), x, -0.018, torreta=0.088)
+    carambanos(p, lambda y: medidas(est, y)["b"], -0.4, 0.33, medidas(est, 0)["h3"] - 0.002, 60, 0.02)
+    timones(p, -0.45, 0.045, -0.01, 0.05)
+    motores(p, [(s * 0.022, -0.5, z) for s in (-1, 1) for z in (0.008, -0.022)], 0.0125)
 
 
 def sepulcro(p):
-    est = [(-0.5, 0.03, 0.03, -0.03), (-0.42, 0.075, 0.035, -0.07), (-0.2, 0.095, 0.038, -0.09), (0.15, 0.095, 0.038, -0.09), (0.36, 0.06, 0.042, -0.07), (0.44, 0.045, 0.045, -0.06)]
-    casco(p, est, 24, 0.002)
-    x = lambda y: next(a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(est, est[1:]) if y <= b[0] + 1e-9)
-    prisma("zocalo", [(-0.08, -0.22), (0.08, -0.22), (0.08, 0.06), (0.05, 0.12), (-0.05, 0.12), (-0.08, 0.06)], 0.036, 0.05, M.PLACA, p, 0.95)
-    basilica(p, -0.17, 0.05, 0.05, 0.074, 3, 0.07, torres=False)
-    cimborrio(p, 0.045, 0.05 + 0.06, 0.032, 0.15)
-    H.costados("S", p, -0.34, 0.26, x, 0.012)
-    armas("S", p, (0.21, 0.04), (-0.34, 0.036), (-0.28, 0.22), x, 0.026)
-    # Proa de lápida: losa vertical que se ensancha arriba y abajo.
-    perfil = [(-0.108, 0.062), (-0.066, 0.052), (0.02, 0.05), (0.06, 0.066), (0.082, 0.07)]
-    bm = bmesh.new()
-    ani = [[bm.verts.new((sx * w, yy, z)) for sx, yy in ((-1, 0.42), (1, 0.42), (1, 0.48 + 0.1 * (w - 0.05)), (-1, 0.48 + 0.1 * (w - 0.05)))] for z, w in perfil]
-    for a, b in zip(ani, ani[1:]):
-        for k in range(4):
-            bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
-    bm.faces.new(ani[0]); bm.faces.new(ani[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    K.objeto("lapida", bm, M.PLACA, p)
-    K.caja("lapida_marco", (0.07, 0.006, 0.105), (0, 0.478, -0.02), M.ACERO, p, 0.002)
-    viga("lapida_ranura", (0, 0.4825, -0.055), (0, 0.4825, 0.022), 0.0022, M.GEMA, p, 4)
+    est = [(-0.5, 0.012, 0.03, 0.036, 0.046, 0.034, 0.026, 0.018, 0.034),
+           (-0.38, 0.034, 0.074, 0.084, 0.092, 0.07, 0.05, 0.036, 0.078),
+           (-0.2, 0.042, 0.09, 0.102, 0.165, 0.112, 0.06, 0.04, 0.104),
+           (0.1, 0.042, 0.09, 0.102, 0.165, 0.112, 0.06, 0.04, 0.106),
+           (0.24, 0.044, 0.08, 0.09, 0.088, 0.08, 0.055, 0.038, 0.1),
+           (0.43, 0.04, 0.062, 0.07, 0.076, 0.07, 0.05, 0.036, 0.09)]
+    casco_basilica(p, est, 34, 0.0022)
+    tramos(p, est, -0.29, 0.13, 4, 0.018, 0.016, 0.0095)
+    cimborrio(p, est, -0.08, 0.032, 0.17, 0.0155)
+    # Lápida: losa de proa con remate ojival; el casco entero acaba en ella.
+    borde = [(0.06, -0.15), (0.074, -0.12), (0.074, 0.055), (0.062, 0.078), (0.036, 0.098), (0.0, 0.112)]
+    borde += [(-a, b) for a, b in reversed(borde[:-1])]
+    for f, ya, yb, mat in ((1.0, 0.4, 0.47, M.PLACA), (0.82, 0.465, 0.476, M.ACERO)):
+        loft("lapida", [(0, ya, 0), (0, yb, 0)], [[(a * f, (b + 0.02) * f - 0.02) for a, b in borde]] * 2, mat, p)
+    viga("gema_lapida", (0, 0.4775, -0.05), (0, 0.4775, 0.05), 0.0026, M.GEMA, p, 4)
     for s in (1, -1):
-        cil("tubo_boca", 0.0135, 0.012, (s * 0.021, 0.482, -0.045), M.BRONCE, p, rot=HACIA_PROA, seg=16)
-        cil("tubo_anima", 0.0095, 0.001, (s * 0.021, 0.4886, -0.045), M.HOLLIN, p, rot=HACIA_PROA, seg=16)
-    carambanos(p, x, -0.4, 0.4, 0.028, 34, 0.028)
-    carambanos(p, lambda y: 0.066, 0.42, 0.48, 0.058, 6, 0.04, 8)
-    timones(p, -0.43, 0.06, -0.015, 0.07)
-    motores(p, [(s * 0.04, -0.49, -0.004) for s in (-1, 1)], 0.028)
+        viga("lapida_nervio", (s * 0.066, 0.472, -0.135), (s * 0.066, 0.472, 0.055), 0.004, M.BRONCE, p, 4)
+        cil("tubo_boca", 0.0165, 0.02, (s * 0.031, 0.478, -0.085), M.BRONCE, p, rot=HACIA_PROA, seg=16)
+        cil("tubo_anima", 0.012, 0.001, (s * 0.031, 0.4886, -0.085), M.HOLLIN, p, rot=HACIA_PROA, seg=16)
+    barbeta(p, 0.28, 0.06, 0.106, 0.042)
+    barbeta(p, -0.4, 0.05, 0.09, 0.036)
+    x = lambda y: medidas(est, y)["c"] + 0.003
+    armas("S", p, (0.28, 0.106), (-0.4, 0.09), (-0.22, 0.06), x, -0.022, torreta=0.1)
+    carambanos(p, lambda y: medidas(est, y)["b"], -0.36, 0.38, 0.036, 34, 0.03)
+    carambanos(p, lambda y: 0.076, 0.4, 0.47, 0.055, 5, 0.04, 8)
+    timones(p, -0.45, 0.055, -0.012, 0.07)
+    motores(p, [(s * 0.028, -0.5, 0) for s in (-1, 1)], 0.02)
 
 
 def vigilia(p):
-    est = [(-0.5, 0.03, 0.03, -0.03), (-0.38, 0.085, 0.045, -0.08), (0.1, 0.1, 0.05, -0.095), (0.36, 0.07, 0.04, -0.07), (0.48, 0.022, 0.01, -0.03)]
-    casco(p, est, 14, 0.003)
-    x = lambda y: next(a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(est, est[1:]) if y <= b[0] + 1e-9)
-    prisma("zocalo", [(-0.07, -0.25), (0.07, -0.25), (0.05, 0.08), (-0.05, 0.08)], 0.045, 0.066, M.PLACA, p, 0.92)
-    basilica(p, -0.2, 0.0, 0.066, 0.066, 2, 0.075, faroles=False, torres=False)
-    cimborrio(p, -0.02, 0.066 + 0.05, 0.036, 0.22)
-    H.costados("V", p, -0.32, 0.28, x, 0.01, 1)
-    armas("V", p, (0.18, 0.046), None, (-0.2, 0.2), x, 0.03, (0.045, 0.45, -0.05))
-    carambanos(p, x, -0.35, 0.35, 0.034, 16, 0.045)
-    timones(p, -0.42, 0.06, -0.015, 0.09)
-    motores(p, [(0, -0.5, 0)], 0.035)
+    est = [(-0.5, 0.016, 0.04, 0.048, 0.06, 0.044, 0.034, 0.024, 0.044),
+           (-0.34, 0.04, 0.09, 0.104, 0.13, 0.09, 0.06, 0.042, 0.1),
+           (-0.02, 0.044, 0.1, 0.116, 0.175, 0.118, 0.066, 0.046, 0.118),
+           (0.14, 0.04, 0.088, 0.104, 0.09, 0.08, 0.058, 0.042, 0.108),
+           (0.5, 0.004, 0.012, 0.016, 0.02, 0.016, 0.01, 0.006, 0.03)]
+    casco_basilica(p, est, 20, 0.0035)
+    tramos(p, est, -0.3, 0.08, 3, 0.026, 0.02, 0.0)
+    cimborrio(p, est, -0.11, 0.04, 0.22, 0.021)
+    barbeta(p, 0.2, 0.05, 0.1, 0.06)
+    x = lambda y: medidas(est, y)["c"] + 0.004
+    armas("V", p, (0.2, 0.1), None, (-0.2, -0.02), x, -0.026, (0.052, 0.4, -0.05))
+    carambanos(p, lambda y: medidas(est, y)["b"], -0.32, 0.25, 0.04, 14, 0.045)
+    timones(p, -0.45, 0.06, -0.015, 0.09)
+    motores(p, [(0, -0.51, 0)], 0.032)
 
 
 def pulso(y, R):
@@ -290,14 +341,15 @@ PUESTOS = (("tenebrario", tenebrario, 100.0, (0, 0, 0)), ("sepulcro", sepulcro, 
 # nombre: (posición, punto al que mira, lente, escala ortográfica o None, color, naves visibles, con pulso)
 TODAS = ("tenebrario", "sepulcro", "vigilia")
 VISTAS = {
-    "flota_escarcha": ((150, 105, 46), (24, 15, 1), 47, None, "escarcha", TODAS, False),
-    "flota_indigo": ((150, 105, 46), (24, 15, 1), 47, None, "indigo", TODAS, False),
-    "basilica": ((66, 42, 34), (0, -7, 14), 46, None, "escarcha", ("tenebrario",), False),
-    "perfil": ((300, 0, 6), (0, 0, 6), 50, 118, "escarcha", ("tenebrario",), False),
-    "arriba": ((22, 0, 400), (22, 0, 0), 50, 190, "escarcha", TODAS, False),
-    "sepulcro": ((56 + 42, 10 + 55, 10), (56, 13, -8), 54, None, "escarcha", ("sepulcro",), False),
-    "vigilia": ((64 + 17, 52 + 15, 8), (64, 52, 1), 55, None, "escarcha", ("vigilia",), False),
-    "apagavelas": ((105, 170, 34), (0, 26, 1), 47, None, "escarcha", ("tenebrario",), True),
+    "flota_escarcha": ((150, 105, 46), (24, 15, 3.5), 46, None, "escarcha", TODAS, False),
+    "flota_indigo": ((150, 105, 46), (24, 15, 3.5), 46, None, "indigo", TODAS, False),
+    "basilica": ((76, 50, 36), (0, 3, 10), 38, None, "indigo", ("tenebrario",), False),
+    "perfil": ((300, 0, 6), (0, 0, 6), 50, 118, "indigo", ("tenebrario",), False),
+    "arriba": ((22, 0, 400), (22, 0, 0), 50, 190, "indigo", TODAS, False),
+    "sepulcro": ((56 + 42, 10 + 55, 10), (56, 12, -7), 46, None, "indigo", ("sepulcro",), False),
+    "vigilia": ((64 + 17, 52 + 15, 8), (64, 51.5, 1.6), 47, None, "indigo", ("vigilia",), False),
+    "proa": ((46, 118, 16), (0, 36, 4), 62, None, "indigo", ("tenebrario",), False),
+    "apagavelas": ((105, 170, 34), (0, 26, 1), 47, None, "indigo", ("tenebrario",), True),
 }
 
 if __name__ == "__main__":

@@ -171,12 +171,12 @@ def flak(pos, s, canones, padre, popa=False):
     K.gema("gema_flak", s * 0.07, (0, -s * 0.12, s * 0.17), base)
 
 
-def armas(kind, padre, proa, popa, ap_y, ap_x, ap_z, tubos=None):
+def armas(kind, padre, proa, popa, ap_y, ap_x, ap_z, tubos=None, torreta=None):
     """Dotación de la sección 5.11: proa/popa = altura e y de cada torreta."""
     tam, c1, c2, n = {"T": (0.062, 3, 2, 5), "S": (0.085, 2, 2, 3), "V": (0.13, 1, 0, 2)}[kind]
-    flak((0, proa[0], proa[1]), tam, c1, padre)
+    flak((0, proa[0], proa[1]), torreta or tam, c1, padre)
     if c2:
-        flak((0, popa[0], popa[1]), tam * 0.88, c2, padre, popa=True)
+        flak((0, popa[0], popa[1]), (torreta or tam) * 0.88, c2, padre, popa=True)
     for k in range(n):
         y = ap_y[0] + (ap_y[1] - ap_y[0]) * k / (n - 1)
         x = ap_x(y) if callable(ap_x) else ap_x
