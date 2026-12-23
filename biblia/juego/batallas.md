@@ -76,6 +76,7 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
 - **Una tarjeta por nave**, abajo en el centro: casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.
 - **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo).
+- **Ratón:** el izquierdo elige naves y, apuntando bengalas, pone cada zona; el derecho da órdenes y, apuntando, quita la última zona. Con los dos a la vez se arrastra el mapa, igual que con `WASD` o las flechas.
 - La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 
 Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes de Oscuridad primero, al quedar delatado).

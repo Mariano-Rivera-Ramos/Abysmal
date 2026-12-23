@@ -27,9 +27,9 @@
 ##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##             ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   (las naves sin casco se hunden y quedan en el fondo; R las repone)
-##   B         apuntar bengalas: clic der. pone zonas (una por nave elegida con
-##             la suya cargada), clic izq. quita la última y otro clic der.
-##             sobre la última, o B, dispara; doble clic der. repite la salva
+##   B         apuntar bengalas: clic izq. pone zonas (una por nave elegida con
+##             la suya cargada), clic der. quita la última y otro clic izq.
+##             sobre la última, o B, dispara; doble clic izq. repite la salva
 ##             anterior; Esc sale (nucleo/interfaz/punteria_bengalas.gd)
 ##   Z         cámara al Arca        R  reiniciar daño y esperas
 ##   K         ping de sonar activo de una de las elegidas (la de más alcance)
