@@ -33,17 +33,20 @@ const IMPORTANCIA_CORTA := 0.5
 
 var _t := 0.0
 var _malla: MeshInstance3D
+## La misma para todos.
+static var _esfera: SphereMesh
 var _luz: OmniLight3D
 var _semilla := randf() * TAU
 
 
 func _ready() -> void:
-	var esfera := SphereMesh.new()
-	esfera.radius = 0.5
-	esfera.height = 1.0
-	esfera.radial_segments = 12
-	esfera.rings = 6
-	_malla = EfectosArmas.malla_sin_sombra(esfera, MATERIAL_FOGONAZO)
+	if _esfera == null:
+		_esfera = SphereMesh.new()
+		_esfera.radius = 0.5
+		_esfera.height = 1.0
+		_esfera.radial_segments = 12
+		_esfera.rings = 6
+	_malla = EfectosArmas.malla_sin_sombra(_esfera, MATERIAL_FOGONAZO)
 	_malla.set_instance_shader_parameter(&"color_fogonazo", color)
 	_malla.set_instance_shader_parameter(&"energia", 3.0)
 	_malla.set_instance_shader_parameter(&"semilla", randf() * 100.0)

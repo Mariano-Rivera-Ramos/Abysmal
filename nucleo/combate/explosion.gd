@@ -25,11 +25,13 @@ var escala_burbujas := 1.0
 var _t := 0.0
 var _vida_bola := 1.0
 var _bola: MeshInstance3D
+## Solo sin atlas.
 var _mat: ShaderMaterial
 var _luz: OmniLight3D
 var _energia := 8.0
 var _atlas := false
 var _vida_burbujas := 3.0
+## null si no lleva onda o si la pone Effekseer (su anillo).
 var _onda: MeshInstance3D
 var _mat_onda: ShaderMaterial
 var _semilla := randf() * TAU
@@ -51,8 +53,7 @@ func _ready() -> void:
 	if _atlas:
 		# El pulso entero (crece, colapsa, rebota) dura algo más que la bola vieja.
 		_vida_bola *= 1.8
-		_mat = EfectosArmas.material_atlas(RUTA_ATLAS, 8, 8, color_nucleo, 2.4 + minf(radio, 40.0) * 0.02, maxf(radio * 0.6, 0.5), radio * 0.6)
-		_bola = EfectosArmas.malla_sin_sombra(QuadMesh.new(), _mat)
+		_bola = EfectosArmas.malla_atlas(RUTA_ATLAS, 8, 8, color_nucleo, 2.4 + minf(radio, 40.0) * 0.02, maxf(radio * 0.6, 0.5), radio * 0.6)
 		_bola.scale = Vector3.ONE * radio * LADO_ATLAS
 		_bola.extra_cull_margin = radio * 2.0
 	else:
@@ -68,7 +69,16 @@ func _ready() -> void:
 		_bola = EfectosArmas.malla_sin_sombra(esfera, _mat)
 		_bola.scale = Vector3.ONE * radio * 0.15
 	add_child(_bola)
-	# Onda de presión: se abre muy rápido y apenas se ve su borde.
+	if con_onda and not EfectosEffekseer.disponible():
+		_crear_onda()
+	_energia = 6.0 + minf(_radio_base, 40.0) * 0.2
+	_luz = EfectosArmas.luz(color_nucleo.lerp(Color.WHITE, 0.35), radio_luz, _energia, 1.4)
+	add_child(_luz)
+	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(_radio_base * 1.5, 8.0, 60.0), 1.6)
+
+
+## Onda de presión: se abre muy rápido y apenas se ve su borde.
+func _crear_onda() -> void:
 	_mat_onda = ShaderMaterial.new()
 	_mat_onda.shader = SHADER_ONDA
 	_mat_onda.set_shader_parameter("color", Color(0.7, 0.8, 0.85).lerp(color_nucleo, 0.25))
@@ -80,12 +90,7 @@ func _ready() -> void:
 		_malla_onda.rings = 32
 	_onda = EfectosArmas.malla_sin_sombra(_malla_onda, _mat_onda)
 	_onda.scale = Vector3.ONE * radio * 0.3
-	_onda.visible = con_onda
 	add_child(_onda)
-	_energia = 6.0 + minf(_radio_base, 40.0) * 0.2
-	_luz = EfectosArmas.luz(color_nucleo.lerp(Color.WHITE, 0.35), radio_luz, _energia, 1.4)
-	add_child(_luz)
-	FocoLuz.seguir(_luz, 20.0, 3.0, Vector3.UP * clampf(_radio_base * 1.5, 8.0, 60.0), 1.6)
 
 
 func _process(delta: float) -> void:
@@ -96,28 +101,34 @@ func _process(delta: float) -> void:
 		EfectosEffekseer.lanzar(get_parent(), "explosion", global_position, radio, color_nucleo, Vector3.ZERO, Vector3.ZERO, 1.0 / maxf(escala_duracion, 0.2))
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
-	var ko := clampf(_t / 0.35, 0.0, 1.0)
-	# Con Effekseer, la onda es su anillo: una sola.
-	_onda.visible = con_onda and ko < 1.0 and not EfectosEffekseer.disponible()
-	if _onda.visible:
+	if _onda:
+		var ko := clampf(_t / 0.35, 0.0, 1.0)
+		_onda.visible = ko < 1.0
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
 	if _atlas:
 		# El atlas ya trae el crecimiento, el colapso y el rebote; aquí solo sube.
-		_mat.set_shader_parameter("progreso", k)
-		_mat.set_shader_parameter("opacidad", 1.0 - smoothstep(0.9, 1.0, k))
+		_bola.set_instance_shader_parameter(&"progreso", k)
+		if k > 0.9:
+			_bola.set_instance_shader_parameter(&"opacidad", 1.0 - smoothstep(0.9, 1.0, k))
 		_bola.position.y = radio * 0.5 * k * k
 		_bola.visible = k < 1.0
 	else:
 		_animar_bola(k)
-	var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
-	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
-	_luz.light_color = EfectosArmas.color_luz(color_nucleo.lerp(Color.WHITE, 0.35), _t, duracion_luz)
-	_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
-	_luz.visible = _luz.light_energy > 0.001
+	if _luz:
+		var kl := clampf(_t / maxf(duracion_luz, 0.05), 0.0, 1.0)
+		_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
+		_luz.light_color = EfectosArmas.color_luz(color_nucleo.lerp(Color.WHITE, 0.35), _t, duracion_luz)
+		_luz.omni_range = radio_luz * (0.6 + 0.4 * (1.0 - kl))
+		_luz.visible = _luz.light_energy > 0.001
+		if kl >= 1.0:
+			# Se apaga antes que la bola: fuera, y con ella su foco, para que ni el
+			# gestor de luces ni la niebla la sigan mirando.
+			_luz.queue_free()
+			_luz = null
 	# Las burbujas ya no son hijas suyas: puede irse antes que ellas.
-	var espera := _vida_bola if RafagasParticulas.activo else maxf(_vida_bola, _vida_burbujas)
-	if _t > maxf(espera, duracion_luz) + 0.5:
+	var espera := _vida_bola if RafagasParticulas.activo else maxf(_vida_bola, _vida_burbujas) + 0.5
+	if _t > espera and _luz == null:
 		queue_free()
 
 

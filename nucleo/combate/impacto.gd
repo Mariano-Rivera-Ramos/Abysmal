@@ -23,7 +23,6 @@ var contra_roca := false
 var _t := 0.0
 var _vida := 1.0
 var _cuadro: MeshInstance3D
-var _mat: ShaderMaterial
 var _luz: OmniLight3D
 var _energia := 6.0
 var _semilla := randf() * TAU
@@ -42,9 +41,7 @@ func _ready() -> void:
 	_radio_base = radio
 	radio *= EfectosArmas.ESCALA_ESTALLIDOS
 	_vida = clampf(0.7 + sqrt(_radio_base) * 0.2, 0.7, 2.0)
-	_mat = EfectosArmas.material_atlas(RUTA_ATLAS, 8, 4, color, 3.0, maxf(radio * 0.5, 0.3), radio * 0.5)
-	_mat.set_shader_parameter("color_metal", COLOR_METAL)
-	_cuadro = EfectosArmas.malla_sin_sombra(QuadMesh.new(), _mat)
+	_cuadro = EfectosArmas.malla_atlas(RUTA_ATLAS, 8, 4, color, 3.0, maxf(radio * 0.5, 0.3), radio * 0.5)
 	_cuadro.scale = Vector3.ONE * radio * LADO_ATLAS
 	_cuadro.extra_cull_margin = radio * 2.0
 	add_child(_cuadro)
@@ -107,11 +104,15 @@ func _process(delta: float) -> void:
 		EfectosEffekseer.lanzar(get_parent(), "chispazo_roca" if contra_roca else "impacto", global_position, radio, color, Vector3.ZERO, normal)
 	_t += delta
 	var k := clampf(_t / _vida, 0.0, 1.0)
-	_mat.set_shader_parameter("progreso", k)
+	_cuadro.set_instance_shader_parameter(&"progreso", k)
 	_cuadro.visible = k < 1.0
 	_cuadro.position.y = radio * 0.25 * k * k
-	_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
-	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), _t, duracion_luz)
-	_luz.visible = _luz.light_energy > 0.001
-	if _t > (maxf(_vida, duracion_luz) + 0.2 if RafagasParticulas.activo else 2.8):
+	if _luz:
+		_luz.light_energy = EfectosArmas.energia_luz(_t, duracion_luz, _energia, _semilla)
+		_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), _t, duracion_luz)
+		_luz.visible = _luz.light_energy > 0.001
+		if _t >= duracion_luz:
+			_luz.queue_free()  # con su foco, como en ExplosionSubmarina
+			_luz = null
+	if _t > (_vida if RafagasParticulas.activo else 2.8) and _luz == null:
 		queue_free()

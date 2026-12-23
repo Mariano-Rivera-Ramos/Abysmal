@@ -49,11 +49,16 @@ const MARGEN_SOMBRA := 4.0
 const VELOCIDAD := 6.0
 ## Ninguna luz cuenta como más de una pantalla, ni como menos de esto.
 const COSTE_MINIMO := 0.002
+## Cambiar el alcance de una luz obliga a Godot a buscar otra vez todo lo que
+## toca. Mientras se encoge menos de esto, se deja el que tenía, algo mayor.
+const HOLGURA_ALCANCE := 0.02
 
 static var nivel := Nivel.ALTO
 ## Apagarlo deja las luces tal cual (para comparar).
 static var activo := true
 static var _luces: Array[Luz] = []
+## Id del nodo -> su Luz.
+static var _por_nodo := {}
 static var _nodo: GestorLuces
 
 ## Lo gastado en el último fotograma, en pantallas, y cuántas luces se dibujan.
@@ -63,6 +68,7 @@ var encendidas := 0
 
 class Luz:
 	var nodo: OmniLight3D
+	var id := 0
 	var importancia := 1.0
 	var ambiente := false
 	## Parte de su energía que se dibuja (0 apagada, 1 entera). -1: recién nacida.
@@ -73,16 +79,22 @@ class Luz:
 	## Luz del RenderingServer con la que se dibuja, en lugar de la de su nodo.
 	var base := RID()
 	var copiada := false
+	## Alcance que tiene ahora en el RenderingServer (-1: ninguno aún).
+	var alcance_puesto := -1.0
+	## Copiada y con energía cero.
+	var a_cero := false
 	var oculta := false
 	var sombra := false
 
 
 static func registrar(luz: OmniLight3D, importancia := 1.0, ambiente := false) -> void:
-	for l in _luces:
-		if l.nodo == luz:
-			l.importancia = importancia
-			return
+	var id := luz.get_instance_id()
+	if _por_nodo.has(id):
+		_por_nodo[id].importancia = importancia
+		return
 	var nueva := Luz.new()
+	nueva.id = id
+	_por_nodo[id] = nueva
 	nueva.nodo = luz
 	nueva.importancia = importancia
 	nueva.ambiente = ambiente
@@ -118,13 +130,23 @@ static func pantalla_cubierta(radio: float, distancia: float, tan_medio_fov: flo
 ## Reparte: de más a menos valor por coste, da el peso que cabe a cada una.
 ## La primera que no cabe entera se queda con lo que sobra.
 static func repartir(valores: PackedFloat32Array, costes: PackedFloat32Array, presupuesto: float) -> PackedFloat32Array:
-	var orden := range(valores.size())
-	orden.sort_custom(func(a: int, b: int) -> bool:
-		return valores[a] / costes[a] > valores[b] / costes[b])
 	var pesos := PackedFloat32Array()
 	pesos.resize(valores.size())
+	var total := 0.0
+	for c in costes:
+		total += c
+	if total <= presupuesto:
+		pesos.fill(1.0)  # caben todas
+		return pesos
+	# Vector2(-valor por coste, índice): se ordena sin llamar a una función por par.
+	var orden := PackedVector2Array()
+	orden.resize(valores.size())
+	for i in valores.size():
+		orden[i] = Vector2(-valores[i] / costes[i], i)
+	orden.sort()
 	var queda := presupuesto
-	for i: int in orden:
+	for o in orden:
+		var i := int(o.y)
 		pesos[i] = clampf(queda / costes[i], 0.0, 1.0)
 		queda = maxf(queda - costes[i], 0.0)
 	return pesos
@@ -145,6 +167,7 @@ func _process(delta: float) -> void:
 	for i in range(_luces.size() - 1, -1, -1):
 		if not is_instance_valid(_luces[i].nodo):
 			_borrar_base(_luces[i])
+			_por_nodo.erase(_luces[i].id)
 			_luces.remove_at(i)
 	gastado = 0.0
 	encendidas = 0
@@ -165,8 +188,9 @@ func _process(delta: float) -> void:
 		var n := l.nodo
 		if not n.is_inside_tree() or not n.is_visible_in_tree() or n.light_energy <= 0.001:
 			# Que no se quede dibujada con la última energía que tuvo.
-			if l.copiada:
+			if l.copiada and not l.a_cero:
 				RenderingServer.light_set_param(l.base, RenderingServer.LIGHT_PARAM_ENERGY, 0.0)
+				l.a_cero = true
 			continue
 		var p := n.global_position
 		l.alcance = alcance_util(n.light_energy, n.omni_attenuation, n.omni_range, ajuste.umbral)
@@ -244,7 +268,12 @@ func _copiar(l: Luz, energia: float, alcance: float) -> void:
 		RenderingServer.instance_set_base(n.get_instance(), l.base)
 	RenderingServer.light_set_color(l.base, n.light_color)
 	RenderingServer.light_set_param(l.base, RenderingServer.LIGHT_PARAM_ENERGY, energia)
-	RenderingServer.light_set_param(l.base, RenderingServer.LIGHT_PARAM_RANGE, alcance)
+	l.a_cero = false
+	var antes := l.alcance_puesto
+	if alcance > antes or alcance < antes * (1.0 - HOLGURA_ALCANCE):
+		# Al crecer se pasa un poco, para no repetirlo en el fotograma siguiente.
+		l.alcance_puesto = alcance if antes < 0.0 or alcance < antes else alcance * (1.0 + HOLGURA_ALCANCE)
+		RenderingServer.light_set_param(l.base, RenderingServer.LIGHT_PARAM_RANGE, l.alcance_puesto)
 
 
 static func _borrar_base(l: Luz) -> void:
@@ -252,6 +281,7 @@ static func _borrar_base(l: Luz) -> void:
 		RenderingServer.free_rid(l.base)
 	l.base = RID()
 	l.copiada = false
+	l.alcance_puesto = -1.0
 
 
 ## Sin repartir: la luz se dibuja tal cual dice su nodo.
@@ -261,6 +291,7 @@ func _soltar(l: Luz) -> void:
 		RenderingServer.instance_set_visible(n.get_instance(), n.is_visible_in_tree())
 		l.oculta = false
 	if l.copiada:
+		l.alcance_puesto = -1.0  # el exacto
 		_copiar(l, n.light_energy, n.omni_range)
 	if l.sombra:
 		RenderingServer.light_set_shadow(l.base, n.shadow_enabled)

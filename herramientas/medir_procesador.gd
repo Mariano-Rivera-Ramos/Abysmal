@@ -49,6 +49,9 @@ func _ready() -> void:
 	_preparar_ventana()
 	_crear_crono("", -100000)
 	_crear_crono(NATIVOS, 5)
+	# Estos dos fijan su prioridad (900 y 1000) en _ready: van detrás de los demás.
+	_crear_crono("rafagas.gd", 901)
+	_crear_crono("gestor_luces.gd", 1001)
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)
 	RenderingServer.frame_post_draw.connect(_post_dibujo)
@@ -83,7 +86,7 @@ func _crear_crono(grupo: String, prioridad: int) -> void:
 
 func _agrupar(n: Node) -> void:
 	var s: Script = n.get_script()
-	if s == null or n is Crono or n == self:
+	if s == null or n is Crono or n == self or n is GestorLuces or n is RafagasParticulas:
 		return
 	var nombre := s.resource_path.get_file()
 	if nombre == "":
