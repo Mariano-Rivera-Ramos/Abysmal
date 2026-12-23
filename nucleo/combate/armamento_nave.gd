@@ -701,7 +701,8 @@ func recibir_dano(dano: float, blindaje := 0.0, perfora := false) -> void:
 	dano_recibido += al_escudo + (dano - al_escudo) * (1.0 - blindaje)
 	_dano_perforante += directo * (1.0 - blindaje)
 	herida.emit(nave)
-	if naves_hundibles and casco_perdido() >= casco_max():
+	# Con margen: la resta del escudo deja restos de redondeo.
+	if naves_hundibles and casco_perdido() >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
 
 
