@@ -370,8 +370,9 @@ func _es_justo() -> bool:
 	var s := boceto.punto_de(_plano(salida_propia))
 	if boceto.dist_a_roca[boceto.indice(s.x, s.y)] < RADIO_SALIDA * 0.85:
 		return false
-	# Lo que vale para un bando vale para el otro: el mapa es igual.
-	for p: Vector3 in [salida_enemiga] + fumarolas:
+	# Las formaciones son irregulares y pueden pasarse de su sitio reservado. Lo que
+	# vale para un bando vale para el otro: el mapa es igual.
+	for p: Vector3 in [salida_enemiga] + fumarolas + fumarolas_muertas:
 		var q := boceto.punto_de(_plano(p))
 		if region[boceto.indice(q.x, q.y)] == 0:
 			return false
