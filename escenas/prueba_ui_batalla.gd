@@ -23,7 +23,8 @@
 ##   Esc pausa (seguir, repetir o volver al título). H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
 ##   luego dispararlas todas (ver nucleo/interfaz/punteria_bengalas.gd).
 ##
-## Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
+## Tus naves llevan los módulos que elegiste en el astillero (FlotaJugador); las
+## enemigas, los de fábrica. Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
 ## 10 y 20), en Abisal sin círculos de
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
 ## poner; ver prueba_ataque_arca.gd).
@@ -299,6 +300,16 @@ func poner_nivel(i: int) -> void:
 func _crear_arca() -> void:
 	super()
 	arca.herida.connect(_alertar)
+
+
+## Tu flota del astillero, con los módulos que elegiste. Las capturas usan las de
+## fábrica, para que salgan siempre igual.
+func _disenos_flota(n: int) -> Array[DisenoNave]:
+	return FlotaJugador.equipar(super(n), _argumento("--capturas") != "")
+
+
+func _nombre_nave(diseno: DisenoNave) -> String:
+	return diseno.nombre
 
 
 func crear_flota(n: int) -> void:

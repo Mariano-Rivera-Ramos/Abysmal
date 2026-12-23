@@ -15,3 +15,4 @@ investigacion = "Casco II"
 energia = 10.0
 energia_relativa = false
 efecto = "Suelta un señuelo que suena como la nave y confunde torpedos guiados."
+pendiente = true

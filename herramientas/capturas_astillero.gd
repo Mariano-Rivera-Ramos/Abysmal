@@ -13,6 +13,8 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_carpeta)
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	root.size = Vector2i(1920, 1080)
+	# Siempre la flota de fábrica, no la que haya guardado el jugador.
+	FlotaJugador.ruta = "user://capturas_flota.json"
 	var escena: Node = load("res://escenas/astillero.tscn").instantiate()
 	root.add_child(escena)
 	_recorrer(escena)
@@ -34,7 +36,7 @@ func _foto(nombre: String) -> void:
 
 func _recorrer(e: Node) -> void:
 	await _esperar(1.5)
-	for i in [0, 1, 3]:
+	for i in [0, 1, 4]:
 		e._mostrar_nave(i)
 		await _esperar(1.2)
 		var nombre: String = e._diseno().casco.nombre.to_lower()

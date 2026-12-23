@@ -15,3 +15,4 @@ investigacion = ""
 energia = 15.0
 energia_relativa = false
 efecto = "Suelta minas por la popa que flotan bajo el plano."
+pendiente = true

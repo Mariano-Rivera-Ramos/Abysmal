@@ -21,7 +21,7 @@ const ENTRADAS := [
 	{"texto": "Defender", "escena": "res://escenas/batalla_defensa.tscn",
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
 	{"texto": "Astillero", "escena": "res://escenas/astillero.tscn",
-		"detalle": "Revisa las naves de la Forja y cambia sus módulos."},
+		"detalle": "Cambia los módulos de tus naves.\nCon ellos peleas al atacar y al defender."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
 ]
 ## Naves que se pueden enseñar en el dique; la primera es la que sale al arrancar.

@@ -14,4 +14,6 @@ tonelaje_minimo = 0
 investigacion = "Casco II"
 energia = 35.0
 energia_relativa = true
-efecto = "+20 % de velocidad y aceleración, mucho más ruidoso."
+efecto = "+20 % de velocidad y aceleración, pero se oye un 40 % más lejos."
+mult_velocidad = 1.2
+mult_ruido_motor = 1.4

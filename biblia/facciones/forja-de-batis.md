@@ -86,13 +86,25 @@ En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, e
 
 ### Módulos
 
-Habrá **muchos módulos por cada tipo de hueco**. Primeros ejemplos de la Forja:
+Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **en prueba** (números ajustables; dos porcentajes del mismo tipo se suman):
 
-| Módulo | Hueco | Efecto |
+| Módulo | Hueco | Efecto en batalla |
 | --- | --- | --- |
-| Torreta "lanza" | Torreta | Más alcance, menos daño |
-| Motor forzado | Motor | Más rápido y más ruidoso |
-| Sonar "oído fino" | Sensor | Escucha mejor; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
+| Torreta "lanza" | Torreta | +25 % de alcance y −30 % de daño sobre la mediana |
+| Torreta de crisol abierto | Torreta | +40 % de daño sobre la doble. Se calienta el doble de rápido *(pendiente: el calor aún no existe)* |
+| Torpedos guiados | Utilidad delantera | Giran hacia el ruido más cercano; si el blanco calla, lo pierden. 160 de daño |
+| Torpedos perforantes | Utilidad delantera | 30 % de atravesar el escudo (ver [Escudos](../tecnologia/naves.md#escudos)) |
+| Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.000 m y su explosión es más pequeña (50 m de radio, no 80) |
+| Antiproximidad de doble cañón | Defensa | Derriba el 50 % de los torpedos que cubre (la normal, el 30 %) |
+| Red de chispas | Defensa | Derriba el 65 %, con mucha luz |
+| Motor forzado | Motor | +20 % de velocidad y aceleración; se oye un 40 % más lejos |
+| Motor de tobera estrecha | Motor | −20 % de velocidad; se oye un 30 % más cerca (al disparar, como todas) |
+| Refuerzo de motor | Utilidad trasera | +10 % de velocidad; se oye un 10 % más lejos |
+| Amplificador de escudo | Utilidad trasera | +25 % de escudo |
+| Sonar "oído fino" | Sensor | +30 % de escucha pasiva; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
+| Sonar activo reforzado | Sensor | +300 m de ping |
+
+**Pendientes** (en el astillero salen bloqueados): soporte de minas, señuelo acústico, tubo de bengalas y gema-faro.
 
 ## Armas y mecánicas
 

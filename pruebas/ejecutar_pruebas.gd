@@ -9,6 +9,9 @@ var _total := 0
 func _initialize() -> void:
 	# Esperar un fotograma: antes, los nodos añadidos a root no están en el árbol.
 	await process_frame
+	# La flota guardada de quien pasa las pruebas no se lee ni se toca.
+	FlotaJugador.ruta = "user://prueba_flota.json"
+	_borrar_flota_de_prueba()
 	_prueba_diseno_valido()
 	_prueba_diseno_invalido()
 	_prueba_firma_por_estado()
@@ -49,12 +52,16 @@ func _initialize() -> void:
 	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
+	_prueba_modulos_en_batalla()
+	_prueba_torpedos_de_modulo()
+	await _prueba_flota_jugador()
 	await _prueba_alto_el_fuego()
 	await _prueba_hundimiento()
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
 	await _prueba_batalla_defensa()
 	await _prueba_titulo()
+	_borrar_flota_de_prueba()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -2356,4 +2363,150 @@ func _prueba_astillero() -> void:
 	var otro: DisenoNave = escena._flota[2]
 	_comprobar(otro.asignaciones.all(func(a): return a.modulo != minas), "el otro Martillo no cambia")
 	_comprobar(escena._huecos.size() == 9, "el Martillo tiene 9 recuadros (%d)" % escena._huecos.size())
+	escena._de_fabrica()
+	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
+	_comprobar(minas.motivo_bloqueo(Tipos.Tonelaje.INSIGNIA, 3) != "", "las minas no se pueden elegir: aún no funcionan en batalla")
 	escena.queue_free()
+
+
+func _borrar_flota_de_prueba() -> void:
+	if FileAccess.file_exists("user://prueba_flota.json"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prueba_flota.json"))
+
+
+## Un Martillo con esos módulos (anclaje -> archivo) además de los de serie.
+func _martillo_con(modulos: Dictionary) -> DisenoNave:
+	var d: DisenoNave = (load("res://datos/cascos/forja/diseno_martillo.tres") as DisenoNave).copiar()
+	for id in modulos:
+		d.asignaciones = d.asignaciones.filter(func(a: AsignacionModulo) -> bool: return a.anclaje_id != id)
+		var a := AsignacionModulo.new()
+		a.anclaje_id = id
+		a.modulo = load("res://datos/modulos/forja/%s.tres" % modulos[id])
+		d.asignaciones.append(a)
+	return d
+
+
+func _montar_nave(d: DisenoNave, pos: Vector3, bando: int) -> ArmamentoNave:
+	var n := d.casco.modelo.instantiate() as Node3D
+	root.add_child(n)
+	n.global_position = pos
+	var arm := ArmamentoNave.montar(n, d, bando)
+	MotorNave.montar(n, d.casco)
+	return arm
+
+
+## Lo que cambia cada módulo en la nave que pelea.
+func _prueba_modulos_en_batalla() -> void:
+	print("Módulos en batalla")
+	var base := _montar_nave(_martillo_con({}), Vector3(4000, 0, 0), 0)
+	var mb := MotorNave.de(base.nave)
+	_comprobar(is_equal_approx(mb.velocidad_max, 25.0) and is_equal_approx(base.escudo_max(), base.casco_max() * 2.0), "el Martillo de serie no cambia")
+	var rapido := _montar_nave(_martillo_con({"anc_motor_01": "motor_forzado", "ut_01": "refuerzo_motor", "ut_02": "amplificador_escudo"}), Vector3(4300, 0, 0), 0)
+	var mr := MotorNave.de(rapido.nave)
+	_comprobar(is_equal_approx(mr.velocidad_max, 32.5) and is_equal_approx(mr.aceleracion, mb.aceleracion * 1.3), "motor forzado y refuerzo: +30 %% de velocidad y aceleración (%.1f m/s)" % mr.velocidad_max)
+	_comprobar(is_equal_approx(rapido.escudo_max(), base.escudo_max() * 1.25) and is_equal_approx(rapido.casco_max(), base.casco_max()), "el amplificador da +25 %% de escudo (%.0f) y no toca el casco" % rapido.escudo_max())
+	var lejos: Array[Vector3] = [Vector3(5800, 0, 0)]
+	var donde := Vector3(4000, 0, 0)
+	var normal := SistemaVision.distancia_escucha(lejos, donde, 1500.0)
+	_comprobar(normal > 1500.0, "a 1.800 m no se oye un motor de serie")
+	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array(), SistemaVision.ruido_de(rapido.nave)) <= 1500.0, "pero sí uno forzado")
+	var fino := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_oido_fino", "anc_motor_01": "motor_ligero"}), Vector3(4600, 0, 0), 0)
+	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([SistemaVision.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
+	_comprobar(SistemaVision.ruido_de(fino.nave) < 1.0 and is_equal_approx(SistemaVision.ruido_de(fino.nave, true), 1.0), "el motor de tobera estrecha calla la nave, salvo si dispara")
+	var ping := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_reforzado"}), Vector3(4900, 0, 0), 0)
+	_comprobar(is_equal_approx(PingSonar.alcance_de(ping.nave), 1300.0) and is_equal_approx(PingSonar.alcance_de(base.nave), 1000.0), "el sonar reforzado hace ping a 1.300 m")
+	var armado := _montar_nave(_martillo_con({"anc_torreta_01": "torreta_lanza", "anc_torreta_02": "torreta_sobrecargada", "anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)
+	var lanza: ArmaDef = armado.torretas.filter(func(t): return t.id == "anc_torreta_01")[0].arma
+	var crisol: ArmaDef = armado.torretas.filter(func(t): return t.id == "anc_torreta_02")[0].arma
+	var mediana: ArmaDef = load("res://datos/armas/forja/torreta_mediana.tres")
+	var doble: ArmaDef = load("res://datos/armas/forja/torreta_doble.tres")
+	_comprobar(is_equal_approx(lanza.alcance_max, mediana.alcance_max * 1.25) and is_equal_approx(lanza.dano_por_rafaga(), mediana.dano_por_rafaga() * 0.7), "la lanza llega un 25 % más lejos y pega un 30 % menos")
+	_comprobar(is_equal_approx(crisol.dano_por_rafaga(), doble.dano_por_rafaga() * 1.4), "la de crisol abierto pega un 40 % más que la doble")
+	_comprobar(armado.antiprox.size() == 6 and is_equal_approx(armado.antiprox.map(func(a): return a.arma.prob_derribo_torpedo).max(), 0.65), "la red de chispas ocupa un hueco de defensa")
+	var concentrado: AlientoDef = load("res://datos/modulos/forja/aliento_concentrado.tres")
+	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1000.0, "el Aliento concentrado carga en 10 s")
+	for arm in [base, rapido, fino, ping, armado]:
+		arm.nave.free()
+
+
+func _prueba_torpedos_de_modulo() -> void:
+	print("Torpedos guiados y perforantes")
+	# Perforante: mitad al casco con el escudo aún en pie.
+	var arm := _montar_nave(_martillo_con({}), Vector3(6000, 0, 0), 1)
+	arm.recibir_dano(100.0, 0.2, true)
+	_comprobar(is_equal_approx(arm.escudo_restante(), arm.escudo_max() - 50.0) and is_equal_approx(arm.casco_perdido(), 40.0), "el perforante reparte 100: 50 al escudo y 50 al casco, con su blindaje")
+	var vida := HudBatalla.vida(arm)
+	_comprobar(vida.x > 0.7 and vida.y < 0.75, "y las dos barras bajan (%.2f, %.2f)" % [vida.x, vida.y])
+	arm.dano_recibido = 0.0
+	_comprobar(is_equal_approx(arm.escudo_restante(), arm.escudo_max()) and arm.casco_perdido() == 0.0, "reparar la deja entera")
+	# Guiado: sale 25 grados desviado de un blanco a 350 m.
+	for caso: Array in [["torpedo_guiado", true, true], ["torpedo_guiado", false, false], ["torpedo_perforante", true, false]]:
+		var m := MotorNave.de(arm.nave)
+		m.marcha = GrupoFlota.TODA
+		m.velocidad = 10.0 if caso[1] else 0.0
+		m.set_physics_process(false)
+		RejillaEspacial.refrescar_ya()
+		var t := Torpedo.new()
+		t.arma = load("res://datos/modulos/forja/%s.tres" % caso[0])
+		t.direccion = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(25.0))
+		root.add_child(t)
+		t.set_physics_process(false)
+		t.global_position = arm.centro_global() + Vector3(0, 0, 350)
+		var golpes := []
+		t.impacto.connect(func(n, _p, _d): golpes.append(n))
+		var pasos := 0
+		while not t._acabado and pasos < 1200:
+			t._physics_process(1.0 / 60.0)
+			pasos += 1
+		_comprobar((golpes == [arm.nave]) == caso[2], "%s contra un blanco que %s: %s" % [caso[0], "suena" if caso[1] else "calla", "acierta" if caso[2] else "pasa de largo"])
+	arm.nave.free()
+
+
+## Lo que se monta en el astillero se guarda y llega a las dos batallas.
+func _prueba_flota_jugador() -> void:
+	print("Del astillero a las batallas")
+	var cuenta := FlotaJugador.naves().size()
+	_comprobar(cuenta == 10 and FlotaJugador.naves()[2].nombre == "Martillo II", "la flota tiene 10 naves con nombre")
+	var astillero: Node = load("res://escenas/astillero.tscn").instantiate()
+	root.add_child(astillero)
+	await process_frame
+	astillero._mostrar_nave(2)
+	astillero._fijar_tecnologia(2)
+	var forzado: ModuloDef = load("res://datos/modulos/forja/motor_forzado.tres")
+	for h in astillero._huecos:
+		if h.tipo == Tipos.Hueco.MOTOR:
+			astillero._elegir(h, forzado)
+		elif h.tipo == Tipos.Hueco.DEFENSA:
+			astillero._elegir(h, null)
+	await process_frame
+	_comprobar(astillero._sub_nave.text.contains("30 m/s"), "la ficha enseña la velocidad nueva")
+	astillero.queue_free()
+	await process_frame
+	# Como al cerrar el juego y volver a abrirlo.
+	FlotaJugador.ruta = FlotaJugador.ruta
+	var d := FlotaJugador.naves()[2]
+	_comprobar(d.asignaciones.any(func(a): return a.modulo == forzado) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con el motor forzado y sin defensas")
+	_comprobar(not FlotaJugador.naves()[1].asignaciones.any(func(a): return a.modulo == forzado), "y el Martillo I, de fábrica")
+	for escena in ["prueba_ui_batalla", "batalla_defensa"]:
+		var e: Node = load("res://escenas/%s.tscn" % escena).instantiate()
+		root.add_child(e)
+		await process_frame
+		e.set_process(false)
+		var tuyo: Array = e.motores.filter(func(m: MotorNave) -> bool: return m.nave.name == "Martillo II")
+		_comprobar(tuyo.size() == 1 and is_equal_approx(tuyo[0].velocidad_max, 30.0) and ArmamentoNave.de(tuyo[0].nave).antiprox.is_empty(), "%s: tu Martillo II va a 30 m/s y sin antiproximidad" % escena)
+		_comprobar(e.enemigas.filter(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).diseno.casco.nombre == "Martillo").all(func(m: MotorNave) -> bool: return is_equal_approx(m.velocidad_max, 25.0)), "%s: los Martillos enemigos siguen de fábrica" % escena)
+		e.queue_free()
+		await process_frame
+	var veinte: Array[DisenoNave] = []
+	for i in 7:
+		veinte.append(FlotaJugador.MARTILLO)
+	var nombres := FlotaJugador.equipar(veinte).map(func(x: DisenoNave) -> String: return x.nombre)
+	_comprobar(nombres[1] == "Martillo II" and nombres[6] == "Martillo VII", "si faltan naves, el resto sale de fábrica")
+	# Un archivo estropeado no rompe nada.
+	var f := FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
+	f.store_string("[{\"casco\": \"res://datos/cascos/forja/crisol.tres\", \"modulos\": {\"anc_torreta_01\": \"res://no_existe.tres\"}}, 3]")
+	f.close()
+	FlotaJugador.ruta = FlotaJugador.ruta
+	_comprobar(FlotaJugador.naves().size() == 10 and FlotaJugador.naves()[0].asignaciones.size() == 1 and FlotaJugador.naves()[0].asignaciones[0].modulo.nombre == "Torreta triple de ráfagas", "un módulo guardado que ya no existe vuelve al de serie")
+	_borrar_flota_de_prueba()
+	FlotaJugador.ruta = FlotaJugador.ruta

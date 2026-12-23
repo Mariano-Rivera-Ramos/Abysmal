@@ -137,6 +137,10 @@ energía del núcleo y el nivel de tecnología (I, II, III) que hace de investig
 Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha o, si no hay ninguna, vuelve al título. Arrastra para girar la cámara y usa la
 rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tres`.
 
+Es tu flota de verdad: **Atacar** lleva las 8 primeras naves y **Defender** las 10, con los módulos que lleven. Cada cambio se
+guarda en `user://flota.json`; **De fábrica** devuelve la nave a los de serie. En batalla, deja el ratón sobre la tarjeta de una
+nave para ver qué lleva montado. Las naves enemigas van siempre de fábrica.
+
 La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que genera el tema desde código
 (`herramientas/temas/tema_astillero.gd` → `datos/temas/astillero_forja.tres`; se regenera al guardar el script o con
 `godot --headless --path . -s res://herramientas/temas/generar_temas.gd`), y **TweenFX** (`addons/TweenFX/`), para las

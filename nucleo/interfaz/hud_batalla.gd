@@ -483,7 +483,8 @@ func ruido_de(m: MotorNave) -> int:
 	if m.sobremarcha:
 		return 2
 	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
-		return 1
+		# Un motor forzado se oye bastante más lejos.
+		return 2 if arm and arm.mult_ruido_motor > 1.2 else 1
 	return 0
 
 
@@ -502,10 +503,7 @@ func _actualizar_ruido() -> void:
 
 ## Escudo y casco que quedan (0-1) según el daño recibido.
 static func vida(arm: ArmamentoNave) -> Vector2:
-	var escudo_max := arm.escudo_max()
-	var casco_max := arm.casco_max()
-	var d := arm.dano_recibido
-	return Vector2(clampf(1.0 - d / escudo_max, 0.0, 1.0), clampf(1.0 - maxf(d - escudo_max, 0.0) / casco_max, 0.0, 1.0))
+	return Vector2(clampf(arm.escudo_restante() / arm.escudo_max(), 0.0, 1.0), clampf(1.0 - arm.casco_perdido() / arm.casco_max(), 0.0, 1.0))
 
 
 func _actualizar_arca() -> void:
@@ -602,7 +600,15 @@ class Tarjeta extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func _ready() -> void:
-		tooltip_text = "Clic: elegir · Mayús: sumar · doble clic: ir a la nave"
+		tooltip_text = "Clic: elegir · Mayús: sumar · doble clic: ir a la nave\n\n" + _modulos()
+
+	## Lo que lleva montado, para comprobar en batalla lo elegido en el astillero.
+	func _modulos() -> String:
+		var cuenta := {}
+		for a in ArmamentoNave.de(motor.nave).diseno.asignaciones:
+			if a and a.modulo:
+				cuenta[a.modulo.nombre] = cuenta.get(a.modulo.nombre, 0) + 1
+		return "\n".join(cuenta.keys().map(func(n: String) -> String: return n if cuenta[n] == 1 else "%s ×%d" % [n, cuenta[n]]))
 
 	func _process(delta: float) -> void:
 		if not is_instance_valid(motor):
