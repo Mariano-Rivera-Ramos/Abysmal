@@ -81,7 +81,21 @@ func _mover_camara(delta: float, velocidad: float, con_a := true) -> void:
 		_pivote.translate(mover.normalized() * velocidad * delta)
 
 
-## Rueda = zoom, botón central = girar.
+## ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el
+## mapa: las escenas olvidan entonces el clic que hubiera a medias.
+static func ambos_botones(e: InputEvent) -> bool:
+	const AMBOS := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
+	return e is InputEventMouse and (e.button_mask & AMBOS) == AMBOS
+
+
+## Mueve el mapa `pixeles` con el ratón, como si se agarrara por el centro de la
+## pantalla. Hacia el fondo un píxel son más metros cuanto más tumbada la cámara.
+func _arrastrar_mapa(pixeles: Vector2) -> void:
+	var metros := 2.0 * _distancia * tan(deg_to_rad(_camara.fov) * 0.5) / get_viewport().get_visible_rect().size.y
+	_pivote.translate(Vector3(-pixeles.x, 0.0, -pixeles.y / sin(absf(_brazo.rotation.x))) * metros)
+
+
+## Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
 func _entrada_camara(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
@@ -92,6 +106,8 @@ func _entrada_camara(e: InputEvent) -> void:
 			_aplicar_zoom()
 		elif e.button_index == MOUSE_BUTTON_MIDDLE:
 			_girando = e.pressed
+	elif e is InputEventMouseMotion and ambos_botones(e):
+		_arrastrar_mapa(e.relative)
 	elif e is InputEventMouseMotion and _girando:
 		_pivote.rotate_y(-e.relative.x * 0.005)
 		_brazo.rotation.x = clampf(_brazo.rotation.x - e.relative.y * 0.004,

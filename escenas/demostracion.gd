@@ -16,7 +16,7 @@
 ##   Intro      capítulo siguiente      Retroceso  capítulo anterior
 ##   M          parar / seguir el avance automático
 ##   Fin        ir al juego libre       K          ocultar el texto del recorrido
-## Mover la cámara (WASD, flechas, rueda o botón central) suelta la cámara automática.
+## Mover la cámara (WASD, flechas, rueda, botón central o los dos botones a la vez) suelta la cámara automática.
 ##
 ## Capturas: godot --path . res://escenas/demostracion.tscn -- --capturas=<carpeta>
 extends "res://escenas/prueba_ataque_arca.gd"
@@ -578,7 +578,7 @@ func _ataque(id: int) -> void:
 # 6. Juego libre: se acaba el recorrido y mandas tú.
 func _libre(id: int) -> void:
 	_niebla_en(2, true, false)
-	_rotulo("Ahora mandas tú. Clic izquierdo elige, clic derecho mueve en sigilo (el sonar pasivo no la oye) y doble clic a toda máquina (Mayús en cola); U sobremarcha (+30 % durante 20 s, luego se enfría); J pone a los enemigos en sigilo; clic derecho sobre un enemigo lo ataca y sin orden disparan solas al más cercano a la vista; 1-5 formaciones, Espacio fuego libre, Q torpedos, E Aliento, B bengala, V niebla, R reinicia. Retroceso vuelve al recorrido.")
+	_rotulo("Ahora mandas tú. Clic izquierdo elige, clic derecho mueve en sigilo (el sonar pasivo no la oye) y doble clic a toda máquina (Mayús en cola); U sobremarcha (+30 % durante 20 s, luego se enfría); J pone a los enemigos en sigilo; clic derecho sobre un enemigo lo ataca y sin orden disparan solas al más cercano a la vista; 1-5 formaciones, Espacio fuego libre, Q torpedos, E Aliento, B bengala, V niebla, R reinicia; arrastrar con los dos botones mueve el mapa. Retroceso vuelve al recorrido.")
 	_texto.visible = true
 	_cam_activa = false
 	_patrullar()
@@ -686,7 +686,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if hecho:
 			get_viewport().set_input_as_handled()
 			return
-	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE]:
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE] \
+			or ambos_botones(e):
 		_cam_activa = false
 	super(e)
 

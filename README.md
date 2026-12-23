@@ -60,6 +60,9 @@ Arrastrar con el botón derecho elige hacia dónde miran al llegar. Con varias n
 de izquierda a derecha miran hacia el fondo de la pantalla y de derecha a izquierda hacia la cámara. Con una sola, va a
 donde empieza el arrastre y mira hacia el cursor; si empieza sobre ella, gira en el sitio.
 
+Con el botón izquierdo y el derecho pulsados a la vez, arrastrar mueve el mapa, como `WASD` o las flechas; no elige naves
+ni da órdenes. Vale en todas las escenas que usan `escena_mapa.gd`.
+
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
 ## Interfaz de batalla (Mando clásico)
@@ -72,8 +75,8 @@ casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
 purga, bengala, ping). Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
-cargadas (una por nave elegida, recarga de 15 s); clic derecho pone cada zona, izquierdo quita la última, y otro clic
-derecho sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic derecho sin zonas repite
+cargadas (una por nave elegida, recarga de 15 s); clic izquierdo pone cada zona, derecho quita la última, y otro clic
+izquierdo sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic izquierdo sin zonas repite
 la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. El daño baja el casco (= un tercio de la potencia del núcleo; 20 el Ascua); al acabarse, la nave se hunde y su tarjeta desaparece.
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,

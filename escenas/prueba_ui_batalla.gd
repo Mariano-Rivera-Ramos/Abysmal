@@ -583,10 +583,11 @@ func _capturar_bengalas(carpeta: String) -> void:
 
 func _clic_bengala(pos: Vector2) -> void:
 	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_RIGHT
-	e.pressed = true
+	e.button_index = MOUSE_BUTTON_LEFT
 	e.position = pos
-	bengalas.entrada(e)
+	for pulsado in [true, false]:
+		e.pressed = pulsado
+		bengalas.entrada(e)
 
 
 ## Deja correr el ataque con la cámara entre la flota y el Martillo enemigo.

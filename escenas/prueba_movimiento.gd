@@ -27,7 +27,7 @@
 ##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
 ##                        cubre cada arma principal, como en Total War; con
 ##                        varias elegidas, solo la zona que cubren)
-##   Cámara: W A S D o flechas mueven, rueda = zoom, botón central = girar, F = ir a la selección.
+##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar, F = ir a la selección.
 ##
 ## Las sombras de llegada y el camino de cada nave (con sus recodos y las
 ## órdenes en cola) solo se dibujan para las naves elegidas.
@@ -404,7 +404,7 @@ func _actualizar_texto() -> void:
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
 		estado += " · " + texto_sobremarcha(g_sel)
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor)\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -415,7 +415,11 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _automatico:
 		return
 	_entrada_camara(e)
-	if e is InputEventMouseButton:
+	if ambos_botones(e):
+		_izq_desde = null
+		_der_desde = null
+		_recuadro.visible = false
+	elif e is InputEventMouseButton:
 		match e.button_index:
 			MOUSE_BUTTON_LEFT:
 				if e.pressed:

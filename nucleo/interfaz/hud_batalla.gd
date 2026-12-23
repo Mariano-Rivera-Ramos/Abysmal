@@ -374,7 +374,7 @@ func _crear_ordenes() -> void:
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
 			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
-			["bengala", "Bengala", "Pon varias zonas con clic der. y dispáralas pulsando otra vez (B). Una por nave elegida; recarga 15 s", func(): escena.bengalas.alternar()]]:
+			["bengala", "Bengala", "Pon varias zonas con clic izq. y dispáralas pulsando otra vez (B). Una por nave elegida; recarga 15 s", func(): escena.bengalas.alternar()]]:
 		var b := _boton(d[1], d[2], d[3], 88)
 		if d[0] in ["fuego", "bengala"]:
 			b.toggle_mode = true
@@ -454,8 +454,8 @@ func _ayuda_bengalas() -> String:
 	if not b.activa:
 		return ""
 	if b.zonas.is_empty():
-		return "Bengalas: clic der. pone una zona" + (" · doble clic repite las últimas" if not b.ultima_salva.is_empty() else "")
-	return "Bengalas %d/%d: clic der. sobre la última (o B) dispara · clic izq. la quita" % [b.zonas.size(), b.disponibles()]
+		return "Bengalas: clic izq. pone una zona" + (" · doble clic repite las últimas" if not b.ultima_salva.is_empty() else "")
+	return "Bengalas %d/%d: clic izq. sobre la última (o B) dispara · clic der. la quita" % [b.zonas.size(), b.disponibles()]
 
 
 ## Lo que el sonar enemigo puede captar de una nave: 0 oculta · 1 en el sonar ·
