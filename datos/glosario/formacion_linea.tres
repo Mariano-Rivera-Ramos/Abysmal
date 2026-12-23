@@ -14,5 +14,5 @@ texto = "Todas en el mismo frente, con la más grande en el centro y las demás 
 
 [color=#ff8c40]Cuidado.[/color] Es la más ancha. Hacia los costados sí se tapan, y en un paso estrecho no cabe sin deshacerse."
 formacion = 2
-naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
 separacion = 60.0

@@ -8,11 +8,11 @@
 [resource]
 script = ExtResource("1_fic")
 titulo = "Despliegue"
-texto = "La nave más grande en el centro, tres abiertas por delante y una detrás.
+texto = "La nave más grande en el centro, tres abiertas por delante y la quinta detrás.
 
 [color=#ff8c40]Cuándo usarla.[/color] Para acercarte a oscuras: las tres de delante llegan antes a donde puede haber alguien.
 
-[color=#ff8c40]Cuidado.[/color] Por detrás solo cubre una. Con más de cinco naves, las que sobran van en una fila al final."
+[color=#ff8c40]Cuidado.[/color] Por detrás no cubre nadie hasta la quinta nave. Con más de cinco naves, las que sobran van en una fila al final."
 formacion = 4
-naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
 separacion = 60.0

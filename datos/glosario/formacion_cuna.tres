@@ -14,5 +14,5 @@ texto = "Una punta de flecha. La nave más grande va en la punta y cada fila se 
 
 [color=#ff8c40]Cuidado.[/color] La punta es la primera a la que ven y a la que disparan."
 formacion = 1
-naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
 separacion = 60.0

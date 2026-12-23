@@ -8,11 +8,11 @@
 [resource]
 script = ExtResource("1_fic")
 titulo = "Escolta"
-texto = "La nave más grande va en el centro y las demás en las cuatro diagonales: dos delante y dos detrás.
+texto = "La nave más grande va en el centro y las demás en las cuatro diagonales: dos delante y dos detrás. Con cuatro naves queda libre una esquina de atrás.
 
 [color=#ff8c40]Cuándo usarla.[/color] Para mover una nave valiosa, como el Crisol, con vigilancia por los cuatro lados.
 
 [color=#ff8c40]Cuidado.[/color] Dos escoltas van por delante y pueden tapar el tiro de la grande. Con más de cinco naves se abre otro anillo por fuera."
 formacion = 0
-naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
 separacion = 60.0

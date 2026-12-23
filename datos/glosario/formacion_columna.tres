@@ -14,5 +14,5 @@ texto = "Una detrás de otra, con la más grande en el centro. El hueco entre na
 
 [color=#ff8c40]Cuidado.[/color] Hacia delante solo tiene el tiro libre la primera."
 formacion = 3
-naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
 separacion = 60.0

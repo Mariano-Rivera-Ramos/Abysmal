@@ -308,10 +308,10 @@ func _prueba_glosario() -> void:
 	var tipos: Array = g.tema_abierto.fichas.map(func(f): return f.formacion)
 	_comprobar(g.tema_abierto.titulo == "Formaciones" and tipos == FormacionFlota.NOMBRES.keys(), "abre en Formaciones, con una ficha por cada formación del juego y en el orden de sus teclas (%s)" % [tipos])
 	var p: PracticaFormaciones = g.practica
-	_comprobar(p.motores.size() == 5 and p.grupo.tipo == FormacionFlota.Tipo.ESCOLTA, "la Escolta se practica con cinco naves (%d)" % p.motores.size())
+	var naves := p.motores.duplicate()
 	g.botones_ficha[1].pressed.emit()
 	var nombres := p.motores.map(func(m): return m.nave.get_node("Armamento").diseno.casco.nombre)
-	_comprobar(nombres == ["Martillo", "Ascua", "Ascua"] and p.grupo.tipo == FormacionFlota.Tipo.CUNA, "la Cuña, con un Martillo y dos Ascuas (%s)" % [nombres])
+	_comprobar(nombres == ["Martillo", "Ascua", "Ascua", "Ascua"] and p.motores == naves and p.grupo.tipo == FormacionFlota.Tipo.CUNA, "de Escolta a Cuña van navegando las mismas cuatro naves (%s)" % [nombres])
 	p.grupo.set_physics_process(false)
 	for m in p.motores:
 		m.set_physics_process(false)
@@ -328,10 +328,10 @@ func _prueba_glosario() -> void:
 	p.seleccion.assign([sola])
 	p.ordenar(Vector3(-80, 0, 80), NAN, GrupoFlota.TODA)
 	navegar.call(20.0)
-	_comprobar(sola.falta() < 10.0 and p.grupo.motores.size() == 2 and p.grupo.desorden() < 15.0, "una sola va por su cuenta (le faltan %.0f m) y las demás no se mueven" % sola.falta())
+	_comprobar(sola.falta() < 10.0 and p.grupo.motores.size() == 3 and p.grupo.desorden() < 15.0, "una sola va por su cuenta (le faltan %.0f m) y las demás no se mueven" % sola.falta())
 	g.botones_ficha[2].pressed.emit()
 	navegar.call(30.0)
-	_comprobar(p.grupo.motores.size() == 3 and p.seleccion.size() == 3 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las tres (desorden %.0f m)" % p.grupo.desorden())
+	_comprobar(p.grupo.motores.size() == 4 and p.seleccion.size() == 4 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las cuatro (desorden %.0f m)" % p.grupo.desorden())
 	g.queue_free()
 	await process_frame
 
