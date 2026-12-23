@@ -1,5 +1,5 @@
 ## Vitrina de ambiente: el mapa de prueba con su atmósfera y unas naves.
-## Ratón: rueda = zoom, botón central = girar. WASD o flechas = mover.
+## Ratón: rueda = zoom, botón central = girar. WASD, flechas o arrastrar con los dos botones = mover.
 ## 0 = atmósfera por zonas (normal). 1-6 = forzar un perfil. H = ocultar texto.
 ## F = volver a la flota. 7-9 = saltar a la fumarola, la sima y la zona muerta.
 ##

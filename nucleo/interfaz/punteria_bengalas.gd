@@ -1,11 +1,13 @@
 ## Apuntar varias bengalas antes de disparar (biblia: tecnologia/armas.md, bengalas).
 ## Al activarla sale junto al cursor un círculo por cada bengala cargada (una por
 ## nave de las elegidas) y el ratón marca dónde cae cada una:
-##   clic derecho       pone una zona. Otro clic sobre la última zona, o en
+##   clic izquierdo     pone una zona. Otro clic sobre la última zona, o en
 ##                      cualquier sitio si ya están todas puestas, dispara
-##   clic izquierdo     quita la última zona; sin zonas, sale
-##   doble clic der.    sin zonas puestas, repite las zonas de la última salva
+##   clic derecho       quita la última zona; sin zonas, sale
+##   doble clic izq.    sin zonas puestas, repite las zonas de la última salva
 ##   Esc                sale sin disparar
+## Cada clic cuenta al soltar el botón: si entretanto se pulsa el otro, es que se
+## está moviendo el mapa (escena_mapa.gd) y no toca las zonas.
 ## El botón Bengala y la tecla B (`alternar`) la activan y, con zonas puestas,
 ## disparan.
 ##
@@ -39,6 +41,10 @@ static var _rayas := PackedVector2Array()
 var _raton := Vector2.ZERO
 var _t := 0.0
 var _msec_disparo := -TRAS_DISPARAR_MS
+## Botón pulsado apuntando y aún sin soltar.
+var _boton := MOUSE_BUTTON_NONE
+## Su pulsación fue la segunda de un doble clic (al soltar, Godot no lo dice).
+var _doble := false
 
 
 func _ready() -> void:
@@ -73,6 +79,7 @@ func _activar() -> void:
 ## Sale sin disparar.
 func cancelar() -> void:
 	activa = false
+	_boton = MOUSE_BUTTON_NONE
 	zonas.clear()
 	queue_redraw()
 
@@ -93,36 +100,41 @@ func disparar() -> void:
 
 
 ## Trata el ratón y Esc mientras se apunta. Devuelve true si el evento ya está
-## atendido. Los botones que se sueltan siguen su camino: sin su pulsación, la
-## escena no hace nada con ellos.
+## atendido. Lo que se pulsó antes de apuntar lo termina la escena.
 func entrada(e: InputEvent) -> bool:
 	if e is InputEventMouseMotion:
 		_raton = e.position
 		return false
 	if not activa:
 		return e is InputEventMouseButton and e.pressed and e.double_click \
-				and e.button_index == MOUSE_BUTTON_RIGHT \
+				and e.button_index == MOUSE_BUTTON_LEFT \
 				and Time.get_ticks_msec() - _msec_disparo < TRAS_DISPARAR_MS
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		cancelar()
 		return true
-	if not (e is InputEventMouseButton and e.pressed):
+	if not (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		return false
-	match e.button_index:
-		MOUSE_BUTTON_RIGHT:
-			_raton = e.position
-			_clic_derecho(e.position, e.double_click)
-			return true
-		MOUSE_BUTTON_LEFT:
-			if zonas.is_empty():
-				cancelar()
-			else:
-				zonas.pop_back()
-			return true
-	return false
+	if escena.ambos_botones(e):
+		_boton = MOUSE_BUTTON_NONE
+		return false
+	if e.pressed:
+		_boton = e.button_index
+		_doble = e.double_click
+		return true
+	if e.button_index != _boton:
+		return false
+	_boton = MOUSE_BUTTON_NONE
+	if e.button_index == MOUSE_BUTTON_LEFT:
+		_raton = e.position
+		_poner_zona(e.position, _doble)
+	elif zonas.is_empty():
+		cancelar()
+	else:
+		zonas.pop_back()
+	return true
 
 
-func _clic_derecho(pos: Vector2, doble: bool) -> void:
+func _poner_zona(pos: Vector2, doble: bool) -> void:
 	# El primer clic del doble ya puso una zona: si es la única, el doble clic
 	# empezó sin ninguna y repite la salva anterior.
 	if doble and zonas.size() <= 1 and not ultima_salva.is_empty():

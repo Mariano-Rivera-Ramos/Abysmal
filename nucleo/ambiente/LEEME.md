@@ -6,7 +6,7 @@ Para verlas: abre `escenas/vitrina_ambiente.tscn` y pulsa **F6**.
 
 | Tecla | Qué hace |
 | --- | --- |
-| WASD o flechas | Mover la cámara |
+| WASD, flechas o arrastrar con los dos botones | Mover la cámara |
 | Rueda | Zoom |
 | Botón central + ratón | Girar |
 | `0` | Atmósfera por zonas (lo normal) |

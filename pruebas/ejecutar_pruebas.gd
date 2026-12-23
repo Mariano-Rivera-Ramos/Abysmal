@@ -1294,18 +1294,24 @@ func _prueba_punteria_bengalas() -> void:
 	var recargar := func() -> void:
 		for m in e.motores:
 			ArmamentoNave.de(m.nave).espera_bengala = 0.0
+	var donde_estaba: Vector3 = e._pivote.position
 	b.alternar()
 	_comprobar(b.activa and b.disponibles() == 3, "una bengala por nave elegida")
 	_clic(b, donde[0])
 	_clic(b, donde[1])
-	_comprobar(b.zonas.size() == 2 and en_agua.call() == 0, "el clic derecho pone zonas sin disparar")
-	_clic(b, donde[1], MOUSE_BUTTON_LEFT)
-	_comprobar(b.zonas.size() == 1 and b.activa, "el izquierdo quita la última")
+	_comprobar(b.zonas.size() == 2 and en_agua.call() == 0, "el clic izquierdo pone zonas sin disparar")
+	_clic(b, donde[1], MOUSE_BUTTON_RIGHT)
+	_comprobar(b.zonas.size() == 1 and b.activa, "el derecho quita la última")
+	# Con los dos botones se mueve el mapa: ni pone ni quita zonas, sea cual sea el primero.
+	for orden in [[MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]]:
+		_dos_botones(e, orden, donde[1], Vector2(30, 0))
+		_comprobar(b.zonas.size() == 1 and b.activa, "mover el mapa con los dos botones no toca las zonas")
+	e._pivote.position = donde_estaba
 	_clic(b, donde[1])
 	_clic(b, donde[2])
 	_clic(b, donde[0])
 	_comprobar(not b.activa and en_agua.call() == 3 and b.disponibles() == 0, "con todas puestas, el siguiente clic dispara")
-	_comprobar(b.entrada(_evento_clic(donde[0], MOUSE_BUTTON_RIGHT, true)), "un doble clic al disparar no mueve la flota")
+	_comprobar(b.entrada(_evento_clic(donde[0], MOUSE_BUTTON_LEFT, true)), "un doble clic al disparar no mueve la flota")
 	b.alternar()
 	_comprobar(not b.activa, "sin bengalas cargadas no se activa")
 	ArmamentoNave.de(e.motores[0].nave)._physics_process(14.9)
@@ -1316,18 +1322,18 @@ func _prueba_punteria_bengalas() -> void:
 	var salva := b.ultima_salva.duplicate()
 	b.alternar()
 	_clic(b, donde[1])
-	_clic(b, donde[1], MOUSE_BUTTON_RIGHT, true)
+	_clic(b, donde[1], MOUSE_BUTTON_LEFT, true)
 	_comprobar(not b.activa and en_agua.call() == 6 and b.ultima_salva == salva, "el doble clic repite las últimas zonas")
 	recargar.call()
 	b.alternar()
 	_clic(b, donde[0])
 	_clic(b, donde[2])
-	_clic(b, donde[2], MOUSE_BUTTON_RIGHT, true)
+	_clic(b, donde[2], MOUSE_BUTTON_LEFT, true)
 	_comprobar(en_agua.call() == 8 and b.ultima_salva.size() == 2, "otro clic sobre la última zona dispara solo las puestas, aunque sea rápido")
 	recargar.call()
 	b.alternar()
-	_clic(b, donde[0], MOUSE_BUTTON_LEFT)
-	_comprobar(not b.activa and en_agua.call() == 8, "el izquierdo sin zonas sale sin disparar")
+	_clic(b, donde[0], MOUSE_BUTTON_RIGHT)
+	_comprobar(not b.activa and en_agua.call() == 8, "el derecho sin zonas sale sin disparar")
 	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Abisal")
 	e.queue_free()
 	await process_frame
@@ -1342,8 +1348,34 @@ func _evento_clic(pos: Vector2, boton: MouseButton, doble: bool) -> InputEventMo
 	return c
 
 
-func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_RIGHT, doble := false) -> void:
-	b.entrada(_evento_clic(pos, boton, doble))
+func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
+	var c := _evento_clic(pos, boton, doble)
+	b.entrada(c)
+	c.pressed = false
+	c.double_click = false
+	b.entrada(c)
+
+
+## Pulsa los dos botones en ese orden, arrastra `mover` píxeles y los suelta.
+func _dos_botones(escena: Node, orden: Array, pos: Vector2, mover: Vector2) -> void:
+	var mascaras := {MOUSE_BUTTON_LEFT: MOUSE_BUTTON_MASK_LEFT, MOUSE_BUTTON_RIGHT: MOUSE_BUTTON_MASK_RIGHT}
+	var mascara := 0
+	for boton in orden:
+		mascara |= mascaras[boton]
+		var c := _evento_clic(pos, boton, false)
+		c.button_mask = mascara
+		escena._unhandled_input(c)
+	var m := InputEventMouseMotion.new()
+	m.position = pos + mover
+	m.relative = mover
+	m.button_mask = mascara
+	escena._unhandled_input(m)
+	for boton in orden:
+		mascara &= ~mascaras[boton]
+		var c := _evento_clic(pos + mover, boton, false)
+		c.pressed = false
+		c.button_mask = mascara
+		escena._unhandled_input(c)
 
 
 func _prueba_gestor_luces() -> void:
@@ -2638,6 +2670,18 @@ func _prueba_arrastre() -> void:
 	escena._brazo.rotation.x = deg_to_rad(-15.0)
 	var arriba := Vector2(medio.x, 1.0)
 	_comprobar(escena._punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
+	# Los dos botones a la vez: el mapa sigue al ratón, sin elegir ni dar órdenes.
+	escena._der_desde = null
+	escena.seleccion = escena.motores.duplicate()
+	for orden in [[MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]]:
+		escena._vista(escena.SALIDA, 1400.0, -55.0)
+		var agarrado: Vector3 = escena._pivote.global_position
+		var destinos: Array = escena.motores.map(func(m: MotorNave) -> Vector3: return m.destino())
+		_dos_botones(escena, orden, medio, Vector2(40, 30))
+		var error := camara.unproject_position(agarrado).distance_to(medio + Vector2(40, 30))
+		_comprobar(error < 3.0, "con los dos botones el mapa sigue al ratón (a %.1f px)" % error)
+		_comprobar(escena.seleccion.size() == escena.motores.size() and not escena._recuadro.visible \
+				and destinos == escena.motores.map(func(m: MotorNave) -> Vector3: return m.destino()), "y ni cambia la selección ni mueve la flota")
 	pantalla.queue_free()
 	await process_frame
 
