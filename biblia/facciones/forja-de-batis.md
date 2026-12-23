@@ -97,7 +97,7 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 | Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.000 m y su explosión es más pequeña (50 m de radio, no 80) |
 | Antiproximidad de doble cañón | Defensa | Derriba el 50 % de los torpedos que cubre (la normal, el 30 %) |
 | Red de chispas | Defensa | Derriba el 65 %, con mucha luz |
-| Transmisión mejorada | Motor | +20 % de velocidad y aceleración; se oye un 40 % más lejos |
+| Transmisión mejorada | Motor | +20 % de velocidad y aceleración |
 | Motor de tobera estrecha | Motor | −20 % de velocidad; se oye un 30 % más cerca (al disparar, como todas) |
 | Refuerzo de motor | Utilidad trasera | +10 % de velocidad; se oye un 10 % más lejos |
 | Amplificador de escudo | Utilidad trasera | +25 % de escudo |

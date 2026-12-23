@@ -483,8 +483,7 @@ func ruido_de(m: MotorNave) -> int:
 	if m.sobremarcha:
 		return 2
 	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
-		# Con la transmisión mejorada se oye bastante más lejos.
-		return 2 if arm and arm.mult_ruido_motor > 1.2 else 1
+		return 1
 	return 0
 
 

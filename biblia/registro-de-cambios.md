@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-23 | Forja: el módulo **motor forzado** pasa a llamarse **transmisión mejorada**, para no confundirlo con la sobremarcha. Sus números no cambian (+20 % de velocidad siempre; la sobremarcha es +30 % durante 20 s). |
+| 2026-12-23 | Forja: el módulo **motor forzado** pasa a llamarse **transmisión mejorada**, para no confundirlo con la sobremarcha. Da +20 % de velocidad siempre (la sobremarcha, +30 % durante 20 s) y ya no hace más ruido. |
 | 2026-12-23 | Forja: los módulos del astillero entran en prueba en las batallas, con números para cada uno. La flota del jugador (1 Crisol, 3 Martillos, 6 Ascuas) es la misma en el astillero, al atacar y al defender. El sonar reforzado suma 300 m al ping del casco. Minas, señuelo, tubo de bengalas y gema-faro quedan pendientes. |
 | 2026-12-23 | Naves: el escudo baja de tres veces el casco al doble (Ascua 67, Martillo 267, Crisol 800). El casco no cambia. |
 | 2026-12-23 | Naves: el blindaje por zonas entra en prueba en Comandante y Abisal: 50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre (antes, 20 % orientativo en proa y costados). En Couch General ya no hay blindaje (antes, uno igual en toda la nave). |
