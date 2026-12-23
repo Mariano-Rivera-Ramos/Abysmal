@@ -10,12 +10,12 @@ const DIR_PROY := "res://datos/proyectiles/forja/"
 ## Datos del astillero de cada arma: nivel, tonelaje mínimo, energía por montura y efecto
 ## (biblia, naves.md: requisitos de un módulo).
 const ASTILLERO := {
-	"torreta_mediana.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "La de serie: todo el daño en la nave en la que pega. Un cañón a 750 m."],
-	"torreta_mediana_explosiva.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Explosión 2,5 veces mayor, que también daña a las naves de al lado. −30 % de daño. Un cañón a 750 m."],
-	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "La de serie: todo el daño en la nave en la que pega. Dos cañones a 800 m."],
-	"torreta_doble_explosiva.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Explosión 2,5 veces mayor, que también daña a las naves de al lado. −30 % de daño. Dos cañones a 800 m."],
-	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "La de serie: todo el daño en la nave en la que pega. Tres cañones a 850 m."],
-	"torreta_triple_explosiva.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Explosión 2,5 veces mayor, que también daña a las naves de al lado. −30 % de daño. Tres cañones a 850 m."],
+	"torreta_mediana.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "La de serie. Un cañón a 750 m."],
+	"torreta_mediana_inteligente.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Un cañón a 750 m."],
+	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "La de serie. Dos cañones a 800 m."],
+	"torreta_doble_inteligente.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Dos cañones a 800 m."],
+	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "La de serie. Tres cañones a 850 m."],
+	"torreta_triple_inteligente.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Tres cañones a 850 m."],
 	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 80 de daño a 500 m. Recarga 20 s."],
 	"antiproximidad.tres": [1, Tipos.Tonelaje.LIGERA, 2.0, "Defensa corta: derriba torpedos y castiga lo que se acerca."],
 	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava a 2.400 m que estalla en lo primero que toca; deja la nave 5 s a oscuras."],
@@ -49,12 +49,6 @@ func _init() -> void:
 	laser_pesado.ruido_en_vuelo = 8.0
 	laser_pesado.arco_grados = 12.0
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
-	var explosivo_ligero := _proyectil_explosivo(laser_ligero)
-	_guardar(explosivo_ligero, DIR_PROY + "explosivo_ligero.tres")
-	var explosivo := _proyectil_explosivo(laser)
-	_guardar(explosivo, DIR_PROY + "explosivo.tres")
-	var explosivo_pesado := _proyectil_explosivo(laser_pesado)
-	_guardar(explosivo_pesado, DIR_PROY + "explosivo_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
 	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 80.0)
 	torpedo.estela_luminosa = false
@@ -85,9 +79,9 @@ func _init() -> void:
 	_guardar(_torreta("Torreta mediana de ráfagas", 1, 1, 750.0, 3.0, laser_ligero, 0.23), DIR_ARMAS + "torreta_mediana.tres")
 	_guardar(_torreta("Torreta doble de ráfagas", 2, 2, 800.0, 3.5, laser, 0.93), DIR_ARMAS + "torreta_doble.tres")
 	_guardar(_torreta("Torreta triple de ráfagas", 3, 3, 850.0, 4.0, laser_pesado, 0.88), DIR_ARMAS + "torreta_triple.tres")
-	_guardar(_con_explosiva(_torreta("Torreta mediana explosiva", 1, 1, 750.0, 3.0, explosivo_ligero, 0.23)), DIR_ARMAS + "torreta_mediana_explosiva.tres")
-	_guardar(_con_explosiva(_torreta("Torreta doble explosiva", 2, 2, 800.0, 3.5, explosivo, 0.93)), DIR_ARMAS + "torreta_doble_explosiva.tres")
-	_guardar(_con_explosiva(_torreta("Torreta triple explosiva", 3, 3, 850.0, 4.0, explosivo_pesado, 0.88)), DIR_ARMAS + "torreta_triple_explosiva.tres")
+	_guardar(_con_inteligente(_torreta("Torreta mediana inteligente", 1, 1, 750.0, 3.0, laser_ligero, 0.23)), DIR_ARMAS + "torreta_mediana_inteligente.tres")
+	_guardar(_con_inteligente(_torreta("Torreta doble inteligente", 2, 2, 800.0, 3.5, laser, 0.93)), DIR_ARMAS + "torreta_doble_inteligente.tres")
+	_guardar(_con_inteligente(_torreta("Torreta triple inteligente", 3, 3, 850.0, 4.0, laser_pesado, 0.88)), DIR_ARMAS + "torreta_triple_inteligente.tres")
 
 	var tubos := ArmaDef.new()
 	tubos.nombre = "Tubo de torpedos"
@@ -146,20 +140,12 @@ func _proyectil(_id: String, nombre: String, velocidad: float, dano: float) -> P
 	return p
 
 
-## La munición explosiva: estalla en un radio dos veces y media mayor y pega un
-## 30 % menos.
-func _proyectil_explosivo(normal: ProyectilDef) -> ProyectilDef:
-	var p: ProyectilDef = normal.duplicate()
-	p.nombre = normal.nombre + " explosivo"
-	p.dano = normal.dano * 0.7
-	p.radio_explosion = normal.radio_explosion * 2.5
-	p.radio_luz_impacto = normal.radio_luz_impacto * 1.5
-	return p
-
-
-func _con_explosiva(a: ArmaDef) -> ArmaDef:
-	a.municion = "Munición explosiva"
-	a.dano_en_borde = 0.25
+## La munición inteligente corrige el tiro en vuelo: la mitad de dispersión, a cambio
+## de un 15 % menos de cadencia.
+func _con_inteligente(a: ArmaDef) -> ArmaDef:
+	a.municion = "Munición inteligente"
+	a.dispersion_grados *= 0.5
+	a.cadencia *= 0.85
 	return a
 
 

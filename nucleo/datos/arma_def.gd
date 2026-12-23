@@ -45,10 +45,6 @@ extends ModuloDef
 @export_range(0.0, 200.0, 0.5, "suffix:m") var mordida_roca: float = 0.0
 ## Radio del mordisco en la roca.
 @export_range(0.0, 200.0, 0.5, "suffix:m") var radio_mordida: float = 0.0
-@export_group("Explosión")
-## Parte del daño que llega al borde de la explosión (proyectil.radio_explosion).
-## 0 = solo daña a la nave en la que pega.
-@export_range(0.0, 1.0, 0.01) var dano_en_borde: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve
@@ -84,23 +80,6 @@ func dano_a_distancia(distancia: float) -> float:
 	if proyectil == null or distancia > alcance_max:
 		return 0.0
 	return proyectil.dano * _muestra(caida_dano, distancia)
-
-
-## Radio de la explosión de un disparo que pega a `distancia` de la boca.
-func radio_explosion_a(distancia: float) -> float:
-	if proyectil == null:
-		return 0.0
-	return proyectil.radio_explosion * _muestra(caida_radio_luz, distancia)
-
-
-## Daño de la explosión a `distancia_centro` de donde pegó, si pegó a
-## `distancia_disparo` de la boca.
-func dano_explosion(distancia_disparo: float, distancia_centro: float) -> float:
-	var radio := radio_explosion_a(distancia_disparo)
-	if distancia_centro > radio:
-		return 0.0
-	var centro := dano_a_distancia(distancia_disparo)
-	return centro * lerpf(1.0, dano_en_borde, distancia_centro / radio)
 
 
 func radio_luz_a_distancia(distancia: float) -> float:
