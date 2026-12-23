@@ -5,9 +5,10 @@ class_name DibujoFormacion
 extends Control
 
 const COLOR := Color(1.0, 0.55, 0.25)
-## Media anchura de la punta de una nave ligera (píxeles) y lo que crece por tonelaje.
-const PUNTA := 8.0
-const CRECE := 0.35
+## Media anchura de la punta de una nave ligera y grosor de su trazo (píxeles).
+## Cada tonelaje suma otra vez lo mismo de ancho: una media mide el doble.
+const PUNTA := 7.0
+const GROSOR := 2.5
 ## Píxeles por unidad de separación, si caben.
 const ESCALA := 44.0
 
@@ -26,11 +27,17 @@ func _draw() -> void:
 		return
 	var puestos := ficha.puestos()
 	var caja := Rect2()
-	for p in puestos:
-		caja = caja.expand(Vector2(p.x, p.z))
-	var util := size - Vector2.ONE * PUNTA * 4.0
+	var mayor := 0.0
+	for i in puestos.size():
+		caja = caja.expand(Vector2(puestos[i].x, puestos[i].z))
+		mayor = maxf(mayor, _punta(i))
+	var util := size - Vector2.ONE * mayor * 3.0
 	var escala := minf(ESCALA, minf(util.x / maxf(caja.size.x, 0.01), util.y / maxf(caja.size.y, 0.01)))
 	for i in puestos.size():
 		var c := size * 0.5 + (Vector2(puestos[i].x, puestos[i].z) - caja.get_center()) * escala
-		var t := PUNTA * (1.0 + CRECE * ficha.naves[i].casco.tonelaje)
-		draw_polyline(PackedVector2Array([c + Vector2(-t, t), c + Vector2(0, -t), c + Vector2(t, t)]), COLOR, 3.0, true)
+		var t := _punta(i)
+		draw_polyline(PackedVector2Array([c + Vector2(-t, t), c + Vector2(0, -t), c + Vector2(t, t)]), COLOR, GROSOR + ficha.naves[i].casco.tonelaje * 1.5, true)
+
+
+func _punta(i: int) -> float:
+	return PUNTA * (1.0 + ficha.naves[i].casco.tonelaje)
