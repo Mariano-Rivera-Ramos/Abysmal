@@ -82,7 +82,11 @@ if ($Pruebas) {
 		if ($rb) { Write-Output "  En la base: $("$($rb.Lineas | Where-Object { $_ -match 'comprobaciones pasaron' } | Select-Object -Last 1)".Trim())" }
 		$fallosBase = $(if ($rb) { @($rb.Lineas | Where-Object { $_ -match "^\s*FALLA " } | ForEach-Object { $_.Trim() }) } else { @() })
 		$seccion = ""
+		$detalle = $false
 		foreach ($l in $r.Lineas) {
+			# Debajo de cada fallo van su linea y, si se sabe, donde buscar la causa.
+			if ($detalle -and $l -match "^\s{8}\S") { Write-Output "        $($l.Trim())"; continue }
+			$detalle = $l -match "^\s*FALLA "
 			if ($l -match "^\S" -and $l -notmatch "ERROR|WARNING") { $seccion = $l.Trim() }
 			if ($l -match "^\s*FALLA ") { Write-Output "    $($l.Trim()) [$seccion]$(if ($fallosBase -contains $l.Trim()) { ' (ya en la base)' })" }
 		}
@@ -129,6 +133,7 @@ if ($pendCargar) { $pend += " -Cargar " + ($pendCargar -join ",") }
 if ($pendCapturas) { $pend += " -Capturas " + ($pendCapturas -join ",") }
 if ($pend) { Write-Output "PENDIENTE (no cabia en esta llamada). Repite la orden con: -Ref $Ref$(if ($Base) { " -Base $Base" })$pend$(if ($Argumentos) { " -Argumentos $Argumentos" })" }
 Write-Output "Resultados: $Salida ($([int]$reloj.Elapsed.TotalSeconds) s)"
+if ($script:rojo) { Write-Output "ARREGLAR LA RAIZ: explica por que falla antes de tocar nada. No vale aflojar la prueba, alargar la espera ni recortar lo que falla." }
 Write-Output "VEREDICTO: $(if ($script:rojo) { 'ROJO' } elseif ($pend) { 'VERDE HASTA AHORA, falta lo pendiente' } else { 'VERDE' })"
 # Solo se guardan los ultimos 8 resultados.
 Get-ChildItem (Join-Path $Raiz "resultados") -Directory | Sort-Object Name -Descending | Select-Object -Skip 8 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue

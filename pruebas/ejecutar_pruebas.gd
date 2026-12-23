@@ -2,6 +2,14 @@
 ## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 extends SceneTree
 
+## Sale al final si algo falla: quien lo lea debe buscar la causa, no callar la prueba.
+const ARREGLAR_LA_RAIZ := """
+CÓMO ARREGLARLO: busca la causa, no la tapes.
+  1. Explica por qué falla antes de cambiar nada: qué valor sale, cuál se esperaba y quién lo calcula.
+  2. Corrige ahí. Si el mismo error puede salir por otro camino, corrige la función común.
+  3. No vale subir el margen, alargar la espera, quitar la comprobación ni recortar el efecto o la cantidad.
+  4. Si lo que cambió es la regla del juego (biblia), cambia la prueba y dilo en el pull request."""
+
 var _fallos := 0
 var _total := 0
 
@@ -66,6 +74,8 @@ func _initialize() -> void:
 	await _prueba_escaramuza()
 	await _prueba_titulo()
 	_borrar_flota_de_prueba()
+	if _fallos > 0:
+		print(ARREGLAR_LA_RAIZ)
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -100,13 +110,20 @@ func _mapa_con_tallas() -> MapaAbismo:
 	return mapa
 
 
-func _comprobar(condicion: bool, descripcion: String) -> void:
+## [param raiz]: dónde suele estar la causa, si se sabe. Solo se escribe al fallar.
+func _comprobar(condicion: bool, descripcion: String, raiz := "") -> void:
 	_total += 1
 	if condicion:
 		print("  ok   ", descripcion)
 	else:
 		_fallos += 1
 		print("  FALLA ", descripcion)
+		# El marco 0 es esta función; el 1, la prueba que la llamó.
+		for traza in Engine.capture_script_backtraces():
+			if traza.get_frame_count() > 1:
+				print("        en %s:%d (%s)" % [traza.get_frame_file(1), traza.get_frame_line(1), traza.get_frame_function(1)])
+		if raiz:
+			print("        raíz: ", raiz)
 
 
 func _avanzar(segundos: float) -> void:
@@ -234,6 +251,9 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
 	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	_comprobar(t._version.text == "v" + version and FileAccess.get_file_as_string("res://VERSIONES.md").contains("\n## %s " % version), "enseña la versión %s, que está en VERSIONES.md" % version,
+		"la versión se cierra a la vez en project.godot y en VERSIONES.md")
 	t.cambiar_nave(-1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Ascua" and t._nombre_nave.text == "ASCUA", "la flecha izquierda pasa del Crisol a la Ascua")
@@ -953,7 +973,8 @@ func _prueba_mapa_abismo() -> void:
 	mapa.position = Vector3(1000, 0, 0)
 	mapa.regenerar()
 	_comprobar(mapa.es_navegable(Vector3(1000, 0, 0)), "las consultas siguen al mapa cuando se mueve")
-	_comprobar(mapa.ultima_duracion_ms < 5000, "regenerar es rápido (%d ms)" % mapa.ultima_duracion_ms)
+	_comprobar(mapa.ultima_duracion_ms < 5000, "regenerar es rápido (%d ms)" % mapa.ultima_duracion_ms,
+		"mide las fases de GeneradorRelieve y arregla la que crece; bajar la resolución del mapa solo lo esconde")
 	mapa.free()
 
 
@@ -1303,7 +1324,8 @@ func _prueba_gestor_luces() -> void:
 		await process_frame
 	var g := GestorLuces.instancia()
 	var tope: float = GestorLuces.NIVELES[GestorLuces.nivel].presupuesto
-	_comprobar(g != null and g.encendidas > 0 and g.encendidas < 60 and g.gastado <= tope + 1.0, "60 luces grandes caben en el presupuesto (%d dibujadas)" % (g.encendidas if g else -1))
+	_comprobar(g != null and g.encendidas > 0 and g.encendidas < 60 and g.gastado <= tope + 1.0, "60 luces grandes caben en el presupuesto (%d dibujadas)" % (g.encendidas if g else -1),
+		"GestorLuces.repartir o el coste de pantalla_cubierta; quitar luces de la escena o subir el presupuesto no lo arregla")
 	var intactas := true
 	for i in 60:
 		intactas = intactas and luces[i].visible and is_equal_approx(luces[i].light_energy, 5.0 + i) and is_equal_approx(luces[i].omni_range, 300.0)
@@ -1555,7 +1577,8 @@ func _prueba_escaramuza() -> void:
 			distintos += 1
 	_comprobar(distintos == 0 and e.mapa.relieve.avisos.is_empty(), "el relieve es igual para los dos bandos (%d puntos distintos) %s" % [distintos, e.mapa.relieve.avisos])
 	await create_timer(0.6).timeout
-	_comprobar(veces[0] == 0, "y no se genera dos veces (%d de más, en %d ms)" % [veces[0], e.mapa.relieve.ultima_duracion_ms])
+	_comprobar(veces[0] == 0, "y no se genera dos veces (%d de más, en %d ms)" % [veces[0], e.mapa.relieve.ultima_duracion_ms],
+		"algo cambia el mapa después de generarlo; busca quién llama a regenerar, no lo ignores la segunda vez")
 	var crisol := MotorNave.de(e.arca.nave)
 	var ruta := RutasMapa.de(e.mapa.relieve).ruta(e.arca.nave.global_position, e.salida(), crisol.holgura())
 	_comprobar(not ruta.is_empty(), "el Crisol enemigo tiene camino hasta tu salida")
@@ -1736,7 +1759,8 @@ func _prueba_blindaje() -> void:
 		for i in 10000:
 			arm.blindaje_en(t * golpes.proa)
 		var us := (Time.get_ticks_usec() - t0) / 10000.0
-		_comprobar(us < 200.0, "%s: buscar la zona cuesta %.1f microsegundos por impacto" % [nombre, us])
+		_comprobar(us < 200.0, "%s: buscar la zona cuesta %.1f microsegundos por impacto" % [nombre, us],
+			"ArmamentoNave.zona_golpeada recorre de más; comprobar menos impactos no lo arregla")
 		nave.free()
 	ArmamentoNave.blindaje_por_zonas = antes
 

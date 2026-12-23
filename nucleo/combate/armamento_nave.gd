@@ -109,6 +109,7 @@ var _estados := {
 }
 
 
+## Pone a una nave las armas de su diseño.
 static func montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: Afinacion = null) -> ArmamentoNave:
 	EfectosArmas.preparar()
 	var a := ArmamentoNave.new()
@@ -122,6 +123,7 @@ static func montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: 
 	return a
 
 
+## El armamento de una nave, o null si no lleva.
 static func de(n: Node) -> ArmamentoNave:
 	return n.get_meta(META) if n != null and n.has_meta(META) else null
 
