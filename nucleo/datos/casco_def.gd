@@ -15,11 +15,14 @@ extends Resource
 ## Segundos para pasar de parado a la velocidad máxima (frenar es un poco más rápido).
 @export_range(0.1, 60.0, 0.1) var segundos_a_velocidad_max: float = 4.0
 @export_group("Blindaje")
-@export_range(0.0, 1000.0, 1.0) var blindaje_proa: float = 20.0
-@export_range(0.0, 1000.0, 1.0) var blindaje_costados: float = 15.0
-@export_range(0.0, 1000.0, 1.0) var blindaje_popa: float = 10.0
-@export_range(0.0, 1000.0, 1.0) var blindaje_arriba: float = 10.0
-@export_range(0.0, 1000.0, 1.0) var blindaje_abajo: float = 10.0
+## Porcentaje del daño al casco que quita cada zona (biblia: naves.md#blindaje).
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_proa: float = 30.0
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_costados: float = 20.0
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_popa: float = 10.0
+## La torre.
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_arriba: float = 10.0
+## El vientre.
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_abajo: float = 5.0
 @export_group("Sonar")
 ## Hasta dónde revela su ping (biblia: 1.000 m; 1.300 con el sonar reforzado).
 @export_range(100.0, 5000.0, 10.0, "suffix:m") var alcance_ping: float = 1000.0
@@ -40,6 +43,20 @@ func buscar_anclaje(id_anclaje: String) -> Anclaje:
 		if a.id == id_anclaje:
 			return a
 	return null
+
+
+## Blindaje (en %) de una zona de impacto. Sin zona conocida, el de los costados.
+func blindaje_de_zona(zona: String) -> float:
+	match zona:
+		"proa":
+			return blindaje_proa
+		"popa":
+			return blindaje_popa
+		"torre":
+			return blindaje_arriba
+		"vientre":
+			return blindaje_abajo
+	return blindaje_costados
 
 
 ## Lee los anclajes de una escena importada (nodos del grupo "anclajes").
@@ -84,14 +101,17 @@ static func leer_zonas_de_escena(raiz: Node) -> Dictionary:
 
 ## La zona que contiene el punto; si ninguna, la más cercana. Los costados
 ## ganan donde se solapan con la proa o la popa (su franja exterior). La
-## ciudadela no tiene caja: el anclaje del núcleo se marca aparte.
-static func zona_de_punto(zonas: Dictionary, punto: Vector3) -> String:
+## ciudadela no tiene caja: el anclaje del núcleo se marca aparte. `sin` es una
+## zona que no cuenta.
+static func zona_de_punto(zonas: Dictionary, punto: Vector3, sin := "") -> String:
 	if zonas.is_empty():
 		return ""
 	var mejor := ""
 	var mejor_d := INF
 	var dentro: Array[String] = []
 	for nombre in zonas:
+		if nombre == sin:
+			continue
 		for caja: AABB in zonas[nombre]:
 			if caja.has_point(punto):
 				dentro.append(nombre)

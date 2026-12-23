@@ -63,9 +63,6 @@ func _casco_ascua() -> CascoDef:
 	c.velocidad_max = 40.0
 	c.giro_grados_s = 90.0  # media vuelta en 2 s
 	c.segundos_a_velocidad_max = 2.0
-	c.blindaje_proa = 25.0
-	c.blindaje_costados = 18.0
-	c.blindaje_popa = 10.0
 	var f := FirmaSensorial.new()
 	# Pequeña y rápida para ser del fuego, pero ruidosa (facciones 4.5).
 	f.ruido_base = 6.0
@@ -92,11 +89,6 @@ func _casco_martillo() -> CascoDef:
 	c.velocidad_max = 25.0
 	c.giro_grados_s = 40.0  # media vuelta en 4,5 s
 	c.segundos_a_velocidad_max = 4.0
-	c.blindaje_proa = 120.0
-	c.blindaje_costados = 80.0
-	c.blindaje_popa = 40.0
-	c.blindaje_arriba = 50.0
-	c.blindaje_abajo = 45.0
 	for id_torreta in ["anc_torreta_01", "anc_torreta_02"]:
 		var torreta := c.buscar_anclaje(id_torreta)
 		if torreta:
@@ -126,11 +118,6 @@ func _casco_crisol() -> CascoDef:
 	c.velocidad_max = 10.0
 	c.giro_grados_s = 12.0  # media vuelta en 15 s
 	c.segundos_a_velocidad_max = 10.0
-	c.blindaje_proa = 400.0
-	c.blindaje_costados = 320.0
-	c.blindaje_popa = 160.0
-	c.blindaje_arriba = 200.0
-	c.blindaje_abajo = 180.0
 	for id_torreta in ["anc_torreta_01", "anc_torreta_02"]:
 		var torreta := c.buscar_anclaje(id_torreta)
 		if torreta:

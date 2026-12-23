@@ -48,6 +48,7 @@ var _seguido: Node3D
 
 func _ready() -> void:
 	ArmamentoNave.fuego_amigo = true
+	ArmamentoNave.blindaje_por_zonas = false
 	# Los blancos aguantan todo: aquí se miran los disparos.
 	ArmamentoNave.naves_hundibles = false
 	var xs := [-110.0, 0.0, 160.0]

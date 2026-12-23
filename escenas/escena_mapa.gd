@@ -40,6 +40,7 @@ func _montar_vision(nivel: int) -> void:
 	vision = SistemaVision.new()
 	vision.name = "Vision"
 	vision.perfil = PERFILES[nivel].duplicate()
+	ArmamentoNave.blindaje_por_zonas = vision.perfil.blindaje_por_zonas
 	vision.mapa = _mapa.get_node("Relieve")
 	add_child(vision)
 	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
@@ -52,6 +53,7 @@ func _montar_vision(nivel: int) -> void:
 func poner_nivel(i: int) -> void:
 	_nivel = i
 	vision.perfil = PERFILES[i].duplicate()
+	ArmamentoNave.blindaje_por_zonas = vision.perfil.blindaje_por_zonas
 	_aplicar_luz_natural()
 
 

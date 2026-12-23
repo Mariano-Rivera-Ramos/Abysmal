@@ -107,7 +107,7 @@ Siguiendo la [dificultad por sistemas](../juego/dificultad.md), el daño tiene t
 
 | Dificultad | Qué se activa |
 | --- | --- |
-| Baja | **Casco en bloque**: escudo y luego casco, sin zonas. El blindaje reduce igual en toda la nave. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
+| Baja | **Casco en bloque**: escudo y luego casco, sin zonas ni blindaje. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
 | Media | **Zonas**: cada zona aplica su blindaje y los efectos de facción caen en la zona golpeada (un golpe de fuego en popa afecta al motor; uno en la proa, a la torreta de esa zona). |
 | Alta | **Daño a módulos**: además, cada golpe puede alcanzar un módulo de su zona, con más probabilidad cuanto más fuerte es el golpe (los torpedos, sobre todo). El núcleo se puede dañar de forma permanente. |
 
@@ -140,7 +140,7 @@ Cuando se acaban el escudo y el casco, la nave **se hunde y se queda en el fondo
 
 ## Blindaje
 
-- El blindaje reduce **un porcentaje del daño** que llega al casco. En dificultad media y alta, cada zona tiene el suyo. *(Valores pendientes; orientativos: 20 % en proa y costados, 10 % en popa y torre, 5 % en el vientre.)*
+- El blindaje reduce **un porcentaje del daño** que llega al casco; el escudo no lleva blindaje. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **30 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
 - **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
 - La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud y el mismo ruido), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 

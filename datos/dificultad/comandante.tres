@@ -9,6 +9,7 @@ descripcion = "Intermedio. Línea de visión, como Company of Heroes 3: se ve me
 vision = 1
 identificacion_progresiva = true
 ping_delata = true
+blindaje_por_zonas = true
 penalizacion_sin_arca = 0.5
 radio_vision = 354.0
 recordar_explorado = true

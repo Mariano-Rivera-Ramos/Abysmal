@@ -15,6 +15,8 @@ extends Resource
 @export var gemas_pueden_fracturarse: bool = false
 ## Las criaturas que cazan por sonido reaccionan al ruido.
 @export var criaturas_reaccionan_al_ruido: bool = false
+## Cada zona del casco (proa, costados, popa...) quita su parte del daño.
+@export var blindaje_por_zonas: bool = false
 ## Penalización de coordinación al perder el Arca (0 = nada, 1 = total).
 @export_range(0.0, 1.0, 0.01) var penalizacion_sin_arca: float = 0.2
 
