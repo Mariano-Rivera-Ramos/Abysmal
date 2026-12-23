@@ -2401,15 +2401,15 @@ func _prueba_modulos_en_batalla() -> void:
 	var base := _montar_nave(_martillo_con({}), Vector3(4000, 0, 0), 0)
 	var mb := MotorNave.de(base.nave)
 	_comprobar(is_equal_approx(mb.velocidad_max, 25.0) and is_equal_approx(base.escudo_max(), base.casco_max() * 2.0), "el Martillo de serie no cambia")
-	var rapido := _montar_nave(_martillo_con({"anc_motor_01": "motor_forzado", "ut_01": "refuerzo_motor", "ut_02": "amplificador_escudo"}), Vector3(4300, 0, 0), 0)
+	var rapido := _montar_nave(_martillo_con({"anc_motor_01": "transmision_mejorada", "ut_01": "refuerzo_motor", "ut_02": "amplificador_escudo"}), Vector3(4300, 0, 0), 0)
 	var mr := MotorNave.de(rapido.nave)
-	_comprobar(is_equal_approx(mr.velocidad_max, 32.5) and is_equal_approx(mr.aceleracion, mb.aceleracion * 1.3), "motor forzado y refuerzo: +30 %% de velocidad y aceleración (%.1f m/s)" % mr.velocidad_max)
+	_comprobar(is_equal_approx(mr.velocidad_max, 32.5) and is_equal_approx(mr.aceleracion, mb.aceleracion * 1.3), "transmisión mejorada y refuerzo: +30 %% de velocidad y aceleración (%.1f m/s)" % mr.velocidad_max)
 	_comprobar(is_equal_approx(rapido.escudo_max(), base.escudo_max() * 1.25) and is_equal_approx(rapido.casco_max(), base.casco_max()), "el amplificador da +25 %% de escudo (%.0f) y no toca el casco" % rapido.escudo_max())
 	var lejos: Array[Vector3] = [Vector3(5800, 0, 0)]
 	var donde := Vector3(4000, 0, 0)
 	var normal := SistemaVision.distancia_escucha(lejos, donde, 1500.0)
 	_comprobar(normal > 1500.0, "a 1.800 m no se oye un motor de serie")
-	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array(), SistemaVision.ruido_de(rapido.nave)) <= 1500.0, "pero sí uno forzado")
+	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array(), SistemaVision.ruido_de(rapido.nave)) <= 1500.0, "pero sí uno con transmisión mejorada")
 	var fino := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_oido_fino", "anc_motor_01": "motor_ligero"}), Vector3(4600, 0, 0), 0)
 	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([SistemaVision.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
 	_comprobar(SistemaVision.ruido_de(fino.nave) < 1.0 and is_equal_approx(SistemaVision.ruido_de(fino.nave, true), 1.0), "el motor de tobera estrecha calla la nave, salvo si dispara")
@@ -2472,10 +2472,10 @@ func _prueba_flota_jugador() -> void:
 	await process_frame
 	astillero._mostrar_nave(2)
 	astillero._fijar_tecnologia(2)
-	var forzado: ModuloDef = load("res://datos/modulos/forja/motor_forzado.tres")
+	var transmision: ModuloDef = load("res://datos/modulos/forja/transmision_mejorada.tres")
 	for h in astillero._huecos:
 		if h.tipo == Tipos.Hueco.MOTOR:
-			astillero._elegir(h, forzado)
+			astillero._elegir(h, transmision)
 		elif h.tipo == Tipos.Hueco.DEFENSA:
 			astillero._elegir(h, null)
 	await process_frame
@@ -2485,8 +2485,8 @@ func _prueba_flota_jugador() -> void:
 	# Como al cerrar el juego y volver a abrirlo.
 	FlotaJugador.ruta = FlotaJugador.ruta
 	var d := FlotaJugador.naves()[2]
-	_comprobar(d.asignaciones.any(func(a): return a.modulo == forzado) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con el motor forzado y sin defensas")
-	_comprobar(not FlotaJugador.naves()[1].asignaciones.any(func(a): return a.modulo == forzado), "y el Martillo I, de fábrica")
+	_comprobar(d.asignaciones.any(func(a): return a.modulo == transmision) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con la transmisión mejorada y sin defensas")
+	_comprobar(not FlotaJugador.naves()[1].asignaciones.any(func(a): return a.modulo == transmision), "y el Martillo I, de fábrica")
 	for escena in ["prueba_ui_batalla", "batalla_defensa"]:
 		var e: Node = load("res://escenas/%s.tscn" % escena).instantiate()
 		root.add_child(e)

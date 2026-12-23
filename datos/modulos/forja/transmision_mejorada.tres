@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_mod")
-nombre = "Motor forzado"
+nombre = "Transmisión mejorada"
 tipo = 0
 anclaje_compatible = 2
 tamano = 1
