@@ -3,8 +3,8 @@
 ## izquierda, el menú:
 ##   Atacar     prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
-##   Escaramuza escaramuza.tscn: eliges las flotas y un mapa simétrico, y
-##              desde ella se entra al astillero
+##   Escaramuza astillero.tscn: eliges los módulos de tus naves, y de ahí
+##              pasas a las flotas y el mapa (escaramuza.tscn)
 ##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
@@ -22,8 +22,8 @@ const ENTRADAS := [
 		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
 	{"texto": "Defender", "escena": "res://escenas/batalla_defensa.tscn",
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
-	{"texto": "Escaramuza", "escena": "res://escenas/escaramuza.tscn",
-		"detalle": "Elige tu flota, la enemiga y un mapa igual para los dos.\nDesde aquí modificas tus naves en el astillero."},
+	{"texto": "Escaramuza", "escena": "res://escenas/astillero.tscn",
+		"detalle": "Prepara tus naves en el astillero y elige después\nlas dos flotas y un mapa igual para los dos."},
 	{"texto": "Glosario", "escena": "res://escenas/glosario.tscn",
 		"detalle": "Cómo funciona cada cosa, explicada y con naves\npara probarla."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},

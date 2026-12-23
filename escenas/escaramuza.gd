@@ -1,14 +1,13 @@
 ## Pantalla de escaramuza: a la izquierda tu flota, a la derecha la enemiga y en
-## medio el mapa, como se verá en la batalla (tú al oeste). Cada flota lleva un
-## Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al
-## momento a partir de su número: el mismo número da siempre el mismo mapa.
-## Al empezar se abre batalla_escaramuza.tscn; «Modificar mis naves» abre el
-## astillero, que vuelve aquí; Esc vuelve al título.
+## medio el mapa, como se verá en la batalla (tú al oeste). Los módulos de tus naves
+## se eligen antes, en el astillero. Cada flota lleva un Crisol y hasta
+## AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al momento a partir de
+## su número: el mismo número da siempre el mismo mapa.
+## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al astillero.
 ##
 ## Capturas: godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>
 extends Control
 
-const TITULO := "res://escenas/titulo.tscn"
 const ASTILLERO := "res://escenas/astillero.tscn"
 const BATALLA := "res://escenas/batalla_escaramuza.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
@@ -27,7 +26,7 @@ const C_FUMAROLA := Color(0.45, 1.0, 0.35)
 ## El mapa elegido, sin entrar en la escena: solo se usa su boceto.
 var mapa: MapaEscaramuza
 var empezar: Button
-var modificar: Button
+var volver: Button
 
 var _vista: VistaMapa
 var _pie_mapa: Label
@@ -58,7 +57,7 @@ func _exit_tree() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_ir(TITULO)
+		_ir(ASTILLERO)
 
 
 # --- Mapa -----------------------------------------------------------------------
@@ -181,10 +180,6 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	if enemiga:
 		v.add_child(_boton("Igual que la mía", igualar_enemiga))
 		v.add_child(_boton("Al azar", enemiga_al_azar))
-	else:
-		modificar = _boton("Modificar mis naves", _ir.bind(ASTILLERO))
-		modificar.tooltip_text = "Abre el astillero para cambiar sus módulos. Al volver sigue lo que has elegido aquí."
-		v.add_child(modificar)
 	return p
 
 
@@ -233,7 +228,8 @@ func _panel_mapa() -> Control:
 func _pie() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 24)
-	var volver := _boton("Volver", _ir.bind(TITULO), 150)
+	volver = _boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
+	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
 	var niveles := {}
 	for i in DIFICULTADES.size():

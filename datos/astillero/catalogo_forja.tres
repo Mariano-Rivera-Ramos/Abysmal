@@ -24,11 +24,12 @@
 [ext_resource type="Resource" path="res://datos/modulos/forja/sonar_reforzado.tres" id="m19"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_guiado.tres" id="m20"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_perforante.tres" id="m21"]
-[ext_resource type="Resource" path="res://datos/modulos/forja/torreta_lanza.tres" id="m22"]
-[ext_resource type="Resource" path="res://datos/modulos/forja/torreta_sobrecargada.tres" id="m23"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_mediana_explosiva.tres" id="m22"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_explosiva.tres" id="m23"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/tubo_bengalas.tres" id="m24"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_triple_explosiva.tres" id="m25"]
 
 [resource]
 script = ExtResource("1_cat")
 faccion = "La Forja de Batis"
-modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13"), ExtResource("m14"), ExtResource("m15"), ExtResource("m16"), ExtResource("m17"), ExtResource("m18"), ExtResource("m19"), ExtResource("m20"), ExtResource("m21"), ExtResource("m22"), ExtResource("m23"), ExtResource("m24")])
+modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13"), ExtResource("m14"), ExtResource("m15"), ExtResource("m16"), ExtResource("m17"), ExtResource("m18"), ExtResource("m19"), ExtResource("m20"), ExtResource("m21"), ExtResource("m22"), ExtResource("m23"), ExtResource("m24"), ExtResource("m25")])

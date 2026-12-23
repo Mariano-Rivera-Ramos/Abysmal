@@ -63,6 +63,7 @@ func _initialize() -> void:
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
 	_prueba_modulos_en_batalla()
+	_prueba_municion_explosiva()
 	_prueba_torpedos_de_modulo()
 	await _prueba_flota_jugador()
 	await _prueba_alto_el_fuego()
@@ -277,20 +278,26 @@ func _prueba_titulo() -> void:
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[2].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "lleva a la escaramuza")
+	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "Escaramuza lleva al astillero, a preparar tus naves")
+	current_scene.volver.pressed.emit()
+	_comprobar(await _hasta_escena(TITULO), "del que se vuelve al título")
+	current_scene.botones[2].pressed.emit()
+	await _hasta_escena("res://escenas/astillero.tscn")
 	AjustesEscaramuza.semilla = 7
-	current_scene.modificar.pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "de ahí al astillero, a modificar tus naves")
 	current_scene.siguiente.pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y con Siguiente se vuelve a la escaramuza, con su mapa")
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "con Siguiente se pasa a elegir las flotas y el mapa")
+	current_scene.volver.pressed.emit()
+	await _hasta_escena("res://escenas/astillero.tscn")
+	current_scene.siguiente.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y si se vuelve al astillero, el mapa elegido sigue")
 	current_scene.empezar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
 	await process_frame
 	current_scene.hud.pausar()
 	current_scene.cambiar_escaramuza()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
-	current_scene._ir(TITULO)
-	_comprobar(await _hasta_escena(TITULO), "y de ahí al título")
+	change_scene_to_file(TITULO)
+	await _hasta_escena(TITULO)
 	current_scene.botones[3].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/glosario.tscn"), "lleva al glosario")
 	current_scene.volver_al_titulo()
@@ -1635,6 +1642,12 @@ func _prueba_escaramuza() -> void:
 
 	AjustesEscaramuza.enemigas.assign([1, 2])
 	AjustesEscaramuza.dificultad = 1
+	# Un módulo distinto en cada clase, para reconocer las naves del astillero.
+	var explosivas := {"Crisol": "torreta_triple_explosiva", "Martillo": "torreta_doble_explosiva", "Ascua": "torreta_mediana_explosiva"}
+	for d in FlotaJugador.naves():
+		for a in d.asignaciones:
+			if a.anclaje_id == "anc_torreta_01":
+				a.modulo = load("res://datos/armas/forja/%s.tres" % explosivas[d.casco.nombre])
 	var e: Node = load("res://escenas/batalla_escaramuza.tscn").instantiate()
 	root.add_child(e)
 	var veces := [0]
@@ -1646,7 +1659,10 @@ func _prueba_escaramuza() -> void:
 	var propias: Array = e.motores.map(func(m): return m.nave)
 	_comprobar(cuenta.call(propias) == [1, 3, 3] and cuenta.call(e.enemigos()) == [1, 1, 2], "salen las flotas elegidas %s contra %s" % [cuenta.call(propias), cuenta.call(e.enemigos())])
 	var mios: Array = propias.map(func(n): return ArmamentoNave.de(n).diseno)
-	_comprobar(FlotaJugador.naves()[1] in mios and not e.enemigos().any(func(n): return ArmamentoNave.de(n).diseno in FlotaJugador.naves()), "tus naves son las del astillero y las enemigas, de fábrica")
+	_comprobar(mios.map(func(d): return d.nombre) == ["Crisol", "Martillo I", "Martillo II", "Martillo III", "Ascua I", "Ascua II", "Ascua III"], "tus naves salen numeradas por clase %s" % [mios.map(func(d): return d.nombre)])
+	var con_explosiva := func(d: DisenoNave) -> bool: return d.asignaciones.any(func(a): return a.modulo is ArmaDef and a.modulo.municion == "Munición explosiva")
+	_comprobar(mios.all(con_explosiva) and not e.enemigos().any(func(n): return con_explosiva.call(ArmamentoNave.de(n).diseno)), "todas las tuyas llevan los módulos del astillero y ninguna enemiga")
+	FlotaJugador.ruta = FlotaJugador.ruta
 	var en_roca: Array = (propias + e.enemigos()).filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
 	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
 	_comprobar(e._nivel == 1, "con la dificultad elegida")
@@ -1884,10 +1900,8 @@ func _prueba_punteria() -> void:
 	print("Puntería a alcance máximo")
 	seed(20261223)
 	for caso: Array in [
-			["armas/forja/torreta_mediana", "ascua", 0.80], ["modulos/forja/torreta_lanza", "ascua", 0.80],
-			["armas/forja/torreta_doble", "martillo", 0.75], ["armas/forja/torreta_triple", "martillo", 0.75],
-			["modulos/forja/torreta_sobrecargada", "martillo", 0.75]]:
-		var arma: ArmaDef = load("res://datos/%s.tres" % caso[0])
+			["torreta_mediana", "ascua", 0.80], ["torreta_doble", "martillo", 0.75], ["torreta_triple", "martillo", 0.75]]:
+		var arma: ArmaDef = load("res://datos/armas/forja/%s.tres" % caso[0])
 		var arm := _montar_nave(load("res://datos/cascos/forja/diseno_%s.tres" % caso[1]), Vector3.ZERO, 1)
 		var tiros := 2400
 		var dentro := 0
@@ -2698,8 +2712,8 @@ func _prueba_astillero() -> void:
 		_comprobar(usada <= d.casco.potencia_nucleo, "el %s de serie cabe en su núcleo (%d / %d)" % [n, usada, d.casco.potencia_nucleo])
 	var triple: ModuloDef = load("res://datos/armas/forja/torreta_triple.tres")
 	_comprobar(triple.motivo_bloqueo(Tipos.Tonelaje.MEDIA, 3) != "", "la torreta triple no cabe en una media")
-	var lanza: ModuloDef = load("res://datos/modulos/forja/torreta_lanza.tres")
-	_comprobar(lanza.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 1) != "" and lanza.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 2) == "", "la torreta lanza pide tecnología II")
+	var transmision: ModuloDef = load("res://datos/modulos/forja/transmision_mejorada.tres")
+	_comprobar(transmision.nivel == 2 and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 1) != "" and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 2) == "", "la transmisión mejorada pide tecnología II")
 	var escena: Node = load("res://escenas/astillero.tscn").instantiate()
 	root.add_child(escena)
 	await process_frame
@@ -2712,8 +2726,6 @@ func _prueba_astillero() -> void:
 			escena._montar(h, minas)
 			break
 	_comprobar(is_equal_approx(escena._energia_usada(d), antes + 15.0), "montar minas en el Martillo gasta 15 de energía")
-	var otro: DisenoNave = escena._flota[2]
-	_comprobar(otro.asignaciones.all(func(a): return a.modulo != minas), "el otro Martillo no cambia")
 	_comprobar(escena._huecos.size() == 9, "el Martillo tiene 9 recuadros (%d)" % escena._huecos.size())
 	escena._de_fabrica()
 	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
@@ -2722,8 +2734,13 @@ func _prueba_astillero() -> void:
 	# cierres por recolocación sin fin: los caza herramientas/clics_astillero.gd.
 	var abiertas := 0
 	var cortadas: Array[String] = []
-	for i in [0, 1, 4]:
+	_comprobar(escena.botones_nave.size() == 3, "abajo salen solo las tres clases")
+	for i in escena._flota.size():
 		escena._mostrar_nave(i)
+		for h in escena._huecos:
+			if h.tipo == Tipos.Hueco.TORRETA:
+				var municiones: Array = escena._opciones(h).map(func(m: ModuloDef) -> String: return escena._nombre(m))
+				_comprobar(municiones == ["Munición normal", "Munición explosiva"], "%s · %s elige munición: %s" % [escena._diseno().nombre, h.titulo, municiones])
 		for nivel in [1, 2, 3]:
 			escena._fijar_tecnologia(nivel)
 			for h in escena._huecos:
@@ -2783,17 +2800,46 @@ func _prueba_modulos_en_batalla() -> void:
 	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([SistemaVision.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
 	var ping := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_reforzado"}), Vector3(4900, 0, 0), 0)
 	_comprobar(is_equal_approx(PingSonar.alcance_de(ping.nave), 1300.0) and is_equal_approx(PingSonar.alcance_de(base.nave), 1000.0), "el sonar reforzado hace ping a 1.300 m")
-	var armado := _montar_nave(_martillo_con({"anc_torreta_01": "torreta_lanza", "anc_torreta_02": "torreta_sobrecargada", "anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)
-	var lanza: ArmaDef = armado.torretas.filter(func(t): return t.id == "anc_torreta_01")[0].arma
-	var crisol: ArmaDef = armado.torretas.filter(func(t): return t.id == "anc_torreta_02")[0].arma
-	var mediana: ArmaDef = load("res://datos/armas/forja/torreta_mediana.tres")
-	var doble: ArmaDef = load("res://datos/armas/forja/torreta_doble.tres")
-	_comprobar(is_equal_approx(lanza.alcance_max, mediana.alcance_max * 1.25) and is_equal_approx(lanza.dano_por_rafaga(), mediana.dano_por_rafaga() * 0.7), "la lanza llega un 25 % más lejos y pega un 30 % menos")
-	_comprobar(is_equal_approx(crisol.dano_por_rafaga(), doble.dano_por_rafaga() * 1.4), "la de crisol abierto pega un 40 % más que la doble")
+	var armado := _montar_nave(_martillo_con({"anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)
+	for n: String in ["mediana", "doble", "triple"]:
+		var normal_: ArmaDef = load("res://datos/armas/forja/torreta_%s.tres" % n)
+		var explosiva: ArmaDef = load("res://datos/armas/forja/torreta_%s_explosiva.tres" % n)
+		_comprobar(is_equal_approx(explosiva.dano_por_rafaga(), normal_.dano_por_rafaga() * 0.7) and is_equal_approx(explosiva.radio_explosion_a(0.0), normal_.radio_explosion_a(0.0) * 2.5)
+			and explosiva.alcance_max == normal_.alcance_max and explosiva.canones == normal_.canones and explosiva.dispersion_grados == normal_.dispersion_grados, "%s: la explosiva estalla 2,5 veces más grande, pega un 30 %% menos y el cañón es el mismo" % n)
 	_comprobar(armado.antiprox.size() == 6 and is_equal_approx(armado.antiprox.map(func(a): return a.arma.prob_derribo_torpedo).max(), 0.65), "la red de chispas ocupa un hueco de defensa")
 	var concentrado: AlientoDef = load("res://datos/modulos/forja/aliento_concentrado.tres")
 	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1600.0, "el Aliento concentrado carga en 10 s y llega a 1.600 m")
 	for arm in [base, rapido, fino, ping, armado]:
+		arm.nave.free()
+
+
+## Un disparo contra una nave con otra pegada al lado: la explosiva daña a las dos.
+func _prueba_municion_explosiva() -> void:
+	print("Munición explosiva")
+	var tirador := _montar_nave(_martillo_con({}), Vector3(7000, 0, 0), 0)
+	var blanco := _montar_nave(_martillo_con({}), Vector3(7400, 0, 0), 1)
+	var vecina := _montar_nave(_martillo_con({}), Vector3(7400 + blanco.caja.size.x + 5.0, 0, 0), 1)
+	RejillaEspacial.refrescar_ya()
+	var con_blindaje := ArmamentoNave.blindaje_por_zonas
+	ArmamentoNave.blindaje_por_zonas = false
+	# El costado que mira a la vecina.
+	var punto := blanco.nave.global_transform * Vector3(blanco.caja.end.x, blanco.caja.get_center().y, blanco.caja.get_center().z)
+	for caso: String in ["torreta_doble", "torreta_doble_explosiva"]:
+		var arma: ArmaDef = load("res://datos/armas/forja/%s.tres" % caso)
+		blanco.dano_recibido = 0.0
+		vecina.dano_recibido = 0.0
+		tirador._al_impactar(blanco.nave, punto, 0.0, arma)
+		_comprobar(is_equal_approx(blanco.dano_recibido, arma.proyectil.dano), "%s: el golpe directo cuenta una vez (%.1f)" % [caso, blanco.dano_recibido])
+		var explota := caso.ends_with("explosiva")
+		_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano if explota else vecina.dano_recibido == 0.0, "%s: a la de al lado le llega %.1f" % [caso, vecina.dano_recibido])
+		# Contra la roca, sin dar a nadie: solo cuenta la explosión.
+		blanco.dano_recibido = 0.0
+		var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
+		d.contra_roca.emit(punto + Vector3(2.0, 0, 0), 0.0)
+		_comprobar(blanco.dano_recibido > 0.0 if explota else blanco.dano_recibido == 0.0, "%s: si estalla en la roca de al lado le llega %.1f" % [caso, blanco.dano_recibido])
+		d.free()
+	ArmamentoNave.blindaje_por_zonas = con_blindaje
+	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
 
 
@@ -2839,12 +2885,11 @@ func _prueba_torpedos_de_modulo() -> void:
 ## Lo que se monta en el astillero se guarda y llega a las dos batallas.
 func _prueba_flota_jugador() -> void:
 	print("Del astillero a las batallas")
-	var cuenta := FlotaJugador.naves().size()
-	_comprobar(cuenta == 10 and FlotaJugador.naves()[2].nombre == "Martillo II", "la flota tiene 10 naves con nombre")
+	_comprobar(FlotaJugador.naves().map(func(x): return x.nombre) == ["Crisol", "Martillo", "Ascua"], "hay un diseño por clase")
 	var astillero: Node = load("res://escenas/astillero.tscn").instantiate()
 	root.add_child(astillero)
 	await process_frame
-	astillero._mostrar_nave(2)
+	astillero._mostrar_nave(1)
 	astillero._fijar_tecnologia(2)
 	var transmision: ModuloDef = load("res://datos/modulos/forja/transmision_mejorada.tres")
 	for h in astillero._huecos:
@@ -2858,29 +2903,38 @@ func _prueba_flota_jugador() -> void:
 	await process_frame
 	# Como al cerrar el juego y volver a abrirlo.
 	FlotaJugador.ruta = FlotaJugador.ruta
-	var d := FlotaJugador.naves()[2]
+	var d := FlotaJugador.naves()[1]
 	_comprobar(d.asignaciones.any(func(a): return a.modulo == transmision) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con la transmisión mejorada y sin defensas")
-	_comprobar(not FlotaJugador.naves()[1].asignaciones.any(func(a): return a.modulo == transmision), "y el Martillo I, de fábrica")
+	_comprobar(not FlotaJugador.naves()[2].asignaciones.any(func(a): return a.modulo == transmision), "y la Ascua, de fábrica")
 	for escena in ["prueba_ui_batalla", "batalla_defensa"]:
 		var e: Node = load("res://escenas/%s.tscn" % escena).instantiate()
 		root.add_child(e)
 		await process_frame
 		e.set_process(false)
-		var tuyo: Array = e.motores.filter(func(m: MotorNave) -> bool: return m.nave.name == "Martillo II")
-		_comprobar(tuyo.size() == 1 and is_equal_approx(tuyo[0].velocidad_max, 30.0) and ArmamentoNave.de(tuyo[0].nave).antiprox.is_empty(), "%s: tu Martillo II va a 30 m/s y sin antiproximidad" % escena)
+		var tuyos: Array = e.motores.filter(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).diseno.casco.nombre == "Martillo")
+		_comprobar(tuyos.size() == 3 and tuyos.all(func(m: MotorNave) -> bool: return is_equal_approx(m.velocidad_max, 30.0) and ArmamentoNave.de(m.nave).antiprox.is_empty()), "%s: tus tres Martillos van a 30 m/s y sin antiproximidad" % escena)
 		_comprobar(e.enemigas.filter(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).diseno.casco.nombre == "Martillo").all(func(m: MotorNave) -> bool: return is_equal_approx(m.velocidad_max, 25.0)), "%s: los Martillos enemigos siguen de fábrica" % escena)
 		e.queue_free()
 		await process_frame
-	var veinte: Array[DisenoNave] = []
-	for i in 7:
-		veinte.append(FlotaJugador.MARTILLO)
-	var nombres := FlotaJugador.equipar(veinte).map(func(x: DisenoNave) -> String: return x.nombre)
-	_comprobar(nombres[1] == "Martillo II" and nombres[6] == "Martillo VII", "si faltan naves, el resto sale de fábrica")
+	# Una flota guardada cuando había varias naves por clase, y con un cañón que ya no
+	# se puede elegir.
+	var vieja := FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
+	var martillo := FlotaJugador.MARTILLO.casco.resource_path
+	vieja.store_string(JSON.stringify([
+		{"casco": martillo, "modulos": {"anc_motor_01": transmision.resource_path, "anc_torreta_01": "res://datos/modulos/forja/torreta_lanza.tres", "anc_torreta_02": "res://datos/armas/forja/torreta_mediana.tres"}},
+		{"casco": martillo, "modulos": {}},
+	]))
+	vieja.close()
+	FlotaJugador.ruta = FlotaJugador.ruta
+	var leidos := {}
+	for a in FlotaJugador.naves()[1].asignaciones:
+		leidos[a.anclaje_id] = a.modulo.nombre
+	_comprobar(leidos == {"anc_motor_01": transmision.nombre, "anc_torreta_01": "Torreta doble de ráfagas", "anc_torreta_02": "Torreta doble de ráfagas"}, "de una flota guardada antes vale la primera de cada clase, con sus cañones de serie %s" % leidos)
 	# Un archivo estropeado no rompe nada.
 	var f := FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
 	f.store_string("[{\"casco\": \"res://datos/cascos/forja/crisol.tres\", \"modulos\": {\"anc_torreta_01\": \"res://no_existe.tres\"}}, 3]")
 	f.close()
 	FlotaJugador.ruta = FlotaJugador.ruta
-	_comprobar(FlotaJugador.naves().size() == 10 and FlotaJugador.naves()[0].asignaciones.size() == 1 and FlotaJugador.naves()[0].asignaciones[0].modulo.nombre == "Torreta triple de ráfagas", "un módulo guardado que ya no existe vuelve al de serie")
+	_comprobar(FlotaJugador.naves().size() == 3 and FlotaJugador.naves()[0].asignaciones.size() == 1 and FlotaJugador.naves()[0].asignaciones[0].modulo.nombre == "Torreta triple de ráfagas", "un módulo guardado que ya no existe vuelve al de serie")
 	_borrar_flota_de_prueba()
 	FlotaJugador.ruta = FlotaJugador.ruta
