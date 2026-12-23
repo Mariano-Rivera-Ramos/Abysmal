@@ -18,7 +18,7 @@ const ENTRADAS := [
 	{"texto": "Atacar", "escena": "res://escenas/prueba_ui_batalla.tscn",
 		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
 	{"texto": "Defender", "escena": "res://escenas/batalla_defensa.tscn",
-		"detalle": "Una armada enemiga viene a por tu Crisol.\nQue siga a flote cuando caiga la última."},
+		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
 	{"texto": "Astillero", "escena": "res://escenas/astillero.tscn",
 		"detalle": "Revisa las naves de la Forja y cambia sus módulos."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
