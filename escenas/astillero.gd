@@ -973,9 +973,8 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 		bl.add_theme_color_override("font_color", C_AVISO)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
-	# La altura la marca el contenido, y solo cuando de verdad cambia. Con `resized`
-	# se usaba la del ancho anterior: si la barra de desplazamiento entraba y salía,
-	# las dos se perseguían sin fin y el juego se cerraba.
+	# La altura la marca el contenido. No con `resized`: ahí el texto aún tiene los
+	# renglones del ancho anterior, y la altura y la barra se persiguen sin fin.
 	marg.minimum_size_changed.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
 	b.custom_minimum_size.y = 0
 	b.pressed.connect(_elegir.bind(h, m))

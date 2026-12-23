@@ -44,6 +44,7 @@ var _fondo: Node3D
 var _guinada := 0.0
 var _i_nave := 0
 var _nombre_nave: Label
+var _version: Label
 var _velo_nave: ColorRect
 var _cambio: Tween
 var _t := 0.0
@@ -200,6 +201,10 @@ func _crear_menu() -> void:
 	col.add_child(_detalle)
 
 	_crear_selector(ui)
+
+	_version = _texto("v" + str(ProjectSettings.get_setting("application/config/version")), 15, C_TEXTO)
+	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	ui.add_child(_version)
 
 	_telon = ColorRect.new()
 	_telon.color = Color.BLACK

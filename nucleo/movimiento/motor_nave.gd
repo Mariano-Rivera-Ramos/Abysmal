@@ -72,6 +72,7 @@ var _reversa_forzada := 0.0
 var _atascada := 0.0
 
 
+## Pone a una nave el motor de su casco.
 static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
 	var m := MotorNave.new()
 	m.name = "Motor"
@@ -132,6 +133,7 @@ func _calentar(delta: float) -> void:
 			recalentado = false
 
 
+## El motor de una nave, o null si no lleva.
 static func de(n: Node) -> MotorNave:
 	return n.get_meta(META) if n != null and n.has_meta(META) else null
 
@@ -210,6 +212,7 @@ static func rumbo_de(dir: Vector3) -> float:
 	return atan2(-dir.x, -dir.z)
 
 
+## Hacia dónde mira la proa con ese rumbo (rotation.y).
 static func dir_de(rumbo: float) -> Vector3:
 	return Vector3(-sin(rumbo), 0.0, -cos(rumbo))
 

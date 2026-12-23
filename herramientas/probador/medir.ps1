@@ -141,6 +141,12 @@ if ($hechas -lt $Pares) {
 
 # --- Resumen ---
 $peor = @(); $mejor = @(); $duda = @()
+# Que mirar segun la cifra que mas sube con la media de cada fotograma.
+$Raices = @{
+	gpu = "la grafica: sombreadores caros, transparencias que se pisan, luces o sombras. Se mira con medir_iluminacion.tscn"
+	dibujo = "el procesador al dibujar: materiales o mallas sin compartir, que suben las llamadas de dibujo. Se mira con medir_procesador.tscn"
+	scripts = "los scripts: trabajo repetido en cada fotograma o por cada nave. Se mira con medir_procesador.tscn"
+}
 if ($hechas) {
 	Write-Output "Media de cada fotograma en ms, base -> rama (mediana de $hechas parejas):"
 	foreach ($e in ($filas | ForEach-Object { $_.escenario } | Select-Object -Unique)) {
@@ -163,12 +169,19 @@ if ($hechas) {
 		$t = @("media", "p95", "gpu", "dibujo", "scripts", "llamadas", "nodos") | ForEach-Object { Mediana $v["base$_"]; Mediana $v["rama$_"] }
 		Write-Output ("  {0}: {1:0.0} -> {2:0.0} ({3:0} -> {4:0} FPS), p95 {5:0.0} -> {6:0.0}  {7}" -f $e, $t[0], $t[1], (1000 / $t[0]), (1000 / $t[1]), $t[2], $t[3], ($notas -join ", "))
 		Write-Output ("      GPU {0:0.0} -> {1:0.0}, CPU de dibujo {2:0.0} -> {3:0.0}, pico de scripts {4:0.0} -> {5:0.0}, llamadas de dibujo {6:0} -> {7:0}, nodos {8:0} -> {9:0}" -f $t[4..13])
+		if ($notas -match "PEOR|dudosa") {
+			$sube = @("gpu", "dibujo", "scripts") | Sort-Object { (Mediana $v["base$_"]) - (Mediana $v["rama$_"]) } | Select-Object -First 1
+			$cuanto = (Mediana $v["rama$sube"]) - (Mediana $v["base$sube"])
+			if ($cuanto -gt 0.1) { Write-Output ("      BUSCA LA CAUSA EN {0} (+{1:0.0} ms)" -f $Raices[$sube], $cuanto) }
+			else { Write-Output "      Ni la grafica, ni el dibujo, ni los scripts suben: puede ser espera entre ellos; mide con medir_procesador.tscn" }
+		}
 		Write-Output ("      pasadas: base {0} | rama {1}" -f (($v["basemedia"] | ForEach-Object { "{0:0.0}" -f $_ }) -join " "), (($v["ramamedia"] | ForEach-Object { "{0:0.0}" -f $_ }) -join " "))
 	}
 }
 if ($pendiente) { Write-Output "PENDIENTE ($pendiente): van $hechas de $Pares parejas. Repite la misma orden, sin -DeCero, y sigue donde iba." }
 elseif (($peor.Count -or $duda.Count) -and $Pares -lt 5 -and -not $Forzar) { Write-Output "CONFIRMAR: repite con -Ref $Ref$(if ($Base) { " -Base $Base" }) -Pares 5 (aprovecha estas parejas)." }
 Write-Output "Datos: $(if ($Forzar) { $Salida } else { $archivo }) ($([int]$reloj.Elapsed.TotalSeconds) s)"
+if ($peor.Count) { Write-Output "ARREGLAR LA RAIZ: recortar el efecto (menos particulas, tamano, duracion o luces) sube los FPS pero no quita la causa. Eso solo se hace si Mariano lo elige." }
 $fin = $(if ($peor.Count) { "EMPEORA: " + ($peor -join "; ") } elseif ($duda.Count) { "DUDOSO: " + ($duda -join "; ") } elseif ($mejor.Count) { "MEJORA: " + ($mejor -join "; ") } else { "IGUAL (sin cambios por encima del ruido)" })
 Write-Output "VEREDICTO$(if ($pendiente) { ' PROVISIONAL' })$(if ($Forzar) { ' ORIENTATIVO' }): $(if ($hechas) { $fin } else { 'NO MEDIDO' })"
 $candado.Close()

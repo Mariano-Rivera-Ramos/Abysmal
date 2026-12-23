@@ -46,5 +46,6 @@ Como mucho 12 líneas, sin contar el proceso:
 - Si es `IGUAL` o `MEJORA`: una línea por escenario con los FPS y nada más.
 - Si es `EMPEORA` o `DUDOSO`: qué escenario, cuánto en ms y en FPS, las pasadas sueltas, y cuál de estas cifras sube con él:
   GPU, CPU de dibujo, pico de scripts, llamadas de dibujo o nodos. Di cuál sube, sin adivinar qué línea de código lo causa.
+  Copia también las líneas `BUSCA LA CAUSA EN` y `ARREGLAR LA RAIZ`, y no propongas recortar el efecto para que quepa.
 - Los errores que saliesen, con su texto literal.
 - Si no se pudo medir, por qué. Nunca des una cifra que no salga del script.

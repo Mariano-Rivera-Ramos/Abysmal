@@ -50,6 +50,7 @@ No cierres ningún Godot: el script ya cierra los suyos, y los demás pueden ser
 Como mucho 15 líneas, sin contar el proceso:
 
 - Primera línea: `VERDE` o `ROJO`, la rama con su commit, y el total de comprobaciones.
-- Cada fallo con su texto literal, archivo y línea, y si ya estaba en la base.
+- Cada fallo con su texto literal, archivo y línea, su `raíz:` si la trae, y si ya estaba en la base.
+- Si es `ROJO`, la línea `ARREGLAR LA RAIZ` tal cual. No propongas aflojar la prueba ni recortar lo que falla.
 - Por cada hoja de capturas: su ruta y una o dos frases.
 - Lo que no se pudo probar y por qué. Nunca des por bueno algo que no se ejecutó.

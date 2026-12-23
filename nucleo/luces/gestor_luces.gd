@@ -87,6 +87,7 @@ class Luz:
 	var sombra := false
 
 
+## Pone una luz bajo el presupuesto de pantalla.
 static func registrar(luz: OmniLight3D, importancia := 1.0, ambiente := false) -> void:
 	var id := luz.get_instance_id()
 	if _por_nodo.has(id):
