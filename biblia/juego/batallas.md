@@ -10,7 +10,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 ## Final de la batalla
 
-**Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn` y `escenas/prueba_ia.tscn`)
+**Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn`, `escenas/batalla_defensa.tscn` y `escenas/prueba_ia.tscn`)
 
 - **Las batallas son por objetivos, no por recursos.** Los recursos se consiguen en la [campaña](campana.md). Por ahora hay uno; los demás están *(pendientes)*.
 - El objetivo es **destruir el Arca enemiga** (el Crisol): al hundirla se gana, aunque queden otras naves a flote. En la prueba de la IA se gana al destruir la flota entera.
@@ -52,6 +52,7 @@ Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. 
 - **Flota o guarnición:** la flota persigue sin límite. La guarnición solo sale a por lo que se acerca a lo que defiende, y vuelve.
 - Cada nave dispara al blanco del grupo y, si no llega, al más cercano. Lanza torpedos si tiene la proa hacia el blanco y no hay una nave suya por medio; las que disparan [en ángulo](../tecnologia/armas.md#reglas-comunes) se ponen de proa un momento para soltarlos.
 - **Grupos que esperan** (escena `escenas/prueba_ui_batalla.tscn`): un grupo puede empezar quieto y sin disparar. En cuanto disparan a una de sus naves, aunque fallen, **pelea el grupo entero**; los demás siguen esperando.
+- **Flota que ataca** (escena `escenas/batalla_defensa.tscn`): sabe qué posición defiendes y va hacia ella en formación, con su Crisol dentro. A tus naves solo las persigue si las oye o las ve; si no encuentra a nadie, patrulla alrededor.
 - **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar el Aliento ni las bengalas, ni decidir cuándo hacer ping (si una nave suya lo hace, o si oye uno tuyo, sí lo aprovecha).
 
 ## Interfaz de batalla

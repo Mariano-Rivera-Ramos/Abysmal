@@ -222,8 +222,9 @@ func _crear_oidos() -> void:
 	_nodos_ia.append(oidos)
 
 
-## Un grupo enemigo con la IA estándar, en el primero de `puntos` y mirando al oeste.
-func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion := FormacionFlota.Tipo.CUNA, separacion_ := 120.0) -> IaFlota:
+## Un grupo enemigo con la IA estándar, en el primero de `puntos` y mirando al
+## oeste. `ya_creadas`: naves que ya están en la escena y se unen al grupo.
+func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion := FormacionFlota.Tipo.CUNA, separacion_ := 120.0, ya_creadas: Array[MotorNave] = []) -> IaFlota:
 	var lista: Array[MotorNave] = []
 	for i in disenos.size():
 		var d: DisenoNave = disenos[i]
@@ -243,7 +244,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 	enemigas.append_array(lista)
 	var g := GrupoFlota.new()
 	add_child(g)
-	g.formar(lista, formacion, separacion_)
+	g.formar(lista + ya_creadas, formacion, separacion_)
 	# Que empiecen ya en su puesto.
 	var puestos := g.puestos_mundo()
 	for i in g.motores.size():

@@ -52,6 +52,7 @@ func _initialize() -> void:
 	await _prueba_hundimiento()
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
+	await _prueba_batalla_defensa()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -231,6 +232,48 @@ func _prueba_reaccion_enemiga() -> void:
 			disparos += ArmamentoNave.de(x.nave).disparos_hechos
 	_comprobar(e.ias[0].activa and disparos > 0, "atacada, la avanzada dispara (%d disparos en 20 s)" % disparos)
 	_comprobar(not e.ias[1].activa, "la armada sigue esperando")
+	e.queue_free()
+	await process_frame
+
+
+## Defensa: la armada entera, con su Crisol, llega hasta tu flota y ataca.
+func _prueba_batalla_defensa() -> void:
+	print("Batalla de defensa")
+	var e: Node = load("res://escenas/batalla_defensa.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var cuenta := func(naves: Array) -> Array:
+		return [e.CRISOL, e.MARTILLO, e.ASCUA].map(func(d) -> int: return naves.filter(func(n): return ArmamentoNave.de(n).diseno.casco == d.casco).size())
+	_comprobar(cuenta.call(e.enemigos()) == [1, 2, 4], "ataca 1 Crisol, 2 Martillos y 4 Ascuas %s" % [cuenta.call(e.enemigos())])
+	_comprobar(cuenta.call(e.motores.map(func(m): return m.nave)) == [1, 3, 6], "defiendes con 1 Crisol, 3 Martillos y 6 Ascuas")
+	var en_roca: Array = e.enemigos().filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
+	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
+	var ia: IaFlota = e.ias[0]
+	_comprobar(e.ias.size() == 1 and ia.activa and MotorNave.de(e.arca.nave) in ia.grupo.motores, "una sola flota con la IA encendida, con el Crisol dentro")
+	# La travesía a mano, con tu flota quieta y callada.
+	for x in [e.oidos, ia, ia.grupo] + ia.grupo.motores:
+		x.set_physics_process(false)
+	var t := 0.0
+	var cerca := func() -> bool: return MotorNave.distancia_plana(e.arca.nave.global_position, e._centro_flota()) < 700.0
+	while t < 420.0 and not cerca.call():
+		e.oidos.paso(1.0 / 30.0)
+		ia.paso(1.0 / 30.0)
+		ia.grupo.paso(1.0 / 30.0)
+		for m in ia.grupo.motores:
+			m.paso(1.0 / 30.0)
+		t += 1.0 / 30.0
+	_comprobar(cerca.call(), "su Crisol llega a tu posición en %.0f s (está en %s)" % [t, e.arca.nave.global_position])
+	_comprobar(ia.grupo.motores.size() == 7, "y nadie se queda sin camino (%d de 7)" % ia.grupo.motores.size())
+	e.repetir_batalla()
+	await process_frame
+	_comprobar(cuenta.call(e.enemigos()) == [1, 2, 4] and MotorNave.distancia_plana(e.arca.nave.global_position, e.SALIDA_ARMADA) < 300.0, "repetir devuelve la armada a su salida")
+	e.arca.recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria"), "hundir su Crisol es victoria")
+	e.repetir_batalla()
+	await process_frame
+	_comprobar(cuenta.call(e.enemigos()) == [1, 2, 4] and MotorNave.de(e.arca.nave) in e.ias[0].grupo.motores, "y al repetir vuelve otro Crisol en la armada")
 	e.queue_free()
 	await process_frame
 

@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/prueba_ui_batalla.tscn" id="1_ui"]
+[ext_resource type="Script" path="res://escenas/batalla_defensa.gd" id="2_def"]
+
+[node name="BatallaDefensa" instance=ExtResource("1_ui")]
+script = ExtResource("2_def")
