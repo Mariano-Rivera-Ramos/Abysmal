@@ -15,6 +15,12 @@ const LADO_ATLAS := 2.8
 ## borrarse y en la que ya no está.
 const INICIO_BORRADO := 0.44
 const FIN_BOLA := 0.49
+## Parte del atlas en la que la bola empieza a comprimirse, y cuántas veces más
+## despacio que en el atlas va desde ahí: a su ritmo casi no se veía.
+const INICIO_CONTRACCION := 0.35
+const LENTITUD_CONTRACCION := 1.8
+## Lo que dura la bola, en veces lo que duraría el atlas entero.
+const DURACION_BOLA := INICIO_CONTRACCION + (FIN_BOLA - INICIO_CONTRACCION) * LENTITUD_CONTRACCION
 
 var radio := 4.0
 var color_nucleo := Color(1.0, 0.45, 0.2)
@@ -56,8 +62,8 @@ func _ready() -> void:
 	_vida_burbujas = _vida_bola * 3.0
 	_atlas = ResourceLoader.exists(RUTA_ATLAS)
 	if _atlas:
-		# El atlas entero dura algo más que la bola vieja; aquí, hasta FIN_BOLA.
-		_vida_bola *= 1.8 * FIN_BOLA
+		# El atlas entero dura algo más que la bola vieja; aquí, solo hasta FIN_BOLA.
+		_vida_bola *= 1.8 * DURACION_BOLA
 		_bola = EfectosArmas.malla_atlas(RUTA_ATLAS, 8, 8, color_nucleo, 2.4 + minf(radio, 40.0) * 0.02, maxf(radio * 0.6, 0.5), radio * 0.6)
 		_bola.scale = Vector3.ONE * radio * LADO_ATLAS
 		_bola.extra_cull_margin = radio * 2.0
@@ -113,7 +119,9 @@ func _process(delta: float) -> void:
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
 	if _atlas:
 		# El atlas ya trae el crecimiento y el colapso; aquí solo sube y se borra.
-		var p := k * FIN_BOLA
+		var p := k * DURACION_BOLA
+		if p > INICIO_CONTRACCION:
+			p = INICIO_CONTRACCION + (p - INICIO_CONTRACCION) / LENTITUD_CONTRACCION
 		_bola.set_instance_shader_parameter(&"progreso", p)
 		if p > INICIO_BORRADO:
 			_bola.set_instance_shader_parameter(&"opacidad", 1.0 - smoothstep(INICIO_BORRADO, FIN_BOLA, p))
