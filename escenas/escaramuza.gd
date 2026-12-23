@@ -8,6 +8,7 @@
 extends Control
 
 const TITULO := "res://escenas/titulo.tscn"
+const ASTILLERO := "res://escenas/astillero.tscn"
 const BATALLA := "res://escenas/batalla_escaramuza.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
 const DIFICULTADES := ["Couch General", "Comandante", "Abisal"]
@@ -25,6 +26,7 @@ const C_FUMAROLA := Color(0.45, 1.0, 0.35)
 ## El mapa elegido, sin entrar en la escena: solo se usa su boceto.
 var mapa: MapaEscaramuza
 var empezar: Button
+var modificar: Button
 
 var _vista: VistaMapa
 var _pie_mapa: Label
@@ -114,6 +116,12 @@ func _refrescar() -> void:
 		r.call()
 
 
+## Al salir del astillero se vuelve aquí.
+func ir_al_astillero() -> void:
+	load("res://escenas/astillero.gd").volver_a = scene_file_path
+	_ir(ASTILLERO)
+
+
 # --- Construcción ---------------------------------------------------------------
 
 func _construir() -> void:
@@ -178,6 +186,10 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	if enemiga:
 		v.add_child(_boton("Igual que la mía", igualar_enemiga))
 		v.add_child(_boton("Al azar", enemiga_al_azar))
+	else:
+		modificar = _boton("Modificar mis naves", ir_al_astillero)
+		modificar.tooltip_text = "Abre el astillero para cambiar sus módulos. Al volver sigue lo que has elegido aquí."
+		v.add_child(modificar)
 	return p
 
 

@@ -5,7 +5,7 @@
 ## en las batallas, y cada cambio se guarda.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
-## si no hay ninguna abierta, vuelve al título.
+## si no hay ninguna abierta, vuelve a la pantalla de la que viene (`volver_a`).
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -20,6 +20,10 @@ extends Node3D
 @export var solo_fondo := false
 
 const TITULO := "res://escenas/titulo.tscn"
+## Pantallas desde las que se entra, con el nombre que lleva el botón de volver.
+const NOMBRES_VOLVER := {TITULO: "Título", "res://escenas/escaramuza.tscn": "Escaramuza"}
+## Adónde se vuelve. Lo cambia quien abre el astillero; al salir queda en el título.
+static var volver_a := TITULO
 
 const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
@@ -495,11 +499,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 				if _ficha.visible:
 					_cerrar_ficha()
 				else:
-					volver_al_titulo()
+					volver()
 
 
-func volver_al_titulo() -> void:
-	get_tree().change_scene_to_file(TITULO)
+func volver() -> void:
+	var destino := volver_a
+	volver_a = TITULO
+	get_tree().change_scene_to_file(destino)
 
 
 # ---------------------------------------------------------------- interfaz
@@ -550,13 +556,13 @@ void fragment() {
 	cabecera.offset_top = 18
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
-	var volver := Button.new()
-	volver.text = "‹  Título"
-	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
-	volver.custom_minimum_size = Vector2(96, 40)
-	volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	volver.pressed.connect(volver_al_titulo)
-	cabecera.add_child(volver)
+	var b_volver := Button.new()
+	b_volver.text = "‹  " + NOMBRES_VOLVER[volver_a]
+	b_volver.tooltip_text = "Volver a la pantalla anterior (Esc)"
+	b_volver.custom_minimum_size = Vector2(96, 40)
+	b_volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b_volver.pressed.connect(volver)
+	cabecera.add_child(b_volver)
 	var bloque := VBoxContainer.new()
 	bloque.add_theme_constant_override("separation", 0)
 	cabecera.add_child(bloque)

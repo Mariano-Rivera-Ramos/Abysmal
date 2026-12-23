@@ -242,7 +242,7 @@ func _prueba_titulo() -> void:
 	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
 	t.botones[3].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "lleva al astillero")
-	current_scene.volver_al_titulo()
+	current_scene.volver()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
@@ -261,6 +261,11 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[2].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "lleva a la escaramuza")
+	AjustesEscaramuza.semilla = 7
+	current_scene.modificar.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "de ahí al astillero, a modificar tus naves")
+	current_scene.volver()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y se vuelve a la escaramuza, con su mapa")
 	current_scene.empezar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
 	await process_frame

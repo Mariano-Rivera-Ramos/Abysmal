@@ -101,7 +101,7 @@ Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --c
 Abre `escenas/escaramuza.tscn` y pulsa **F6**, o entra desde el título. Eliges tu flota y la enemiga (un Crisol y hasta seis
 Martillos o Ascuas cada una; el tope es `MAX_ESCOLTAS` en `nucleo/datos/ajustes_escaramuza.gd`), la dificultad y el mapa. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
-número da siempre el mismo mapa. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
+número da siempre el mismo mapa. **Modificar mis naves** abre el astillero y al volver sigue todo como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
 hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
 parar a la IA, reponer naves…) no hacen nada aquí.
 
@@ -133,7 +133,8 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
 **Escaramuza** la elección de flotas y mapa (`escaramuza`), **Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
-y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
+y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda (si entraste
+desde la escaramuza, vuelves a ella).
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
 
