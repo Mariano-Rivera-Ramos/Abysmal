@@ -12,7 +12,7 @@
 ##   C   recuadros de contacto sí / no         H        ocultar texto
 ##   O   (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##       ambiente; solo alumbran gemas, motores, disparos y explosiones
-##   Ratón: rueda = zoom, botón central = girar. W S D o flechas = mover cámara (la A es el Aliento).
+##   Ratón: rueda = zoom, botón central = girar. W S D, flechas o arrastrar con los dos botones = mover cámara (la A es el Aliento).
 ##
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
@@ -34,6 +34,7 @@ var _enemigas: Array[ArmamentoNave] = []
 ## nave -> {destino: Vector3, velocidad: float, giro: float}
 var _rumbo := {}
 var _fuego := false
+var _der_pulsado := false
 var _midiendo := false
 var _paso := "inicio"
 var _tirones: Array[String] = []
@@ -131,10 +132,13 @@ func _elegir_blancos() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	_entrada_camara(e)
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+	if ambos_botones(e):
+		_der_pulsado = false
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT:
 		var p: Variant = _punto_bajo_raton(e.position)
-		if p != null:
+		if not e.pressed and _der_pulsado and p != null:
 			mover_flota_a(p)
+		_der_pulsado = e.pressed
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_1, KEY_2, KEY_3:
