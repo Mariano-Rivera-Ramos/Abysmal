@@ -3,7 +3,7 @@
 ##
 ## La onda sale de donde está la nave y, al pasar:
 ##   - hace resonar a las naves del otro bando a su alcance (1.000 m; 1.300 el
-##     Ascua, CascoDef.alcance_ping) y las revela e identifica para quien lanza;
+##     Ascua, CascoDef.alcance_ping, más lo que sume su sonar) y las revela e identifica para quien lanza;
 ##     no atraviesa la roca
 ##   - la oyen las naves del otro bando a 2.200 m (tras la roca, la mitad), y su
 ##     bando sabe dónde está quien la lanzó
@@ -77,7 +77,7 @@ static func puede(nave: Node3D) -> bool:
 
 static func alcance_de(nave: Node3D) -> float:
 	var arm := ArmamentoNave.de(nave)
-	return arm.diseno.casco.alcance_ping if arm and arm.diseno and arm.diseno.casco else ALCANCE
+	return arm.diseno.alcance_ping() if arm and arm.diseno and arm.diseno.casco else ALCANCE
 
 
 ## El ping que esa nave lanzó hace menos de ESPERA segundos, o null.

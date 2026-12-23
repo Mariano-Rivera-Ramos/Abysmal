@@ -30,6 +30,19 @@ extends Resource
 @export var energia_relativa: bool = false
 ## Qué hace, en una línea, para la ficha del astillero.
 @export_multiline var efecto: String = ""
+## Su efecto aún no existe en batalla: se ve en el astillero, pero no se puede montar.
+@export var pendiente: bool = false
+## Mejoras que da a la nave en batalla (las de las armas están en ArmaDef). Las de
+## varios módulos se suman: dos de +25 % dan +50 % (DisenoNave.mejora).
+@export_group("Efecto en batalla")
+## Velocidad máxima y aceleración.
+@export_range(0.1, 3.0, 0.05) var mult_velocidad: float = 1.0
+## Reserva del escudo.
+@export_range(0.1, 3.0, 0.05) var mult_escudo: float = 1.0
+## Distancia a la que la nave oye a las demás.
+@export_range(0.1, 3.0, 0.05) var mult_escucha: float = 1.0
+## Metros que suma al alcance del ping del casco.
+@export_range(0.0, 3000.0, 10.0, "suffix:m") var ping_extra: float = 0.0
 @export_group("")
 @export_multiline var lore: String = ""
 
@@ -46,6 +59,8 @@ func hueco() -> int:
 
 ## Por qué no se puede montar en un casco con esta tecnología ("" = sí se puede).
 func motivo_bloqueo(tonelaje: Tipos.Tonelaje, nivel_tecnologia: int) -> String:
+	if pendiente:
+		return "Todavía no funciona en batalla"
 	if tonelaje < tonelaje_minimo:
 		return "Tonelaje mínimo: %s" % Tipos.NOMBRES_TONELAJE[tonelaje_minimo].to_lower()
 	if nivel > nivel_tecnologia:

@@ -1,6 +1,6 @@
 ## Interfaz de batalla "Mando clásico" (boceto A), al estilo Total War:
-##   arriba a la izquierda  medidor de ruido de la flota (Silencio · Discreto ·
-##                          Ruidoso · Delatado)
+##   arriba a la izquierda  medidor de sonar de la flota (Oculta · En el
+##                          sonar · Delatada)
 ##   arriba en el centro    reloj de la batalla y estado del Arca enemiga
 ##   arriba a la derecha    dificultad (solo si la escena tiene
 ##                          `reiniciar_con_dificultad`): cada botón reinicia el
@@ -36,8 +36,8 @@ const C_ROJO := Color(1.0, 0.23, 0.23)
 const C_AMBAR := Color(0.94, 0.63, 0.23)
 const C_CASCO := Color(0.6, 0.65, 0.68)
 const C_SELECCION := Color(1.0, 0.45, 0.2)
-const NIVELES_RUIDO := ["Silencio", "Discreto", "Ruidoso", "Delatado"]
-const COLORES_RUIDO := [Color(0.18, 0.44, 0.47), Color(0.25, 0.63, 0.66), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
+const NIVELES_SONAR := ["Oculta", "En el sonar", "Delatada"]
+const COLORES_SONAR := [Color(0.18, 0.44, 0.47), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
 const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
 const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
@@ -46,8 +46,8 @@ const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 var escena: Node
 
 var _t_batalla := 0.0
-var _segmentos_ruido: Array[ColorRect] = []
-var _texto_ruido: Label
+var _segmentos_sonar: Array[ColorRect] = []
+var _texto_sonar: Label
 var _reloj: Label
 var _arca_escudo: ProgressBar
 var _arca_casco: ProgressBar
@@ -75,7 +75,7 @@ func _ready() -> void:
 	# al agrandar la ventana, solo crece la diferencia.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_crear_ruido()
+	_crear_medidor_sonar()
 	_crear_reloj()
 	_crear_dificultad()
 	_crear_minimapa()
@@ -133,30 +133,30 @@ func _barra(color: Color, alto := 8.0) -> ProgressBar:
 	return b
 
 
-func _crear_ruido() -> void:
+func _crear_medidor_sonar() -> void:
 	var p := _panel(380)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	_texto_ruido = _etiqueta("Ruido de la flota", 15, C_DIM)
-	v.add_child(_texto_ruido)
+	_texto_sonar = _etiqueta("Sonar enemigo", 15, C_DIM)
+	v.add_child(_texto_sonar)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 4)
 	v.add_child(h)
 	var nombres := HBoxContainer.new()
 	nombres.add_theme_constant_override(&"separation", 4)
 	v.add_child(nombres)
-	for i in 4:
+	for i in NIVELES_SONAR.size():
 		var r := ColorRect.new()
 		r.custom_minimum_size = Vector2(86, 16)
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(r)
-		_segmentos_ruido.append(r)
-		var l := _etiqueta(NIVELES_RUIDO[i], 13, C_DIM)
+		_segmentos_sonar.append(r)
+		var l := _etiqueta(NIVELES_SONAR[i], 13, C_DIM)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nombres.add_child(l)
 	_colocar(p, Control.PRESET_TOP_LEFT)
-	p.tooltip_text = "Lo que más ruido hace de tu flota.\nSigilo quieto o despacio: silencio · toda máquina: discreto\nsobremarcha: ruidoso · disparar, hacer ping o cargar el Aliento: delatado"
+	p.tooltip_text = "Lo que el sonar enemigo puede captar de tu flota.\nQuieta o en sigilo: oculta · toda máquina o sobremarcha: en el sonar\ndisparar, hacer ping o cargar el Aliento: delatada"
 
 
 func _crear_reloj() -> void:
@@ -360,7 +360,7 @@ func _crear_ordenes() -> void:
 		_botones["formacion_%d" % i] = b
 	var m := _fila(v, "Marcha")
 	for d in [["sigilo", "Sigilo", "Media velocidad: el sonar pasivo enemigo no la oye (clic der.)", GrupoFlota.SIGILO],
-			["toda", "Toda máquina", "Velocidad máxima: se oye (doble clic der.)", GrupoFlota.TODA]]:
+			["toda", "Toda máquina", "Velocidad máxima: el sonar enemigo la capta (doble clic der.)", GrupoFlota.TODA]]:
 		var b := _boton(d[1], d[2], _poner_marcha.bind(d[3]), 128)
 		b.toggle_mode = true
 		m.add_child(b)
@@ -380,14 +380,10 @@ func _crear_ordenes() -> void:
 			b.toggle_mode = true
 		a.add_child(b)
 		_botones[d[0]] = b
-	var s := _fila(v, "Sonar y casco (escudo y silencio, pendientes)")
+	var s := _fila(v, "Sonar")
 	var ping := _boton("Ping", "Sonar activo (K): marca e identifica a los enemigos a 1.000 m (1.300 el Ascua) sin roca por medio.\nLo lanza una de las elegidas, la de más alcance, y el enemigo la oye a 2.200 m.\nCada nave espera %.0f s entre pings." % PingSonar.ESPERA, func(): escena.ping(), 128)
 	s.add_child(ping)
 	_botones["ping"] = ping
-	for d in [["Escudo", "Escudo encendido / apagado: protege pero vibra y se oye"], ["Silencio", "Modo silencio: menos potencia, gemas atenuadas"]]:
-		var b := _boton(d[0], d[1] + " (pendiente)", func(): pass, 128)
-		b.disabled = true
-		s.add_child(b)
 	v.add_child(_etiqueta("Clic der. mover en sigilo · doble clic toda máquina\nClic der. sobre un enemigo: atacar · H ocultar la interfaz", 12, C_DIM))
 	_colocar(p, Control.PRESET_BOTTOM_RIGHT)
 
@@ -444,7 +440,7 @@ func _process(delta: float) -> void:
 	_t_batalla += delta
 	if not _terminada:
 		_reloj.text = "%02d:%02d" % [int(_t_batalla) / 60, int(_t_batalla) % 60]
-	_actualizar_ruido()
+	_actualizar_medidor_sonar()
 	_actualizar_arca()
 	_actualizar_tarjetas()
 	_actualizar_botones()
@@ -462,11 +458,12 @@ func _ayuda_bengalas() -> String:
 	return "Bengalas %d/%d: clic der. sobre la última (o B) dispara · clic izq. la quita" % [b.zonas.size(), b.disponibles()]
 
 
-## Ruido de una nave: 0 silencio · 1 discreto · 2 ruidoso · 3 delatado.
-func ruido_de(m: MotorNave) -> int:
+## Lo que el sonar enemigo puede captar de una nave: 0 oculta · 1 en el sonar ·
+## 2 delatada.
+func nivel_sonar(m: MotorNave) -> int:
 	var arm := ArmamentoNave.de(m.nave)
 	if escena.vision._ruido.has(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
-		return 3
+		return 2
 	# Disparó en el último barrido: una torreta brilló (fogonazo) o un tubo
 	# acaba de lanzar.
 	if arm:
@@ -474,38 +471,33 @@ func ruido_de(m: MotorNave) -> int:
 		if arm.torretas.any(func(t): return t.brillo > 0.5):
 			_ultimo_disparo[m] = _t_batalla
 		if _t_batalla - _ultimo_disparo.get(m, -INF) < barrido:
-			return 3
+			return 2
 		for t in arm.tubos:
 			if t.espera > (t.arma as ArmaDef).segundos_por_ciclo() - barrido:
-				return 3
+				return 2
 	if escena.vision.delatada_por_ping(m.nave):
-		return 3
-	if m.sobremarcha:
 		return 2
 	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
 		return 1
 	return 0
 
 
-func _actualizar_ruido() -> void:
+func _actualizar_medidor_sonar() -> void:
 	var nivel := 0
 	var quien := ""
 	for m: MotorNave in escena.motores:
-		var r := ruido_de(m)
+		var r := nivel_sonar(m)
 		if r > nivel:
 			nivel = r
 			quien = m.nave.name
-	for i in 4:
-		_segmentos_ruido[i].color = COLORES_RUIDO[i] if i <= nivel else Color(0.09, 0.13, 0.16)
-	_texto_ruido.text = "Ruido de la flota" + ((" · lo delata: " + quien) if nivel >= 2 else "")
+	for i in NIVELES_SONAR.size():
+		_segmentos_sonar[i].color = COLORES_SONAR[i] if i <= nivel else Color(0.09, 0.13, 0.16)
+	_texto_sonar.text = "Sonar enemigo" + ((" · la delata: " + quien) if nivel >= 2 else "")
 
 
 ## Escudo y casco que quedan (0-1) según el daño recibido.
 static func vida(arm: ArmamentoNave) -> Vector2:
-	var escudo_max := arm.escudo_max()
-	var casco_max := arm.casco_max()
-	var d := arm.dano_recibido
-	return Vector2(clampf(1.0 - d / escudo_max, 0.0, 1.0), clampf(1.0 - maxf(d - escudo_max, 0.0) / casco_max, 0.0, 1.0))
+	return Vector2(clampf(arm.escudo_restante() / arm.escudo_max(), 0.0, 1.0), clampf(1.0 - arm.casco_perdido() / arm.casco_max(), 0.0, 1.0))
 
 
 func _actualizar_arca() -> void:
@@ -602,7 +594,15 @@ class Tarjeta extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func _ready() -> void:
-		tooltip_text = "Clic: elegir · Mayús: sumar · doble clic: ir a la nave"
+		tooltip_text = "Clic: elegir · Mayús: sumar · doble clic: ir a la nave\n\n" + _modulos()
+
+	## Lo que lleva montado, para comprobar en batalla lo elegido en el astillero.
+	func _modulos() -> String:
+		var cuenta := {}
+		for a in ArmamentoNave.de(motor.nave).diseno.asignaciones:
+			if a and a.modulo:
+				cuenta[a.modulo.nombre] = cuenta.get(a.modulo.nombre, 0) + 1
+		return "\n".join(cuenta.keys().map(func(n: String) -> String: return n if cuenta[n] == 1 else "%s ×%d" % [n, cuenta[n]]))
 
 	func _process(delta: float) -> void:
 		if not is_instance_valid(motor):
@@ -634,9 +634,9 @@ class Tarjeta extends Control:
 		var c := Vector2(size.x * 0.5, 30)
 		var col := Color(1.0, 0.82, 0.48) if ton >= 3 else HudBatalla.C_CIAN
 		draw_colored_polygon(PackedVector2Array([c + Vector2(s * 1.3, 0), c + Vector2(-s, -s * 0.7), c + Vector2(-s * 0.55, 0), c + Vector2(-s, s * 0.7)]), col)
-		# Gema: punto que brilla con el ruido que hace.
-		var ruido := hud.ruido_de(motor)
-		draw_circle(Vector2(size.x - 11, 11), 5.0, HudBatalla.COLORES_RUIDO[ruido].lightened(0.2))
+		# Gema: punto con su escalón de sonar.
+		var nivel := hud.nivel_sonar(motor)
+		draw_circle(Vector2(size.x - 11, 11), 5.0, HudBatalla.COLORES_SONAR[nivel].lightened(0.2))
 		var fuente := get_theme_default_font()
 		draw_string(fuente, Vector2(6, 64), String(motor.nave.name), HORIZONTAL_ALIGNMENT_CENTER, size.x - 12, 12, HudBatalla.C_INK)
 		var v := HudBatalla.vida(arm)

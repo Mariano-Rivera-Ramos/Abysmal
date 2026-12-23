@@ -15,3 +15,4 @@ investigacion = "Casco II"
 energia = 8.0
 energia_relativa = true
 efecto = "+10 % de velocidad sin cambiar de motor."
+mult_velocidad = 1.1

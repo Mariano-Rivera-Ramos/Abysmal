@@ -14,4 +14,5 @@ tonelaje_minimo = 0
 investigacion = ""
 energia = 15.0
 energia_relativa = true
-efecto = "−20 % de velocidad, menos ruido de motor y deja energía libre para armas."
+efecto = "−20 % de velocidad, pero gasta menos energía y la deja libre para armas."
+mult_velocidad = 0.8

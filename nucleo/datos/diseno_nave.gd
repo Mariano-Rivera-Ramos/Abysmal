@@ -10,6 +10,41 @@ extends Resource
 @export var asignaciones: Array[AsignacionModulo] = []
 
 
+## Otra nave igual: cambiar los módulos de una no cambia los de la otra.
+func copiar() -> DisenoNave:
+	var c := DisenoNave.new()
+	c.nombre = nombre
+	c.casco = casco
+	c.afinacion = afinacion
+	for a in asignaciones:
+		c.asignaciones.append(a.duplicate())
+	return c
+
+
+## Multiplicador que dan entre todos los módulos en `campo` (un mult_ de
+## ModuloDef). Los porcentajes se suman: +20 % y +10 % son 1,3.
+func mejora(campo: StringName) -> float:
+	var total := 1.0
+	for a in asignaciones:
+		if a and a.modulo:
+			total += float(a.modulo.get(campo)) - 1.0
+	return maxf(total, 0.1)
+
+
+## Velocidad máxima con los motores que lleva (m/s).
+func velocidad_max() -> float:
+	return casco.velocidad_max * mejora(&"mult_velocidad")
+
+
+## Hasta dónde revela su ping (m).
+func alcance_ping() -> float:
+	var total := casco.alcance_ping
+	for a in asignaciones:
+		if a and a.modulo:
+			total += a.modulo.ping_extra
+	return total
+
+
 ## Lista de problemas del diseño. Vacía = diseño válido.
 func validar() -> PackedStringArray:
 	var errores := PackedStringArray()

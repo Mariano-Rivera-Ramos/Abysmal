@@ -124,14 +124,7 @@ func crear_flota(n: int) -> void:
 	_anillos.clear()
 	_rojas.clear()
 	_tamano = n
-	var cuenta: Array = FLOTAS[n]
-	var disenos: Array[DisenoNave] = []
-	for i in cuenta[0]:
-		disenos.append(CRISOL)
-	for i in cuenta[1]:
-		disenos.append(MARTILLO)
-	for i in cuenta[2]:
-		disenos.append(ASCUA)
+	var disenos := _disenos_flota(n)
 	# Primero desordenadas, mirando al este; luego se forman.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -150,11 +143,28 @@ func crear_flota(n: int) -> void:
 	_pivote.position = g.centro
 
 
+## Las naves de una flota de ese tamaño, en orden. Otras escenas ponen las suyas.
+func _disenos_flota(n: int) -> Array[DisenoNave]:
+	var cuenta: Array = FLOTAS[n]
+	var disenos: Array[DisenoNave] = []
+	for i in cuenta[0]:
+		disenos.append(CRISOL)
+	for i in cuenta[1]:
+		disenos.append(MARTILLO)
+	for i in cuenta[2]:
+		disenos.append(ASCUA)
+	return disenos
+
+
+func _nombre_nave(diseno: DisenoNave) -> String:
+	return "%s %d" % [diseno.casco.nombre, motores.size() + 1]
+
+
 func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	var n: Node3D = diseno.casco.modelo.instantiate()
-	n.name = "%s %d" % [diseno.casco.nombre, motores.size() + 1]
+	n.name = _nombre_nave(diseno)
 	add_child(n)
-	pos.y = PLANO + (10.0 if diseno == CRISOL else 0.0)
+	pos.y = PLANO + (10.0 if diseno.casco == CRISOL.casco else 0.0)
 	n.position = pos
 	n.rotation.y = -PI * 0.5
 	var arm := ArmamentoNave.montar(n, diseno, 0)

@@ -56,7 +56,7 @@ var bando := 0
 var objetivo: Node3D
 ## Las torretas disparan solas al objetivo si está a tiro.
 var fuego_libre := false
-## Disparan aunque haya roca en medio (orden a mano: hacer ruido, alumbrar).
+## Disparan aunque haya roca en medio (orden a mano: llamar la atención, alumbrar).
 var forzar_fuego := false
 ## Gira la nave hacia el objetivo a su velocidad de giro.
 var orientar := false
@@ -74,7 +74,17 @@ var _cuerpo_casco: StaticBody3D
 static var _formas_casco := {}
 ## Cajas de las zonas por modelo: igual, una vez para todas las naves iguales.
 static var _zonas_casco := {}
-var dano_recibido := 0.0
+## Daño total, al escudo y al casco. Ponerlo a cero la repara entera.
+var dano_recibido := 0.0:
+	set(v):
+		dano_recibido = v
+		if v <= 0.0:
+			_dano_perforante = 0.0
+## Parte de `dano_recibido` que llegó al casco atravesando el escudo.
+var _dano_perforante := 0.0
+## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
+var mult_escudo := 1.0
+var mult_escucha := 1.0
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
@@ -232,6 +242,8 @@ func _crear_cuerpo_casco() -> void:
 func _preparar() -> void:
 	nave.add_to_group(GRUPO)
 	nave.set_meta(META, self)
+	mult_escudo = diseno.mejora(&"mult_escudo")
+	mult_escucha = diseno.mejora(&"mult_escucha")
 	caja = _caja_local()
 	_crear_cuerpo_casco()
 	RejillaEspacial.entrar(nave, RejillaEspacial.Capa.NAVE, radio_en_planta())
@@ -619,17 +631,27 @@ func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDe
 
 
 ## `punto` (en el mundo) es donde pega; con `area`, el centro de la explosión.
-func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto: Vector3, area := false) -> void:
+func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto: Vector3, area := false, perfora := false) -> void:
 	var arm := de(blanco)
 	if arm:
-		var llega := arm.dano_recibido + dano > arm.escudo_max()
-		arm.recibir_dano(dano, arm.blindaje_en(punto, area) if llega else 0.0)
+		var llega := perfora or dano > arm.escudo_restante()
+		arm.recibir_dano(dano, arm.blindaje_en(punto, area) if llega else 0.0, perfora)
 	impacto.emit(blanco, dano, distancia, nombre)
 
 
-## Reserva del escudo: el doble del casco (biblia: naves.md#escudos).
+## Reserva del escudo: el doble del casco, más los amplificadores (biblia:
+## naves.md#escudos).
 func escudo_max() -> float:
-	return casco_max() * ESCUDO_POR_CASCO
+	return casco_max() * ESCUDO_POR_CASCO * mult_escudo
+
+
+func escudo_restante() -> float:
+	return maxf(escudo_max() - (dano_recibido - _dano_perforante), 0.0)
+
+
+## Daño que ya se ha llevado el casco.
+func casco_perdido() -> float:
+	return _dano_perforante + maxf(dano_recibido - _dano_perforante - escudo_max(), 0.0)
 
 
 ## Vida del casco: un tercio de la potencia del núcleo.
@@ -666,14 +688,19 @@ func _zonas() -> Dictionary:
 
 
 ## El daño baja primero el escudo y luego el casco; sin casco, se hunde.
-## `blindaje` (0 a 1) solo reduce lo que pasa del escudo.
-func recibir_dano(dano: float, blindaje := 0.0) -> void:
+## `blindaje` (0 a 1) solo reduce lo que llega al casco. Si `perfora`, la mitad
+## atraviesa el escudo mientras quede.
+func recibir_dano(dano: float, blindaje := 0.0, perfora := false) -> void:
 	if esta_hundida:
 		return
-	var al_escudo := clampf(escudo_max() - dano_recibido, 0.0, dano)
+	var restante := escudo_restante()
+	var directo := dano * 0.5 if perfora and restante > 0.0 else 0.0
+	var al_escudo := minf(dano - directo, restante)
 	dano_recibido += al_escudo + (dano - al_escudo) * (1.0 - blindaje)
+	_dano_perforante += directo * (1.0 - blindaje)
 	herida.emit(nave)
-	if naves_hundibles and dano_recibido >= escudo_max() + casco_max():
+	# Con margen: la resta del escudo deja restos de redondeo.
+	if naves_hundibles and casco_perdido() >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
 
 
@@ -692,7 +719,7 @@ func dejar_de_combatir() -> void:
 
 
 ## Manda calor fuera: la torreta calla `segundos_purga` y su chimenea suelta
-## una columna de burbujas muy ruidosa.
+## una columna de burbujas.
 func purgar() -> void:
 	for t in torretas:
 		if t.arma.segundos_purga <= 0.0 or t.purga > 0.0:
@@ -777,7 +804,7 @@ func _lanzar_torpedo(t: Dictionary) -> void:
 	tor.tirador = nave
 	_mundo().add_child(tor)
 	tor.global_position = t.anc.global_position
-	tor.impacto.connect(func(blanco, p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre, p))
+	tor.impacto.connect(func(blanco, p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre, p, false, randf() < t.arma.prob_perforar_escudo))
 	# Bocanada de burbujas frías al salir del tubo.
 	var b := EfectosArmas.burbujas(40, 2.5, t.arma.proyectil.grosor * 1.2)
 	b.one_shot = true
@@ -1048,6 +1075,15 @@ func _luces_normales() -> void:
 	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 1.0)
 	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.4)
 	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 0.6)
+
+
+## ¿La capta el sonar ahora mismo? Se mueve sin ir en sigilo, dispara o carga el Aliento. Es
+## lo que siguen los torpedos guiados.
+func suena() -> bool:
+	if estado_aliento == EstadoAliento.CARGANDO or torretas.any(func(t): return t.brillo > 0.0):
+		return true
+	var m := MotorNave.de(nave)
+	return m != null and not m.en_sigilo() and absf(m.velocidad) > 1.0
 
 
 # --- Utilidades -------------------------------------------------------------------
