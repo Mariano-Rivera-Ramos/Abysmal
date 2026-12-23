@@ -108,6 +108,24 @@ func _ready() -> void:
 
 # --- Flota ----------------------------------------------------------------------
 
+## Dónde sale tu flota (otras escenas la ponen en otro sitio).
+func salida() -> Vector3:
+	return SALIDA
+
+
+## Las naves de una flota de tamaño `n`, en orden (otras escenas llevan las suyas).
+func _disenos_flota(n: int) -> Array[DisenoNave]:
+	var cuenta: Array = FLOTAS[n]
+	var disenos: Array[DisenoNave] = []
+	for i in cuenta[0]:
+		disenos.append(CRISOL)
+	for i in cuenta[1]:
+		disenos.append(MARTILLO)
+	for i in cuenta[2]:
+		disenos.append(ASCUA)
+	return disenos
+
+
 func crear_flota(n: int) -> void:
 	Hundimiento.limpiar(self, 0)
 	for m in motores:
@@ -124,19 +142,12 @@ func crear_flota(n: int) -> void:
 	_anillos.clear()
 	_rojas.clear()
 	_tamano = n
-	var cuenta: Array = FLOTAS[n]
-	var disenos: Array[DisenoNave] = []
-	for i in cuenta[0]:
-		disenos.append(CRISOL)
-	for i in cuenta[1]:
-		disenos.append(MARTILLO)
-	for i in cuenta[2]:
-		disenos.append(ASCUA)
+	var disenos := _disenos_flota(n)
 	# Primero desordenadas, mirando al este; luego se forman.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in disenos.size():
-		var p := SALIDA + Vector3(rng.randf_range(-250, 250), 0, rng.randf_range(-300, 300))
+		var p := salida() + Vector3(rng.randf_range(-250, 250), 0, rng.randf_range(-300, 300))
 		motores.append(_nave(disenos[i], p))
 	seleccion = motores.duplicate()
 	RutasMapa.de(_mapa.get_node("Relieve")).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))

@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-23 | Batallas: escaramuza en prueba. Se eligen las dos flotas (1 Crisol y hasta 6 naves más cada una, por ahora), la dificultad y un mapa generado al azar, igual para los dos bandos. |
 | 2026-12-23 | Naves: el escudo baja de tres veces el casco al doble (Ascua 67, Martillo 267, Crisol 800). El casco no cambia. |
 | 2026-12-23 | Naves: el blindaje por zonas entra en prueba en Comandante y Abisal: 50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre (antes, 20 % orientativo en proa y costados). En Couch General ya no hay blindaje (antes, uno igual en toda la nave). |
 | 2026-12-23 | Batallas: escenario de defensa en prueba. Una flota de la IA estándar, con su Crisol, va a por la posición que defiendes; se gana y se pierde como en las demás batallas. |

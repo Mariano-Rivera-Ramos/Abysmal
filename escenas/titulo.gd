@@ -3,11 +3,12 @@
 ## izquierda, el menú:
 ##   Atacar     prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
+##   Escaramuza escaramuza.tscn: eliges las flotas y un mapa simétrico
 ##   Astillero  astillero.tscn
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás del catálogo: es solo para
-## mirarlas, no cambia la flota. Desde las tres
+## mirarlas, no cambia la flota. Desde todas las
 ## escenas se vuelve aquí con Esc.
 ##
 ## Capturas: godot --path . res://escenas/titulo.tscn -- --capturas=<carpeta>
@@ -20,6 +21,8 @@ const ENTRADAS := [
 		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
 	{"texto": "Defender", "escena": "res://escenas/batalla_defensa.tscn",
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
+	{"texto": "Escaramuza", "escena": "res://escenas/escaramuza.tscn",
+		"detalle": "Elige tu flota, la enemiga y un mapa igual para los dos.\nUna batalla rápida."},
 	{"texto": "Astillero", "escena": "res://escenas/astillero.tscn",
 		"detalle": "Revisa las naves de la Forja y cambia sus módulos."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},

@@ -188,13 +188,56 @@ func _poner_roca(i: int, altura: float, fondo: float) -> void:
 		fondo_objetivo[i] = fondo
 
 
+## El punto que ocupa el mismo sitio en la otra mitad del mapa: el reflejado en
+## el eje norte-sur o, con `giro`, el que resulta de dar media vuelta al mapa.
+func gemelo(i: int, giro: bool) -> int:
+	if giro:
+		return abierto.size() - 1 - i
+	var x := i % puntos.x
+	return i - x + puntos.x - 1 - x
+
+
+## Iguala las dos mitades juntando lo que hay en cada una: así no queda costura
+## en el medio. Donde una tiene roca y la otra agua gana la roca; con
+## `gana_agua`, el agua (para lo que abre paso).
+func simetrizar(giro: bool, gana_agua: bool = false) -> void:
+	for i in abierto.size():
+		var j := gemelo(i, giro)
+		if j <= i:
+			continue
+		var agua := (abierto[i] | abierto[j]) if gana_agua else (abierto[i] & abierto[j])
+		abierto[i] = agua
+		abierto[j] = agua
+		var de := i if altura_objetivo[i] >= altura_objetivo[j] else j
+		var a := j if de == i else i
+		altura_objetivo[a] = altura_objetivo[de]
+		fondo_objetivo[a] = fondo_objetivo[de]
+		var v := maxf(veta[i], veta[j])
+		veta[i] = v
+		veta[j] = v
+
+
+## Iguala las alturas ya calculadas (el ruido de la roca no es simétrico).
+func simetrizar_alturas(giro: bool) -> void:
+	for i in alturas.size():
+		var j := gemelo(i, giro)
+		if j > i:
+			var h := maxf(alturas[i], alturas[j])
+			alturas[i] = h
+			alturas[j] = h
+
+
 ## Puntos navegables conectados con `desde` (relleno por inundación, 4 vecinos).
-func region_conectada(desde: Vector2) -> PackedByteArray:
+## Con `holgura`, solo por donde queda al menos esa distancia hasta la roca
+## (hay que haber calculado antes las distancias).
+func region_conectada(desde: Vector2, holgura: float = 0.0) -> PackedByteArray:
 	var marca := PackedByteArray()
 	marca.resize(abierto.size())
 	if not es_navegable(desde):
 		return marca
 	var p0 := punto_de(desde)
+	if holgura > 0.0 and dist_a_roca[indice(p0.x, p0.y)] < holgura:
+		return marca
 	var pila := PackedInt32Array([indice(p0.x, p0.y)])
 	marca[pila[0]] = 1
 	var w := puntos.x
@@ -208,7 +251,7 @@ func region_conectada(desde: Vector2) -> PackedByteArray:
 		if i >= w: vecinos.append(i - w)
 		if i + w < abierto.size(): vecinos.append(i + w)
 		for v in vecinos:
-			if abierto[v] == 1 and marca[v] == 0:
+			if abierto[v] == 1 and marca[v] == 0 and (holgura <= 0.0 or dist_a_roca[v] >= holgura):
 				marca[v] = 1
 				pila.append(v)
 	return marca

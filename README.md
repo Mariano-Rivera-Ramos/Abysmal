@@ -96,6 +96,17 @@ salir a emboscarla. Ganas al hundir su Crisol y pierdes al quedarte sin naves. `
 
 Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --capturas=arte/renders/defensa`.
 
+## Escaramuza (mapas simétricos)
+
+Abre `escenas/escaramuza.tscn` y pulsa **F6**, o entra desde el título. Eliges tu flota y la enemiga (un Crisol y hasta seis
+Martillos o Ascuas cada una; el tope es `MAX_ESCOLTAS` en `nucleo/datos/ajustes_escaramuza.gd`), la dificultad y el mapa. El mapa se genera
+a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
+número da siempre el mismo mapa. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
+hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
+parar a la IA, reponer naves…) no hacen nada aquí.
+
+Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera).
+
 ## IA enemiga estándar
 
 Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma interfaz, con otro despliegue y un enemigo que pelea: una flota (1 Martillo
@@ -120,7 +131,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+**Escaramuza** la elección de flotas y mapa (`escaramuza`), **Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
 

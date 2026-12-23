@@ -66,6 +66,10 @@ Botones de `MapaAbismo` en el inspector:
 - **Regenerar relieve**: rehace la malla.
 - **Volcar a Terrain3D**: pasa el borrador a un terreno de Terrain3D para esculpirlo y pintarlo a mano (ver abajo).
 
+**Mapas iguales para los dos bandos:** `simetria` en `MapaAbismo` junta las dos mitades (oeste y este) reflejadas (`ESPEJO`) o giradas media vuelta (`GIRO`). Basta con poner las formaciones en una mitad; las zonas de atmósfera y las luces no se copian.
+
+`MapaEscaramuza.crear(semilla, simetría, lado)` genera un mapa entero así, con salidas protegidas, algo en el centro que lo parte en rutas y una fumarola por bando. Comprueba que un Crisol pueda ir de una salida a la otra por dos caminos o más. Lo usa la escaramuza.
+
 Validación: si un despliegue cae dentro de la roca, si los bandos no pueden llegar el uno al otro o si el mapa está demasiado cerrado, sale un aviso en la salida del editor.
 
 Otros parámetros:
