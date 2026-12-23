@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Resource" path="res://datos/proyectiles/forja/explosivo.tres" id="1_ufb1l"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_rafaga.tres" id="1_ufb1l"]
 [ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_85slb"]
 
 [sub_resource type="Curve" id="Curve_dmlp0"]
@@ -17,21 +17,20 @@ point_count = 2
 
 [resource]
 script = ExtResource("2_85slb")
-municion = "Munición explosiva"
+municion = "Munición inteligente"
 arco_grados = 300.0
-cadencia = 17.142857142857142
+cadencia = 14.571428571428571
 proyectil = ExtResource("1_ufb1l")
 ruido_disparo = 50.0
 luz_fogonazo = 40.0
 canones = 2
 segundos_entre_disparos = 0.22
-dispersion_grados = 0.93
+dispersion_grados = 0.465
 segundos_purga = 15.0
-dano_en_borde = 0.25
 caida_dano = SubResource("Curve_dmlp0")
 caida_radio_luz = SubResource("Curve_b4nu2")
 caida_duracion_luz = SubResource("Curve_ipf25")
-nombre = "Torreta doble explosiva"
+nombre = "Torreta doble inteligente"
 tipo = 6
 anclaje_compatible = 0
 tamano = 2
@@ -39,4 +38,4 @@ lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y 
 nivel = 1
 tonelaje_minimo = 1
 energia = 70.0
-efecto = "Explosión 2,5 veces mayor, que también daña a las naves de al lado. −30 % de daño. Dos cañones a 800 m."
+efecto = "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Dos cañones a 800 m."

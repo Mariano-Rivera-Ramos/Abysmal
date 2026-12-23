@@ -24,10 +24,10 @@
 [ext_resource type="Resource" path="res://datos/modulos/forja/sonar_reforzado.tres" id="m19"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_guiado.tres" id="m20"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_perforante.tres" id="m21"]
-[ext_resource type="Resource" path="res://datos/armas/forja/torreta_mediana_explosiva.tres" id="m22"]
-[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_explosiva.tres" id="m23"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_mediana_inteligente.tres" id="m22"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_inteligente.tres" id="m23"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/tubo_bengalas.tres" id="m24"]
-[ext_resource type="Resource" path="res://datos/armas/forja/torreta_triple_explosiva.tres" id="m25"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_triple_inteligente.tres" id="m25"]
 
 [resource]
 script = ExtResource("1_cat")
