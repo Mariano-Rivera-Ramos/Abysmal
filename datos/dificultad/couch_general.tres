@@ -7,7 +7,6 @@ script = ExtResource("1_v2uw7")
 descripcion = "El más fácil. Niebla de guerra clásica, como Age of Empires II: cada unidad ve en un radio amplio, el relieve no tapa y lo explorado queda en el mapa."
 radio_vision = 700.0
 recordar_explorado = true
-realce_lectura = 1.0
 penumbra_explorado = 0.6
 penumbra_sin_explorar = 0.12
 revelado_por_luz = 0.8

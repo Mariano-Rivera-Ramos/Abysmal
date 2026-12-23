@@ -1048,6 +1048,6 @@ func _luz_lectura(u: Node3D, fuerza: float) -> void:
 	luz.position = caja.get_center() + Vector3(0.0, caja.size.y * 1.5 + caja.size.length() * 0.15, 0.0)
 	luz.omni_range = caja.size.length() * 0.9 + 15.0
 	luz.light_color = color_luz_lectura
-	var e := 0.0 if sin_circulos else energia_luz_lectura * (0.4 + 0.6 * clampf(perfil.realce_lectura, 0.0, 1.5)) * fuerza
+	var e := 0.0 if sin_circulos else energia_luz_lectura * perfil.luz_lectura_naves * fuerza
 	luz.light_energy = e
 	luz.visible = e > 0.01

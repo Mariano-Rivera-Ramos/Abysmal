@@ -99,7 +99,6 @@ func _dificultades() -> void:
 	a.vision = Tipos.Vision.NIEBLA_CLASICA
 	a.penalizacion_sin_arca = 0.2
 	a.radio_vision = 450.0
-	a.realce_lectura = 1.0
 	a.penumbra_explorado = 0.5
 	a.penumbra_sin_explorar = 0.12
 	Comun.guardar(a, "res://datos/dificultad/couch_general.tres")
@@ -112,7 +111,7 @@ func _dificultades() -> void:
 	b.blindaje_por_zonas = true
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 354.0
-	b.realce_lectura = 0.9
+	b.luz_lectura_naves = 0.94
 	b.penumbra_explorado = 0.5
 	b.penumbra_sin_explorar = 0.12
 	Comun.guardar(b, "res://datos/dificultad/comandante.tres")
@@ -130,6 +129,7 @@ func _dificultades() -> void:
 	c.radio_vision = 90.0
 	c.recordar_explorado = false
 	c.realce_lectura = 0.7
+	c.luz_lectura_naves = 0.82
 	c.penumbra_sin_explorar = 0.3
 	c.revelado_por_luz = 1.0
 	c.alcance_luz_propia = 1000.0
