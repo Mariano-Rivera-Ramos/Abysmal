@@ -5,7 +5,7 @@
 ## en las batallas, y cada cambio se guarda.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
-## si no hay ninguna abierta, vuelve a la pantalla de la que viene (`volver_a`).
+## si no hay ninguna abierta, vuelve a la escaramuza, que es desde donde se entra.
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -19,11 +19,7 @@ extends Node3D
 ## Solo la nave en su dique, sin interfaz ni teclas: el fondo de la pantalla de título.
 @export var solo_fondo := false
 
-const TITULO := "res://escenas/titulo.tscn"
-## Pantallas desde las que se entra, con el nombre que lleva el botón de volver.
-const NOMBRES_VOLVER := {TITULO: "Título", "res://escenas/escaramuza.tscn": "Escaramuza"}
-## Adónde se vuelve. Lo cambia quien abre el astillero; al salir queda en el título.
-static var volver_a := TITULO
+const ESCARAMUZA := "res://escenas/escaramuza.tscn"
 
 const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
@@ -503,9 +499,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func volver() -> void:
-	var destino := volver_a
-	volver_a = TITULO
-	get_tree().change_scene_to_file(destino)
+	get_tree().change_scene_to_file(ESCARAMUZA)
 
 
 # ---------------------------------------------------------------- interfaz
@@ -557,8 +551,8 @@ void fragment() {
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
 	var b_volver := Button.new()
-	b_volver.text = "‹  " + NOMBRES_VOLVER[volver_a]
-	b_volver.tooltip_text = "Volver a la pantalla anterior (Esc)"
+	b_volver.text = "‹  Escaramuza"
+	b_volver.tooltip_text = "Volver a la escaramuza (Esc)"
 	b_volver.custom_minimum_size = Vector2(96, 40)
 	b_volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b_volver.pressed.connect(volver)

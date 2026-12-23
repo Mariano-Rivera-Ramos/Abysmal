@@ -233,17 +233,13 @@ func _prueba_titulo() -> void:
 	change_scene_to_file(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
-	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
+	_comprobar(t.botones.size() == 4 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cuatro entradas, la primera marcada, y el dique sin interfaz")
 	t.cambiar_nave(-1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Ascua" and t._nombre_nave.text == "ASCUA", "la flecha izquierda pasa del Crisol a la Ascua")
 	t.cambiar_nave(1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
-	t.botones[3].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "lleva al astillero")
-	current_scene.volver()
-	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
 	await process_frame

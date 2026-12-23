@@ -2,7 +2,8 @@
 ## medio el mapa, como se verá en la batalla (tú al oeste). Cada flota lleva un
 ## Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al
 ## momento a partir de su número: el mismo número da siempre el mismo mapa.
-## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al título.
+## Al empezar se abre batalla_escaramuza.tscn; «Modificar mis naves» abre el
+## astillero, que vuelve aquí; Esc vuelve al título.
 ##
 ## Capturas: godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>
 extends Control
@@ -116,12 +117,6 @@ func _refrescar() -> void:
 		r.call()
 
 
-## Al salir del astillero se vuelve aquí.
-func ir_al_astillero() -> void:
-	load("res://escenas/astillero.gd").volver_a = scene_file_path
-	_ir(ASTILLERO)
-
-
 # --- Construcción ---------------------------------------------------------------
 
 func _construir() -> void:
@@ -187,7 +182,7 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 		v.add_child(_boton("Igual que la mía", igualar_enemiga))
 		v.add_child(_boton("Al azar", enemiga_al_azar))
 	else:
-		modificar = _boton("Modificar mis naves", ir_al_astillero)
+		modificar = _boton("Modificar mis naves", _ir.bind(ASTILLERO))
 		modificar.tooltip_text = "Abre el astillero para cambiar sus módulos. Al volver sigue lo que has elegido aquí."
 		v.add_child(modificar)
 	return p
