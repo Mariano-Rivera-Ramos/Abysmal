@@ -52,6 +52,7 @@ func _initialize() -> void:
 	await _prueba_hundimiento()
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
+	await _prueba_titulo()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
 	quit(1 if _fallos > 0 else 0)
 
@@ -199,6 +200,47 @@ func _textos(nodo: Node) -> String:
 	if nodo == null:
 		return ""
 	return "\n".join(nodo.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+
+
+## Espera a que la escena actual sea `ruta` (tope: 10 s).
+func _hasta_escena(ruta: String) -> bool:
+	var fin := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < fin:
+		await process_frame
+		if current_scene and current_scene.scene_file_path == ruta:
+			return true
+	return false
+
+
+## El título lleva a cada escena y desde ellas se vuelve.
+func _prueba_titulo() -> void:
+	print("Pantalla de título")
+	const TITULO := "res://escenas/titulo.tscn"
+	_comprobar(ProjectSettings.get_setting("application/run/main_scene") == TITULO, "el juego arranca en el título")
+	change_scene_to_file(TITULO)
+	_comprobar(await _hasta_escena(TITULO), "el título se abre")
+	var t := current_scene
+	_comprobar(t.botones.size() == 4 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cuatro entradas, la primera marcada, y el dique sin interfaz")
+	for i in t.ENTRADAS.size():
+		var e: Dictionary = t.ENTRADAS[i]
+		_comprobar(e.escena == "" or t.botones[i].disabled != ResourceLoader.exists(e.escena), "«%s» solo se puede pulsar si su escena existe" % e.texto)
+	t.botones[2].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "lleva al astillero")
+	current_scene.volver_al_titulo()
+	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
+	current_scene.botones[0].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
+	await process_frame
+	var b := current_scene
+	b.hud.pausar()
+	_comprobar(paused and b.hud._pausa.can_process(), "Esc para la batalla y su panel sigue vivo")
+	b.hud.reanudar()
+	_comprobar(not paused and b.hud._pausa == null, "seguir la reanuda")
+	b.hud.pausar()
+	b.volver_al_titulo()
+	_comprobar(await _hasta_escena(TITULO) and not paused, "desde la pausa se vuelve al título, sin dejarlo parado")
+	unload_current_scene()
+	await process_frame
 
 
 ## Disparar a una enemiga despierta a todo su grupo, y solo a él.
