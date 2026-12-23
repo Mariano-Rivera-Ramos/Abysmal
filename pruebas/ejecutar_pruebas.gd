@@ -1471,12 +1471,12 @@ func _prueba_mapa_escaramuza() -> void:
 	for simetria: MapaAbismo.Simetria in [MapaAbismo.Simetria.GIRO, MapaAbismo.Simetria.ESPEJO]:
 		for lado: float in MapaEscaramuza.TAMANOS.values():
 			for semilla in range(1, 7):
-				var m := MapaEscaramuza.crear(semilla, simetria, lado)
+				var m := MapaEscaramuza.crear(semilla, simetria, lado, semilla - 1)
 				var b := m.boceto
-				var fallo := ""
+				var fallo := "" if m.valido else "no cumple"
 				for i in b.abierto.size():
 					if b.abierto[i] != b.abierto[b.gemelo(i, simetria == MapaAbismo.Simetria.GIRO)]:
-						fallo = "no es simétrico"
+						fallo += " no es simétrico"
 						break
 				if m.rutas < MapaEscaramuza.RUTAS_MIN or not b.conectados(Vector2(m.salida_propia.x, m.salida_propia.z), Vector2(m.salida_enemiga.x, m.salida_enemiga.z)):
 					fallo += " %d rutas" % m.rutas
@@ -1489,8 +1489,12 @@ func _prueba_mapa_escaramuza() -> void:
 					malos.append("%d/%d/%d:%s" % [semilla, simetria, int(lado), fallo])
 				plantas[b.abierto.hex_encode().hash()] = true
 				m.free()
-	_comprobar(malos.is_empty(), "36 mapas iguales para los dos bandos y con dos rutas o más %s" % [malos])
+	_comprobar(malos.is_empty(), "36 mapas de los seis tipos, iguales para los dos bandos y con dos rutas o más %s" % [malos])
 	_comprobar(plantas.size() == 36, "todos distintos (%d)" % plantas.size())
+	var tipos := {}
+	for semilla in range(1, 41):
+		tipos[MapaEscaramuza.tipo_de(semilla)] = true
+	_comprobar(tipos.size() == MapaEscaramuza.Centro.size(), "en 40 números salen todos los tipos (%d)" % tipos.size())
 	var a := MapaEscaramuza.crear(5, MapaAbismo.Simetria.GIRO, 3600.0)
 	var b := MapaEscaramuza.crear(5, MapaAbismo.Simetria.GIRO, 3600.0)
 	_comprobar(a.boceto.abierto == b.boceto.abierto and a.salida_propia == b.salida_propia, "el mismo número da el mismo mapa")
