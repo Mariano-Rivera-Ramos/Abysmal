@@ -16,8 +16,8 @@ extends Resource
 @export_range(0.1, 60.0, 0.1) var segundos_a_velocidad_max: float = 4.0
 @export_group("Blindaje")
 ## Porcentaje del daño al casco que quita cada zona (biblia: naves.md#blindaje).
-@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_proa: float = 30.0
-@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_costados: float = 20.0
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_proa: float = 50.0
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_costados: float = 30.0
 @export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_popa: float = 10.0
 ## La torre.
 @export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_arriba: float = 10.0
