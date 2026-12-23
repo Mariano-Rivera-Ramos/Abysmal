@@ -139,8 +139,10 @@ func _es_giro() -> bool:
 
 ## Los lados (norte, sur) que hay que poner a mano: con media vuelta, el otro lo
 ## pone la simetría.
-func _lados() -> Array:
-	return [1.0] if _es_giro() else [1.0, -1.0]
+func _lados() -> Array[float]:
+	if _es_giro():
+		return [1.0]
+	return [1.0, -1.0]
 
 
 ## El mismo sitio para el otro bando.
@@ -196,7 +198,7 @@ func _defensa_de_la_salida() -> void:
 	var rumbo := 0.5 * atan2(-salida_propia.z, -salida_propia.x)
 	match _rng.randi_range(0, Defensa.size() - 1):
 		Defensa.PUERTA:
-			for lado in [-1.0, 1.0]:
+			for lado: float in [-1.0, 1.0]:
 				var desde := _rng.randf_range(22.0, 32.0)
 				_brazo(rumbo, desde * lado, (desde + _rng.randf_range(30.0, 42.0)) * lado)
 		Defensa.ESCUDO:
@@ -241,9 +243,9 @@ func _piezas_del_centro() -> void:
 		Centro.DOS_MESETAS:
 			var r := _rng.randf_range(0.17, 0.22) * _medio
 			var d := r + _rng.randf_range(0.14, 0.2) * _medio
-			for lado in _lados():
+			for lado: float in _lados():
 				_meseta(Vector2(0, d * lado), r, _rng.randf_range(150.0, 260.0), _rng.randf_range(1.0, 1.4), _rng.randf() * TAU)
-			for z in [d, -d]:
+			for z: float in [d, -d]:
 				_ocupar(Vector2(0, z), r * 1.2)
 			# El centro queda libre para la sima.
 			_ocupar(Vector2.ZERO, 260.0)
@@ -251,14 +253,14 @@ func _piezas_del_centro() -> void:
 			var r := _rng.randf_range(0.1, 0.125) * _medio
 			var d := _rng.randf_range(0.29, 0.33) * _medio
 			var largo := _rng.randf_range(1.3, 1.7)
-			for lado in _lados():
+			for lado: float in _lados():
 				_meseta(Vector2(0, d * lado), r, _rng.randf_range(150.0, 280.0), largo, 0.0)
 			_meseta(Vector2(-d, 0), r, _rng.randf_range(150.0, 280.0), largo, PI * 0.5)
 			_ocupar(Vector2.ZERO, d + r)
 		Centro.MURALLA:
 			var ancho := _rng.randf_range(140.0, 190.0)
 			var medio_paso := _rng.randf_range(130.0, 190.0)
-			for lado in _lados():
+			for lado: float in _lados():
 				var paso := _rng.randf_range(0.42, 0.5) * _medio
 				var estrecho := _rng.randf_range(95.0, 115.0)
 				# Cada tramo se alarga medio ancho por sus dos puntas.
@@ -271,7 +273,7 @@ func _piezas_del_centro() -> void:
 			var ancho := _rng.randf_range(120.0, 170.0)
 			# Empiezan pasada la defensa de la salida.
 			var desde := minf(salida_propia.x + RADIO_CRESTA + 260.0, -300.0)
-			for lado in [1.0, -1.0]:
+			for lado: float in [1.0, -1.0]:
 				# Las dos mitades se juntan en el eje también con media vuelta.
 				var d := _medio * 0.29
 				var fuera := d * _rng.randf_range(0.95, 1.3)
@@ -369,7 +371,7 @@ func _es_justo() -> bool:
 	if boceto.dist_a_roca[boceto.indice(s.x, s.y)] < RADIO_SALIDA * 0.85:
 		return false
 	# Lo que vale para un bando vale para el otro: el mapa es igual.
-	for p in [salida_enemiga] + fumarolas:
+	for p: Vector3 in [salida_enemiga] + fumarolas:
 		var q := boceto.punto_de(_plano(p))
 		if region[boceto.indice(q.x, q.y)] == 0:
 			return false
@@ -402,7 +404,7 @@ func _vestir() -> void:
 		add_child(FumarolaProvisional.crear(fumarolas[i]))
 		_luces(LucesAmbiente.Tipo.TAPETE_DE_VIDA, fumarolas[i], 14, 260.0, 45.0, 80.0)
 	# Zona muerta: agua gris y ni una luz.
-	for f in fumarolas_muertas:
+	for f: Vector3 in fumarolas_muertas:
 		_zona(preload("res://datos/atmosferas/zona_muerta.tres"), f, 260.0)
 		add_child(FumarolaProvisional.crear(f, false))
 	if centro in [Centro.DOS_MESETAS, Centro.ANILLO]:

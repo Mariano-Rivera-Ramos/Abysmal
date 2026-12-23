@@ -80,9 +80,9 @@ func pagina(i: int) -> Image:
 func _plano(m: MapaEscaramuza) -> Image:
 	var img := m.imagen()
 	img.resize(LADO, LADO, Image.INTERPOLATE_BILINEAR)
-	for f in m.fumarolas:
+	for f: Vector3 in m.fumarolas:
 		_marca(img, m, f, 6, C_VIVA)
-	for f in m.fumarolas_muertas:
+	for f: Vector3 in m.fumarolas_muertas:
 		_marca(img, m, f, 6, C_MUERTA)
 	_marca(img, m, m.salida_propia, 11, C_PROPIO)
 	_marca(img, m, m.salida_enemiga, 11, C_ENEMIGO)
