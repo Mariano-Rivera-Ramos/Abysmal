@@ -2,8 +2,7 @@
 ## Crisol en el dique del astillero (la misma escena, sin su interfaz); a la
 ## izquierda, el menú:
 ##   Atacar     prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
-##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo (sale
-##              apagado mientras esa escena no exista)
+##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Astillero  astillero.tscn
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Desde las tres
@@ -176,15 +175,8 @@ func _entrada(e: Dictionary) -> Button:
 	pintar.call(false)
 	b.focus_entered.connect(pintar.bind(true))
 	b.focus_exited.connect(pintar.bind(false))
-	b.mouse_entered.connect(func():
-		if not b.disabled:
-			b.grab_focus())
+	b.mouse_entered.connect(b.grab_focus)
 	b.pressed.connect(_ir.bind(e.escena))
-	if e.escena != "" and not ResourceLoader.exists(e.escena):
-		b.disabled = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.text += "  ·  en construcción"
-		b.add_theme_stylebox_override(&"disabled", apagado)
 	return b
 
 
@@ -212,8 +204,6 @@ func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
 	for i in botones.size():
-		if botones[i].disabled:
-			continue
 		botones[i].grab_focus()
 		await get_tree().create_timer(2.0).timeout
 		await RenderingServer.frame_post_draw

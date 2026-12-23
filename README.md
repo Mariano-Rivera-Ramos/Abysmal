@@ -87,6 +87,15 @@ del resultado deja repetirla o seguir mirando el mapa.
 Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
 de victoria y derrota; con `--solo-ping`, un ping tuyo y otro enemigo).
 
+## Batalla de defensa (la IA ataca)
+
+Abre `escenas/batalla_defensa.tscn` y pulsa **F6**. La misma interfaz y el mismo mapa, al revés: una armada enemiga (1 Crisol, 2 Martillos y
+4 Ascuas) con la IA estándar sale del este hacia tu posición, y tú la defiendes con 1 Crisol, 3 Martillos y 6 Ascuas. Va
+directa a tu punto de salida, pero a tus naves solo las persigue si las oye o las ve: puedes esperarla callado o
+salir a emboscarla. Ganas al hundir su Crisol y pierdes al quedarte sin naves. `X` para a la armada o la pone en marcha.
+
+Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --capturas=arte/renders/defensa`.
+
 ## IA enemiga estándar
 
 Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma interfaz, con otro despliegue y un enemigo que pelea: una flota (1 Martillo
@@ -110,7 +119,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 ## Pantalla de título
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
-`prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (apagado mientras no exista `batalla_defensa`),
+`prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
 **Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
 
