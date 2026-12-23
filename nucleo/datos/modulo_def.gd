@@ -37,8 +37,8 @@ extends Resource
 @export_group("Efecto en batalla")
 ## Velocidad máxima y aceleración.
 @export_range(0.1, 3.0, 0.05) var mult_velocidad: float = 1.0
-## Reserva del escudo.
-@export_range(0.1, 3.0, 0.05) var mult_escudo: float = 1.0
+## Vida del casco.
+@export_range(0.1, 3.0, 0.05) var mult_casco: float = 1.0
 ## Distancia a la que la nave oye a las demás.
 @export_range(0.1, 3.0, 0.05) var mult_escucha: float = 1.0
 ## Metros que suma al alcance del ping del casco.

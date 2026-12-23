@@ -22,5 +22,5 @@
 | Plantilla | El casco base de una nave: una por tonelaje y facción. Fija tamaño, núcleo y huecos; el rol lo dan los módulos. | [Naves](tecnologia/naves.md#tonelaje-y-plantillas) |
 | Tablero | El mapa general de la campaña: el momento del juego entre batallas (ciudades, economía, diseño de naves, flotas). | [Campaña](juego/campana.md) |
 | Tonelaje | La clase de una nave: ligera, media, pesada, capital o insignia. | [Naves](tecnologia/naves.md) |
-| Zona del casco | Parte física de una nave con su propio blindaje y sus módulos. Decide qué se rompe cuando el escudo ya cayó. | [Naves](tecnologia/naves.md#zonas-del-casco) |
+| Zona del casco | Parte física de una nave con su propio blindaje y sus módulos. Decide cuánto daño se quita y qué se rompe. | [Naves](tecnologia/naves.md#zonas-del-casco) |
 | Zona muerta | Una fumarola apagada por movimientos geotérmicos. | [Ecología](mundo/ecologia.md) |

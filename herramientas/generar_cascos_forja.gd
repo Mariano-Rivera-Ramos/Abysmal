@@ -133,7 +133,7 @@ func _casco_crisol() -> CascoDef:
 	f.huella = PackedStringArray(["casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia"])
 	f.tamano_silueta = 180.0
 	c.firma = f
-	c.lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s, con solo el escudo en pie."
+	c.lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s."
 	return Comun.guardar(c, "res://datos/cascos/forja/crisol.tres")
 
 

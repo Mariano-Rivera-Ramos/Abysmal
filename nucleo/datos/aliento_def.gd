@@ -7,7 +7,7 @@ extends ArmaDef
 
 @export_group("Aliento")
 @export_range(0.0, 60.0, 0.5) var segundos_carga: float = 15.0
-## Segundos sin energía tras disparar (todo menos el escudo).
+## Segundos sin energía tras disparar (la nave entera).
 @export_range(0.0, 30.0, 0.5) var segundos_apagon: float = 5.0
 ## Segundos desde el disparo hasta poder volver a cargar.
 @export_range(0.0, 600.0, 1.0) var segundos_espera: float = 60.0

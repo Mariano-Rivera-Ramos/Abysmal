@@ -15,7 +15,7 @@
 - **Los disparos caen en parábola.** El pulso de una torreta no es luz pura: es energía de gema envuelta en agua hervida, más pesada que el agua, que el abismo frena y hunde. Las torretas elevan el cañón para que el arco pase por el blanco (unos 12° para llegar a su alcance máximo en llano), y el alcance máximo no cambia: más lejos no disparan. **El disparo que falla sigue cayendo hasta el suelo, estalla allí y lo alumbra un momento**: como las naves flotan sobre el fondo, el fallo cae poco más allá del blanco y enseña el terreno de alrededor. Sin roca en medio, el arco no salta paredes: la roca para los disparos igual. Los torpedos (van propulsados), los rayos y el Aliento siguen en línea recta.
 - **Las armas apuntan a donde estará el blanco.** Las torretas calculan dónde estará la nave enemiga cuando le llegue el disparo, contando su rumbo, su velocidad y el arco de la parábola, y apuntan ahí; la proa hace lo mismo con los torpedos, que salen rectos y no se guían. Así un blanco que mantiene el rumbo recibe la andanada aunque se mueva, y lo que lo salva es cambiar de rumbo o de velocidad mientras el disparo vuela (cuanto más lejos, más tiempo tiene). El desvío propio de cada arma sigue igual.
 - **Una andanada por ciclo, escalonada.** Cada torreta dispara una sola andanada en cada ciclo: un disparo por cañón, uno tras otro y no a la vez. Una torreta de un cañón suelta un disparo; una doble, dos seguidos; una triple, tres. Pocos disparos fuertes en vez de muchas ráfagas: menos explosiones en pantalla, para que cada una pese más.
-- **Puntería y aliados.** Cada disparo se desvía un poco al azar, así que cuanto más lejos, menos preciso. Antes de disparar, la torreta revisa la trayectoria ideal (sin desvío) hasta el blanco o hasta **3/4 de su alcance** si el blanco está más lejos (ajustable por arma), con un margen que crece con el desvío a cada distancia. Si una nave propia la corta, no dispara y vuelve a mirar en el siguiente ciclo, sin cambiar de blanco; ni siquiera con la orden a mano. Vale en todas las dificultades, haya fuego amigo o no. Como la revisión sigue el arco, a media distancia se dispara por encima de los aliados: estorban los que están cerca del tirador o del blanco.
+- **Puntería y aliados.** Cada disparo se desvía un poco al azar, así que cuanto más lejos, menos preciso (ver [Puntería](#puntería)). Antes de disparar, la torreta revisa la trayectoria ideal (sin desvío) hasta el blanco o hasta **3/4 de su alcance** si el blanco está más lejos (ajustable por arma), con un margen que crece con el desvío a cada distancia. Si una nave propia la corta, no dispara y vuelve a mirar en el siguiente ciclo, sin cambiar de blanco; ni siquiera con la orden a mano. Vale en todas las dificultades, haya fuego amigo o no. Como la revisión sigue el arco, a media distancia se dispara por encima de los aliados: estorban los que están cerca del tirador o del blanco.
 - **Torretas giratorias** con arcos de fuego.
 - **En ángulo para disparar con todo.** Una nave con torretas a proa y a popa (Martillo, Crisol) que está parada y dispara a un enemigo a su alcance gira lo justo, unos 40° respecto al blanco, para que tiren todas. No se mueve de su puesto. Si el rumbo que se le dio ya deja tirar a todas, no lo cambia; al dejar de disparar vuelve a él. En marcha manda la ruta. Para los torpedos y el Aliento se pone de proa y después recupera el ángulo. Vale para los dos bandos.
 - **Arcos de tiro en pantalla, como en Total War:** la nave elegida enseña todo lo que puede cubrir cada arma principal, no hacia dónde apunta: el abanico de cada torreta hasta su alcance máximo y una flecha por la proa para el Aliento. Con varias naves elegidas solo se ve una mancha tenue, del mismo tono, con la zona que cubren entre todas, sin las líneas de cada torreta. Los torpedos y la antiproximidad no salen. Blanco hielo lo tuyo, ámbar lo enemigo. Se pueden ocultar.
@@ -25,6 +25,19 @@
 - **Bengalas:** iluminan sin hacer daño. Arden **12 s** y cada nave tarda **15 s** en recargar la suya. Se apuntan varias a la vez, una por nave elegida, y salen juntas; en Couch General y Comandante un círculo rayado enseña lo que alumbrará cada una, en Abisal no. Al encenderse sueltan una **brasa** que cae parpadeando hasta apagarse (o hasta el suelo, donde termina de arder): alumbra lo que cruza en su caída y, como toda luz, lo enseña a los dos bandos.
 - Hay muchos tipos de armas y defensas: haz, ráfaga, proyectil, área, torpedo, mina, defensa...
 - No hay límite de munición. En dificultades altas habrá suministros.
+
+## Puntería
+
+**En prueba.** Cada torreta tiene un desvío fijo, elegido para que acierte lo que se busca **a su alcance máximo** contra su blanco de referencia, visto desde cualquier lado:
+
+| Torreta | Acierto a su alcance máximo | Blanco de referencia | Desvío |
+| --- | --- | --- | --- |
+| Mediana (la pequeña, a 750 m) y "lanza" (a 940 m) | 80 % | Ascua | 0,23° y 0,19° |
+| Doble y de crisol abierto (800 m) | 75 % | Martillo | 0,93° |
+| Triple (850 m) | 75 % | Martillo | 0,88° |
+
+- De cerca aciertan más: a 500 m, la mediana el 95 % a un Ascua y la doble el 93 % a un Martillo.
+- **El tamaño del blanco cuenta.** Un Crisol es tan grande que casi todo le da. Un Ascua es tan pequeño que la doble y la triple le aciertan menos del 10 % a su alcance máximo y cerca del 20 % a 500 m: contra naves ligeras hacen falta torretas pequeñas o acercarse.
 
 ## Arma principal por elemento
 

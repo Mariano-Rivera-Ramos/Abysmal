@@ -2,7 +2,7 @@
 
 **Estado: Canon**
 
-Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **tablero**, ver [Campaña](campana.md)). Todo lo que la biblia dice de naves en combate (armas, escudos, movimiento, sonar) pertenece a este momento.
+Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **tablero**, ver [Campaña](campana.md)). Todo lo que la biblia dice de naves en combate (armas, casco, movimiento, sonar) pertenece a este momento.
 
 ## Duración
 
@@ -74,7 +74,7 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 - **Medidor de sonar de la flota**, arriba a la izquierda, con lo que el enemigo puede captar de ella y qué nave la delata. Tres escalones: **Oculta** (quieta o en sigilo), **En el sonar** (toda máquina o sobremarcha) y **Delatada** (disparó en el último barrido, lanzó torpedos, hizo ping hace menos de 10 s o carga el Aliento). Solo resume lo que el sonar y la vista enemigos pueden captar de tu flota según las reglas de [Sonar y visión](sonar-y-vision.md). No añade reglas ni cambia quién detecta a quién.
 - **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
-- **Una tarjeta por nave**, abajo en el centro: escudo, casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.
+- **Una tarjeta por nave**, abajo en el centro: casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.
 - **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo).
 - La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 

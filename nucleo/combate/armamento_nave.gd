@@ -12,7 +12,7 @@ extends Node
 
 ## blanco recibe `dano` de `arma` disparada a `distancia` metros.
 signal impacto(blanco: Node3D, dano: float, distancia: float, arma: String)
-## Se quedó sin escudo ni casco y empieza a caer (Hundimiento).
+## Se quedó sin casco y empieza a caer (Hundimiento).
 signal hundida(nave: Node3D)
 ## Una torreta o un tubo acaba de disparar contra `blanco` (acierte o no).
 signal dispara(blanco: Node3D)
@@ -20,8 +20,6 @@ signal dispara(blanco: Node3D)
 signal herida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
-## Reserva del escudo por cada punto de casco.
-const ESCUDO_POR_CASCO := 2.0
 const META := &"abysmal_armamento"
 ## Grados por segundo a los que giran las torretas y las antiproximidades.
 const GIRO_TORRETA := 70.0
@@ -41,7 +39,7 @@ static var fuego_amigo := true
 ## Tiro con anticipación: torretas y proa apuntan a donde estará el blanco
 ## cuando llegue el disparo, no a donde está. Solo se apaga para medir.
 static var anticipar := true
-## Las naves se hunden al agotar escudo y casco. Se apaga donde los blancos
+## Las naves se hunden al agotar el casco. Se apaga donde los blancos
 ## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
 static var naves_hundibles := true
 ## Cada zona del casco quita su parte del daño (Comandante y Abisal). Lo pone la
@@ -74,16 +72,11 @@ var _cuerpo_casco: StaticBody3D
 static var _formas_casco := {}
 ## Cajas de las zonas por modelo: igual, una vez para todas las naves iguales.
 static var _zonas_casco := {}
-## Daño total, al escudo y al casco. Ponerlo a cero la repara entera.
-var dano_recibido := 0.0:
-	set(v):
-		dano_recibido = v
-		if v <= 0.0:
-			_dano_perforante = 0.0
-## Parte de `dano_recibido` que llegó al casco atravesando el escudo.
-var _dano_perforante := 0.0
+## Daño que se ha llevado el casco, ya sin lo que quitó el blindaje. Ponerlo a
+## cero la repara entera.
+var dano_recibido := 0.0
 ## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
-var mult_escudo := 1.0
+var mult_casco := 1.0
 var mult_escucha := 1.0
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
@@ -242,7 +235,7 @@ func _crear_cuerpo_casco() -> void:
 func _preparar() -> void:
 	nave.add_to_group(GRUPO)
 	nave.set_meta(META, self)
-	mult_escudo = diseno.mejora(&"mult_escudo")
+	mult_casco = diseno.mejora(&"mult_casco")
 	mult_escucha = diseno.mejora(&"mult_escucha")
 	caja = _caja_local()
 	_crear_cuerpo_casco()
@@ -627,40 +620,28 @@ func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> 
 
 
 func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDef) -> void:
-	_herir(blanco, arma.dano_a_distancia(distancia), distancia, arma.nombre, punto)
+	# A un blanco a tiro se le puede dar en la punta lejana, unos metros más allá
+	# del alcance: cuenta como el alcance máximo, no como cero.
+	_herir(blanco, arma.dano_a_distancia(minf(distancia, arma.alcance_max)), distancia, arma.nombre, punto)
 
 
 ## `punto` (en el mundo) es donde pega; con `area`, el centro de la explosión.
+## Si `perfora`, el blindaje no cuenta.
 func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto: Vector3, area := false, perfora := false) -> void:
 	var arm := de(blanco)
 	if arm:
-		var llega := perfora or dano > arm.escudo_restante()
-		arm.recibir_dano(dano, arm.blindaje_en(punto, area) if llega else 0.0, perfora)
+		arm.recibir_dano(dano, 0.0 if perfora else arm.blindaje_en(punto, area))
 	impacto.emit(blanco, dano, distancia, nombre)
 
 
-## Reserva del escudo: el doble del casco, más los amplificadores (biblia:
-## naves.md#escudos).
-func escudo_max() -> float:
-	return casco_max() * ESCUDO_POR_CASCO * mult_escudo
-
-
-func escudo_restante() -> float:
-	return maxf(escudo_max() - (dano_recibido - _dano_perforante), 0.0)
-
-
-## Daño que ya se ha llevado el casco.
-func casco_perdido() -> float:
-	return _dano_perforante + maxf(dano_recibido - _dano_perforante - escudo_max(), 0.0)
-
-
-## Vida del casco: un tercio de la potencia del núcleo.
+## Vida de la nave: un tercio de la potencia del núcleo, más los refuerzos de
+## casco (biblia: naves.md#casco).
 func casco_max() -> float:
-	return diseno.casco.potencia_nucleo / 3.0 if diseno and diseno.casco else INF
+	return diseno.casco.potencia_nucleo / 3.0 * mult_casco if diseno and diseno.casco else INF
 
 
 ## Parte del daño al casco (0 a 1) que quita el blindaje de la zona golpeada.
-## Se busca una vez por impacto y solo si pasa del escudo (_herir). Biblia:
+## Se busca una vez por impacto (_herir). Biblia:
 ## naves.md#zonas-del-casco.
 func blindaje_en(punto: Vector3, area := false) -> float:
 	if not blindaje_por_zonas or esta_hundida or diseno == null or diseno.casco == null:
@@ -687,20 +668,15 @@ func _zonas() -> Dictionary:
 	return _zonas_casco[clave]
 
 
-## El daño baja primero el escudo y luego el casco; sin casco, se hunde.
-## `blindaje` (0 a 1) solo reduce lo que llega al casco. Si `perfora`, la mitad
-## atraviesa el escudo mientras quede.
-func recibir_dano(dano: float, blindaje := 0.0, perfora := false) -> void:
+## Resta daño al casco; `blindaje` (0 a 1) es la parte que no pasa. Sin casco,
+## se hunde.
+func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	if esta_hundida:
 		return
-	var restante := escudo_restante()
-	var directo := dano * 0.5 if perfora and restante > 0.0 else 0.0
-	var al_escudo := minf(dano - directo, restante)
-	dano_recibido += al_escudo + (dano - al_escudo) * (1.0 - blindaje)
-	_dano_perforante += directo * (1.0 - blindaje)
+	dano_recibido += dano * (1.0 - blindaje)
 	herida.emit(nave)
-	# Con margen: la resta del escudo deja restos de redondeo.
-	if naves_hundibles and casco_perdido() >= casco_max() - 0.001:
+	# Con margen: las sumas dejan restos de redondeo.
+	if naves_hundibles and dano_recibido >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
 
 
@@ -804,7 +780,7 @@ func _lanzar_torpedo(t: Dictionary) -> void:
 	tor.tirador = nave
 	_mundo().add_child(tor)
 	tor.global_position = t.anc.global_position
-	tor.impacto.connect(func(blanco, p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre, p, false, randf() < t.arma.prob_perforar_escudo))
+	tor.impacto.connect(func(blanco, p, d): _herir(blanco, t.arma.dano_a_distancia(d), d, t.arma.nombre, p, false, randf() < t.arma.prob_ignorar_blindaje))
 	# Bocanada de burbujas frías al salir del tubo.
 	var b := EfectosArmas.burbujas(40, 2.5, t.arma.proyectil.grosor * 1.2)
 	b.one_shot = true
@@ -1059,7 +1035,7 @@ func _quitar_carga(fundido := false) -> void:
 	_carga_chispas = null
 
 
-## Apagón: el núcleo queda vacío. Todo a oscuras menos el escudo y el metal
+## Apagón: el núcleo queda vacío. Todo a oscuras menos el metal
 ## caliente de las chimeneas.
 func _apagar_todo() -> void:
 	AplicadorGemas.aplicar_a_todas(nave, afinacion, _estados.apagada)

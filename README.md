@@ -67,14 +67,14 @@ Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- 
 Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas) y la interfaz de
 batalla del boceto A, al estilo Total War: medidor de **sonar de la flota** (Oculta, En el sonar, Delatada)
 arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con el barrido del sonar abajo a la izquierda
-(clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con escudo,
+(clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con
 casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la nave; pestañas por grupo); y los
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
 purga, bengala, ping). Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
 cargadas (una por nave elegida, recarga de 15 s); clic derecho pone cada zona, izquierdo quita la última, y otro clic
 derecho sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic derecho sin zonas repite
-la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. El daño gasta primero el escudo (= el doble del casco) y luego el casco (= un tercio de la potencia del núcleo); al acabarse, la nave se hunde y su tarjeta desaparece.
+la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. El daño baja el casco (= un tercio de la potencia del núcleo); al acabarse, la nave se hunde y su tarjeta desaparece.
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,

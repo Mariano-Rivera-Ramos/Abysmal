@@ -14,7 +14,7 @@ Cada facción tiene **cinco plantillas** de casco, **una por tonelaje**. La plan
 | --- | --- | --- |
 | Ligera | Exploración, caza, emboscada | Ascua |
 | Media | Línea | Martillo |
-| Pesada | Artillería, rompe-escudos | *Yunque (propuesta, nombre provisional)* |
+| Pesada | Artillería, rompe-blindajes | *Yunque (propuesta, nombre provisional)* |
 | Capital | Acorazado, ancla de la línea | *Horno (propuesta, nombre provisional)* |
 | Insignia | El Arca: superarma | Crisol |
 
@@ -46,7 +46,7 @@ Cada **chasis** tiene **huecos fijos**, de seis tipos:
 | Motor | Popa | Propulsión |
 | Sensor | Variable | Sonar y sensores |
 | Utilidad delantera | Proa | Torpedos (los torpedos **solo** van aquí, en tubos fijos), torpedos guiados por sonar, torpedos perforantes, bengalas... |
-| Utilidad trasera | Popa | Minas, antenas, señuelos, amplificador de escudo, refuerzo de motor... |
+| Utilidad trasera | Popa | Minas, antenas, señuelos, refuerzo de casco, refuerzo de motor... |
 
 La utilidad delantera es para módulos **ofensivos** y la trasera para módulos **pasivos**.
 
@@ -63,7 +63,7 @@ Cada módulo tiene cuatro requisitos:
 
 Cada familia de módulos tiene **tres niveles (I, II y III)**. El nivel II pide el I investigado, y el III puede pedir además un edificio. Investigar un nivel nuevo no cambia las naves solas: se reequipan en el astillero, con su coste y su tiempo.
 
-Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán (ver [Blindaje](#blindaje)). El escudo solo se mejora con el amplificador de la utilidad trasera.
+Las **mejoras de casco** no ocupan hueco: blindaje y coraza de titán (ver [Blindaje](#blindaje)).
 
 Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
@@ -73,22 +73,18 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
 - La velocidad depende del motor que lleve el diseño (ver energía arriba). Los valores de cada chasis, con su motor por defecto, están en su facción.
 - Los torpedos van a **60 m/s**: tardan unos 8 s en recorrer sus 500 m, tiempo para oírlos y esquivarlos.
-- **Torpedos:** son el arma arriesgada para romper escudos de cerca. Una salva puede tumbar el escudo de una nave media, pero hay que acercarse a menos de 500 m, el sonar los capta, se esquivan y la antiproximidad los derriba. **Recarga base: 20 s por tubo** (ajustable).
+- **Torpedos:** son el arma arriesgada para hundir de cerca. Una salva puede hundir o dejar casi hundida a una nave media, pero hay que acercarse a menos de 500 m, el sonar los capta, se esquivan y la antiproximidad los derriba. **Recarga base: 20 s por tubo** (ajustable).
 
-## Escudos
+## Casco
 
-- **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Solo se mejora con el amplificador de escudo de la utilidad trasera.
-- Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
-- Su reserva es **el doble de la vida del casco** (valor ajustable), que sale de la potencia del núcleo de la nave.
-- El escudo tiene **reserva propia**, que se recarga **en el tablero (el mapa general), entre batallas**. Dentro de una batalla no se recarga.
-- Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla, y **el daño que sobra del golpe que lo tumba pasa al casco**. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco (en dificultad alta, esa mitad puede dañar módulos).
-- Está **siempre encendido** mientras le queda reserva y no delata a la nave.
-- Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
-- **Casco base = un tercio de la potencia del núcleo** (valor ajustable). Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
+**En prueba:** las naves **no llevan escudo**. Todo golpe llega al casco y su blindaje cuenta desde el primer disparo, así que el ángulo importa toda la batalla.
+
+- **Vida del casco = un tercio de la potencia del núcleo** (valor ajustable). Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
+- Para que las batallas duren parecido a cuando había escudo, las torretas pegan menos (ver [Puntería](armas.md#puntería)).
+- El módulo de **refuerzo de casco** (utilidad trasera) da más vida.
+- Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el blindaje y pegar con todo su daño.
 
 ## Daño al casco
-
-Todo esto ocurre **cuando el escudo ya cayó**. Mientras hay escudo, ningún golpe llega al casco ni a los módulos, con una excepción que sigue estas mismas reglas: el torpedo perforante que atraviesa el escudo (ver [Escudos](#escudos)).
 
 ### Zonas del casco
 
@@ -106,7 +102,7 @@ Siguiendo la [dificultad por sistemas](../juego/dificultad.md), el daño tiene t
 
 | Dificultad | Qué se activa |
 | --- | --- |
-| Baja | **Casco en bloque**: escudo y luego casco, sin zonas ni blindaje. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
+| Baja | **Casco en bloque**: una sola vida, sin zonas ni blindaje. Los efectos de facción siguen activos, pero afectan a la nave entera (por ejemplo, el fuego calienta todas las armas y el motor puede fallar un momento, sin romperse). |
 | Media | **Zonas**: cada zona aplica su blindaje y los efectos de facción caen en la zona golpeada (un golpe de fuego en popa afecta al motor; uno en la proa, a la torreta de esa zona). |
 | Alta | **Daño a módulos**: además, cada golpe puede alcanzar un módulo de su zona, con más probabilidad cuanto más fuerte es el golpe (los torpedos, sobre todo). El núcleo se puede dañar de forma permanente. |
 
@@ -124,7 +120,7 @@ Si se daña el **núcleo**, la nave pierde potencia y el jugador decide qué sec
 
 **Estado: En prueba** (`nucleo/combate/hundimiento.gd`)
 
-Cuando se acaban el escudo y el casco, la nave **se hunde y se queda en el fondo**:
+Cuando se acaba el casco, la nave **se hunde y se queda en el fondo**:
 
 - **Revienta por dentro:** un estallido grande y varios más pequeños a lo largo del casco, del color de su afinación. Sus gemas parpadean y se apagan una a una.
 - **Cae** con la inercia que llevaba, metiendo la proa o la popa, con burbujas y un fuego interior. Ese fuego es luz como cualquier otra: **alumbra y abre la niebla** alrededor mientras dura.
@@ -133,19 +129,19 @@ Cuando se acaban el escudo y el casco, la nave **se hunde y se queda en el fondo
 
 ### Reparación
 
-- **En la fase de batalla nada se repara**: ni el casco, ni los módulos, ni el escudo. Solo los incendios se apagan solos con el tiempo.
+- **En la fase de batalla nada se repara**: ni el casco ni los módulos. Solo los incendios se apagan solos con el tiempo.
 - Todo se arregla **en el tablero**, entre batallas. Así cada batalla desgasta de verdad.
 - El daño que la nave lleve al tablero tiene efecto allí. Por ejemplo, una nave con la torre dañada (sensores y comunicaciones) recibe peor las órdenes en el tablero; en batalla eso no cambia nada.
 
 ## Blindaje
 
-- El blindaje reduce **un porcentaje del daño** que llega al casco; el escudo no lleva blindaje. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
+- El blindaje reduce **un porcentaje del daño** que llega al casco. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
 - **Se paga con lentitud:** más blindaje pesa más, y la nave acelera y gira peor.
 - La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 
 ## Efectos sobre los módulos
 
-Cuando el escudo cae, cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baja, a la nave entera; desde la media, a la zona golpeada):
+Cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baja, a la nave entera; desde la media, a la zona golpeada):
 
 | Ataque | Efectos |
 | --- | --- |
@@ -166,6 +162,6 @@ El **Arca** es la **nave insignia** de una flota, el buque insignia de la armada
 Ideas guardadas para más adelante. **No son reglas actuales:** hoy una nave se esconde yendo en sigilo, sin disparar ni hacer ping (ver [Sonar y visión](../juego/sonar-y-vision.md#qué-capta-el-sonar)).
 
 - **Modo silencio:** baja la salida del núcleo, con menos potencia y las gemas atenuadas. No todas las facciones lo tendrían: la Forja no, por su dogma ("el silencio es cobardía").
-- **Apagar el escudo para esconderse:** el escudo encendido delataría a la nave y su tonelaje. Encenderlo sería instantáneo; si la golpean sin él, se enciende solo, pero ese primer golpe llega al casco.
+- **Apagar el escudo para esconderse** (solo si vuelven los escudos): el escudo encendido delataría a la nave y su tonelaje. Encenderlo sería instantáneo; si la golpean sin él, se enciende solo, pero ese primer golpe llega al casco.
 
 Si vuelven, tendrán que funcionar con el sonar, no con un sistema de ruido.

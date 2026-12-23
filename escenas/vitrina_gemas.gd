@@ -175,7 +175,7 @@ func _aplicar() -> void:
 	var afin := afinaciones[_i_afin]
 	if _apagon > 0.0:
 		# Aliento de Batis: el núcleo queda vacío. Todo a oscuras menos el
-		# escudo (que aún no se dibuja) y el metal caliente de las chimeneas.
+		# metal caliente de las chimeneas.
 		estado = estados[0]
 	if _nave:
 		AplicadorGemas.aplicar_a_todas(_nave, afin, estado)

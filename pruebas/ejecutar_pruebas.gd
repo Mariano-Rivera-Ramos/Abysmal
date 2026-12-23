@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_prueba_armas_forja()
 	_prueba_parabola()
 	_prueba_tiro_adelantado()
+	_prueba_punteria()
 	await _prueba_origen_disparo()
 	await _prueba_aliados_en_trayectoria()
 	_prueba_arcos_tiro()
@@ -112,7 +113,7 @@ func _avanzar(segundos: float) -> void:
 		await physics_frame
 
 
-## Sin escudo ni casco la nave cae al fondo, se queda ahí y deja de contar.
+## Sin casco la nave cae al fondo, se queda ahí y deja de contar.
 func _prueba_hundimiento() -> void:
 	print("Hundimiento")
 	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
@@ -125,10 +126,10 @@ func _prueba_hundimiento() -> void:
 	var n := m.nave
 	var arm := ArmamentoNave.de(n)
 	var cuantas: int = e.motores.size()
-	arm.recibir_dano(arm.escudo_max() + arm.casco_max() - 1.0)
+	arm.recibir_dano(arm.casco_max() - 1.0)
 	_comprobar(not arm.esta_hundida, "con un punto de casco sigue a flote")
 	arm.recibir_dano(1.0)
-	_comprobar(arm.esta_hundida and not ArmamentoNave.viva(n), "sin escudo ni casco se hunde")
+	_comprobar(arm.esta_hundida and not ArmamentoNave.viva(n), "sin casco se hunde")
 	_comprobar(e.motores.size() == cuantas - 1 and not m in g.motores and not m in e.seleccion, "sale de la flota, de su formación y de la selección")
 	_comprobar(not n.is_in_group(ArmamentoNave.GRUPO) and not RejillaEspacial.contiene(n), "ya no es blanco ni para disparos")
 	var h: Hundimiento = n.get_node("Hundimiento")
@@ -1695,7 +1696,7 @@ func _prueba_zonas_forja() -> void:
 	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
 
 
-## El blindaje depende de la zona golpeada, solo al casco y solo desde Comandante.
+## El blindaje depende de la zona golpeada y solo existe desde Comandante.
 func _prueba_blindaje() -> void:
 	print("Blindaje por zonas")
 	var perfiles := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).blindaje_por_zonas)
@@ -1724,12 +1725,9 @@ func _prueba_blindaje() -> void:
 		var de_lado := arm.blindaje_en(t * golpes.babor)
 		var de_popa := arm.blindaje_en(t * golpes.popa)
 		_comprobar(de_proa > de_lado and de_lado > de_popa and de_popa > 0.0, "%s: aguanta más de proa (%.2f) que de lado (%.2f) y que de popa (%.2f)" % [nombre, de_proa, de_lado, de_popa])
-		var escudo := arm.escudo_max()
-		_comprobar(is_equal_approx(escudo, arm.casco_max() * 2.0) and is_equal_approx(arm.casco_max(), d.casco.potencia_nucleo / 3.0), "%s: escudo %.0f, el doble del casco (%.0f)" % [nombre, escudo, arm.casco_max()])
-		arm._herir(nave, escudo - 5.0, 0.0, "", t * golpes.proa)
-		_comprobar(is_equal_approx(arm.dano_recibido, escudo - 5.0), "%s: el escudo no lleva blindaje" % nombre)
-		arm._herir(nave, 15.0, 0.0, "", t * golpes.proa)
-		_comprobar(is_equal_approx(arm.dano_recibido, escudo + 10.0 * (1.0 - de_proa)), "%s: solo se reduce lo que pasa del escudo" % nombre)
+		_comprobar(is_equal_approx(arm.casco_max(), d.casco.potencia_nucleo / 3.0), "%s: casco %.0f, un tercio de la potencia" % [nombre, arm.casco_max()])
+		arm._herir(nave, 10.0, 0.0, "", t * golpes.proa)
+		_comprobar(is_equal_approx(arm.dano_recibido, 10.0 * (1.0 - de_proa)), "%s: el blindaje cuenta desde el primer golpe" % nombre)
 		ArmamentoNave.blindaje_por_zonas = false
 		_comprobar(arm.blindaje_en(t * golpes.proa) == 0.0, "%s: en Couch General no hay blindaje" % nombre)
 		ArmamentoNave.blindaje_por_zonas = true
@@ -1748,9 +1746,9 @@ func _prueba_armas_forja() -> void:
 	var mediana: ArmaDef = load(dir + "torreta_mediana.tres")
 	var doble: ArmaDef = load(dir + "torreta_doble.tres")
 	var triple: ArmaDef = load(dir + "torreta_triple.tres")
-	_comprobar(is_equal_approx(mediana.dano_por_rafaga(), 9.0), "torreta mediana: 9 por ráfaga")
-	_comprobar(is_equal_approx(doble.dano_por_rafaga(), 18.0), "torreta doble: 18 por ráfaga")
-	_comprobar(is_equal_approx(triple.dano_por_rafaga(), 36.0), "torreta triple: 36 por ráfaga")
+	_comprobar(is_equal_approx(mediana.dano_por_rafaga(), 3.0), "torreta mediana: 3 por ráfaga")
+	_comprobar(is_equal_approx(doble.dano_por_rafaga(), 8.0), "torreta doble: 8 por ráfaga")
+	_comprobar(is_equal_approx(triple.dano_por_rafaga(), 15.0), "torreta triple: 15 por ráfaga")
 	_comprobar(is_equal_approx(doble.segundos_por_ciclo(), 3.5), "la doble dispara cada 3,5 s")
 	_comprobar([mediana.disparos_por_andanada(), doble.disparos_por_andanada(), triple.disparos_por_andanada()] == [1, 2, 3], "una andanada: un disparo por cañón (1 / 2 / 3)")
 	_comprobar(doble.segundos_entre_disparos * (doble.canones - 1) < 1.0 and triple.segundos_entre_disparos * (triple.canones - 1) < 1.0, "la andanada escalonada sale en menos de un segundo")
@@ -1772,6 +1770,47 @@ func _prueba_armas_forja() -> void:
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
 		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+
+
+## La puntería de la biblia (armas.md#puntería): a su alcance máximo, cada
+## torreta acierta lo suyo a su blanco de referencia, visto desde todos los lados.
+func _prueba_punteria() -> void:
+	print("Puntería a alcance máximo")
+	seed(20261223)
+	for caso: Array in [
+			["armas/forja/torreta_mediana", "ascua", 0.80], ["modulos/forja/torreta_lanza", "ascua", 0.80],
+			["armas/forja/torreta_doble", "martillo", 0.75], ["armas/forja/torreta_triple", "martillo", 0.75],
+			["modulos/forja/torreta_sobrecargada", "martillo", 0.75]]:
+		var arma: ArmaDef = load("res://datos/%s.tres" % caso[0])
+		var arm := _montar_nave(load("res://datos/cascos/forja/diseno_%s.tres" % caso[1]), Vector3.ZERO, 1)
+		var tiros := 2400
+		var dentro := 0
+		for i in tiros:
+			arm.nave.rotation.y = TAU * i / tiros
+			if _acierta(arma, arm, arma.alcance_max):
+				dentro += 1
+		var p := float(dentro) / tiros
+		_comprobar(absf(p - caso[2]) < 0.04, "%s contra un %s a %.0f m: acierta el %.0f %% (se busca %.0f %%)" % [arma.nombre, caso[1], arma.alcance_max, p * 100.0, caso[2] * 100.0])
+		arm.nave.free()
+	randomize()
+
+
+## Un disparo de `arma` desde `distancia` metros, como los de verdad: punto del
+## casco al azar, desvío, parábola y la caja del blanco.
+func _acierta(arma: ArmaDef, arm: ArmamentoNave, distancia: float) -> bool:
+	var centro := arm.centro_global()
+	var p := centro + Vector3(0, 0, distancia)
+	var v := arm._dispersar(arma.direccion_tiro(p, arm.punto_en_casco()), arma.dispersion_grados) * arma.proyectil.velocidad
+	var inv := arm.nave.global_transform.affine_inverse()
+	var paso := 1.0 / 60.0
+	var cerca := arm.caja.size.length()
+	while p.z > centro.z - cerca:
+		var b := p + v * paso + Vector3.DOWN * (0.5 * arma.gravedad() * paso * paso)
+		v.y -= arma.gravedad() * paso
+		if p.z < centro.z + cerca and arm.caja.intersects_segment(inv * p, inv * b) != null:
+			return true
+		p = b
+	return false
 
 
 func _prueba_parabola() -> void:
@@ -2523,11 +2562,11 @@ func _prueba_modulos_en_batalla() -> void:
 	print("Módulos en batalla")
 	var base := _montar_nave(_martillo_con({}), Vector3(4000, 0, 0), 0)
 	var mb := MotorNave.de(base.nave)
-	_comprobar(is_equal_approx(mb.velocidad_max, 25.0) and is_equal_approx(base.escudo_max(), base.casco_max() * 2.0), "el Martillo de serie no cambia")
-	var rapido := _montar_nave(_martillo_con({"anc_motor_01": "transmision_mejorada", "ut_01": "refuerzo_motor", "ut_02": "amplificador_escudo"}), Vector3(4300, 0, 0), 0)
+	_comprobar(is_equal_approx(mb.velocidad_max, 25.0) and is_equal_approx(base.casco_max(), 400.0 / 3.0), "el Martillo de serie no cambia")
+	var rapido := _montar_nave(_martillo_con({"anc_motor_01": "transmision_mejorada", "ut_01": "refuerzo_motor", "ut_02": "refuerzo_casco"}), Vector3(4300, 0, 0), 0)
 	var mr := MotorNave.de(rapido.nave)
 	_comprobar(is_equal_approx(mr.velocidad_max, 32.5) and is_equal_approx(mr.aceleracion, mb.aceleracion * 1.3), "transmisión mejorada y refuerzo: +30 %% de velocidad y aceleración (%.1f m/s)" % mr.velocidad_max)
-	_comprobar(is_equal_approx(rapido.escudo_max(), base.escudo_max() * 1.25) and is_equal_approx(rapido.casco_max(), base.casco_max()), "el amplificador da +25 %% de escudo (%.0f) y no toca el casco" % rapido.escudo_max())
+	_comprobar(is_equal_approx(rapido.casco_max(), base.casco_max() * 1.15), "el refuerzo da +15 %% de casco (%.0f)" % rapido.casco_max())
 	var lejos: Array[Vector3] = [Vector3(5800, 0, 0)]
 	var donde := Vector3(4000, 0, 0)
 	var normal := SistemaVision.distancia_escucha(lejos, donde, 1500.0)
@@ -2552,14 +2591,20 @@ func _prueba_modulos_en_batalla() -> void:
 
 func _prueba_torpedos_de_modulo() -> void:
 	print("Torpedos guiados y perforantes")
-	# Perforante: mitad al casco con el escudo aún en pie.
+	# Perforante: el blindaje de la zona no cuenta.
 	var arm := _montar_nave(_martillo_con({}), Vector3(6000, 0, 0), 1)
-	arm.recibir_dano(100.0, 0.2, true)
-	_comprobar(is_equal_approx(arm.escudo_restante(), arm.escudo_max() - 50.0) and is_equal_approx(arm.casco_perdido(), 40.0), "el perforante reparte 100: 50 al escudo y 50 al casco, con su blindaje")
-	var vida := HudBatalla.vida(arm)
-	_comprobar(vida.x > 0.7 and vida.y < 0.75, "y las dos barras bajan (%.2f, %.2f)" % [vida.x, vida.y])
+	var con_blindaje := ArmamentoNave.blindaje_por_zonas
+	ArmamentoNave.blindaje_por_zonas = true
+	var proa := arm.nave.global_transform * Vector3(arm.caja.get_center().x, arm.caja.get_center().y, arm.caja.position.z)
+	arm._herir(arm.nave, 40.0, 0.0, "", proa)
+	var normal := arm.dano_recibido
 	arm.dano_recibido = 0.0
-	_comprobar(is_equal_approx(arm.escudo_restante(), arm.escudo_max()) and arm.casco_perdido() == 0.0, "reparar la deja entera")
+	arm._herir(arm.nave, 40.0, 0.0, "", proa, false, true)
+	_comprobar(normal < 40.0 and is_equal_approx(arm.dano_recibido, 40.0), "el que atraviesa el blindaje pega entero: 40 en vez de %.0f" % normal)
+	ArmamentoNave.blindaje_por_zonas = con_blindaje
+	_comprobar(is_equal_approx(HudBatalla.vida(arm), 1.0 - 40.0 / arm.casco_max()), "y la barra del casco baja (%.2f)" % HudBatalla.vida(arm))
+	arm.dano_recibido = 0.0
+	_comprobar(HudBatalla.vida(arm) == 1.0, "reparar la deja entera")
 	# Guiado: sale 25 grados desviado de un blanco a 350 m.
 	for caso: Array in [["torpedo_guiado", true, true], ["torpedo_guiado", false, false], ["torpedo_perforante", true, false]]:
 		var m := MotorNave.de(arm.nave)

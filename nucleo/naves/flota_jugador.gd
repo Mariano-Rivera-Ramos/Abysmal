@@ -16,6 +16,9 @@ const ASCUA: DisenoNave = preload("res://datos/cascos/forja/diseno_ascua.tres")
 const FABRICA: Array[DisenoNave] = [CRISOL, MARTILLO, MARTILLO, MARTILLO, ASCUA, ASCUA, ASCUA, ASCUA, ASCUA, ASCUA]
 const ROMANOS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
+## Módulos que han cambiado de archivo, para las flotas ya guardadas.
+const RENOMBRADOS := {"res://datos/modulos/forja/amplificador_escudo.tres": "res://datos/modulos/forja/refuerzo_casco.tres"}
+
 ## Dónde se guarda. Las pruebas usan otra, para no tocar la del jugador.
 static var ruta := "user://flota.json":
 	set(v):
@@ -104,7 +107,7 @@ static func _leer() -> void:
 		var nuevas: Array[AsignacionModulo] = []
 		var guardados: Dictionary = datos[i].modulos
 		for id: String in guardados:
-			var m: ModuloDef = catalogo.get(guardados[id])
+			var m: ModuloDef = catalogo.get(RENOMBRADOS.get(guardados[id], guardados[id]))
 			if m == null or not _cabe(d.casco, id, m):
 				if de_serie.has(id):
 					nuevas.append(de_serie[id])

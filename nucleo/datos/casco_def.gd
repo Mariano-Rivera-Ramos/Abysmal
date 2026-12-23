@@ -30,8 +30,8 @@ extends Resource
 @export var anclajes: Array[Anclaje] = []
 @export var firma: FirmaSensorial
 @export_group("Astillero")
-## Potencia del núcleo. Es el presupuesto de energía del diseño; de ella salen el
-## casco (un tercio) y el escudo (el doble del casco).
+## Potencia del núcleo. Es el presupuesto de energía del diseño; de ella sale la
+## vida del casco (un tercio).
 @export_range(1.0, 100000.0, 1.0) var potencia_nucleo: float = 100.0
 ## Huecos de utilidad trasera que el modelo aún no marca con anclaje (biblia: Forja).
 @export_range(0, 6) var huecos_utilidad_trasera: int = 0
@@ -80,7 +80,7 @@ static func leer_anclajes_de_escena(raiz: Node) -> Array[Anclaje]:
 			Tipos.TipoAnclaje.NUCLEO:
 				a.zona = "ciudadela" if not zonas.is_empty() else ""
 			Tipos.TipoAnclaje.ESCUDO:
-				a.zona = ""  # el escudo envuelve toda la nave
+				a.zona = ""  # envuelve toda la nave (sin uso: las naves no llevan escudo)
 			_:
 				a.zona = zona_de_punto(zonas, a.posicion)
 	return resultado

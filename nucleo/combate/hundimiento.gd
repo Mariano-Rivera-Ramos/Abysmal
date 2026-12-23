@@ -2,7 +2,7 @@
 ## fondo inclinada soltando burbujas y se queda ahí como pecio. Ver
 ## biblia/tecnologia/naves.md#hundimiento.
 ##
-## Lo empieza ArmamentoNave.recibir_dano cuando se acaban el escudo y el casco.
+## Lo empieza ArmamentoNave.recibir_dano cuando se acaba el casco.
 ## Desde ese instante la nave ya no cuenta para nada: no se la detecta, no se la
 ## apunta, no choca ni para disparos, y sale de su formación. El nodo de la nave
 ## sigue en la escena (es el pecio), así que las referencias a ella valen;
