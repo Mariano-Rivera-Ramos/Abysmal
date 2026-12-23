@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TemaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/tema_glosario.gd" id="1_tem"]
+[ext_resource type="Resource" path="res://datos/glosario/tema_formaciones.tres" id="t_tema_formaciones"]
+
+[resource]
+script = ExtResource("1_tem")
+titulo = "Flota"
+subtemas = Array[ExtResource("1_tem")]([ExtResource("t_tema_formaciones")])

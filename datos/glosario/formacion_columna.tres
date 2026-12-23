@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FichaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+titulo = "Columna"
+texto = "Una detrás de otra, con la más grande en el centro. El hueco entre naves cuenta el largo de cada una.
+
+[color=#ff8c40]Cuándo usarla.[/color] Para cruzar trincheras y pasos estrechos, o para disparar todas hacia un costado.
+
+[color=#ff8c40]Cuidado.[/color] Hacia delante solo tiene el tiro libre la primera."
+formacion = 3
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 60.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FichaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+titulo = "Escolta"
+texto = "La nave más grande va en el centro y las demás en las cuatro diagonales: dos delante y dos detrás.
+
+[color=#ff8c40]Cuándo usarla.[/color] Para mover una nave valiosa, como el Crisol, con vigilancia por los cuatro lados.
+
+[color=#ff8c40]Cuidado.[/color] Dos escoltas van por delante y pueden tapar el tiro de la grande. Con más de cinco naves se abre otro anillo por fuera."
+formacion = 0
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 60.0

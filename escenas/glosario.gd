@@ -1,0 +1,313 @@
+## Glosario del juego: a la izquierda, los temas; en el centro, el texto del tema
+## con sus dibujos, que se pulsan; a la derecha, la ficha de lo pulsado y una
+## pantallita para practicarlo (PracticaFormaciones). Los textos están en
+## datos/glosario/ (TemaGlosario, FichaGlosario).
+##
+## Teclas: 1-9 la ficha de ese número, como en batalla; Esc vuelve al título.
+##
+## Capturas: godot --path . res://escenas/glosario.tscn -- --capturas=<carpeta>
+extends Control
+
+const TITULO := "res://escenas/titulo.tscn"
+const TEMA := preload("res://datos/temas/astillero_forja.tres")
+const INDICE := preload("res://datos/glosario/glosario.tres")
+const C_TEXTO := Color(0.72, 0.82, 0.85)
+const AYUDA := "Clic: elegir una nave   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina\nArrastrar con el derecho: trazar el frente   ·   Rueda: acercar   ·   Botón central: girar"
+
+var tema_abierto: TemaGlosario
+var ficha_abierta: FichaGlosario
+var practica: PracticaFormaciones
+var botones_ficha: Array[Button] = []
+
+var _botones_tema := {}
+var _titulo: Label
+var _texto: RichTextLabel
+var _dibujos: HFlowContainer
+var _texto_final: RichTextLabel
+var _derecha: Control
+var _ficha_titulo: Label
+var _ficha_dibujo: DibujoFormacion
+var _ficha_texto: RichTextLabel
+
+
+func _ready() -> void:
+	theme = TEMA
+	_construir()
+	abrir_tema(INDICE.primero_con_texto())
+	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	if carpeta != "":
+		_capturar(carpeta)
+	else:
+		get_window().mode = Window.MODE_MAXIMIZED
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		volver_al_titulo()
+	elif e is InputEventKey and e.pressed and not e.echo:
+		var i: int = e.keycode - KEY_1
+		if i >= 0 and i < mini(botones_ficha.size(), 9):
+			abrir_ficha(tema_abierto.fichas[i])
+
+
+func volver_al_titulo() -> void:
+	get_tree().change_scene_to_file(TITULO)
+
+
+# --- Contenido ------------------------------------------------------------------
+
+func abrir_tema(t: TemaGlosario) -> void:
+	tema_abierto = t
+	_botones_tema[t].set_pressed_no_signal(true)
+	_titulo.text = t.titulo
+	_texto.text = t.texto
+	_texto_final.text = t.texto_final
+	for b in botones_ficha:
+		b.queue_free()
+	botones_ficha.clear()
+	var solo_una := ButtonGroup.new()
+	for f in t.fichas:
+		var b := _boton_ficha(f)
+		b.button_group = solo_una
+		_dibujos.add_child(b)
+		botones_ficha.append(b)
+	_derecha.visible = not t.fichas.is_empty()
+	if not t.fichas.is_empty():
+		abrir_ficha(t.fichas[0])
+
+
+func abrir_ficha(f: FichaGlosario) -> void:
+	ficha_abierta = f
+	botones_ficha[tema_abierto.fichas.find(f)].set_pressed_no_signal(true)
+	_ficha_titulo.text = f.titulo
+	_ficha_dibujo.ficha = f
+	_ficha_texto.text = f.texto
+	practica.practicar(f)
+
+
+# --- Construcción ---------------------------------------------------------------
+
+func _construir() -> void:
+	var fondo := ColorRect.new()
+	fondo.color = Color(0.0, 0.012, 0.018)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fondo)
+	var fila := HBoxContainer.new()
+	fila.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
+	fila.add_theme_constant_override(&"separation", 16)
+	add_child(fila)
+	fila.add_child(_crear_indice())
+	fila.add_child(_crear_centro())
+	_derecha = _crear_derecha()
+	fila.add_child(_derecha)
+
+
+func _crear_indice() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 8)
+	var volver := Button.new()
+	volver.text = "‹  Título"
+	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
+	volver.custom_minimum_size = Vector2(0, 40)
+	volver.pressed.connect(volver_al_titulo)
+	v.add_child(volver)
+	v.add_child(_etiqueta(INDICE.titulo.to_upper(), &"Titulo"))
+	v.add_child(HSeparator.new())
+	var solo_uno := ButtonGroup.new()
+	for t in INDICE.subtemas:
+		v.add_child(_entrada(t, solo_uno))
+	return _panel(_con_barra(v), 230.0)
+
+
+## Un tema del índice. Si tiene subtemas, se pliega y despliega al pulsarlo.
+func _entrada(t: TemaGlosario, solo_uno: ButtonGroup) -> Control:
+	var b := Button.new()
+	b.text = t.titulo
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.toggle_mode = true
+	b.disabled = t.pendiente()
+	if b.disabled:
+		b.text += "  ·  pronto"
+	if t.subtemas.is_empty():
+		b.button_group = solo_uno
+		b.pressed.connect(abrir_tema.bind(t))
+		_botones_tema[t] = b
+		return b
+	var hijos := VBoxContainer.new()
+	for s in t.subtemas:
+		hijos.add_child(_entrada(s, solo_uno))
+	var sangria := MarginContainer.new()
+	sangria.add_theme_constant_override(&"margin_left", 18)
+	sangria.add_child(hijos)
+	b.toggled.connect(func(abierto: bool) -> void:
+		b.text = ("▾  " if abierto else "▸  ") + t.titulo
+		sangria.visible = abierto)
+	b.button_pressed = true
+	var v := VBoxContainer.new()
+	v.add_child(b)
+	v.add_child(sangria)
+	return v
+
+
+func _crear_centro() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 18)
+	_titulo = _etiqueta("", &"Titulo")
+	_titulo.add_theme_font_size_override(&"font_size", 34)
+	v.add_child(_titulo)
+	_texto = _parrafos(18)
+	v.add_child(_texto)
+	_dibujos = HFlowContainer.new()
+	_dibujos.add_theme_constant_override(&"h_separation", 10)
+	_dibujos.add_theme_constant_override(&"v_separation", 10)
+	v.add_child(_dibujos)
+	_texto_final = _parrafos(18)
+	v.add_child(_texto_final)
+	var p := _panel(_con_barra(v), 360.0)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return p
+
+
+func _crear_derecha() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 16)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ficha := VBoxContainer.new()
+	ficha.add_theme_constant_override(&"separation", 10)
+	_ficha_titulo = _etiqueta("", &"Titulo")
+	_ficha_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ficha.add_child(_ficha_titulo)
+	_ficha_dibujo = DibujoFormacion.new()
+	_ficha_dibujo.custom_minimum_size = Vector2(0, 140)
+	ficha.add_child(_ficha_dibujo)
+	_ficha_texto = _parrafos(16)
+	ficha.add_child(_ficha_texto)
+	var arriba := _panel(_con_barra(ficha), 420.0)
+	arriba.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(arriba)
+
+	var abajo := VBoxContainer.new()
+	var cabecera := HBoxContainer.new()
+	var rotulo := _etiqueta("PRACTICA", &"Subtitulo")
+	rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(rotulo)
+	var todas := Button.new()
+	todas.text = "Elegir todas"
+	todas.tooltip_text = "Las órdenes vuelven a ser para la flota entera"
+	cabecera.add_child(todas)
+	abajo.add_child(cabecera)
+	practica = PracticaFormaciones.new()
+	practica.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	todas.pressed.connect(practica.elegir_todas)
+	abajo.add_child(practica)
+	var ayuda := _etiqueta(AYUDA, &"Subtitulo")
+	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ayuda.custom_minimum_size = Vector2(400, 0)
+	abajo.add_child(ayuda)
+	var marco := _panel(abajo, 420.0)
+	marco.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	marco.size_flags_stretch_ratio = 1.3
+	v.add_child(marco)
+	return v
+
+
+func _boton_ficha(f: FichaGlosario) -> Button:
+	var b := Button.new()
+	b.theme_type_variation = &"Recuadro"
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(150, 150)
+	b.tooltip_text = "%s (tecla %d)" % [f.titulo, tema_abierto.fichas.find(f) + 1]
+	b.pressed.connect(abrir_ficha.bind(f))
+	var dibujo := DibujoFormacion.new()
+	dibujo.ficha = f
+	dibujo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dibujo.offset_bottom = -26
+	b.add_child(dibujo)
+	var nombre := _etiqueta(f.titulo, &"")
+	nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nombre.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	nombre.offset_top = -30
+	b.add_child(nombre)
+	return b
+
+
+func _panel(contenido: Control, ancho: float) -> PanelContainer:
+	var margen := MarginContainer.new()
+	for lado in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		margen.add_theme_constant_override(lado, 8)
+	margen.add_child(contenido)
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(ancho, 0)
+	p.add_child(margen)
+	return p
+
+
+func _con_barra(contenido: Control) -> ScrollContainer:
+	contenido.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.add_child(contenido)
+	return s
+
+
+func _etiqueta(t: String, variante: StringName) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.theme_type_variation = variante
+	return l
+
+
+func _parrafos(tamano: int) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_font_size_override(&"normal_font_size", tamano)
+	r.add_theme_color_override(&"default_color", C_TEXTO)
+	r.add_theme_constant_override(&"line_separation", 4)
+	return r
+
+
+# --- Capturas -------------------------------------------------------------------
+
+## Cada formación recién elegida y ya formada; la flota en marcha, el frente que
+## se traza, una nave por su cuenta y la pantalla en una ventana pequeña.
+func _capturar(carpeta: String) -> void:
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	get_window().size = Vector2i(1920, 1080)
+	for i in tema_abierto.fichas.size():
+		var f := tema_abierto.fichas[i]
+		abrir_ficha(f)
+		await _foto(carpeta, "%02d_%s" % [i + 1, f.titulo.to_snake_case()], 14.0)
+	abrir_ficha(tema_abierto.fichas[1])
+	practica.ordenar(Vector3(80, 0, -60))
+	practica.acelerar()
+	await _foto(carpeta, "06_en_marcha", 4.0)
+	var medio := practica.size * 0.5
+	practica._gui_input(_clic(medio + Vector2(-110, 40), true))
+	practica._raton = medio + Vector2(130, 20)
+	await _foto(carpeta, "07_trazando_el_frente", 0.5)
+	practica._gui_input(_clic(practica._raton, false))
+	practica.seleccion.assign([practica.motores[1]])
+	practica.ordenar(Vector3(-90, 0, 60), NAN, GrupoFlota.TODA)
+	await _foto(carpeta, "08_una_sola", 3.0)
+	get_window().size = Vector2i(1152, 648)
+	await _foto(carpeta, "09_ventana_pequena", 0.5)
+	get_tree().quit()
+
+
+func _clic(pos: Vector2, pulsado: bool) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT
+	e.position = pos
+	e.pressed = pulsado
+	return e
+
+
+func _foto(carpeta: String, nombre: String, espera: float) -> void:
+	await get_tree().create_timer(espera).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

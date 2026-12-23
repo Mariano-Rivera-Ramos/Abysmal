@@ -131,11 +131,23 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Escaramuza** la elección de flotas y mapa (`escaramuza`), **Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+**Escaramuza** la elección de flotas y mapa (`escaramuza`), **Astillero** el astillero y **Glosario** las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
+
+## Glosario
+
+`escenas/glosario.tscn`, desde el título o con **F6**. A la izquierda, los temas; en el centro, el texto con dibujos que se
+pulsan (o teclas `1`-`5`); a la derecha, la ficha de lo pulsado y una práctica con naves de verdad: clic elige una nave, clic derecho
+mueve en sigilo, doble clic derecho a toda máquina, arrastrar el derecho traza el frente, la rueda acerca y el botón central gira la
+cámara. **Elegir todas** devuelve el mando de la flota entera. `Esc` vuelve al título.
+
+Los textos se cambian en `datos/glosario/`, sin tocar código. Para añadir un tema: crea un `TemaGlosario` (`.tres`) y añádelo a los
+`subtemas` de su padre (`glosario.tres` es el índice). Un tema sin texto sale como «pronto».
+
+Capturas automáticas: `godot --path . res://escenas/glosario.tscn -- --capturas=<carpeta>`.
 
 ## Astillero (plantillas y módulos)
 

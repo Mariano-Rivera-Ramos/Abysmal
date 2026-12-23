@@ -1,0 +1,268 @@
+## Pantallita del glosario: unas naves de verdad en un trozo de fondo marino, para
+## mandarlas con las mismas órdenes que en batalla. Tiene su propio mundo 3D y solo
+## se dibuja mientras se ve.
+##
+##   practica.practicar(ficha)   # pone sus naves en esa formación
+##
+## Ratón: clic elige una nave; clic derecho mueve en sigilo y doble clic derecho a
+## toda máquina; arrastrar el derecho traza el frente; rueda = zoom; botón central
+## = girar la cámara. La nave que se manda sola deja su puesto; al mandar a todas o
+## elegir formación, vuelve.
+class_name PracticaFormaciones
+extends SubViewportContainer
+
+const SEPARACIONES := Vector2(40.0, 110.0)
+## Las órdenes no salen de este radio (m).
+const RADIO_AGUA := 250.0
+const FONDO := -30.0
+## Píxeles: para acertar a una nave y para que un clic cuente como arrastre.
+const MARGEN_CLIC := 45.0
+const MINIMO_ARRASTRE := 12.0
+const ZOOM := Vector2(120.0, 600.0)
+
+var motores: Array[MotorNave] = []
+## Todas las naves o una sola.
+var seleccion: Array[MotorNave] = []
+var grupo := GrupoFlota.new()
+
+## Rumbo final de las naves mandadas por su cuenta: {MotorNave: radianes}.
+var _sueltas := {}
+var _naves: Array[DisenoNave] = []
+var _aros := {}
+var _pantalla := SubViewport.new()
+var _camara := Camera3D.new()
+var _dibujo := DibujoOrdenes.new(-6.0)
+var _mat_aro := DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
+var _guinada := 0.0
+var _cabeceo := deg_to_rad(55.0)
+var _distancia := 300.0
+var _girando := false
+var _raton := Vector2.ZERO
+var _der_desde: Variant = null
+var _der_pantalla := Vector2.ZERO
+var _der_doble := false
+
+
+func _init() -> void:
+	stretch = true
+	_pantalla.own_world_3d = true
+	_pantalla.msaa_3d = Viewport.MSAA_4X
+	add_child(_pantalla)
+	_crear_mundo()
+	_pantalla.add_child(_dibujo)
+	_pantalla.add_child(grupo)
+
+
+func _crear_mundo() -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.004, 0.02, 0.028)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.25, 0.4, 0.46)
+	e.ambient_light_energy = 0.7
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	var entorno := WorldEnvironment.new()
+	entorno.environment = e
+	_pantalla.add_child(entorno)
+	var luz := DirectionalLight3D.new()
+	luz.rotation_degrees = Vector3(-55.0, 35.0, 0.0)
+	luz.light_color = Color(0.8, 0.9, 1.0)
+	luz.light_energy = 1.2
+	_pantalla.add_child(luz)
+	# Arena con manchas: sin ellas no se nota que las naves avanzan.
+	var ruido := NoiseTexture2D.new()
+	ruido.seamless = true
+	ruido.noise = FastNoiseLite.new()
+	ruido.color_ramp = Gradient.new()
+	ruido.color_ramp.set_color(0, Color(0.02, 0.05, 0.06))
+	ruido.color_ramp.set_color(1, Color(0.1, 0.17, 0.18))
+	var arena := StandardMaterial3D.new()
+	arena.albedo_texture = ruido
+	arena.uv1_scale = Vector3(12.0, 12.0, 1.0)
+	arena.roughness = 1.0
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(4000.0, 4000.0)
+	plano.material = arena
+	var suelo := EfectosArmas.malla_sin_sombra(plano, null)
+	suelo.position.y = FONDO
+	_pantalla.add_child(suelo)
+	_camara.fov = 45.0
+	_pantalla.add_child(_camara)
+	_mover_camara()
+
+
+func _mover_camara() -> void:
+	var giro := Basis.from_euler(Vector3(-_cabeceo, _guinada, 0.0))
+	_camara.transform = Transform3D(giro, giro.z * _distancia)
+
+
+# --- Flota ----------------------------------------------------------------------
+
+## Pone las naves de `ficha` en su formación. Si ya están en el agua, se forman
+## navegando donde estén; si la ficha lleva otras, se cambian y salen formadas.
+func practicar(ficha: FichaGlosario) -> void:
+	if ficha.naves != _naves:
+		_crear_flota(ficha)
+	else:
+		_formar(ficha.formacion, ficha.separacion)
+	elegir_todas()
+
+
+func _crear_flota(ficha: FichaGlosario) -> void:
+	for m in motores:
+		m.nave.queue_free()
+	motores.clear()
+	_aros.clear()
+	_naves = ficha.naves
+	for d in _naves:
+		motores.append(_nave(d))
+	_formar(ficha.formacion, ficha.separacion)
+	grupo.centro = Vector3.ZERO
+	grupo.destino = Vector3.ZERO
+	var puestos := grupo.puestos_mundo()
+	for i in puestos.size():
+		grupo.motores[i].nave.global_position = puestos[i]
+
+
+func _nave(d: DisenoNave) -> MotorNave:
+	var n: Node3D = d.casco.modelo.instantiate()
+	_pantalla.add_child(n)
+	ArmamentoNave.montar(n, d, 0)
+	var m := MotorNave.montar(n, d.casco)
+	var aro := DibujoOrdenes.aro(m.radio * 1.05, maxf(1.5, m.radio * 0.06), _mat_aro)
+	aro.position.y = _dibujo.altura
+	n.add_child(aro)
+	_aros[m] = aro
+	var nombre := Label3D.new()
+	nombre.text = d.casco.nombre
+	nombre.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	nombre.fixed_size = true
+	nombre.no_depth_test = true
+	nombre.pixel_size = 0.0011
+	nombre.outline_size = 10
+	nombre.offset = Vector2(0.0, 60.0)
+	n.add_child(nombre)
+	return m
+
+
+func elegir_todas() -> void:
+	seleccion = motores.duplicate()
+
+
+## Todas a su puesto, también las que iban por su cuenta.
+func _formar(tipo: FormacionFlota.Tipo, separacion: float) -> void:
+	_sueltas.clear()
+	grupo.formar(motores, tipo, separacion)
+
+
+## Manda lo elegido a `punto`: todas en formación, o una sola por su cuenta.
+func ordenar(punto: Vector3, rumbo := NAN, marcha := GrupoFlota.SIGILO) -> void:
+	punto = punto.limit_length(RADIO_AGUA)
+	if seleccion.size() == motores.size():
+		if not _sueltas.is_empty():
+			_formar(grupo.tipo, grupo.separacion)
+		grupo.mover_a(punto, rumbo, marcha)
+		return
+	var m := seleccion[0]
+	if is_nan(rumbo):
+		rumbo = MotorNave.rumbo_de(punto - m.nave.global_position)
+	grupo.quitar(m)
+	_sueltas[m] = rumbo
+	m.marcha = marcha
+	m.ir_a(punto, rumbo)
+
+
+## Doble clic: la orden que acaba de dar el primer clic pasa a toda máquina.
+func acelerar() -> void:
+	if seleccion.size() == motores.size():
+		grupo.poner_marcha(GrupoFlota.TODA)
+	else:
+		seleccion[0].marcha = GrupoFlota.TODA
+
+
+# --- Cada fotograma -------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	for m in motores:
+		_aros[m].visible = m in seleccion
+	_dibujo.camino(grupo, seleccion)
+	for m: MotorNave in _sueltas:
+		if m in seleccion and m.falta() > MotorNave.LLEGADA * 2.0:
+			_dibujo.linea(m.nave.global_position, m.destino(), DibujoOrdenes.COLOR_PUESTO)
+			_dibujo.sombra(m.destino(), _sueltas[m], m, 0.22)
+	var vista := _vista_arrastre(_raton)
+	if not vista.is_empty():
+		var orden := GrupoFlota.ordenar_por_tamano(seleccion)
+		for i in orden.size():
+			_dibujo.sombra(vista.puestos[i], vista.rumbo, orden[i], 0.35)
+		_dibujo.frente(vista.centro, vista.rumbo, maxf(vista.ancho * 0.5, 80.0))
+	_dibujo.volcar()
+
+
+# --- Ratón ----------------------------------------------------------------------
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		_raton = e.position
+		if _girando:
+			_guinada -= e.relative.x * 0.005
+			_cabeceo = clampf(_cabeceo + e.relative.y * 0.004, deg_to_rad(35.0), deg_to_rad(88.0))
+			_mover_camara()
+	elif e is InputEventMouseButton:
+		_raton = e.position
+		match e.button_index:
+			MOUSE_BUTTON_LEFT:
+				if e.pressed:
+					var m := MotorNave.mas_cercana_en_pantalla(motores, _camara, e.position, MARGEN_CLIC)
+					if m:
+						seleccion.assign([m])
+			MOUSE_BUTTON_RIGHT:
+				if e.pressed:
+					_der_desde = _punto_del_agua(e.position)
+					_der_pantalla = e.position
+					_der_doble = e.double_click
+				else:
+					_soltar_derecho(e.position)
+			MOUSE_BUTTON_MIDDLE:
+				_girando = e.pressed
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				if e.pressed:
+					var f := 0.88 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12
+					_distancia = clampf(_distancia * f, ZOOM.x, ZOOM.y)
+					_mover_camara()
+		accept_event()
+
+
+func _punto_del_agua(pos: Vector2) -> Variant:
+	return Plane(Vector3.UP, 0.0).intersects_ray(_camara.project_ray_origin(pos), _camara.project_ray_normal(pos))
+
+
+## Lo que pasaría al soltar el arrastre derecho en `pos` (FormacionFlota.frente).
+## Vacío si no llega a ser un arrastre.
+func _vista_arrastre(pos: Vector2) -> Dictionary:
+	if _der_desde == null or pos.distance_to(_der_pantalla) < MINIMO_ARRASTRE:
+		return {}
+	var hasta: Variant = _punto_del_agua(pos)
+	if hasta == null:
+		return {}
+	var largos := GrupoFlota.ordenar_por_tamano(seleccion).map(func(m: MotorNave) -> float: return m.largo)
+	return FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, largos, grupo.separacion, SEPARACIONES)
+
+
+func _soltar_derecho(pos: Vector2) -> void:
+	if _der_desde == null:
+		return
+	var vista := _vista_arrastre(pos)
+	var punto: Vector3 = _der_desde
+	_der_desde = null
+	if not vista.is_empty():
+		if seleccion.size() == motores.size():
+			grupo.cambiar(grupo.tipo, vista.separacion)
+		ordenar(vista.centro, vista.rumbo, GrupoFlota.TODA if _der_doble else GrupoFlota.SIGILO)
+	elif _der_doble:
+		acelerar()
+	else:
+		ordenar(punto)

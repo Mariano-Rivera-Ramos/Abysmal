@@ -125,11 +125,17 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Movimiento
 
+**`DibujoOrdenes`** · `nucleo/movimiento/dibujo_ordenes.gd`
+
+- `material(c: Color) -> StandardMaterial3D`: Material plano que se ve a través de todo, para marcas sobre el agua.
+- `aro(radio: float, grosor: float, material_: Material) -> MeshInstance3D`: Aro plano alrededor de una nave (`radio` interior y `grosor` en metros).
+
 **`FormacionFlota`** · `nucleo/movimiento/formacion_flota.gd`
 
 - `puestos(tipo: Tipo, n: int, separacion: float, largos: Array = []) -> Array[Vector3]`: Puestos de `n` naves.
 - `ancho(tipo: Tipo, n: int, separacion: float, largos: Array = []) -> float`: Ancho de la formación de lado a lado (m), para ajustar la separación al ancho que pide el jugador al arrastrar.
 - `rumbo_arrastre(arrastre: Vector3, una_sola: bool) -> float`: Rumbo final (rotation.y) que pide un arrastre en el plano.
+- `frente(tipo: Tipo, desde: Vector3, arrastre: Vector3, largos: Array, separacion: float, limites: Vector2) -> Dictionary`: La formación que pide un arrastre en el agua desde `desde`: el largo del arrastre es su ancho, entre las separaciones `limites`.
 
 **`GrupoFlota`** · `nucleo/movimiento/grupo_flota.gd`
 
@@ -141,6 +147,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `montar(nave_: Node3D, casco: CascoDef) -> MotorNave`: Pone a una nave el motor de su casco.
 - `de(n: Node) -> MotorNave`: El motor de una nave, o null si no lleva.
 - `distancia_plana(a: Vector3, b: Vector3) -> float`: Distancia entre dos puntos vista desde arriba (sin la altura).
+- `mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave`: La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna está a menos de `margen`.
 - `rumbo_de(dir: Vector3) -> float`: rotation.y que hace mirar la proa (−Z) hacia `dir`.
 - `dir_de(rumbo: float) -> Vector3`: Hacia dónde mira la proa con ese rumbo (rotation.y).
 

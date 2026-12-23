@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FichaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+titulo = "Línea"
+texto = "Todas en el mismo frente, con la más grande en el centro y las demás a los lados.
+
+[color=#ff8c40]Cuándo usarla.[/color] Para disparar hacia delante: ninguna nave tapa a otra.
+
+[color=#ff8c40]Cuidado.[/color] Es la más ancha. Hacia los costados sí se tapan, y en un paso estrecho no cabe sin deshacerse."
+formacion = 2
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 60.0

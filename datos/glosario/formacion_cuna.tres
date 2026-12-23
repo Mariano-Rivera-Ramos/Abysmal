@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FichaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+titulo = "Cuña"
+texto = "Una punta de flecha. La nave más grande va en la punta y cada fila se abre un poco más hacia atrás.
+
+[color=#ff8c40]Cuándo usarla.[/color] Para avanzar de frente contra el enemigo: la que más aguanta llega primero y las de atrás miran hacia delante por los lados.
+
+[color=#ff8c40]Cuidado.[/color] La punta es la primera a la que ven y a la que disparan."
+formacion = 1
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 60.0

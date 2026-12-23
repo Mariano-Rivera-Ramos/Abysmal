@@ -5,6 +5,7 @@
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Escaramuza escaramuza.tscn: eliges las flotas y un mapa simétrico
 ##   Astillero  astillero.tscn
+##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás del catálogo: es solo para
@@ -25,6 +26,8 @@ const ENTRADAS := [
 		"detalle": "Elige tu flota, la enemiga y un mapa igual para los dos.\nUna batalla rápida."},
 	{"texto": "Astillero", "escena": "res://escenas/astillero.tscn",
 		"detalle": "Cambia los módulos de tus naves.\nCon ellos peleas al atacar y al defender."},
+	{"texto": "Glosario", "escena": "res://escenas/glosario.tscn",
+		"detalle": "Cómo funciona cada cosa, explicada y con naves\npara probarla."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
 ]
 ## Naves que se pueden enseñar en el dique; la primera es la que sale al arrancar.

@@ -62,6 +62,26 @@ static func rumbo_arrastre(arrastre: Vector3, una_sola: bool) -> float:
 	return MotorNave.rumbo_de(arrastre if una_sola else Vector3.UP.cross(arrastre))
 
 
+## La formación que pide un arrastre en el agua desde `desde`: el largo del
+## arrastre es su ancho, entre las separaciones `limites`. `largos` lleva uno por
+## nave, en orden de puesto. Una sola nave va a `desde` y conserva `separacion`.
+## Devuelve centro, rumbo, separacion, ancho y puestos (en el mundo).
+static func frente(tipo: Tipo, desde: Vector3, arrastre: Vector3, largos: Array, separacion: float, limites: Vector2) -> Dictionary:
+	var n := largos.size()
+	var una := n == 1
+	var rumbo := rumbo_arrastre(arrastre, una)
+	var ancho_unidad := ancho(tipo, n, 1.0)
+	# Más largo que la formación más abierta no sirve: el centro se iría lejos.
+	arrastre = arrastre.limit_length(limites.y * maxf(ancho_unidad, 1.0))
+	if ancho_unidad > 0.01:
+		separacion = clampf(arrastre.length() / ancho_unidad, limites.x, limites.y)
+	var centro := desde if una else desde + arrastre * 0.5
+	var lista := puestos(tipo, n, separacion, largos)
+	for i in n:
+		lista[i] = centro + Basis(Vector3.UP, rumbo) * lista[i]
+	return {"centro": centro, "rumbo": rumbo, "separacion": separacion, "ancho": arrastre.length(), "puestos": lista}
+
+
 ## El dibujo de Mariano: 1 en el centro y los demás en las cuatro diagonales,
 ## 2 delante a estribor, 3 delante a babor, 4 detrás a estribor, 5 detrás a
 ## babor. Con más naves, otro anillo más afuera en las mismas diagonales.

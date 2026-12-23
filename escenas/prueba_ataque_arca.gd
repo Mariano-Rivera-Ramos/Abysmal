@@ -483,7 +483,7 @@ func _dibujar_objetivos() -> void:
 	for n in marcados:
 		if not _aros_objetivo.has(n):
 			if _mat_objetivo == null:
-				_mat_objetivo = _material(Color(1.0, 0.15, 0.1, 0.85))
+				_mat_objetivo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1, 0.85))
 			var r := ArmamentoNave.de(n).radio_en_planta() * 1.15
 			_aros_objetivo[n] = _anillo(r, maxf(3.0, r * 0.08), _mat_objetivo)
 		_aros_objetivo[n].global_position = (n as Node3D).global_position + Vector3(0, -6, 0)

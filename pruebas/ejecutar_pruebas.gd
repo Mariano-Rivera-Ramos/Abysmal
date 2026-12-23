@@ -72,6 +72,7 @@ func _initialize() -> void:
 	await _prueba_batalla_defensa()
 	_prueba_mapa_escaramuza()
 	await _prueba_escaramuza()
+	await _prueba_glosario()
 	await _prueba_titulo()
 	_borrar_flota_de_prueba()
 	if _fallos > 0:
@@ -250,7 +251,7 @@ func _prueba_titulo() -> void:
 	change_scene_to_file(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
-	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
+	_comprobar(t.botones.size() == 6 and t.botones[0].has_focus() and not t._fondo._ui.visible, "seis entradas, la primera marcada, y el dique sin interfaz")
 	var version: String = ProjectSettings.get_setting("application/config/version")
 	_comprobar(t._version.text == "v" + version and FileAccess.get_file_as_string("res://VERSIONES.md").contains("\n## %s " % version), "enseña la versión %s, que está en VERSIONES.md" % version,
 		"la versión se cierra a la vez en project.godot y en VERSIONES.md")
@@ -287,7 +288,50 @@ func _prueba_titulo() -> void:
 	current_scene.hud.pausar()
 	current_scene.cambiar_escaramuza()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
+	current_scene._ir(TITULO)
+	_comprobar(await _hasta_escena(TITULO), "y de ahí al título")
+	current_scene.botones[4].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/glosario.tscn"), "lleva al glosario")
+	current_scene.volver_al_titulo()
+	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	unload_current_scene()
+	await process_frame
+
+
+## El texto de «Formaciones» y su práctica: las naves obedecen como en batalla.
+func _prueba_glosario() -> void:
+	print("Glosario")
+	var g: Node = load("res://escenas/glosario.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	var tipos: Array = g.tema_abierto.fichas.map(func(f): return f.formacion)
+	_comprobar(g.tema_abierto.titulo == "Formaciones" and tipos == FormacionFlota.NOMBRES.keys(), "abre en Formaciones, con una ficha por cada formación del juego y en el orden de sus teclas (%s)" % [tipos])
+	var p: PracticaFormaciones = g.practica
+	_comprobar(p.motores.size() == 5 and p.grupo.tipo == FormacionFlota.Tipo.ESCOLTA, "la Escolta se practica con cinco naves (%d)" % p.motores.size())
+	g.botones_ficha[1].pressed.emit()
+	var nombres := p.motores.map(func(m): return m.nave.get_node("Armamento").diseno.casco.nombre)
+	_comprobar(nombres == ["Martillo", "Ascua", "Ascua"] and p.grupo.tipo == FormacionFlota.Tipo.CUNA, "la Cuña, con un Martillo y dos Ascuas (%s)" % [nombres])
+	p.grupo.set_physics_process(false)
+	for m in p.motores:
+		m.set_physics_process(false)
+	var navegar := func(segundos: float) -> void:
+		for k in int(segundos * 60.0):
+			p.grupo.paso(1.0 / 60.0)
+			for m in p.motores:
+				m.paso(1.0 / 60.0)
+	var destino := Vector3(100, 0, -50)
+	p.ordenar(destino, NAN, GrupoFlota.TODA)
+	navegar.call(40.0)
+	_comprobar(MotorNave.distancia_plana(p.grupo.centro, destino) < 1.0 and p.grupo.desorden() < 15.0, "un clic lleva la flota formada (a %.0f m del punto, desorden %.0f m)" % [MotorNave.distancia_plana(p.grupo.centro, destino), p.grupo.desorden()])
+	var sola: MotorNave = p.motores[1]
+	p.seleccion.assign([sola])
+	p.ordenar(Vector3(-80, 0, 80), NAN, GrupoFlota.TODA)
+	navegar.call(20.0)
+	_comprobar(sola.falta() < 10.0 and p.grupo.motores.size() == 2 and p.grupo.desorden() < 15.0, "una sola va por su cuenta (le faltan %.0f m) y las demás no se mueven" % sola.falta())
+	g.botones_ficha[2].pressed.emit()
+	navegar.call(30.0)
+	_comprobar(p.grupo.motores.size() == 3 and p.seleccion.size() == 3 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las tres (desorden %.0f m)" % p.grupo.desorden())
+	g.queue_free()
 	await process_frame
 
 
