@@ -232,6 +232,8 @@ func mostrar_final(victoria: bool, detalle: String) -> void:
 	v.add_child(h)
 	h.add_child(_boton("Repetir", "Empezar la batalla otra vez, con la misma dificultad", func(): escena.repetir_batalla(), 150))
 	h.add_child(_boton("Seguir mirando", "Cerrar este panel y quedarse en el mapa", _cerrar_final, 150))
+	if escena.has_method(&"cambiar_escaramuza"):
+		h.add_child(_boton("Cambiar mapa", "Elegir otro mapa u otras flotas", func(): escena.cambiar_escaramuza(), 150))
 	h.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 150))
 	_colocar(_final, Control.PRESET_CENTER)
 	_final.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -267,6 +269,8 @@ func pausar() -> void:
 	v.add_child(_boton("Repetir la batalla", "Empezarla otra vez, con la misma dificultad", func():
 		reanudar()
 		escena.repetir_batalla(), 260))
+	if escena.has_method(&"cambiar_escaramuza"):
+		v.add_child(_boton("Cambiar mapa o flotas", "Volver a la pantalla de escaramuza", func(): escena.cambiar_escaramuza(), 260))
 	v.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 260))
 	_colocar(_pausa, Control.PRESET_CENTER)
 	_pausa.grow_vertical = Control.GROW_DIRECTION_BOTH

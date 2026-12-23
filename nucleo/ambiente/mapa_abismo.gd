@@ -20,6 +20,9 @@ const MATERIAL_ROCA := preload("res://nucleo/ambiente/roca_abismo.tres")
 const PUNTOS_POR_TROZO := 64
 
 enum Modo { FONDO_ABISAL, ROCA_MACIZA }
+## Mapas justos para los dos bandos: ESPEJO refleja una mitad en la otra (oeste y
+## este) y GIRO les da media vuelta, así cada bando ve lo mismo a su izquierda.
+enum Simetria { NINGUNA, ESPEJO, GIRO }
 enum Paredes { NINGUNA, NORTE_Y_SUR, ESTE_Y_OESTE, NORTE, SUR }
 
 @export_tool_button("Regenerar relieve", "Reload") var _boton_regenerar := regenerar
@@ -45,6 +48,12 @@ enum Paredes { NINGUNA, NORTE_Y_SUR, ESTE_Y_OESTE, NORTE, SUR }
 @export var semilla: int = 0:
 	set(v):
 		semilla = v
+		pedir_regeneracion()
+## Junta las dos mitades del relieve para que sean iguales: basta con poner
+## formaciones en una. No mueve las zonas de atmósfera ni las luces.
+@export var simetria: Simetria = Simetria.NINGUNA:
+	set(v):
+		simetria = v
 		pedir_regeneracion()
 ## Regenera solo al tocar las tallas en el editor.
 @export var auto_regenerar: bool = true
@@ -292,6 +301,17 @@ func regenerar() -> void:
 
 ## Calcula el relieve sin crear nodos.
 func generar_relieve() -> GeneradorRelieve:
+	var g := planta(resolucion)
+	g.calcular_alturas()
+	if simetria != Simetria.NINGUNA:
+		g.simetrizar_alturas(simetria == Simetria.GIRO)
+	avisos = validar(g)
+	return g
+
+
+## Solo la planta: dónde hay roca y a qué distancia, sin alturas ni avisos. Con
+## una resolución gruesa sirve de boceto rápido.
+func planta(resolucion_: float) -> GeneradorRelieve:
 	var g := GeneradorRelieve.new()
 	g.altura_borde = altura_borde
 	g.altura_max = altura_max
@@ -305,7 +325,7 @@ func generar_relieve() -> GeneradorRelieve:
 	g.ancho_talud = ancho_talud
 	g.semilla = semilla
 	var fondo := modo == Modo.FONDO_ABISAL
-	g.preparar(tamano, resolucion, fondo)
+	g.preparar(tamano, resolucion_, fondo)
 	if fondo:
 		_levantar_paredes(g)
 	var al_mapa := global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
@@ -313,12 +333,14 @@ func generar_relieve() -> GeneradorRelieve:
 	for hijo in get_children():
 		if hijo.has_method(&"tallar") and not _abre_paso(hijo):
 			hijo.tallar(g, al_mapa)
+	if simetria != Simetria.NINGUNA:
+		g.simetrizar(simetria == Simetria.GIRO)
 	for hijo in get_children():
 		if hijo.has_method(&"tallar") and _abre_paso(hijo):
 			hijo.tallar(g, al_mapa)
+	if simetria != Simetria.NINGUNA:
+		g.simetrizar(simetria == Simetria.GIRO, true)
 	g.calcular_distancias()
-	g.calcular_alturas()
-	avisos = validar(g)
 	return g
 
 

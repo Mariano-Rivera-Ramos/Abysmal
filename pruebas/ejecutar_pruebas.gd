@@ -60,6 +60,8 @@ func _initialize() -> void:
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
 	await _prueba_batalla_defensa()
+	_prueba_mapa_escaramuza()
+	await _prueba_escaramuza()
 	await _prueba_titulo()
 	_borrar_flota_de_prueba()
 	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
@@ -229,14 +231,14 @@ func _prueba_titulo() -> void:
 	change_scene_to_file(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
-	_comprobar(t.botones.size() == 4 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cuatro entradas, la primera marcada, y el dique sin interfaz")
+	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
 	t.cambiar_nave(-1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Ascua" and t._nombre_nave.text == "ASCUA", "la flecha izquierda pasa del Crisol a la Ascua")
 	t.cambiar_nave(1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
-	t.botones[2].pressed.emit()
+	t.botones[3].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "lleva al astillero")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
@@ -255,6 +257,14 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn"), "lleva a la batalla de defensa")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
+	current_scene.botones[2].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "lleva a la escaramuza")
+	current_scene.empezar.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
+	await process_frame
+	current_scene.hud.pausar()
+	current_scene.cambiar_escaramuza()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
 	unload_current_scene()
 	await process_frame
 
@@ -1452,6 +1462,115 @@ func _prueba_punto_impacto() -> void:
 	_comprobar(sobre_malla, "el impacto cae sobre la malla del casco")
 	_comprobar(mas_cerca, "nunca por delante de la caja: la malla está dentro")
 	n.queue_free()
+
+## Mapas de escaramuza: iguales para los dos bandos, repetibles y con varias rutas.
+func _prueba_mapa_escaramuza() -> void:
+	print("Mapas de escaramuza")
+	var malos: Array[String] = []
+	var plantas := {}
+	for simetria: MapaAbismo.Simetria in [MapaAbismo.Simetria.GIRO, MapaAbismo.Simetria.ESPEJO]:
+		for lado: float in MapaEscaramuza.TAMANOS.values():
+			for semilla in range(1, 7):
+				var m := MapaEscaramuza.crear(semilla, simetria, lado)
+				var b := m.boceto
+				var fallo := ""
+				for i in b.abierto.size():
+					if b.abierto[i] != b.abierto[b.gemelo(i, simetria == MapaAbismo.Simetria.GIRO)]:
+						fallo = "no es simétrico"
+						break
+				if m.rutas < MapaEscaramuza.RUTAS_MIN or not b.conectados(Vector2(m.salida_propia.x, m.salida_propia.z), Vector2(m.salida_enemiga.x, m.salida_enemiga.z)):
+					fallo += " %d rutas" % m.rutas
+				if m.fumarolas.any(func(f: Vector3) -> bool: return not b.es_navegable(Vector2(f.x, f.z))):
+					fallo += " fumarola en la roca"
+				var navegable := b.fraccion_navegable()
+				if navegable < 0.4 or navegable > 0.9:
+					fallo += " %d %% navegable" % int(navegable * 100)
+				if fallo != "":
+					malos.append("%d/%d/%d:%s" % [semilla, simetria, int(lado), fallo])
+				plantas[b.abierto.hex_encode().hash()] = true
+				m.free()
+	_comprobar(malos.is_empty(), "36 mapas iguales para los dos bandos y con dos rutas o más %s" % [malos])
+	_comprobar(plantas.size() == 36, "todos distintos (%d)" % plantas.size())
+	var a := MapaEscaramuza.crear(5, MapaAbismo.Simetria.GIRO, 3600.0)
+	var b := MapaEscaramuza.crear(5, MapaAbismo.Simetria.GIRO, 3600.0)
+	_comprobar(a.boceto.abierto == b.boceto.abierto and a.salida_propia == b.salida_propia, "el mismo número da el mismo mapa")
+	a.free()
+	b.free()
+
+
+## Escaramuza: se eligen las flotas y el mapa, y la batalla sale como se eligió.
+func _prueba_escaramuza() -> void:
+	print("Escaramuza")
+	AjustesEscaramuza.propias.assign([2, 4])
+	AjustesEscaramuza.enemigas.assign([2, 4])
+	AjustesEscaramuza.semilla = 3
+	AjustesEscaramuza.lado = 3600.0
+	var p: Control = load("res://escenas/escaramuza.tscn").instantiate()
+	root.add_child(p)
+	await process_frame
+	p._cambiar_nave(AjustesEscaramuza.propias, 0, 1)
+	_comprobar(AjustesEscaramuza.propias == [2, 4], "con seis escoltas no cabe otra")
+	p._cambiar_nave(AjustesEscaramuza.propias, 1, -1)
+	p._cambiar_nave(AjustesEscaramuza.propias, 0, 1)
+	_comprobar(AjustesEscaramuza.propias == [3, 3], "quitando un Ascua cabe otro Martillo")
+	p.enemiga_al_azar()
+	var azar := AjustesEscaramuza.total(AjustesEscaramuza.enemigas)
+	_comprobar(azar > 0 and azar <= AjustesEscaramuza.MAX_ESCOLTAS, "la flota enemiga al azar respeta el tope (%d)" % azar)
+	p.igualar_enemiga()
+	_comprobar(AjustesEscaramuza.enemigas == [3, 3], "la enemiga se puede igualar a la tuya")
+	var antes: int = p.mapa.boceto.abierto.hex_encode().hash()
+	p._numero.value = 4
+	_comprobar(AjustesEscaramuza.semilla == 4 and p.mapa.boceto.abierto.hex_encode().hash() != antes, "cambiar el número genera otro mapa")
+	p.queue_free()
+	await process_frame
+
+	AjustesEscaramuza.enemigas.assign([1, 2])
+	AjustesEscaramuza.dificultad = 1
+	var e: Node = load("res://escenas/batalla_escaramuza.tscn").instantiate()
+	root.add_child(e)
+	var veces := [0]
+	e.mapa.relieve.regenerado.connect(func(): veces[0] += 1)
+	await process_frame
+	e.set_process(false)
+	var cuenta := func(naves: Array) -> Array:
+		return [e.CRISOL, e.MARTILLO, e.ASCUA].map(func(d) -> int: return naves.filter(func(n): return ArmamentoNave.de(n).diseno.casco == d.casco).size())
+	var propias: Array = e.motores.map(func(m): return m.nave)
+	_comprobar(cuenta.call(propias) == [1, 3, 3] and cuenta.call(e.enemigos()) == [1, 1, 2], "salen las flotas elegidas %s contra %s" % [cuenta.call(propias), cuenta.call(e.enemigos())])
+	var mios: Array = propias.map(func(n): return ArmamentoNave.de(n).diseno)
+	_comprobar(FlotaJugador.naves()[1] in mios and not e.enemigos().any(func(n): return ArmamentoNave.de(n).diseno in FlotaJugador.naves()), "tus naves son las del astillero y las enemigas, de fábrica")
+	var en_roca: Array = (propias + e.enemigos()).filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
+	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
+	_comprobar(e._nivel == 1, "con la dificultad elegida")
+	var r: GeneradorRelieve = e.mapa.relieve.relieve
+	var distintos := 0
+	for i in r.abierto.size():
+		var j := r.gemelo(i, true)
+		if r.abierto[i] != r.abierto[j] or r.alturas[i] != r.alturas[j]:
+			distintos += 1
+	_comprobar(distintos == 0 and e.mapa.relieve.avisos.is_empty(), "el relieve es igual para los dos bandos (%d puntos distintos) %s" % [distintos, e.mapa.relieve.avisos])
+	await create_timer(0.6).timeout
+	_comprobar(veces[0] == 0, "y no se genera dos veces (%d de más, en %d ms)" % [veces[0], e.mapa.relieve.ultima_duracion_ms])
+	var crisol := MotorNave.de(e.arca.nave)
+	var ruta := RutasMapa.de(e.mapa.relieve).ruta(e.arca.nave.global_position, e.salida(), crisol.holgura())
+	_comprobar(not ruta.is_empty(), "el Crisol enemigo tiene camino hasta tu salida")
+	# Un mordisco en la roca se cura al repetir.
+	var roca := Vector3.INF
+	for i in r.abierto.size():
+		if r.abierto[i] == 0 and r.dist_a_abierto[i] > 30.0:
+			roca = Vector3(r.origen.x + (i % r.puntos.x) * r.resolucion, 0, r.origen.y + (i / r.puntos.x) * r.resolucion)
+			break
+	e.mapa.relieve.morder(roca, 60.0, 500.0)
+	e.mapa.relieve._process(0.0)
+	_comprobar(e.mapa.relieve.es_navegable(roca), "un impacto fuerte abre la roca")
+	e.repetir_batalla()
+	await process_frame
+	_comprobar(not e.mapa.relieve.es_navegable(roca) and cuenta.call(e.enemigos()) == [1, 1, 2], "y al repetir vuelve a estar entera, con las mismas flotas")
+	e.arca.recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria"), "hundir el Crisol enemigo es victoria")
+	e.queue_free()
+	await process_frame
+
 
 func _prueba_fondo_abisal() -> void:
 	print("Fondo abisal con formaciones")

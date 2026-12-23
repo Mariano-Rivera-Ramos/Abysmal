@@ -10,12 +10,22 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 ## Final de la batalla
 
-**Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn`, `escenas/batalla_defensa.tscn` y `escenas/prueba_ia.tscn`)
+**Estado: En prueba** (escenas `escenas/prueba_ui_batalla.tscn`, `escenas/batalla_defensa.tscn`, `escenas/batalla_escaramuza.tscn` y `escenas/prueba_ia.tscn`)
 
 - **Las batallas son por objetivos, no por recursos.** Los recursos se consiguen en la [campaña](campana.md). Por ahora hay uno; los demás están *(pendientes)*.
 - El objetivo es **destruir el Arca enemiga** (el Crisol): al hundirla se gana, aunque queden otras naves a flote. En la prueba de la IA se gana al destruir la flota entera.
 - Por ahora se pierde al quedarse sin naves. Si las últimas de los dos bandos caen a la vez, es victoria *(propuesta)*.
 - Al terminar sale el resultado, con las naves perdidas y el tiempo; se puede repetir la batalla o seguir mirando el mapa.
+
+## Escaramuza
+
+**Estado: En prueba** (escenas `escenas/escaramuza.tscn` y `escenas/batalla_escaramuza.tscn`)
+
+- Batallas rápidas contra la IA, fuera de la campaña: se eligen **tu flota, la enemiga, el mapa y la dificultad**.
+- Por ahora, cada bando lleva **1 Crisol y hasta 6 naves más** (Martillos y Ascuas). Tus naves llevan los módulos del [astillero](../tecnologia/naves.md#núcleo-módulos-y-huecos); las que no tengas allí y las del enemigo, los de serie *(propuesta)*.
+- El mapa se genera al azar y es **igual para los dos bandos**, como en StarCraft, para que el terreno no dé ventaja: girado media vuelta o en espejo. Cada mapa tiene un número y se puede repetir.
+- Todos tienen una salida protegida por crestas para cada bando, **dos rutas o más** por las que cabe un Crisol y una fumarola por bando. Las fumarolas son decorado: en las batallas no se extraen recursos.
+- El enemigo sale a por ti con la [IA estándar](#ia-estándar). Se gana y se pierde como en las demás batallas.
 
 ## Plano de batalla
 

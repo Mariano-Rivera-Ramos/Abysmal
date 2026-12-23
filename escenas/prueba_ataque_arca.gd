@@ -771,8 +771,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 ## Naves que tiene una flota completa de ese tamaño.
-static func _cuantas(tamano: int) -> int:
-	return FLOTAS[tamano].reduce(func(a, b): return a + b)
+func _cuantas(tamano: int) -> int:
+	return _disenos_flota(tamano).size()
 
 
 # --- Capturas: los ataques en distintos momentos -------------------------------------
