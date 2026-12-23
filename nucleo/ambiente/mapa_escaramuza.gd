@@ -218,6 +218,9 @@ func _es_justo() -> bool:
 	var region := boceto.region_conectada(_plano(salida_propia), HOLGURA_RUTA)
 	rutas = _contar_rutas(region)
 	var p := boceto.punto_de(_plano(salida_enemiga))
+	# Las formaciones son irregulares y pueden pasarse del radio reservado.
+	if fumarolas.any(func(f: Vector3) -> bool: return not boceto.es_navegable(_plano(f))):
+		return false
 	return region[boceto.indice(p.x, p.y)] == 1 and rutas >= RUTAS_MIN
 
 
