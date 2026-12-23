@@ -1903,7 +1903,7 @@ func _prueba_punteria() -> void:
 	for caso: Array in [
 			["torreta_mediana", "ascua", 0.80], ["torreta_doble", "martillo", 0.75], ["torreta_triple", "martillo", 0.75],
 			["torreta_mediana_inteligente", "ascua", 0.99], ["torreta_doble_inteligente", "martillo", 0.98], ["torreta_triple_inteligente", "martillo", 0.98],
-			["torreta_doble_inteligente", "ascua", 0.30]]:
+			["torreta_doble_inteligente", "ascua", 0.34]]:
 		var arma: ArmaDef = load("res://datos/armas/forja/%s.tres" % caso[0])
 		var arm := _montar_nave(load("res://datos/cascos/forja/diseno_%s.tres" % caso[1]), Vector3.ZERO, 1)
 		var tiros := 2400

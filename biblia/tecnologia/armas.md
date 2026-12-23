@@ -38,7 +38,7 @@
 
 - De cerca aciertan más: a 500 m, la mediana el 95 % a un Ascua y la doble el 93 % a un Martillo.
 - **El tamaño del blanco cuenta.** Un Crisol es tan grande que casi todo le da. Un Ascua es tan pequeño que la doble y la triple le aciertan menos del 10 % a su alcance máximo y cerca del 20 % a 500 m: contra naves ligeras hacen falta torretas pequeñas, acercarse o munición inteligente.
-- **Munición inteligente** (módulo de la [Forja](../facciones/forja-de-batis.md#módulos)): la mitad de desvío. A su alcance máximo casi todo da en el blanco de referencia, y la doble y la triple aciertan cerca del 30 % a un Ascua (la mitad de los tiros a 500 m). A cambio dispara un 15 % más despacio.
+- **Munición inteligente** (módulo de la [Forja](../facciones/forja-de-batis.md#módulos)): la mitad de desvío. A su alcance máximo casi todo da en el blanco de referencia, y la doble y la triple aciertan cerca de un tercio de los tiros a un Ascua (más de la mitad a 500 m). A cambio dispara un 15 % más despacio.
 
 ## Arma principal por elemento
 
