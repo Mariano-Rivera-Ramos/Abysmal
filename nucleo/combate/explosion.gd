@@ -1,7 +1,7 @@
 ## Explosión submarina: un estallido de luz, la onda de presión, la burbuja
-## de gas que crece, colapsa y rebota rota en una nube de burbujas (atlas
-## renderizado en Blender, herramientas/blender/efectos_armas.py), y burbujas
-## sueltas que suben como las de las estelas. Sin el atlas, usa la bola de espuma de shader.
+## de gas que crece y se deshace al comprimirse (atlas renderizado en Blender,
+## herramientas/blender/efectos_armas.py), y burbujas sueltas que se quedan
+## subiendo como las de las estelas. Sin el atlas, usa la bola de espuma de shader.
 class_name ExplosionSubmarina
 extends Node3D
 
@@ -10,6 +10,11 @@ const SHADER_ONDA := preload("res://nucleo/combate/onda_choque.gdshader")
 const RUTA_ATLAS := "res://datos/efectos/explosion.png"
 ## Lado del cuadro del atlas respecto al radio de la burbuja en su máximo.
 const LADO_ATLAS := 2.8
+## El atlas sigue con un rebote que no se usa: la bola se va mientras se comprime
+## y quedan solo las burbujas sueltas. Parte del atlas en la que empieza a
+## borrarse y en la que ya no está.
+const INICIO_BORRADO := 0.44
+const FIN_BOLA := 0.49
 
 var radio := 4.0
 var color_nucleo := Color(1.0, 0.45, 0.2)
@@ -51,8 +56,8 @@ func _ready() -> void:
 	_vida_burbujas = _vida_bola * 3.0
 	_atlas = ResourceLoader.exists(RUTA_ATLAS)
 	if _atlas:
-		# El pulso entero (crece, colapsa, rebota) dura algo más que la bola vieja.
-		_vida_bola *= 1.8
+		# El atlas entero dura algo más que la bola vieja; aquí, hasta FIN_BOLA.
+		_vida_bola *= 1.8 * FIN_BOLA
 		_bola = EfectosArmas.malla_atlas(RUTA_ATLAS, 8, 8, color_nucleo, 2.4 + minf(radio, 40.0) * 0.02, maxf(radio * 0.6, 0.5), radio * 0.6)
 		_bola.scale = Vector3.ONE * radio * LADO_ATLAS
 		_bola.extra_cull_margin = radio * 2.0
@@ -107,11 +112,12 @@ func _process(delta: float) -> void:
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
 	if _atlas:
-		# El atlas ya trae el crecimiento, el colapso y el rebote; aquí solo sube.
-		_bola.set_instance_shader_parameter(&"progreso", k)
-		if k > 0.9:
-			_bola.set_instance_shader_parameter(&"opacidad", 1.0 - smoothstep(0.9, 1.0, k))
-		_bola.position.y = radio * 0.5 * k * k
+		# El atlas ya trae el crecimiento y el colapso; aquí solo sube y se borra.
+		var p := k * FIN_BOLA
+		_bola.set_instance_shader_parameter(&"progreso", p)
+		if p > INICIO_BORRADO:
+			_bola.set_instance_shader_parameter(&"opacidad", 1.0 - smoothstep(INICIO_BORRADO, FIN_BOLA, p))
+		_bola.position.y = radio * 0.5 * p * p
 		_bola.visible = k < 1.0
 	else:
 		_animar_bola(k)
