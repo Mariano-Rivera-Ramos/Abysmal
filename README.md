@@ -65,12 +65,12 @@ Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- 
 ## Interfaz de batalla (Mando clásico)
 
 Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas) y la interfaz de
-batalla del boceto A, al estilo Total War: medidor de **ruido de la flota** (Silencio, Discreto, Ruidoso, Delatado)
+batalla del boceto A, al estilo Total War: medidor de **sonar de la flota** (Oculta, En el sonar, Delatada)
 arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con el barrido del sonar abajo a la izquierda
 (clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con escudo,
 casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la nave; pestañas por grupo); y los
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
-purga, bengala, ping). Escudo y modo silencio salen apagados porque aún no existen. Las teclas de la prueba de ataque
+purga, bengala, ping). Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
 cargadas (una por nave elegida, recarga de 15 s); clic derecho pone cada zona, izquierdo quita la última, y otro clic
 derecho sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic derecho sin zonas repite
@@ -182,6 +182,8 @@ Al importar un GLB, el plugin lee los nombres de los objetos:
 Ejes: 1 unidad de Blender = 1 m, Z arriba y proa hacia +Y. El GLB llega a Godot con Y arriba y la proa hacia −Z.
 
 ## Cómo se calcula la firma
+
+El ruido de esta fórmula solo lo enseña la vitrina: las batallas no lo usan (ver [Sonar y visión](biblia/juego/sonar-y-vision.md#qué-capta-el-sonar)).
 
 Ruido = ruido del casco + ruido por velocidad + Σ (potencia de la gema × ruido por potencia × multiplicador del estado × (1 − amortiguación)) + ruido mecánico de cada módulo. La luz se calcula igual. El eco suma el eco de cada gema por (1 − amortiguación).
 

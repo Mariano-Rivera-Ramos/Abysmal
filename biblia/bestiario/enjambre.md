@@ -16,4 +16,4 @@ El enjambre acude en oleadas a comerse los titanes caídos. Si estás allí, dec
 
 ## Cómo caza
 
-Algunas criaturas del abismo cazan por sonido y reaccionan al ruido; otras no. En dificultad alta, las que cazan por sonido reaccionan a tu ruido (ver [Dificultad](../juego/dificultad.md)).
+Algunas criaturas del abismo cazan por sonido; otras no. En dificultad alta, las que cazan por sonido van hacia lo mismo que [capta el sonar](../juego/sonar-y-vision.md#qué-capta-el-sonar): naves más rápidas que el sigilo, disparos y pings (ver [Dificultad](../juego/dificultad.md)).

@@ -81,7 +81,7 @@ func _init() -> void:
 	tubos.ruido_disparo = 30.0
 	tubos.luz_fogonazo = 0.0
 	tubos.dispersion_grados = 0.0
-	tubos.lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; se oye."
+	tubos.lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; lo capta el sonar."
 	_guardar(tubos, DIR_ARMAS + "tubo_torpedos.tres")
 
 	var antiprox := ArmaDef.new()

@@ -6,7 +6,7 @@ Hay **tres facciones jugables**, una por afinación. Las tres usan la misma gema
 
 | Facción | Elemento y color | Estilo | Dónde vive | Estado |
 | --- | --- | --- | --- | --- |
-| [La Forja de Batis](forja-de-batis.md) | Fuego, carmesí | El choque: alcance medio, daño rápido, mucho ruido y luz | Fumarolas vivas | Canon |
+| [La Forja de Batis](forja-de-batis.md) | Fuego, carmesí | El choque: alcance medio, daño rápido, mucha luz | Fumarolas vivas | Canon |
 | [Facción del hielo](hielo.md) | Hielo, color pendiente | El control: largo alcance, flak que congela | Fumarolas muertas | En discusión |
 | [Facción de la electricidad](electricidad.md) | Electricidad, ámbar | El acecho: sensores, motores casi mudos, golpe de cerca | Chasmos y rutas entre trincheras | En discusión |
 

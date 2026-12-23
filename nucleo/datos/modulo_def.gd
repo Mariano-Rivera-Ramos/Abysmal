@@ -37,8 +37,6 @@ extends Resource
 @export_group("Efecto en batalla")
 ## Velocidad máxima y aceleración.
 @export_range(0.1, 3.0, 0.05) var mult_velocidad: float = 1.0
-## Distancia a la que se oye la nave al moverse.
-@export_range(0.1, 3.0, 0.05) var mult_ruido_motor: float = 1.0
 ## Reserva del escudo.
 @export_range(0.1, 3.0, 0.05) var mult_escudo: float = 1.0
 ## Distancia a la que la nave oye a las demás.

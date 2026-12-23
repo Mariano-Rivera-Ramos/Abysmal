@@ -12,14 +12,14 @@
 ##
 ## Todo lo de la prueba de ataque funciona igual (teclas y ratón); la interfaz
 ## (nucleo/interfaz/hud_batalla.gd) añade:
-##   - medidor de ruido de la flota, arriba a la izquierda
+##   - medidor de sonar de la flota, arriba a la izquierda
 ##   - reloj y estado del Arca enemiga, arriba en el centro
 ##   - minimapa con el barrido del sonar: clic izq. lleva la cámara, clic der.
 ##     manda a las elegidas en sigilo (Mayús = en cola)
 ##   - tarjetas de las naves: clic elige, Mayús suma, doble clic va a la nave;
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
-##     ayuda). Escudo y modo silencio salen apagados: aún no existen.
+##     ayuda).
 ##   Esc pausa (seguir, repetir o volver al título). H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
 ##   luego dispararlas todas (ver nucleo/interfaz/punteria_bengalas.gd).
 ##
@@ -455,7 +455,7 @@ func _capturar(carpeta: String) -> void:
 	_texto.visible = false
 	crear_flota(tamano_inicial)
 	await _esperar(1.5)
-	# 1. Al empezar: flota quieta, en silencio, todas elegidas.
+	# 1. Al empezar: flota quieta, oculta, todas elegidas.
 	_vista(_centro_flota(), 1400.0, -60.0)
 	await _esperar(1.0)
 	await _foto(carpeta, "01_ui_inicio")
@@ -469,7 +469,7 @@ func _capturar(carpeta: String) -> void:
 	_pivote.position = _centro_flota()
 	await _esperar(0.5)
 	await _foto(carpeta, "02_ui_grupo_toda_maquina")
-	# 3. Todas atacan al Martillo de la avanzada: se acercan y disparan (el ruido sube a Delatado).
+	# 3. Todas atacan al Martillo de la avanzada: se acercan y disparan (el medidor sube a Delatada).
 	seleccion = motores.duplicate()
 	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
 	var t := 0.0

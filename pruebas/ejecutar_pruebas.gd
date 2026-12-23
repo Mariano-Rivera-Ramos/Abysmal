@@ -2409,12 +2409,8 @@ func _prueba_modulos_en_batalla() -> void:
 	var donde := Vector3(4000, 0, 0)
 	var normal := SistemaVision.distancia_escucha(lejos, donde, 1500.0)
 	_comprobar(normal > 1500.0, "a 1.800 m no se oye un motor de serie")
-	_comprobar(is_equal_approx(SistemaVision.ruido_de(rapido.nave), 1.1), "la transmisión mejorada no hace más ruido; el refuerzo de motor, un 10 %")
-	var cerca: Array[Vector3] = [Vector3(5600, 0, 0)]
-	_comprobar(SistemaVision.distancia_escucha(cerca, donde, 1500.0) > 1500.0 and SistemaVision.distancia_escucha(cerca, donde, 1500.0, PackedFloat32Array(), SistemaVision.ruido_de(rapido.nave)) <= 1500.0, "a 1.600 m se oye el refuerzo de motor y no uno de serie")
 	var fino := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_oido_fino", "anc_motor_01": "motor_ligero"}), Vector3(4600, 0, 0), 0)
 	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([SistemaVision.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
-	_comprobar(SistemaVision.ruido_de(fino.nave) < 1.0 and is_equal_approx(SistemaVision.ruido_de(fino.nave, true), 1.0), "el motor de tobera estrecha calla la nave, salvo si dispara")
 	var ping := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_reforzado"}), Vector3(4900, 0, 0), 0)
 	_comprobar(is_equal_approx(PingSonar.alcance_de(ping.nave), 1300.0) and is_equal_approx(PingSonar.alcance_de(base.nave), 1000.0), "el sonar reforzado hace ping a 1.300 m")
 	var armado := _montar_nave(_martillo_con({"anc_torreta_01": "torreta_lanza", "anc_torreta_02": "torreta_sobrecargada", "anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)

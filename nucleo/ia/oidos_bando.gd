@@ -204,7 +204,7 @@ func _escuchar() -> void:
 		var previa: Vector3 = previas.get(id, u.global_position)
 		if not (_ruido.has(id) or SistemaVision.se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa)):
 			continue
-		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha, oidos, SistemaVision.ruido_de(u, _ruido.has(id))) <= alcance_escucha:
+		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha, oidos) <= alcance_escucha:
 			_apuntar(u, false)
 
 

@@ -346,7 +346,7 @@ func _portada(id: int) -> void:
 func _forja(id: int) -> void:
 	_niebla_en(2, false, true)
 	var fichas := [
-		[ASCUA, "Ascua — escolta ligera (40 m/s). Explora con un ping reforzado de 1.300 m: el fuego ya hace ruido, delatarse le cuesta poco. Una torreta de bola mediana, dos tubos de torpedos y cuatro antiproximidad."],
+		[ASCUA, "Ascua — escolta ligera (40 m/s). Explora con un ping reforzado de 1.300 m: la Forja no se esconde, así que delatarse le importa poco. Una torreta de bola mediana, dos tubos de torpedos y cuatro antiproximidad."],
 		[MARTILLO, "Martillo — nave de línea (25 m/s), el grueso de la flota. Dos torretas dobles en la línea central, dos tubos de torpedos y seis antiproximidad por todo el costado."],
 		[CRISOL, "Crisol — el Arca de la Forja (10 m/s). Proa ancha que acaba en la boca del Aliento de Batis, torreta triple delante de la torre y doble en la popa, diez antiproximidad. Sin torpedos."],
 	]
@@ -369,7 +369,7 @@ func _forja(id: int) -> void:
 	var estados := [
 		[APAGADA, "Apagadas: sin energía, el casco se funde con la oscuridad."],
 		[FUNCIONANDO, "Funcionando: cada componente tiene su propia gema; brillan y vibran cuando trabajan."],
-		[SOBRECARGADA, "Sobrecargadas: más potencia, más luz y más ruido. Te ven y te oyen."],
+		[SOBRECARGADA, "Sobrecargadas: más potencia y más luz. Se te ve más."],
 		[DANADA, "Dañadas: parpadean y fallan."],
 	]
 	_encuadrar(crisol.nave.global_position, maxf(crisol.radio * 2.4, 60.0), -22.0, crisol.nave, 0.12)
@@ -475,7 +475,7 @@ func _niebla(id: int) -> void:
 	var paseo := create_tween()
 	var puesto_arca := nave_arca.global_position
 	paseo.tween_property(nave_arca, "global_position", puesto_arca + avance * 60.0, 9.0)
-	_rotulo("Abisal, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde se oyó ruido; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
+	_rotulo("Abisal, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde ha captado algo; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
 		paseo.kill()
 		nave_arca.global_position = puesto_arca

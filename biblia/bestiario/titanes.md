@@ -23,5 +23,5 @@ Lo que da: **coraza de titán** (mejora de blindaje, temporal porque el cadáver
 
 **Decidido:** hay distintos tipos de titán.
 
-- **Titán filtrador**: se alimenta filtrando **krill mágico**, y lo busca. Cuando pasa, hay que espantarlo o sobrevivir. *(En discusión: la propuesta es que no se le pueda matar con una flota normal, que se le espante con ruido o luz, o que haya que quedarse quieto y en silencio; su paso arrastra corrientes y se traga lo pequeño.)*
+- **Titán filtrador**: se alimenta filtrando **krill mágico**, y lo busca. Cuando pasa, hay que espantarlo o sobrevivir. *(En discusión: la propuesta es que no se le pueda matar con una flota normal, que se le espante con luz o con un ping, o que haya que quedarse quieto; su paso arrastra corrientes y se traga lo pequeño.)*
 - **Titanes carroñeros**: buscan las caídas de titanes para comer. Compiten contigo por el cadáver.

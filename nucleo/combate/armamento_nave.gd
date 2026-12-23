@@ -56,7 +56,7 @@ var bando := 0
 var objetivo: Node3D
 ## Las torretas disparan solas al objetivo si está a tiro.
 var fuego_libre := false
-## Disparan aunque haya roca en medio (orden a mano: hacer ruido, alumbrar).
+## Disparan aunque haya roca en medio (orden a mano: llamar la atención, alumbrar).
 var forzar_fuego := false
 ## Gira la nave hacia el objetivo a su velocidad de giro.
 var orientar := false
@@ -85,7 +85,6 @@ var _dano_perforante := 0.0
 ## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
 var mult_escudo := 1.0
 var mult_escucha := 1.0
-var mult_ruido_motor := 1.0
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
@@ -245,7 +244,6 @@ func _preparar() -> void:
 	nave.set_meta(META, self)
 	mult_escudo = diseno.mejora(&"mult_escudo")
 	mult_escucha = diseno.mejora(&"mult_escucha")
-	mult_ruido_motor = diseno.mejora(&"mult_ruido_motor")
 	caja = _caja_local()
 	_crear_cuerpo_casco()
 	RejillaEspacial.entrar(nave, RejillaEspacial.Capa.NAVE, radio_en_planta())
@@ -721,7 +719,7 @@ func dejar_de_combatir() -> void:
 
 
 ## Manda calor fuera: la torreta calla `segundos_purga` y su chimenea suelta
-## una columna de burbujas muy ruidosa.
+## una columna de burbujas.
 func purgar() -> void:
 	for t in torretas:
 		if t.arma.segundos_purga <= 0.0 or t.purga > 0.0:
@@ -1079,7 +1077,7 @@ func _luces_normales() -> void:
 	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 0.6)
 
 
-## ¿Suena ahora mismo? Se mueve sin ir en sigilo, dispara o carga el Aliento. Es
+## ¿La capta el sonar ahora mismo? Se mueve sin ir en sigilo, dispara o carga el Aliento. Es
 ## lo que siguen los torpedos guiados.
 func suena() -> bool:
 	if estado_aliento == EstadoAliento.CARGANDO or torretas.any(func(t): return t.brillo > 0.0):

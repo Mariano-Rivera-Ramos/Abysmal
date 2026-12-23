@@ -849,7 +849,7 @@ func _sonar(delta: float) -> void:
 		_pos_previa[u] = u.global_position
 		if not (se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa) or _ruido.has(u)):
 			continue
-		var d := distancia_escucha(propias, u.global_position, alcance_escucha, oidos, ruido_de(u, _ruido.has(u)))
+		var d := distancia_escucha(propias, u.global_position, alcance_escucha, oidos)
 		if d <= alcance_escucha:
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
 			_nuevo_contacto(u, 2.0 * d / alcance_escucha * duracion_onda)
@@ -884,14 +884,14 @@ static func se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: flo
 
 ## Distancia de escucha desde la nave propia que mejor oye `pos`. La roca
 ## amortigua el sonido: detrás de una pared cuenta como más lejos
-## (RocaBatalla.distancia_sonar). Un oído mejor (`oidos`, uno por nave) o un
-## motor más ruidoso (`ruido`) la acortan: se compara siempre con `alcance`.
-static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array(), ruido := 1.0) -> float:
+## (RocaBatalla.distancia_sonar). Un oído mejor (`oidos`, uno por nave)
+## la acorta: se compara siempre con `alcance`.
+static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float:
 	var d := INF
 	# Primero la que mejor oye: si oye sin roca, no hace falta mirar las demás.
 	var orden := []  # [distancia sin roca, factor, posición]
 	for i in propias.size():
-		var factor: float = (oidos[i] if i < oidos.size() else 1.0) * ruido
+		var factor: float = oidos[i] if i < oidos.size() else 1.0
 		orden.append([propias[i].distance_to(pos) / factor, factor, propias[i]])
 	orden.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for o: Array in orden:
@@ -905,14 +905,6 @@ static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: fl
 static func oido_de(u: Node3D) -> float:
 	var arm := ArmamentoNave.de(u)
 	return arm.mult_escucha if arm else 1.0
-
-
-## Cuánto más lejos se oye a esa nave por su motor (1 = lo normal). Si además
-## `dispara`, un motor callado no la esconde.
-static func ruido_de(u: Node3D, dispara := false) -> float:
-	var arm := ArmamentoNave.de(u)
-	var r := arm.mult_ruido_motor if arm else 1.0
-	return maxf(r, 1.0) if dispara else r
 
 
 ## La identidad se conserva mientras se sigue el rastro. Se pierde con él: la

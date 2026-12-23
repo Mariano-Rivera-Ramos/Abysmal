@@ -14,5 +14,5 @@ tonelaje_minimo = 0
 investigacion = "Casco II"
 energia = 10.0
 energia_relativa = false
-efecto = "Suelta un señuelo que suena como la nave y confunde torpedos guiados."
+efecto = "Suelta un señuelo que el sonar confunde con la nave y engaña a los torpedos guiados."
 pendiente = true

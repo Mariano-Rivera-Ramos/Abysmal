@@ -25,7 +25,7 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
-| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; como el fuego ya hace ruido, delatarse le cuesta poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
+| **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; la Forja no se esconde, así que delatarse le importa poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
@@ -92,33 +92,32 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 | --- | --- | --- |
 | Torreta "lanza" | Torreta | +25 % de alcance y −30 % de daño sobre la mediana |
 | Torreta de crisol abierto | Torreta | +40 % de daño sobre la doble. Se calienta el doble de rápido *(pendiente: el calor aún no existe)* |
-| Torpedos guiados | Utilidad delantera | Giran hacia el ruido más cercano; si el blanco calla, lo pierden. 160 de daño |
+| Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 160 de daño |
 | Torpedos perforantes | Utilidad delantera | 30 % de atravesar el escudo (ver [Escudos](../tecnologia/naves.md#escudos)) |
 | Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.000 m y su explosión es más pequeña (50 m de radio, no 80) |
 | Antiproximidad de doble cañón | Defensa | Derriba el 50 % de los torpedos que cubre (la normal, el 30 %) |
 | Red de chispas | Defensa | Derriba el 65 %, con mucha luz |
 | Transmisión mejorada | Motor | +20 % de velocidad y aceleración |
-| Motor de tobera estrecha | Motor | −20 % de velocidad; se oye un 30 % más cerca (al disparar, como todas) |
-| Refuerzo de motor | Utilidad trasera | +10 % de velocidad; se oye un 10 % más lejos |
+| Motor de tobera estrecha | Motor | −20 % de velocidad; gasta menos energía y la deja libre para armas |
+| Refuerzo de motor | Utilidad trasera | +10 % de velocidad |
 | Amplificador de escudo | Utilidad trasera | +25 % de escudo |
-| Sonar "oído fino" | Sensor | +30 % de escucha pasiva; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
+| Sonar "oído fino" | Sensor | +30 % de alcance del sonar pasivo; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
 | Sonar activo reforzado | Sensor | +300 m de ping |
 
-**Pendientes** (en el astillero salen bloqueados): soporte de minas, señuelo acústico, tubo de bengalas y gema-faro.
+**Pendientes** (en el astillero salen bloqueados): soporte de minas, señuelo de sonar, tubo de bengalas y gema-faro.
 
 ## Armas y mecánicas
 
-- **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que hace ruido y señala al tirador. Pierde fuerza con la distancia.
+- **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que señala al tirador. Pierde fuerza con la distancia.
 - **Calor:** cada ráfaga calienta un poco las gemas del arma, pero el calor sube muy despacio. Disparando sin parar, el arma pasa a **sobrecargada** (más daño y riesgo de dañar su gema focal) hacia los **7 minutos de batalla**. Con pausas normales se enfría y casi nunca llega: sobrecalentarse es algo que normalmente no pasa. Solo lo aceleran causas externas: los impactos del fuego enemigo cuando ya no hay escudo y la sobrecarga a propósito con krill mágico. En dificultad baja no hay daño a la gema (ver [Dificultad](../juego/dificultad.md)).
 - **Sobrecalentada**, un arma de la Forja hace **daño extra**, pero primero empieza a **fallar** (la ráfaga no sale), y si se sigue forzando acaba **dañando su gema focal**.
-- **Purga:** es **por arma** (cada torreta tiene su chimenea) y se puede hacer **a mano cuando quieras**. Es larga y espectacular: durante **unos 15 segundos** esa arma calla y suelta una columna de burbujas muy ruidosa que el enemigo oye.
-- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el enemigo lo oye y puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego: la boca se enciende en naranja y tiñe el agua y la roca cercanas, y al disparar esa luz se apaga poco a poco. El rayo deja una línea tenue que brilla a su paso. Hay que orientar toda la nave. **Forma:** el Crisol elige un punto delante de él; un gran rayo que parece lava va en línea recta hasta ese punto y daña (menos) a cada nave que atraviesa. Al llegar, colapsa en una bola de luz y burbujas que explota en área: es el golpe fuerte, y baja hacia el borde. La bola ilumina la zona unos segundos. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos está el punto elegido, más débil y más pequeña es la explosión. Con fuego amigo activo (desde dificultad media), también daña a las naves propias. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte. **Espera:** después de dispararlo hay que esperar **60 segundos** para volver a cargarlo (ajustable), así que salen 2 o 3 Alientos por batalla.
+- **Purga:** es **por arma** (cada torreta tiene su chimenea) y se puede hacer **a mano cuando quieras**. Es larga y espectacular: durante **unos 15 segundos** esa arma calla y suelta una columna de burbujas que se ve.
+- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el sonar enemigo la capta y el enemigo puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego: la boca se enciende en naranja y tiñe el agua y la roca cercanas, y al disparar esa luz se apaga poco a poco. El rayo deja una línea tenue que brilla a su paso. Hay que orientar toda la nave. **Forma:** el Crisol elige un punto delante de él; un gran rayo que parece lava va en línea recta hasta ese punto y daña (menos) a cada nave que atraviesa. Al llegar, colapsa en una bola de luz y burbujas que explota en área: es el golpe fuerte, y baja hacia el borde. La bola ilumina la zona unos segundos. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos está el punto elegido, más débil y más pequeña es la explosión. Con fuego amigo activo (desde dificultad media), también daña a las naves propias. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte. **Espera:** después de dispararlo hay que esperar **60 segundos** para volver a cargarlo (ajustable), así que salen 2 o 3 Alientos por batalla.
 - **Escudo, "manto de vapor":** una capa de agua hirviendo alrededor del casco.
-- **Sin modo silencio:** la Forja no tiene modo silencio, por su dogma ("el silencio es cobardía"). Solo es más silenciosa como consecuencia: si no dispara y va despacio, hace menos ruido y sus gemas no brillan. Los herejes que adoptan el silencio siguen siendo un gancho de historia.
 
 **Efectos del fuego sobre los módulos del blanco:** el motor tiene más probabilidad de estallar, las armas se calientan (el blanco tiene que purgar antes) y el casco sufre un incendio interno que daña con el tiempo hasta que se apaga.
 
-**Puntos débiles:** el ruido, el trazo de burbujas que delata al tirador y el motor, que puede estallar si le pega el fuego.
+**Puntos débiles:** el trazo de burbujas que delata al tirador y el motor, que puede estallar si le pega el fuego.
 
 ## Ciudades y economía
 
