@@ -24,7 +24,7 @@ func _initialize() -> void:
 	elif FileAccess.file_exists(FLOTA):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(FLOTA))
 	_registro = FileAccess.open("user://clics_astillero_%s.log" % (args[0] if args.size() > 0 else "1"), FileAccess.WRITE)
-	# Por si una versión anterior de la flota ya está en memoria.
+	# Antes de abrir el astillero: fijar la ruta vacía la flota que haya en memoria.
 	load("res://nucleo/naves/flota_jugador.gd").set("ruta", FLOTA)
 	_recorrer(segundos)
 
