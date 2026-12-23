@@ -21,7 +21,7 @@ const T_SOSTEN := 0.7
 const T_CIERRE := 0.5
 const T_DESHACERSE := 1.1
 ## Metros entre una bocanada de burbujas y la siguiente, y lo que viven.
-const PASO_BURBUJAS := 30.0
+const PASO_BURBUJAS := 12.0
 const VIDA_BURBUJAS := 5.0
 const LUCES := 8
 
@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 			_grosor = 1.0 - k
 			cola = frente * k * k
 			while _sembrado_cierre < cola:
-				_burbujas(_sembrado_cierre, 40)
+				_burbujas(_sembrado_cierre, 16)
 				_sembrado_cierre += PASO_BURBUJAS
 			if k >= 1.0:
 				_pasar_a(Fase.FIN)
@@ -155,7 +155,7 @@ func _avanzar(delta: float) -> void:
 	if punto != null:
 		hasta = desde.distance_to(punto)
 	while _sembrado < hasta:
-		_burbujas(_sembrado, 20)
+		_burbujas(_sembrado, 10)
 		_sembrado += PASO_BURBUJAS
 	frente = hasta
 	if punto != null:
@@ -189,7 +189,8 @@ func _dibujar() -> void:
 ## El agua que hierve a `distancia` de la boca. Donde el chorro ya es más fino
 ## salen más: es en lo que se está convirtiendo.
 func _burbujas(distancia: float, cantidad: int) -> void:
-	_sembrador.position.z = -distancia
+	# Un poco antes o después, para que la estela no salga a bolitas iguales.
+	_sembrador.position.z = -maxf(distancia + randf_range(-0.5, 0.5) * PASO_BURBUJAS, 0.0)
 	var r := arma.ancho_haz * 0.5
 	var queda := grosor_a(distancia, arma.alcance_max)
 	var b := EfectosArmas.burbujas_estallido(int(cantidad * (2.0 - queda)), VIDA_BURBUJAS, r * 0.22, color * 0.5 * queda,

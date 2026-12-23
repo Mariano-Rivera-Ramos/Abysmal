@@ -973,6 +973,9 @@ func _capturar_aliento_perdido(carpeta: String, crisol: ArmamentoNave) -> void:
 			rumbo = crisol.nave.rotation.y
 	crisol.nave.rotation.y = rumbo
 	print("Aliento sin blanco: %.0f m de agua libre de %.0f" % [mejor, def.alcance_max])
+	# Si ni así cabe entero, se acorta para que acabe en el agua y no en la roca.
+	def = def.duplicate()
+	def.alcance_max = minf(def.alcance_max, mejor - 60.0)
 	var boca: Vector3 = crisol._aliento.anc.global_position
 	var proa := -crisol.nave.global_basis.z.normalized()
 	crisol._disparar_aliento(def)
