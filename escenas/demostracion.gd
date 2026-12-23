@@ -658,7 +658,6 @@ func _camara_auto(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 2.2)
 	_pivote.position = _pivote.position.lerp(c, k)
 	_distancia = lerpf(_distancia, _cam_dist, k)
-	_aplicar_zoom()
 	_brazo.rotation.x = lerp_angle(_brazo.rotation.x, deg_to_rad(_cam_incl), k)
 	_pivote.rotation.y += _orbita * delta
 
@@ -687,7 +686,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE] \
-			or ambos_botones(e):
+			or MandoCamara.ambos_botones(e):
 		_cam_activa = false
 	super(e)
 

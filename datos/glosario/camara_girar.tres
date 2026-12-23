@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FichaCamara" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_camara.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+gesto = 3
+titulo = "Girar"
+texto = "Mantén pulsado [color=#ff8c40]el botón central[/color], que es la propia rueda, y mueve el ratón.
+
+[color=#ff8c40]A los lados[/color] gira alrededor del punto que miras.
+
+[color=#ff8c40]Arriba y abajo[/color] inclina la cámara: desde casi a ras del agua hasta verlo todo desde encima.
+
+[color=#ff8c40]Pruébalo:[/color] mira la flota desde encima y luego desde un lado."
+formacion = 4
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 120.0

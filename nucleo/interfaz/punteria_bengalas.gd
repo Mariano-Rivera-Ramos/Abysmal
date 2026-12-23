@@ -114,7 +114,7 @@ func entrada(e: InputEvent) -> bool:
 		return true
 	if not (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		return false
-	if escena.ambos_botones(e):
+	if MandoCamara.ambos_botones(e):
 		_boton = MOUSE_BUTTON_NONE
 		return false
 	if e.pressed:

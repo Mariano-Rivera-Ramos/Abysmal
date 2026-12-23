@@ -1,5 +1,5 @@
-## Base de las escenas de prueba que se montan sobre el mapa: la cámara (mover,
-## zoom, girar), el punto bajo el ratón, la niebla de guerra con sus recuadros
+## Base de las escenas de prueba que se montan sobre el mapa: la cámara
+## (MandoCamara), el punto bajo el ratón, la niebla de guerra con sus recuadros
 ## de contacto y las esperas y fotos de las capturas automáticas. La escena
 ## necesita los nodos MapaPrueba, Pivote/Brazo/Camara e Interfaz/Texto.
 extends Node3D
@@ -26,11 +26,14 @@ var _nivel := 0
 ## lectura) y dejar las luces del mundo sobre una luz general tenue.
 var _solo_luz_natural := false
 
-var _distancia := 1400.0
-var _girando := false
-## Límites del zoom (m) y de la inclinación de la cámara (grados).
-var _zoom_limites := Vector2(80.0, 5000.0)
-var _inclinacion_limites := Vector2(-88.0, -15.0)
+## Zoom: metros de la cámara a su pivote.
+var _distancia: float:
+	get:
+		return _camara.position.z
+	set(v):
+		_camara.position.z = v
+var _zoom_limites := MandoCamara.ZOOM
+var _inclinacion_limites := MandoCamara.INCLINACION
 
 
 # --- Niebla de guerra -----------------------------------------------------------
@@ -67,57 +70,8 @@ func _aplicar_luz_natural() -> void:
 
 # --- Cámara ---------------------------------------------------------------------
 
-## W A S D o flechas, a `velocidad` metros por segundo. Con `con_a` en false la
-## tecla A queda libre para otra cosa.
-func _mover_camara(delta: float, velocidad: float, con_a := true) -> void:
-	var mover := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		mover.z -= 1
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		mover.z += 1
-	if (con_a and Input.is_key_pressed(KEY_A)) or Input.is_key_pressed(KEY_LEFT):
-		mover.x -= 1
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		mover.x += 1
-	if mover != Vector3.ZERO:
-		_pivote.translate(mover.normalized() * velocidad * delta)
-
-
-## ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el
-## mapa: las escenas olvidan entonces el clic que hubiera a medias.
-static func ambos_botones(e: InputEvent) -> bool:
-	const AMBOS := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
-	return e is InputEventMouse and (e.button_mask & AMBOS) == AMBOS
-
-
-## Mueve el mapa `pixeles` con el ratón, como si se agarrara por el centro de la
-## pantalla. Hacia el fondo un píxel son más metros cuanto más tumbada la cámara.
-func _arrastrar_mapa(pixeles: Vector2) -> void:
-	var metros := 2.0 * _distancia * tan(deg_to_rad(_camara.fov) * 0.5) / get_viewport().get_visible_rect().size.y
-	_pivote.translate(Vector3(-pixeles.x, 0.0, -pixeles.y / sin(absf(_brazo.rotation.x))) * metros)
-
-
-## Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
 func _entrada_camara(e: InputEvent) -> void:
-	if e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			_distancia = maxf(_zoom_limites.x, _distancia * 0.88)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			_distancia = minf(_zoom_limites.y, _distancia * 1.12)
-			_aplicar_zoom()
-		elif e.button_index == MOUSE_BUTTON_MIDDLE:
-			_girando = e.pressed
-	elif e is InputEventMouseMotion and ambos_botones(e):
-		_arrastrar_mapa(e.relative)
-	elif e is InputEventMouseMotion and _girando:
-		_pivote.rotate_y(-e.relative.x * 0.005)
-		_brazo.rotation.x = clampf(_brazo.rotation.x - e.relative.y * 0.004,
-				deg_to_rad(_inclinacion_limites.x), deg_to_rad(_inclinacion_limites.y))
-
-
-func _aplicar_zoom() -> void:
-	_camara.position = Vector3(0, 0, _distancia)
+	MandoCamara.entrada(e, _camara, _zoom_limites, _inclinacion_limites)
 
 
 ## Punto del plano de las naves bajo el cursor; null si apunta al horizonte.
@@ -160,7 +114,6 @@ func _foto(carpeta: String, nombre: String) -> void:
 
 
 func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
-	_pivote.position = Vector3(centro.x, 0, centro.z)
+	MandoCamara.ir_a(_camara, centro)
 	_distancia = distancia
 	_brazo.rotation.x = deg_to_rad(inclinacion)
-	_aplicar_zoom()

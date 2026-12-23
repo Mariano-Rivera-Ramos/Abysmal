@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FichaCamara" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_camara.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+gesto = 2
+titulo = "Acercar"
+texto = "[color=#ff8c40]La rueda[/color] acerca y aleja la cámara.
+
+[color=#ff8c40]De lejos[/color] ves la batalla entera y das las órdenes largas.
+
+[color=#ff8c40]De cerca[/color] ves qué hace cada nave: sus torretas, sus gemas y los golpes que recibe.
+
+[color=#ff8c40]Pruébalo:[/color] aléjate hasta ver las cuatro naves y acércate a una."
+formacion = 4
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 120.0

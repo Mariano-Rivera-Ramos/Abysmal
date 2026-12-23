@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-23 | Batallas: el [glosario del juego](juego/batallas.md#glosario-del-juego) añade **Movimiento**, con los cinco controles de la cámara y su práctica. |
 | 2026-12-23 | Sonar y visión: Couch General y Comandante [ya no aclaran el fondo](juego/sonar-y-vision.md#luz) dentro de lo que ven tus naves; llevan la misma luz general tenue que Abisal. Lo que ve cada nave no cambia. |
 | 2026-12-23 | Forja: en los huecos de torreta se elige la **munición** y no el cañón: normal, o explosiva (explosión 2,5 veces mayor que alcanza a las naves de alrededor, −30 % de daño). Se retiran la torreta "lanza" y la de crisol abierto. Por ahora los módulos se eligen por clase y valen para todas las naves de esa clase. La escaramuza empieza en el astillero y sigue con las flotas y el mapa. |
 | 2026-12-23 | Batallas: apuntando bengalas, el clic izquierdo pone la zona y el derecho quita la última (antes al revés). Con los dos botones a la vez se arrastra el mapa. |

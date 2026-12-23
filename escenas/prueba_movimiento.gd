@@ -89,7 +89,6 @@ func _ready() -> void:
 	_luz.light_color = Color(0.8, 0.9, 1.0)
 	add_child(_luz)
 	crear_flota(5)
-	_aplicar_zoom()
 	var carpeta := _argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
@@ -321,7 +320,7 @@ func _process(delta: float) -> void:
 		_rojas[m] -= delta
 		if _rojas[m] <= 0.0:
 			_rojas.erase(m)
-	_mover_camara(delta, _distancia)
+	MandoCamara.teclas(_camara, delta, _distancia)
 	_dibujar()
 	_actualizar_texto()
 
@@ -415,7 +414,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _automatico:
 		return
 	_entrada_camara(e)
-	if ambos_botones(e):
+	if MandoCamara.ambos_botones(e):
 		_izq_desde = null
 		_der_desde = null
 		_recuadro.visible = false
@@ -463,8 +462,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				_texto.visible = not _texto.visible
 			KEY_F:
 				if not seleccion.is_empty():
-					var c := _centro_de(seleccion)
-					_pivote.position = Vector3(c.x, 0, c.z)
+					MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
 
 
 func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
@@ -510,14 +508,6 @@ func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
 	var aro := DibujoOrdenes.aro(radio, grosor, material)
 	add_child(aro)
 	return aro
-
-
-## Centro de esas naves por sus posiciones.
-static func _centro_de(lista: Array[MotorNave]) -> Vector3:
-	var c := Vector3.ZERO
-	for m in lista:
-		c += m.nave.global_position
-	return c / maxf(lista.size(), 1)
 
 
 ## Como _punto_bajo_raton, pero con el cursor en el horizonte o por encima da un

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FichaCamara" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_camara.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+gesto = 1
+titulo = "Arrastrar"
+texto = "Mantén pulsados [color=#ff8c40]el botón izquierdo y el derecho a la vez[/color] y mueve el ratón: el mapa va detrás, como si lo agarraras.
+
+[color=#ff8c40]Sin sustos.[/color] Con los dos pulsados no eliges naves ni das órdenes, aunque hayas empezado con uno solo.
+
+[color=#ff8c40]Pruébalo:[/color] trae otra nave al centro."
+formacion = 4
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 120.0

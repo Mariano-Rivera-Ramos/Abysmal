@@ -207,6 +207,14 @@ static func distancia_plana(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## Centro de esas naves por sus posiciones.
+static func centro_de(lista: Array[MotorNave]) -> Vector3:
+	var c := Vector3.ZERO
+	for m in lista:
+		c += m.nave.global_position
+	return c / maxf(lista.size(), 1)
+
+
 ## La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna
 ## está a menos de `margen`.
 static func mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave:

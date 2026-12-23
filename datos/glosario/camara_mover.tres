@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FichaCamara" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_camara.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+gesto = 0
+titulo = "Mover"
+texto = "Las teclas [color=#ff8c40]W A S D[/color] o las flechas llevan la cámara por el mapa: delante, izquierda, atrás y derecha.
+
+[color=#ff8c40]Depende de hacia dónde miras.[/color] W avanza siempre hacia el fondo de la pantalla, también después de girar.
+
+[color=#ff8c40]Depende del zoom.[/color] De lejos cruza el mapa rápido; de cerca va despacio, para ajustar.
+
+[color=#ff8c40]Pruébalo:[/color] recorre las cuatro naves."
+formacion = 4
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 120.0
