@@ -22,7 +22,6 @@ const MINIMO_ARRASTRE := 12.0
 const ZOOM := Vector2(80.0, 900.0)
 ## La cámara no se aleja más del centro (m): fuera no hay nada que ver.
 const RADIO_CAMARA := 400.0
-const TECLAS_CAMARA: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 
 var motores: Array[MotorNave] = []
 ## Todas las naves o una sola.
@@ -243,7 +242,7 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.keycode == KEY_F and e.pressed:
 		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
 	# Sin esto, la rueda movería el texto de al lado y las flechas, el foco.
-	if e is InputEventMouseButton or (e is InputEventKey and (e.keycode == KEY_F or e.keycode in TECLAS_CAMARA)):
+	if e is InputEventMouseButton or (e is InputEventKey and (e.keycode == KEY_F or e.keycode in MandoCamara.TECLAS)):
 		accept_event()
 
 

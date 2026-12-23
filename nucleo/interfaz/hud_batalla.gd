@@ -693,7 +693,7 @@ class Minimapa extends Control:
 		var q := _cuadro()
 		var p := _mundo((e.position - q.position) / q.size)
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			hud.escena._pivote.position = p
+			MandoCamara.ir_a(hud.escena._camara, p)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			p.y = hud.escena.PLANO
 			hud.escena.ordenar(p, NAN, e.shift_pressed, GrupoFlota.SIGILO)

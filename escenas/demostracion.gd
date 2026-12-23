@@ -637,8 +637,7 @@ func _parar_patrulla() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	var real := delta / maxf(Engine.time_scale, 0.001)
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_D) \
-			or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT):
+	if MandoCamara.TECLAS.any(func(k: Key) -> bool: return Input.is_key_pressed(k)):
 		_cam_activa = false
 	_camara_auto(real)
 	if _pie:

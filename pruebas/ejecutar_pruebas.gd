@@ -364,12 +364,12 @@ func _prueba_camara_glosario(p: PracticaFormaciones) -> void:
 	p.encuadrar()
 	var cerca := p._camara.position.z
 	p._gui_input(_evento_clic(medio, MOUSE_BUTTON_WHEEL_DOWN, false))
-	_comprobar(p._camara.position.z > cerca, "la rueda aleja")
+	_comprobar(p._camara.position.z > cerca, "la rueda aleja (de %.0f a %.0f m)" % [cerca, p._camara.position.z])
 	var girar := InputEventMouseMotion.new()
 	girar.relative = Vector2(100, 0)
 	girar.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	p._gui_input(girar)
-	_comprobar(absf(p._pivote.rotation.y) > 0.1, "el botón central gira")
+	_comprobar(absf(p._pivote.rotation.y) > 0.1, "el botón central gira (%.0f°)" % rad_to_deg(p._pivote.rotation.y))
 	p.encuadrar()
 	var tecla := InputEventKey.new()
 	tecla.keycode = KEY_W
@@ -391,7 +391,8 @@ func _prueba_camara_glosario(p: PracticaFormaciones) -> void:
 	tecla.keycode = KEY_F
 	tecla.pressed = true
 	p._gui_input(tecla)
-	_comprobar(MotorNave.distancia_plana(p._pivote.position, p.motores[3].nave.global_position) < 0.1, "F va a la nave elegida")
+	var lejos := MotorNave.distancia_plana(p._pivote.position, p.motores[3].nave.global_position)
+	_comprobar(lejos < 0.1, "F va a la nave elegida (a %.1f m)" % lejos)
 	p.elegir_todas()
 
 

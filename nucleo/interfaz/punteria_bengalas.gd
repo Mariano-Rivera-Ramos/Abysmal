@@ -7,7 +7,7 @@
 ##   doble clic izq.    sin zonas puestas, repite las zonas de la última salva
 ##   Esc                sale sin disparar
 ## Cada clic cuenta al soltar el botón: si entretanto se pulsa el otro, es que se
-## está moviendo el mapa (escena_mapa.gd) y no toca las zonas.
+## está moviendo el mapa (MandoCamara) y no toca las zonas.
 ## El botón Bengala y la tecla B (`alternar`) la activan y, con zonas puestas,
 ## disparan.
 ##

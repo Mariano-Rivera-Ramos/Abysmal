@@ -8,6 +8,8 @@ extends RefCounted
 ## Límites del zoom (m) y de la inclinación (grados).
 const ZOOM := Vector2(80.0, 5000.0)
 const INCLINACION := Vector2(-88.0, -15.0)
+## Las que atiende `teclas`.
+const TECLAS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 
 
 ## W A S D o flechas, a `velocidad` metros por segundo. Con `con_a` en false la
