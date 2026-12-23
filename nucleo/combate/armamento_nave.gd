@@ -20,6 +20,8 @@ signal dispara(blanco: Node3D)
 signal herida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
+## Reserva del escudo por cada punto de casco.
+const ESCUDO_POR_CASCO := 2.0
 const META := &"abysmal_armamento"
 ## Grados por segundo a los que giran las torretas y las antiproximidades.
 const GIRO_TORRETA := 70.0
@@ -625,14 +627,14 @@ func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto
 	impacto.emit(blanco, dano, distancia, nombre)
 
 
-## Reserva del escudo: la potencia del núcleo (biblia: naves.md#escudos).
+## Reserva del escudo: el doble del casco (biblia: naves.md#escudos).
 func escudo_max() -> float:
-	return diseno.casco.potencia_nucleo if diseno and diseno.casco else INF
+	return casco_max() * ESCUDO_POR_CASCO
 
 
-## Vida del casco: un tercio del escudo.
+## Vida del casco: un tercio de la potencia del núcleo.
 func casco_max() -> float:
-	return escudo_max() / 3.0
+	return diseno.casco.potencia_nucleo / 3.0 if diseno and diseno.casco else INF
 
 
 ## Parte del daño al casco (0 a 1) que quita el blindaje de la zona golpeada.

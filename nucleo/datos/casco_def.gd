@@ -17,7 +17,7 @@ extends Resource
 @export_group("Blindaje")
 ## Porcentaje del daño al casco que quita cada zona (biblia: naves.md#blindaje).
 @export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_proa: float = 50.0
-@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_costados: float = 30.0
+@export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_costados: float = 20.0
 @export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_popa: float = 10.0
 ## La torre.
 @export_range(0.0, 90.0, 1.0, "suffix:%") var blindaje_arriba: float = 10.0
@@ -30,7 +30,8 @@ extends Resource
 @export var anclajes: Array[Anclaje] = []
 @export var firma: FirmaSensorial
 @export_group("Astillero")
-## Potencia del núcleo. Es el presupuesto de energía del diseño y la reserva del escudo.
+## Potencia del núcleo. Es el presupuesto de energía del diseño; de ella salen el
+## casco (un tercio) y el escudo (el doble del casco).
 @export_range(1.0, 100000.0, 1.0) var potencia_nucleo: float = 100.0
 ## Huecos de utilidad trasera que el modelo aún no marca con anclaje (biblia: Forja).
 @export_range(0, 6) var huecos_utilidad_trasera: int = 0

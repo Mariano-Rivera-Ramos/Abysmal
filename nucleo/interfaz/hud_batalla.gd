@@ -18,7 +18,7 @@
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
 ## cualquier escena que tenga lo mismo que `prueba_ataque_arca.gd` la puede usar.
 ##
-## Escudo y casco: escudo = potencia del núcleo y casco = un tercio (biblia:
+## Escudo y casco: casco = un tercio de la potencia y escudo = el doble (biblia:
 ## facciones/forja-de-batis.md#vida-y-daño-base). El daño recibido baja primero
 ## el escudo y luego el casco; al acabarse, la nave se hunde
 ## (nucleo/combate/hundimiento.gd) y su tarjeta desaparece.

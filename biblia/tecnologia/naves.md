@@ -79,13 +79,13 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
 - **Todas las naves llevan escudo de serie.** No ocupa hueco y no aparece en la barra de energía. Solo se mejora con el amplificador de escudo de la utilidad trasera.
 - Funciona **independiente del núcleo**: ni un núcleo dañado ni el apagón del Aliento de Batis lo afectan.
-- Su reserva es **igual a la potencia del núcleo** de la nave.
+- Su reserva es **el doble de la vida del casco** (valor ajustable), que sale de la potencia del núcleo de la nave.
 - El escudo tiene **reserva propia**, que se recarga **en el tablero (el mapa general), entre batallas**. Dentro de una batalla no se recarga.
 - Mientras le queda reserva, **para el 100 % del daño** de láseres, rayos y flak, y ningún golpe afecta a los módulos. Al llegar a cero **cae y no vuelve** en esa batalla, y **el daño que sobra del golpe que lo tumba pasa al casco**. Los torpedos no tienen multiplicador: el escudo los para como cualquier otro daño, pero hacen mucho daño. Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el escudo y reparte su daño mitad al escudo y mitad al casco (en dificultad alta, esa mitad puede dañar módulos).
 - Un escudo activo **vibra y hace ruido**: protege pero delata. Se puede **apagar para esconderse**.
 - Encenderlo es **instantáneo**, pero delata la nave **y su tonelaje** por la firma de ruido del núcleo. Si una nave va sin escudo y la golpean, el escudo se enciende solo al instante, pero ese primer golpe llega sin escudo al casco (en dificultad alta, puede dañar módulos).
 - Objetivo de diseño: tiempo para matar alto con escudos y bajo sin ellos.
-- **Casco base = un tercio del escudo** (valor ajustable). Así el tiempo para matar es alto con escudo y bajo sin él. Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
+- **Casco base = un tercio de la potencia del núcleo** (valor ajustable). Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
 
 ## Daño al casco
 
@@ -140,7 +140,7 @@ Cuando se acaban el escudo y el casco, la nave **se hunde y se queda en el fondo
 
 ## Blindaje
 
-- El blindaje reduce **un porcentaje del daño** que llega al casco; el escudo no lleva blindaje. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 30 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
+- El blindaje reduce **un porcentaje del daño** que llega al casco; el escudo no lleva blindaje. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
 - **Se paga con lentitud y ruido:** más blindaje pesa más, la nave acelera y gira peor, y su motor trabaja más y hace más ruido.
 - La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud y el mismo ruido), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 
