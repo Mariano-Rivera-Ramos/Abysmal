@@ -32,8 +32,8 @@
 
 | Torreta | Acierto a su alcance máximo | Blanco de referencia | Desvío |
 | --- | --- | --- | --- |
-| Mediana (la pequeña, a 750 m) y "lanza" (a 940 m) | 80 % | Ascua | 0,23° y 0,19° |
-| Doble y de crisol abierto (800 m) | 75 % | Martillo | 0,93° |
+| Mediana (la pequeña, a 750 m) | 80 % | Ascua | 0,23° |
+| Doble (800 m) | 75 % | Martillo | 0,93° |
 | Triple (850 m) | 75 % | Martillo | 0,88° |
 
 - De cerca aciertan más: a 500 m, la mediana el 95 % a un Ascua y la doble el 93 % a un Martillo.

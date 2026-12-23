@@ -1,7 +1,8 @@
-## La flota del jugador: las naves del astillero con los módulos que eligió. Es la
-## misma en el astillero y en las batallas, y se guarda en `ruta` al cambiarla.
+## Las naves del jugador: un diseño por clase, con los módulos que eligió en el
+## astillero. Lo llevan todas las naves de esa clase en las batallas, y se guarda en
+## `ruta` al cambiarlo.
 ##
-##   FlotaJugador.naves()            # las diez del astillero, para verlas y cambiarlas
+##   FlotaJugador.naves()            # el Crisol, el Martillo y la Ascua del astillero
 ##   FlotaJugador.guardar()          # después de cambiar un módulo
 ##   FlotaJugador.equipar(disenos)   # diseños de fábrica -> los suyos, para una batalla
 class_name FlotaJugador
@@ -12,8 +13,7 @@ const GEMA: GemaDef = preload("res://datos/gemas/gema_fumarola.tres")
 const CRISOL: DisenoNave = preload("res://datos/cascos/forja/diseno_crisol.tres")
 const MARTILLO: DisenoNave = preload("res://datos/cascos/forja/diseno_martillo.tres")
 const ASCUA: DisenoNave = preload("res://datos/cascos/forja/diseno_ascua.tres")
-## Las de la batalla de defensa; la de ataque lleva las ocho primeras.
-const FABRICA: Array[DisenoNave] = [CRISOL, MARTILLO, MARTILLO, MARTILLO, ASCUA, ASCUA, ASCUA, ASCUA, ASCUA, ASCUA]
+const FABRICA: Array[DisenoNave] = [CRISOL, MARTILLO, ASCUA]
 const ROMANOS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
 ## Módulos que han cambiado de archivo, para las flotas ya guardadas.
@@ -29,25 +29,25 @@ static var _naves: Array[DisenoNave] = []
 
 static func naves() -> Array[DisenoNave]:
 	if _naves.is_empty():
-		_naves = equipar(FABRICA, true)
+		for d in FABRICA:
+			var c := d.copiar()
+			c.nombre = d.casco.nombre
+			_naves.append(c)
 		_leer()
 	return _naves
 
 
-## Cambia cada diseño de fábrica por el del jugador: el primer Martillo de la
-## lista es su Martillo I, el segundo el II... Las que no tiene (o todas, con
-## `de_fabrica`) salen con sus módulos de serie.
+## Cambia cada diseño de fábrica por el del jugador para esa clase, o lo deja con
+## los módulos de serie con `de_fabrica`. Las de una misma clase salen numeradas:
+## Martillo I, Martillo II...
 static func equipar(disenos: Array[DisenoNave], de_fabrica := false) -> Array[DisenoNave]:
 	var lista: Array[DisenoNave] = []
 	var vistas := {}
 	for d in disenos:
 		var i: int = vistas.get(d.casco, 0)
 		vistas[d.casco] = i + 1
-		var suyas := [] if de_fabrica else naves().filter(func(x: DisenoNave) -> bool: return x.casco == d.casco)
-		if i < suyas.size():
-			lista.append(suyas[i])
-			continue
-		var c := d.copiar()
+		var suya: DisenoNave = null if de_fabrica else _de_clase(naves(), d.casco)
+		var c := (suya if suya else d).copiar()
 		c.nombre = d.casco.nombre
 		# El Arca es una por flota: no lleva número.
 		if d.casco.tonelaje != Tipos.Tonelaje.INSIGNIA or i > 0:
@@ -78,10 +78,23 @@ static func guardar() -> void:
 
 
 static func _de_serie(casco: CascoDef) -> DisenoNave:
-	for d in FABRICA:
+	return _de_clase(FABRICA, casco)
+
+
+static func _de_clase(lista: Array[DisenoNave], casco: CascoDef) -> DisenoNave:
+	for d in lista:
 		if d.casco == casco:
 			return d
 	return null
+
+
+## En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño
+## del de serie.
+static func cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool:
+	var serie := _de_serie(casco)
+	if m.anclaje_compatible != Tipos.TipoAnclaje.TORRETA or serie == null:
+		return false
+	return serie.asignaciones.any(func(a: AsignacionModulo) -> bool: return a.anclaje_id == id and a.modulo.tamano != m.tamano)
 
 
 ## Monta lo guardado sobre las naves de fábrica. Un hueco que no esté guardado
@@ -97,15 +110,17 @@ static func _leer() -> void:
 	for m in CATALOGO.modulos:
 		catalogo[m.resource_path] = m
 	var datos: Array = json.data
-	for i in mini(datos.size(), _naves.size()):
-		var d := _naves[i]
-		if not datos[i] is Dictionary or datos[i].get("casco") != d.casco.resource_path or not datos[i].get("modulos") is Dictionary:
+	for d in _naves:
+		# Las flotas guardadas antes traen varias naves por clase: vale la primera.
+		var suyos := datos.filter(func(x: Variant) -> bool:
+			return x is Dictionary and x.get("casco") == d.casco.resource_path and x.get("modulos") is Dictionary)
+		if suyos.is_empty():
 			continue
 		var de_serie := {}
 		for a in d.asignaciones:
 			de_serie[a.anclaje_id] = a
 		var nuevas: Array[AsignacionModulo] = []
-		var guardados: Dictionary = datos[i].modulos
+		var guardados: Dictionary = suyos[0].modulos
 		for id: String in guardados:
 			var m: ModuloDef = catalogo.get(RENOMBRADOS.get(guardados[id], guardados[id]))
 			if m == null or not _cabe(d.casco, id, m):
@@ -124,7 +139,7 @@ static func _leer() -> void:
 
 static func _cabe(casco: CascoDef, id: String, m: ModuloDef) -> bool:
 	# La tecnología no se mira: si está guardado, ya estaba desbloqueado.
-	if m.motivo_bloqueo(casco.tonelaje, 3) != "":
+	if m.motivo_bloqueo(casco.tonelaje, 3) != "" or cambia_el_canon(casco, id, m):
 		return false
 	var anclaje := casco.buscar_anclaje(id)
 	if anclaje:

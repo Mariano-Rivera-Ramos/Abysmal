@@ -1,14 +1,13 @@
-## Pantalla de escaramuza: a la izquierda tu flota, a la derecha la enemiga y en
-## medio el mapa, como se verá en la batalla (tú al oeste). Cada flota lleva un
-## Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al
-## momento a partir de su número: el mismo número da siempre el mismo mapa.
-## Al empezar se abre batalla_escaramuza.tscn; «Modificar mis naves» abre el
-## astillero, que vuelve aquí; Esc vuelve al título.
+## Pantalla de escaramuza: a la izquierda tu flota, que se elige antes en el
+## astillero; a la derecha la enemiga y en medio el mapa, como se verá en la batalla
+## (tú al oeste). Cada flota lleva un Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS
+## naves más. El mapa se genera al momento a partir de su número: el mismo número da
+## siempre el mismo mapa.
+## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al astillero.
 ##
 ## Capturas: godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>
 extends Control
 
-const TITULO := "res://escenas/titulo.tscn"
 const ASTILLERO := "res://escenas/astillero.tscn"
 const BATALLA := "res://escenas/batalla_escaramuza.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
@@ -27,7 +26,7 @@ const C_FUMAROLA := Color(0.45, 1.0, 0.35)
 ## El mapa elegido, sin entrar en la escena: solo se usa su boceto.
 var mapa: MapaEscaramuza
 var empezar: Button
-var modificar: Button
+var volver: Button
 
 var _vista: VistaMapa
 var _pie_mapa: Label
@@ -58,7 +57,7 @@ func _exit_tree() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_ir(TITULO)
+		_ir(ASTILLERO)
 
 
 # --- Mapa -----------------------------------------------------------------------
@@ -94,11 +93,6 @@ func _elegir_tamano(lado: float) -> void:
 
 
 # --- Flotas ---------------------------------------------------------------------
-
-func _cambiar_nave(cuenta: Array[int], i: int, cuantas: int) -> void:
-	AjustesEscaramuza.cambiar(cuenta, i, cuantas)
-	_refrescar()
-
 
 func igualar_enemiga() -> void:
 	AjustesEscaramuza.enemigas.assign(AjustesEscaramuza.propias)
@@ -137,9 +131,9 @@ func _construir() -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override(&"separation", 24)
 	col.add_child(fila)
-	fila.add_child(_panel_flota("Tu flota", C_PROPIO, AjustesEscaramuza.propias, false))
+	fila.add_child(_panel_flota("Tu flota", C_PROPIO, AjustesEscaramuza.propias))
 	fila.add_child(_panel_mapa())
-	fila.add_child(_panel_flota("Flota enemiga", C_ENEMIGO, AjustesEscaramuza.enemigas, true))
+	fila.add_child(_panel_flota("Flota enemiga", C_ENEMIGO, AjustesEscaramuza.enemigas))
 	col.add_child(_pie())
 	_telon = ColorRect.new()
 	_telon.color = Color.BLACK
@@ -152,9 +146,10 @@ func _construir() -> void:
 	_telon.add_child(bajando)
 
 
-func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: bool) -> Control:
+func _panel_flota(nombre: String, color: Color, cuenta: Array[int]) -> Control:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(330, 0)
+	var enemiga := is_same(cuenta, AjustesEscaramuza.enemigas)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 14)
 	p.add_child(v)
@@ -162,29 +157,23 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	v.add_child(HSeparator.new())
 	v.add_child(_fila_nave(AjustesEscaramuza.CRISOL, _texto("1", 24, C_LOGO)))
 	for i in AjustesEscaramuza.ESCOLTAS.size():
-		var menos := _boton("−", func(): _cambiar_nave(cuenta, i, -1), 44)
-		var mas := _boton("+", func(): _cambiar_nave(cuenta, i, 1), 44)
-		var n := _texto("", 24, C_LOGO)
-		n.custom_minimum_size = Vector2(36, 0)
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var fila := _fila_nave(AjustesEscaramuza.ESCOLTAS[i], menos)
-		fila.add_child(n)
-		fila.add_child(mas)
-		v.add_child(fila)
-		_refrescos.append(func():
-			n.text = str(cuenta[i])
-			menos.disabled = cuenta[i] == 0
-			mas.disabled = AjustesEscaramuza.total(cuenta) >= AjustesEscaramuza.MAX_ESCOLTAS)
+		var numero: Control
+		if enemiga:
+			var c := ContadorNaves.new(cuenta, i)
+			c.cambiado.connect(_refrescar)
+			_refrescos.append(c.refrescar)
+			_marcar_foco(c.menos)
+			_marcar_foco(c.mas)
+			numero = c
+		else:
+			numero = _texto(str(cuenta[i]), 24, C_LOGO)
+		v.add_child(_fila_nave(AjustesEscaramuza.ESCOLTAS[i], numero))
 	var total := _texto("", 16, C_TEXTO)
 	v.add_child(total)
 	_refrescos.append(func(): total.text = "Escoltas: %d de %d" % [AjustesEscaramuza.total(cuenta), AjustesEscaramuza.MAX_ESCOLTAS])
 	if enemiga:
 		v.add_child(_boton("Igual que la mía", igualar_enemiga))
 		v.add_child(_boton("Al azar", enemiga_al_azar))
-	else:
-		modificar = _boton("Modificar mis naves", _ir.bind(ASTILLERO))
-		modificar.tooltip_text = "Abre el astillero para cambiar sus módulos. Al volver sigue lo que has elegido aquí."
-		v.add_child(modificar)
 	return p
 
 
@@ -233,7 +222,8 @@ func _panel_mapa() -> Control:
 func _pie() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 24)
-	var volver := _boton("Volver", _ir.bind(TITULO), 150)
+	volver = _boton("‹  Mis naves", _ir.bind(ASTILLERO), 150)
+	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
 	var niveles := {}
 	for i in DIFICULTADES.size():
@@ -269,14 +259,18 @@ func _boton(texto: String, accion: Callable, ancho := 0.0) -> Button:
 	b.text = texto
 	b.custom_minimum_size = Vector2(ancho, 44)
 	b.add_theme_font_size_override(&"font_size", 17)
-	# El tema no marca el foco: aquí se maneja también con teclado o mando.
+	_marcar_foco(b)
+	b.pressed.connect(accion)
+	return b
+
+
+## El tema no marca el foco: aquí se maneja también con teclado o mando.
+func _marcar_foco(b: Button) -> void:
 	var foco := StyleBoxFlat.new()
 	foco.draw_center = false
 	foco.border_color = C_BRASA
 	foco.set_border_width_all(2)
 	b.add_theme_stylebox_override(&"focus", foco)
-	b.pressed.connect(accion)
-	return b
 
 
 func _texto(t: String, tamano: int, color: Color) -> Label:

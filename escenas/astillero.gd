@@ -1,11 +1,12 @@
 ## Astillero: la nave elegida en un dique seco, con los recuadros de sus huecos
-## alrededor y la flota abajo. Al pulsar un recuadro se abre la ficha con los
-## módulos que caben, según el tonelaje y el nivel de tecnología.
-## La flota es la del jugador (FlotaJugador): con lo que se monta aquí se pelea
-## en las batallas, y cada cambio se guarda.
+## alrededor. Abajo, las tres clases y cuántas naves de cada una van a la escaramuza.
+## Al pulsar un recuadro se abre la ficha con los módulos que caben, según el
+## tonelaje y el nivel de tecnología.
+## Lo que se monta en una clase (FlotaJugador) lo llevan todas sus naves en las
+## batallas, y cada cambio se guarda. De aquí se pasa a elegir el mapa.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
-## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
-## si no hay ninguna abierta, pasa a la escaramuza, igual que el botón Siguiente.
+## Teclas: Tab siguiente clase, 1-3 nivel de tecnología, Esc cierra la ficha o,
+## si no hay ninguna abierta, vuelve al título.
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -19,6 +20,7 @@ extends Node3D
 ## Solo la nave en su dique, sin interfaz ni teclas: el fondo de la pantalla de título.
 @export var solo_fondo := false
 
+const TITULO := "res://escenas/titulo.tscn"
 const ESCARAMUZA := "res://escenas/escaramuza.tscn"
 
 const ROMANOS := ["", "I", "II", "III"]
@@ -63,12 +65,16 @@ var _distancia := 10.0
 var _arrastrando := false
 
 # Interfaz.
+var volver: Button
 var siguiente: Button
+## Uno por clase, en el orden de `_flota`.
+var botones_nave: Array[Button] = []
 var _ui: Control
 var _lineas: Control
 var _col_izq: VBoxContainer
 var _col_der: VBoxContainer
-var _barra_flota: HBoxContainer
+var _contadores: Array[ContadorNaves] = []
+var _total_naves: Label
 var _titulo_nave: Label
 var _sub_nave: Label
 var _energia_barra: ProgressBar
@@ -202,9 +208,16 @@ func _construir_huecos() -> void:
 func _opciones(h: Hueco) -> Array[ModuloDef]:
 	var lista: Array[ModuloDef] = []
 	for m in catalogo.de_hueco(h.tipo):
-		if h.anclajes.is_empty() or m.anclaje_compatible == h.anclajes[0].tipo:
+		if not h.anclajes.is_empty() and m.anclaje_compatible != h.anclajes[0].tipo:
+			continue
+		if not FlotaJugador.cambia_el_canon(_diseno().casco, h.ids[0], m):
 			lista.append(m)
 	return lista
+
+
+## En las torretas se elige la munición: se enseña ella y no el arma.
+func _nombre(m: ModuloDef) -> String:
+	return m.municion if m is ArmaDef and m.municion != "" else m.nombre
 
 
 # ---------------------------------------------------------------- escena 3D
@@ -421,8 +434,8 @@ func _mostrar_nave(i: int) -> void:
 	_crear_marcas()
 	_rellenar_columnas()
 	_actualizar_cabecera()
-	for j in _barra_flota.get_child_count():
-		(_barra_flota.get_child(j) as Button).set_pressed_no_signal(j == i)
+	for j in botones_nave.size():
+		botones_nave[j].set_pressed_no_signal(j == i)
 
 
 ## Caja de lo que se ve de la nave, sin las zonas ni las colisiones.
@@ -496,11 +509,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 				if _ficha.visible:
 					_cerrar_ficha()
 				else:
-					ir_a_escaramuza()
+					_ir(TITULO)
 
 
-func ir_a_escaramuza() -> void:
-	get_tree().change_scene_to_file(ESCARAMUZA)
+func _ir(escena: String) -> void:
+	get_tree().change_scene_to_file(escena)
 
 
 # ---------------------------------------------------------------- interfaz
@@ -566,7 +579,7 @@ void fragment() {
 	bloque.add_child(_sub_nave)
 	var fabrica := Button.new()
 	fabrica.text = "De fábrica"
-	fabrica.tooltip_text = "Devuelve esta nave a sus módulos de serie"
+	fabrica.tooltip_text = "Devuelve esta clase a sus módulos de serie"
 	fabrica.custom_minimum_size = Vector2(110, 40)
 	fabrica.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fabrica.pressed.connect(_de_fabrica)
@@ -615,16 +628,6 @@ void fragment() {
 		fila_t.add_child(b)
 		_botones_tec.append(b)
 
-	siguiente = Button.new()
-	siguiente.text = "Siguiente: Escaramuza  ›"
-	siguiente.tooltip_text = "Elegir flotas y mapa para pelear (Esc). Tus cambios ya están guardados."
-	siguiente.custom_minimum_size = Vector2(230, 52)
-	siguiente.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	siguiente.add_theme_font_size_override("font_size", 18)
-	siguiente.add_theme_color_override("font_color", C_BRASA)
-	siguiente.pressed.connect(ir_a_escaramuza)
-	cabecera.add_child(siguiente)
-
 	# Columnas de recuadros.
 	_col_izq = _columna(Control.PRESET_CENTER_LEFT, 28)
 	_col_der = _columna(Control.PRESET_CENTER_RIGHT, -28)
@@ -638,15 +641,21 @@ void fragment() {
 	_ui.add_child(pie)
 	var pie_v := VBoxContainer.new()
 	pie.add_child(pie_v)
-	var et_f := Label.new()
-	et_f.theme_type_variation = &"Subtitulo"
-	et_f.text = "FLOTA  ·  %d / 20  ·  Atacar lleva las 8 primeras; Defender, las 10  ·  Tab para pasar de nave" % _flota.size()
-	pie_v.add_child(et_f)
-	_barra_flota = HBoxContainer.new()
-	_barra_flota.add_theme_constant_override("separation", 8)
-	pie_v.add_child(_barra_flota)
+	_total_naves = Label.new()
+	_total_naves.theme_type_variation = &"Subtitulo"
+	pie_v.add_child(_total_naves)
+	var clases := HBoxContainer.new()
+	clases.add_theme_constant_override("separation", 14)
+	pie_v.add_child(clases)
 	for i in _flota.size():
-		_barra_flota.add_child(_boton_flota(i))
+		clases.add_child(_clase(i))
+	_actualizar_total()
+
+	volver = _boton_paso("‹  Título", TITULO, Control.PRESET_BOTTOM_LEFT)
+	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
+	siguiente = _boton_paso("Siguiente: Mapa  ›", ESCARAMUZA, Control.PRESET_BOTTOM_RIGHT)
+	siguiente.tooltip_text = "Elegir el mapa y la flota enemiga. Tus cambios ya están guardados."
+	siguiente.add_theme_color_override("font_color", C_BRASA)
 
 	# Ficha de opciones (oculta hasta elegir un hueco).
 	_ficha = PanelContainer.new()
@@ -705,7 +714,42 @@ func _columna(preset: int, margen: float) -> VBoxContainer:
 	return c
 
 
-func _boton_flota(i: int) -> Button:
+## Botón de una esquina de abajo, para ir a la pantalla anterior o a la siguiente.
+func _boton_paso(texto: String, escena: String, esquina: Control.LayoutPreset) -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.custom_minimum_size = Vector2(180, 52)
+	b.add_theme_font_size_override("font_size", 18)
+	b.pressed.connect(_ir.bind(escena))
+	_ui.add_child(b)
+	b.set_anchors_and_offsets_preset(esquina, Control.PRESET_MODE_MINSIZE, 28)
+	return b
+
+
+## Una clase en la barra de abajo: el botón para verla y cuántas llevas.
+func _clase(i: int) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var b := _boton_nave(i)
+	botones_nave.append(b)
+	h.add_child(b)
+	for k in AjustesEscaramuza.ESCOLTAS.size():
+		if AjustesEscaramuza.ESCOLTAS[k].casco == _flota[i].casco:
+			var c := ContadorNaves.new(AjustesEscaramuza.propias, k)
+			c.cambiado.connect(_actualizar_total)
+			_contadores.append(c)
+			h.add_child(c)
+	return h
+
+
+func _actualizar_total() -> void:
+	for c in _contadores:
+		c.refrescar()
+	_total_naves.text = "TU FLOTA  ·  1 Crisol y %d de %d escoltas  ·  los módulos valen para todas las de su clase" % [
+		AjustesEscaramuza.total(AjustesEscaramuza.propias), AjustesEscaramuza.MAX_ESCOLTAS]
+
+
+func _boton_nave(i: int) -> Button:
 	var d := _flota[i]
 	var b := Button.new()
 	b.theme_type_variation = &"BotonFlota"
@@ -797,7 +841,7 @@ func _actualizar_recuadros() -> void:
 			continue
 		var m := _modulo_de(h)
 		if m:
-			h.etiqueta_modulo.text = "%s  %s" % [m.nombre, ROMANOS[m.nivel]]
+			h.etiqueta_modulo.text = "%s  %s" % [_nombre(m), ROMANOS[m.nivel]]
 			h.etiqueta_modulo.add_theme_color_override("font_color", Color(0.85, 0.93, 0.95))
 			h.etiqueta_energia.text = "%d" % roundi(_energia_hueco(h, m))
 		else:
@@ -895,7 +939,7 @@ func _llenar_ficha(h: Hueco) -> void:
 	var actual := _modulo_de(h)
 	var monturas := h.ids.size()
 	_ficha_sub.text = h.titulo.to_upper() + ("  ·  %d monturas" % monturas if monturas > 1 else "")
-	_ficha_titulo.text = actual.nombre if actual else "Vacío"
+	_ficha_titulo.text = _nombre(actual) if actual else "Vacío"
 	var libre := d.casco.potencia_nucleo - _energia_usada(d) + _energia_hueco(h, actual)
 	var opciones: Array = _opciones(h)
 	if h.tipo == Tipos.Hueco.UTIL_TRASERA or h.tipo == Tipos.Hueco.DEFENSA:
@@ -945,7 +989,7 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(fila)
 	var nombre := Label.new()
-	nombre.text = ("◆ " if m == actual else "") + (m.nombre if m else "Dejar vacío")
+	nombre.text = ("◆ " if m == actual else "") + (_nombre(m) if m else "Dejar vacío")
 	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if b.disabled:
@@ -996,7 +1040,7 @@ func _elegir(h: Hueco, m: ModuloDef) -> void:
 	TweenFX.flash(h.etiqueta_modulo, 0.06, 2)
 
 
-## Devuelve la nave elegida a sus módulos de serie.
+## Devuelve la clase elegida a sus módulos de serie.
 func _de_fabrica() -> void:
 	FlotaJugador.restaurar(_diseno())
 	_mostrar_nave(_i_nave)

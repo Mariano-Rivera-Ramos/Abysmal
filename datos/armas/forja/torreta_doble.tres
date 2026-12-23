@@ -17,6 +17,7 @@ point_count = 2
 
 [resource]
 script = ExtResource("2_85slb")
+municion = "Munición normal"
 arco_grados = 300.0
 cadencia = 17.142857142857142
 proyectil = ExtResource("1_ufb1l")
@@ -37,4 +38,4 @@ lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y 
 nivel = 1
 tonelaje_minimo = 1
 energia = 70.0
-efecto = "Dos cañones de ráfagas a 800 m. El doble de daño que la mediana."
+efecto = "La de serie: todo el daño en la nave en la que pega. Dos cañones a 800 m."

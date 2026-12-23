@@ -618,6 +618,8 @@ func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> 
 	d.global_position = boca
 	if not solo_visual:
 		d.impacto.connect(_al_impactar.bind(arma))
+		if arma.dano_en_borde > 0.0:
+			d.contra_roca.connect(_danar_area.bind(arma))
 	return d
 
 
@@ -625,6 +627,8 @@ func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDe
 	# A un blanco a tiro se le puede dar en la punta lejana, unos metros más allá
 	# del alcance: cuenta como el alcance máximo, no como cero.
 	_herir(blanco, arma.dano_a_distancia(minf(distancia, arma.alcance_max)), distancia, arma.nombre, punto)
+	if arma.dano_en_borde > 0.0:
+		_danar_area(punto, distancia, arma, blanco)
 
 
 ## `punto` (en el mundo) es donde pega; con `area`, el centro de la explosión.
@@ -980,18 +984,24 @@ func _disparar_aliento(def: AlientoDef) -> void:
 func _explosion_aliento(punto: Vector3, distancia: float, def: AlientoDef) -> void:
 	# Si estalla contra la pared, se lleva un buen bocado de roca.
 	RocaBatalla.morder(punto, def)
-	for n in RejillaEspacial.cerca(punto, def.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):
+	_danar_area(punto, distancia, def)
+
+
+## Una explosión en `punto`, a `distancia` metros de la boca, daña a las naves que
+## alcanza, menos a `ya_herida`: la que se llevó el golpe directo.
+func _danar_area(punto: Vector3, distancia: float, arma: ArmaDef, ya_herida: Node3D = null) -> void:
+	for n in RejillaEspacial.cerca(punto, arma.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
-		if arm == null or (arm.bando == bando and not fuego_amigo):
+		if n == ya_herida or arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
 		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
 		var cercano := local.clamp(arm.caja.position, arm.caja.end)
 		# La roca entre la explosión y la nave la protege.
 		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
 			continue
-		var dano := def.dano_explosion(distancia, local.distance_to(cercano))
+		var dano := arma.dano_explosion(minf(distancia, arma.alcance_max), local.distance_to(cercano))
 		if dano > 0.0:
-			_herir(n, dano, distancia, def.nombre, punto, true)
+			_herir(n, dano, distancia, arma.nombre, punto, true)
 
 
 ## `fundido`: al disparar, la luz de la boca se apaga poco a poco (el rayo se

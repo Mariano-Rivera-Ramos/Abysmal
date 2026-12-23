@@ -36,7 +36,7 @@ func _foto(nombre: String) -> void:
 
 func _recorrer(e: Node) -> void:
 	await _esperar(1.5)
-	for i in [0, 1, 4]:
+	for i in e._flota.size():
 		e._mostrar_nave(i)
 		await _esperar(1.2)
 		var nombre: String = e._diseno().casco.nombre.to_lower()

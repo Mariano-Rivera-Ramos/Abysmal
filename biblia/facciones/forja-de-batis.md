@@ -90,8 +90,7 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 
 | Módulo | Hueco | Efecto en batalla |
 | --- | --- | --- |
-| Torreta "lanza" | Torreta | +25 % de alcance y −30 % de daño sobre la mediana |
-| Torreta de crisol abierto | Torreta | +40 % de daño sobre la doble. Se calienta el doble de rápido *(pendiente: el calor aún no existe)* |
+| Munición explosiva | Torreta | La explosión es 2,5 veces mayor (20 m de radio de cerca; 27 en la torreta triple) y también daña a las naves de alrededor, menos cuanto más lejos del centro. −30 % de daño. El cañón, el alcance, la cadencia y la puntería no cambian |
 | Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 65 de daño |
 | Torpedos perforantes | Utilidad delantera | 30 % de atravesar el blindaje: ese torpedo pega con todo su daño |
 | Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.600 m (2.400 el normal) y su explosión es más pequeña (50 m de radio, no 80) |
@@ -103,6 +102,8 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 | Refuerzo de casco | Utilidad trasera | +15 % de vida del casco |
 | Sonar "oído fino" | Sensor | +30 % de alcance del sonar pasivo; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
 | Sonar activo reforzado | Sensor | +300 m de ping |
+
+En los huecos de torreta **no se cambia el cañón: se elige su munición**, normal (la de serie) o explosiva. Las torretas "lanza" y de crisol abierto se retiran por ahora.
 
 **Pendientes** (en el astillero salen bloqueados): soporte de minas, señuelo de sonar, tubo de bengalas y gema-faro.
 
