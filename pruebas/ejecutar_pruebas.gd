@@ -311,8 +311,12 @@ func _prueba_glosario() -> void:
 	var g: Node = load("res://escenas/glosario.tscn").instantiate()
 	root.add_child(g)
 	await process_frame
+	var gestos: Array = g.tema_abierto.fichas.map(func(f): return f.gesto)
+	_comprobar(g.tema_abierto.titulo == "Movimiento" and gestos == FichaCamara.Gesto.values(), "abre en Movimiento, con una ficha por cada control de la cámara (%s)" % [gestos])
+	_prueba_camara_glosario(g.practica)
+	g.abrir_tema(load("res://datos/glosario/tema_formaciones.tres"))
 	var tipos: Array = g.tema_abierto.fichas.map(func(f): return f.formacion)
-	_comprobar(g.tema_abierto.titulo == "Formaciones" and tipos == FormacionFlota.NOMBRES.keys(), "abre en Formaciones, con una ficha por cada formación del juego y en el orden de sus teclas (%s)" % [tipos])
+	_comprobar(tipos == FormacionFlota.NOMBRES.keys(), "Formaciones lleva una ficha por cada formación del juego y en el orden de sus teclas (%s)" % [tipos])
 	var p: PracticaFormaciones = g.practica
 	var naves := p.motores.duplicate()
 	g.botones_ficha[1].pressed.emit()
@@ -344,6 +348,51 @@ func _prueba_glosario() -> void:
 	_comprobar(p.grupo.motores.size() == 4 and p.seleccion.size() == 4 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las cuatro (desorden %.0f m)" % p.grupo.desorden())
 	g.queue_free()
 	await process_frame
+
+
+## Los controles de la cámara en la pantallita, y que moverla no dé órdenes.
+func _prueba_camara_glosario(p: PracticaFormaciones) -> void:
+	var medio := p.size * 0.5
+	var destino := p.grupo.destino
+	for orden in [[MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]]:
+		p.encuadrar()
+		# Empieza sobre una nave: el clic a medias tampoco la elige.
+		var nave := p._camara.unproject_position(p.motores[0].nave.global_position)
+		_dos_botones(p._gui_input, orden, nave, Vector2(40, 0))
+		_comprobar(p._pivote.position.x < destino.x - 1.0 and p.seleccion.size() == 4 and p.grupo.destino == destino, "con los dos botones se mueve el mapa (%.0f m), sin elegir naves ni mandarlas" % (p._pivote.position.x - destino.x))
+	p.encuadrar()
+	var cerca := p._camara.position.z
+	p._gui_input(_evento_clic(medio, MOUSE_BUTTON_WHEEL_DOWN, false))
+	_comprobar(p._camara.position.z > cerca, "la rueda aleja (de %.0f a %.0f m)" % [cerca, p._camara.position.z])
+	var girar := InputEventMouseMotion.new()
+	girar.relative = Vector2(100, 0)
+	girar.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	p._gui_input(girar)
+	_comprobar(absf(p._pivote.rotation.y) > 0.1, "el botón central gira (%.0f°)" % rad_to_deg(p._pivote.rotation.y))
+	p.encuadrar()
+	var tecla := InputEventKey.new()
+	tecla.keycode = KEY_W
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	Input.flush_buffered_events()
+	p._process(0.2)
+	_comprobar(p.has_focus() and p._pivote.position.z < destino.z - 10.0, "W avanza hacia el fondo (%.0f m)" % (p._pivote.position.z - destino.z))
+	p.release_focus()
+	var parada := p._pivote.position
+	p._process(0.2)
+	_comprobar(p._pivote.position == parada, "sin el foco, las teclas no mueven la cámara")
+	tecla = tecla.duplicate()
+	tecla.pressed = false
+	Input.parse_input_event(tecla)
+	Input.flush_buffered_events()
+	p.seleccion.assign([p.motores[3]])
+	tecla = tecla.duplicate()
+	tecla.keycode = KEY_F
+	tecla.pressed = true
+	p._gui_input(tecla)
+	var lejos := MotorNave.distancia_plana(p._pivote.position, p.motores[3].nave.global_position)
+	_comprobar(lejos < 0.1, "F va a la nave elegida (a %.1f m)" % lejos)
+	p.elegir_todas()
 
 
 ## Disparar a una enemiga despierta a todo su grupo, y solo a él.
@@ -1310,7 +1359,7 @@ func _prueba_punteria_bengalas() -> void:
 	_comprobar(b.zonas.size() == 1 and b.activa, "el derecho quita la última")
 	# Con los dos botones se mueve el mapa: ni pone ni quita zonas, sea cual sea el primero.
 	for orden in [[MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]]:
-		_dos_botones(e, orden, donde[1], Vector2(30, 0))
+		_dos_botones(e._unhandled_input, orden, donde[1], Vector2(30, 0))
 		_comprobar(b.zonas.size() == 1 and b.activa, "mover el mapa con los dos botones no toca las zonas")
 	e._pivote.position = donde_estaba
 	_clic(b, donde[1])
@@ -1363,25 +1412,25 @@ func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble 
 
 
 ## Pulsa los dos botones en ese orden, arrastra `mover` píxeles y los suelta.
-func _dos_botones(escena: Node, orden: Array, pos: Vector2, mover: Vector2) -> void:
+func _dos_botones(entrada: Callable, orden: Array, pos: Vector2, mover: Vector2) -> void:
 	var mascaras := {MOUSE_BUTTON_LEFT: MOUSE_BUTTON_MASK_LEFT, MOUSE_BUTTON_RIGHT: MOUSE_BUTTON_MASK_RIGHT}
 	var mascara := 0
 	for boton in orden:
 		mascara |= mascaras[boton]
 		var c := _evento_clic(pos, boton, false)
 		c.button_mask = mascara
-		escena._unhandled_input(c)
+		entrada.call(c)
 	var m := InputEventMouseMotion.new()
 	m.position = pos + mover
 	m.relative = mover
 	m.button_mask = mascara
-	escena._unhandled_input(m)
+	entrada.call(m)
 	for boton in orden:
 		mascara &= ~mascaras[boton]
 		var c := _evento_clic(pos + mover, boton, false)
 		c.pressed = false
 		c.button_mask = mascara
-		escena._unhandled_input(c)
+		entrada.call(c)
 
 
 func _prueba_gestor_luces() -> void:
@@ -2692,7 +2741,7 @@ func _prueba_arrastre() -> void:
 		escena._vista(escena.SALIDA, 1400.0, -55.0)
 		var agarrado: Vector3 = escena._pivote.global_position
 		var destinos: Array = escena.motores.map(func(m: MotorNave) -> Vector3: return m.destino())
-		_dos_botones(escena, orden, medio, Vector2(40, 30))
+		_dos_botones(escena._unhandled_input, orden, medio, Vector2(40, 30))
 		var error := camara.unproject_position(agarrado).distance_to(medio + Vector2(40, 30))
 		_comprobar(error < 3.0, "con los dos botones el mapa sigue al ratón (a %.1f px)" % error)
 		_comprobar(escena.seleccion.size() == escena.motores.size() and not escena._recuadro.visible \

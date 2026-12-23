@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TemaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/tema_glosario.gd" id="1_tem"]
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="2_fic"]
+[ext_resource type="Resource" path="res://datos/glosario/camara_mover.tres" id="f_mover"]
+[ext_resource type="Resource" path="res://datos/glosario/camara_arrastrar.tres" id="f_arrastrar"]
+[ext_resource type="Resource" path="res://datos/glosario/camara_acercar.tres" id="f_acercar"]
+[ext_resource type="Resource" path="res://datos/glosario/camara_girar.tres" id="f_girar"]
+[ext_resource type="Resource" path="res://datos/glosario/camara_ir_a_la_nave.tres" id="f_ir_a_la_nave"]
+
+[resource]
+script = ExtResource("1_tem")
+titulo = "Movimiento"
+texto = "La cámara es tuya: va por donde quieras, sin seguir a la flota. Moverla no da ninguna orden, y las naves siguen con lo suyo aunque no las mires.
+
+Mira siempre a un punto del mapa. Puedes llevar ese punto a otro sitio, acercarte a él o girar a su alrededor.
+
+Pulsa un dibujo para ver cada control y probarlo en la pantallita, con el ratón encima de ella:"
+fichas = Array[ExtResource("2_fic")]([ExtResource("f_mover"), ExtResource("f_arrastrar"), ExtResource("f_acercar"), ExtResource("f_girar"), ExtResource("f_ir_a_la_nave")])
+texto_final = "[color=#ff8c40]Para no perderte.[/color] En el minimapa, el recuadro blanco es lo que estás viendo. Haz clic en otro punto y la cámara va allí.
+
+[color=#ff8c40]Ver no es descubrir.[/color] Llevar la cámara a una zona oscura no quita la niebla: eso lo hacen tus naves, el sonar y las bengalas."

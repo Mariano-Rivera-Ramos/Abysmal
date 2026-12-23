@@ -12,7 +12,7 @@ const TITULO := "res://escenas/titulo.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
 const INDICE := preload("res://datos/glosario/glosario.tres")
 const C_TEXTO := Color(0.72, 0.82, 0.85)
-const AYUDA := "Clic: elegir una nave   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina\nArrastrar con el derecho: trazar el frente   ·   Rueda: acercar   ·   Botón central: girar"
+const AYUDA := "Naves   ·   Clic: elegir una   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina   ·   Arrastrar con el derecho: trazar el frente\nCámara   ·   WASD o flechas: mover   ·   Izquierdo y derecho a la vez: arrastrar el mapa   ·   Rueda: acercar   ·   Botón central: girar   ·   F: ir a lo elegido"
 
 var tema_abierto: TemaGlosario
 var ficha_abierta: FichaGlosario
@@ -26,7 +26,7 @@ var _dibujos: HFlowContainer
 var _texto_final: RichTextLabel
 var _derecha: Control
 var _ficha_titulo: Label
-var _ficha_dibujo: DibujoFormacion
+var _ficha_dibujo: Control
 var _ficha_texto: RichTextLabel
 
 
@@ -77,6 +77,7 @@ func abrir_tema(t: TemaGlosario) -> void:
 	_derecha.visible = not t.fichas.is_empty()
 	if not t.fichas.is_empty():
 		abrir_ficha(t.fichas[0])
+		practica.encuadrar()
 
 
 func abrir_ficha(f: FichaGlosario) -> void:
@@ -84,9 +85,12 @@ func abrir_ficha(f: FichaGlosario) -> void:
 	for i in botones_ficha.size():
 		botones_ficha[i].set_pressed_no_signal(tema_abierto.fichas[i] == f)
 	_ficha_titulo.text = f.titulo
-	_ficha_dibujo.ficha = f
+	for viejo in _ficha_dibujo.get_children():
+		viejo.queue_free()
+	_ficha_dibujo.add_child(_dibujo(f))
 	_ficha_texto.text = f.texto
 	practica.practicar(f)
+	practica.grab_focus()
 
 
 # --- Construcción ---------------------------------------------------------------
@@ -182,7 +186,7 @@ func _crear_derecha() -> Control:
 	_ficha_titulo = _etiqueta("", &"Titulo")
 	_ficha_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ficha.add_child(_ficha_titulo)
-	_ficha_dibujo = DibujoFormacion.new()
+	_ficha_dibujo = Control.new()
 	_ficha_dibujo.custom_minimum_size = Vector2(0, 140)
 	ficha.add_child(_ficha_dibujo)
 	_ficha_texto = _parrafos(16)
@@ -223,9 +227,7 @@ func _boton_ficha(f: FichaGlosario) -> Button:
 	b.custom_minimum_size = Vector2(140, 150)
 	b.tooltip_text = "%s (tecla %d)" % [f.titulo, tema_abierto.fichas.find(f) + 1]
 	b.pressed.connect(abrir_ficha.bind(f))
-	var dibujo := DibujoFormacion.new()
-	dibujo.ficha = f
-	dibujo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dibujo := _dibujo(f)
 	dibujo.offset_bottom = -26
 	b.add_child(dibujo)
 	var nombre := _etiqueta(f.titulo, &"")
@@ -234,6 +236,19 @@ func _boton_ficha(f: FichaGlosario) -> Button:
 	nombre.offset_top = -30
 	b.add_child(nombre)
 	return b
+
+
+## El dibujo de `f`, para llenar el control en el que se ponga.
+func _dibujo(f: FichaGlosario) -> Control:
+	var d: Control
+	if f is FichaCamara:
+		d = DibujoCamara.new()
+		d.gesto = f.gesto
+	else:
+		d = DibujoFormacion.new()
+		d.ficha = f
+	d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return d
 
 
 func _panel(contenido: Control, ancho: float) -> PanelContainer:
@@ -276,11 +291,31 @@ func _parrafos(tamano: int) -> RichTextLabel:
 
 # --- Capturas -------------------------------------------------------------------
 
-## Cada formación recién elegida y ya formada; la flota en marcha, el frente que
-## se traza, una nave por su cuenta y la pantalla en una ventana pequeña.
+## Cada control de la cámara, ya usado; cada formación recién elegida y ya formada;
+## la flota en marcha, el frente que se traza, una nave por su cuenta y la pantalla
+## en una ventana pequeña.
 func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
+	await _foto(carpeta, "camara_1_mover", 14.0)
+	abrir_ficha(tema_abierto.fichas[1])
+	practica._gui_input(_arrastre(Vector2(-120, 60), MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT))
+	await _foto(carpeta, "camara_2_arrastrar", 0.5)
+	abrir_ficha(tema_abierto.fichas[2])
+	for k in 6:
+		practica._gui_input(_clic(Vector2.ZERO, true, MOUSE_BUTTON_WHEEL_DOWN))
+	await _foto(carpeta, "camara_3_acercar", 0.5)
+	abrir_ficha(tema_abierto.fichas[3])
+	practica._gui_input(_arrastre(Vector2(150, -170), MOUSE_BUTTON_MASK_MIDDLE))
+	await _foto(carpeta, "camara_4_girar", 0.5)
+	abrir_ficha(tema_abierto.fichas[4])
+	practica.seleccion.assign([practica.motores[3]])
+	var f_pulsada := InputEventKey.new()
+	f_pulsada.keycode = KEY_F
+	f_pulsada.pressed = true
+	practica._gui_input(f_pulsada)
+	await _foto(carpeta, "camara_5_ir_a_la_nave", 0.5)
+	abrir_tema(preload("res://datos/glosario/tema_formaciones.tres"))
 	for i in tema_abierto.fichas.size():
 		var f := tema_abierto.fichas[i]
 		abrir_ficha(f)
@@ -302,11 +337,19 @@ func _capturar(carpeta: String) -> void:
 	get_tree().quit()
 
 
-func _clic(pos: Vector2, pulsado: bool) -> InputEventMouseButton:
+func _clic(pos: Vector2, pulsado: bool, boton := MOUSE_BUTTON_RIGHT) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_RIGHT
+	e.button_index = boton
 	e.position = pos
 	e.pressed = pulsado
+	return e
+
+
+func _arrastre(pixeles: Vector2, botones: int) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.position = practica.size * 0.5
+	e.relative = pixeles
+	e.button_mask = botones
 	return e
 
 

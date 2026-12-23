@@ -147,6 +147,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `montar(nave_: Node3D, casco: CascoDef) -> MotorNave`: Pone a una nave el motor de su casco.
 - `de(n: Node) -> MotorNave`: El motor de una nave, o null si no lleva.
 - `distancia_plana(a: Vector3, b: Vector3) -> float`: Distancia entre dos puntos vista desde arriba (sin la altura).
+- `centro_de(lista: Array[MotorNave]) -> Vector3`: Centro de esas naves por sus posiciones.
 - `mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave`: La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna está a menos de `margen`.
 - `rumbo_de(dir: Vector3) -> float`: rotation.y que hace mirar la proa (−Z) hacia `dir`.
 - `dir_de(rumbo: float) -> Vector3`: Hacia dónde mira la proa con ese rumbo (rotation.y).
@@ -273,6 +274,13 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`HudBatalla`** · `nucleo/interfaz/hud_batalla.gd`
 
 - `vida(arm: ArmamentoNave) -> float`: Casco que queda (0-1) según el daño recibido.
+
+**`MandoCamara`** · `nucleo/interfaz/mando_camara.gd`
+
+- `teclas(camara: Camera3D, delta: float, velocidad: float, con_a := true)`: W A S D o flechas, a `velocidad` metros por segundo.
+- `entrada(e: InputEvent, camara: Camera3D, zoom := ZOOM, inclinacion := INCLINACION)`: Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
+- `ambos_botones(e: InputEvent) -> bool`: ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el mapa: quien lo use olvida entonces el clic que hubiera a medias.
+- `ir_a(camara: Camera3D, punto: Vector3)`: Lleva la cámara a `punto` sin cambiar el zoom ni el giro.
 
 ## Sombreadores comunes
 

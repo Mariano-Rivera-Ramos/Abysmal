@@ -368,7 +368,7 @@ func _perseguir(g: GrupoFlota) -> void:
 	var en := obj.global_position
 	p.donde = en
 	var alcance := alcance_de(g.motores)
-	var medio := _centro_de(g.motores)
+	var medio := MotorNave.centro_de(g.motores)
 	var lejos := 0.0
 	for m in g.motores:
 		lejos = maxf(lejos, MotorNave.distancia_plana(m.nave.global_position, en))
@@ -750,7 +750,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_J:
 				poner_enemigos_en_sigilo(not enemigos_en_sigilo())
 			KEY_Z:
-				_pivote.position = Vector3(arca.nave.global_position.x, 0, arca.nave.global_position.z)
+				MandoCamara.ir_a(_camara, arca.nave.global_position)
 			KEY_R:
 				_reponer_arca()
 				if motores.size() < _cuantas(_tamano):
@@ -780,7 +780,7 @@ func _cuantas(tamano: int) -> int:
 ## Centro de la flota por las posiciones de las naves (los grupos se deshacen
 ## cuando las naves salen de la formación para lanzar torpedos o el Aliento).
 func _centro_flota() -> Vector3:
-	return _centro_de(motores)
+	return MotorNave.centro_de(motores)
 
 
 ## Espera a que haya disparos de al menos `n` naves distintas en el agua.
@@ -1023,7 +1023,7 @@ func _capturar_angulo(carpeta: String) -> void:
 			total += arm.disparos_hechos
 			print("  %s %s: blanco a %.0f° de la proa y %.0f m, a %.0f m de su puesto, %d disparos" % [caso, m.nave.name, absf(arm.angulo_a_objetivo()), MotorNave.distancia_plana(m.nave.global_position, POS_ARCA), m.falta(), arm.disparos_hechos])
 		print("Ángulo de tiro, %s: %d disparos en 30 s de %d naves" % [caso, total, dobles.size()])
-		_vista(_centro_de(dobles), 420.0, -65.0)
+		_vista(MotorNave.centro_de(dobles), 420.0, -65.0)
 		await _esperar(0.5)
 		await _foto(carpeta, "angulo_" + caso)
 		fuego_libre(false)

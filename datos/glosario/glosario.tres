@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="TemaGlosario" format=3]
 
 [ext_resource type="Script" path="res://nucleo/datos/tema_glosario.gd" id="1_tem"]
+[ext_resource type="Resource" path="res://datos/glosario/tema_movimiento.tres" id="t_tema_movimiento"]
 [ext_resource type="Resource" path="res://datos/glosario/tema_flota.tres" id="t_tema_flota"]
 [ext_resource type="Resource" path="res://datos/glosario/tema_sonar.tres" id="t_tema_sonar"]
 [ext_resource type="Resource" path="res://datos/glosario/tema_armas.tres" id="t_tema_armas"]
@@ -9,4 +10,4 @@
 [resource]
 script = ExtResource("1_tem")
 titulo = "Glosario"
-subtemas = Array[ExtResource("1_tem")]([ExtResource("t_tema_flota"), ExtResource("t_tema_sonar"), ExtResource("t_tema_armas"), ExtResource("t_tema_naves")])
+subtemas = Array[ExtResource("1_tem")]([ExtResource("t_tema_movimiento"), ExtResource("t_tema_flota"), ExtResource("t_tema_sonar"), ExtResource("t_tema_armas"), ExtResource("t_tema_naves")])

@@ -637,8 +637,7 @@ func _parar_patrulla() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	var real := delta / maxf(Engine.time_scale, 0.001)
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_D) \
-			or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT):
+	if MandoCamara.TECLAS.any(func(k: Key) -> bool: return Input.is_key_pressed(k)):
 		_cam_activa = false
 	_camara_auto(real)
 	if _pie:
@@ -658,7 +657,6 @@ func _camara_auto(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 2.2)
 	_pivote.position = _pivote.position.lerp(c, k)
 	_distancia = lerpf(_distancia, _cam_dist, k)
-	_aplicar_zoom()
 	_brazo.rotation.x = lerp_angle(_brazo.rotation.x, deg_to_rad(_cam_incl), k)
 	_pivote.rotation.y += _orbita * delta
 
@@ -687,7 +685,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE] \
-			or ambos_botones(e):
+			or MandoCamara.ambos_botones(e):
 		_cam_activa = false
 	super(e)
 

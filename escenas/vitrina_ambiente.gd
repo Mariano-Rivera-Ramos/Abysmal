@@ -21,7 +21,6 @@ var _atm: Atmosfera
 
 
 func _init() -> void:
-	_distancia = 520.0
 	_zoom_limites = Vector2(60.0, 2500.0)
 	_inclinacion_limites = Vector2(-85.0, -20.0)
 
@@ -35,14 +34,13 @@ func _ready() -> void:
 		relieve.terreno.set(&"clipmap_target", _camara)
 	_atm.camara = _camara
 	_colocar_flota()
-	_aplicar_zoom()
 	var carpeta := _argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta, _argumento("--solo"))
 
 
 func _process(delta: float) -> void:
-	_mover_camara(delta, velocidad_camara * _distancia / 420.0)
+	MandoCamara.teclas(_camara, delta, velocidad_camara * _distancia / 420.0)
 	_actualizar_texto()
 
 

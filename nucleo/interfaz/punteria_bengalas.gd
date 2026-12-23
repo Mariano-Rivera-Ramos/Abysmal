@@ -7,7 +7,7 @@
 ##   doble clic izq.    sin zonas puestas, repite las zonas de la última salva
 ##   Esc                sale sin disparar
 ## Cada clic cuenta al soltar el botón: si entretanto se pulsa el otro, es que se
-## está moviendo el mapa (escena_mapa.gd) y no toca las zonas.
+## está moviendo el mapa (MandoCamara) y no toca las zonas.
 ## El botón Bengala y la tecla B (`alternar`) la activan y, con zonas puestas,
 ## disparan.
 ##
@@ -114,7 +114,7 @@ func entrada(e: InputEvent) -> bool:
 		return true
 	if not (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		return false
-	if escena.ambos_botones(e):
+	if MandoCamara.ambos_botones(e):
 		_boton = MOUSE_BUTTON_NONE
 		return false
 	if e.pressed:

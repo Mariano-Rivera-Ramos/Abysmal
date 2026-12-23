@@ -45,7 +45,6 @@ func _ready() -> void:
 	_flotas()
 	_montar_vision(0)
 	_mapa.get_node("Atmosfera").camara = _camara
-	_aplicar_zoom()
 	var carpeta := _argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
@@ -87,7 +86,7 @@ func _nave(diseno: DisenoNave, pos: Vector3, bando: int, afin: Afinacion, giro_y
 func _process(delta: float) -> void:
 	if _midiendo:
 		_medir(delta)
-	_mover_camara(delta, _distancia, false)
+	MandoCamara.teclas(_camara, delta, _distancia, false)
 	_mover_flota(delta)
 	_elegir_blancos()
 	_actualizar_texto()
@@ -132,7 +131,7 @@ func _elegir_blancos() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	_entrada_camara(e)
-	if ambos_botones(e):
+	if MandoCamara.ambos_botones(e):
 		_der_pulsado = false
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT:
 		var p: Variant = _punto_bajo_raton(e.position)

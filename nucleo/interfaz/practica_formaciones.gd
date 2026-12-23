@@ -4,10 +4,11 @@
 ##
 ##   practica.practicar(ficha)   # pone sus naves en esa formación
 ##
-## Ratón: clic elige una nave; clic derecho mueve en sigilo y doble clic derecho a
-## toda máquina; arrastrar el derecho traza el frente; rueda = zoom; botón central
-## = girar la cámara. La nave que se manda sola deja su puesto; al mandar a todas o
-## elegir formación, vuelve.
+## Clic elige una nave; clic derecho mueve en sigilo y doble clic derecho a toda
+## máquina; arrastrar el derecho traza el frente. La nave que se manda sola deja su
+## puesto; al mandar a todas o elegir formación, vuelve. La cámara es la de la
+## batalla (MandoCamara) y F va a las elegidas; las teclas valen mientras la
+## pantallita tiene el foco, que coge al pasar el ratón por encima.
 class_name PracticaFormaciones
 extends SubViewportContainer
 
@@ -18,7 +19,9 @@ const FONDO := -30.0
 ## Píxeles: para acertar a una nave y para que un clic cuente como arrastre.
 const MARGEN_CLIC := 45.0
 const MINIMO_ARRASTRE := 12.0
-const ZOOM := Vector2(120.0, 600.0)
+const ZOOM := Vector2(80.0, 900.0)
+## La cámara no se aleja más del centro (m): fuera no hay nada que ver.
+const RADIO_CAMARA := 400.0
 
 var motores: Array[MotorNave] = []
 ## Todas las naves o una sola.
@@ -30,14 +33,13 @@ var _sueltas := {}
 var _naves: Array[DisenoNave] = []
 var _aros := {}
 var _pantalla := SubViewport.new()
+var _pivote := Node3D.new()
+var _brazo := Node3D.new()
 var _camara := Camera3D.new()
 var _dibujo := DibujoOrdenes.new(-6.0)
 var _mat_aro := DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
-var _guinada := 0.0
-var _cabeceo := deg_to_rad(55.0)
-var _distancia := 220.0
-var _girando := false
 var _raton := Vector2.ZERO
+var _izq_pulsado := false
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
 var _der_doble := false
@@ -45,6 +47,8 @@ var _der_doble := false
 
 func _init() -> void:
 	stretch = true
+	focus_mode = Control.FOCUS_ALL
+	mouse_entered.connect(grab_focus)
 	_pantalla.own_world_3d = true
 	_pantalla.msaa_3d = Viewport.MSAA_4X
 	add_child(_pantalla)
@@ -62,6 +66,13 @@ func _crear_mundo() -> void:
 	e.ambient_light_energy = 1.4
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
+	# Con la cámara tumbada, esconde el borde de la arena.
+	e.fog_enabled = true
+	e.fog_light_color = e.background_color
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_density = 1.0
+	e.fog_depth_begin = 700.0
+	e.fog_depth_end = 1600.0
 	var entorno := WorldEnvironment.new()
 	entorno.environment = e
 	_pantalla.add_child(entorno)
@@ -88,13 +99,18 @@ func _crear_mundo() -> void:
 	suelo.position.y = FONDO
 	_pantalla.add_child(suelo)
 	_camara.fov = 45.0
-	_pantalla.add_child(_camara)
-	_mover_camara()
+	_brazo.add_child(_camara)
+	_pivote.add_child(_brazo)
+	_pantalla.add_child(_pivote)
+	encuadrar()
 
 
-func _mover_camara() -> void:
-	var giro := Basis.from_euler(Vector3(-_cabeceo, _guinada, 0.0))
-	_camara.transform = Transform3D(giro, giro.z * _distancia)
+## Vuelve a la vista de siempre, con la flota en el centro.
+func encuadrar() -> void:
+	_pivote.rotation = Vector3.ZERO
+	_brazo.rotation.x = deg_to_rad(-55.0)
+	_camara.position.z = 220.0
+	MandoCamara.ir_a(_camara, grupo.destino)
 
 
 # --- Flota ----------------------------------------------------------------------
@@ -183,9 +199,12 @@ func acelerar() -> void:
 
 # --- Cada fotograma -------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if has_focus():
+		MandoCamara.teclas(_camara, delta, _camara.position.z)
+	_pivote.position = _pivote.position.limit_length(RADIO_CAMARA)
 	for m in motores:
 		_aros[m].visible = m in seleccion
 	_dibujo.camino(grupo, seleccion)
@@ -199,23 +218,23 @@ func _process(_delta: float) -> void:
 	_dibujo.volcar()
 
 
-# --- Ratón ----------------------------------------------------------------------
+# --- Entrada --------------------------------------------------------------------
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion:
+	MandoCamara.entrada(e, _camara, ZOOM)
+	if e is InputEventMouse:
 		_raton = e.position
-		if _girando:
-			_guinada -= e.relative.x * 0.005
-			_cabeceo = clampf(_cabeceo + e.relative.y * 0.004, deg_to_rad(35.0), deg_to_rad(88.0))
-			_mover_camara()
+	if MandoCamara.ambos_botones(e):
+		_izq_pulsado = false
+		_der_desde = null
 	elif e is InputEventMouseButton:
-		_raton = e.position
 		match e.button_index:
 			MOUSE_BUTTON_LEFT:
-				if e.pressed:
+				if _izq_pulsado and not e.pressed:
 					var m := MotorNave.mas_cercana_en_pantalla(motores, _camara, e.position, MARGEN_CLIC)
 					if m:
 						seleccion.assign([m])
+				_izq_pulsado = e.pressed
 			MOUSE_BUTTON_RIGHT:
 				if e.pressed:
 					_der_desde = _punto_del_agua(e.position)
@@ -223,13 +242,10 @@ func _gui_input(e: InputEvent) -> void:
 					_der_doble = e.double_click
 				else:
 					_soltar_derecho(e.position)
-			MOUSE_BUTTON_MIDDLE:
-				_girando = e.pressed
-			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-				if e.pressed:
-					var f := 0.88 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12
-					_distancia = clampf(_distancia * f, ZOOM.x, ZOOM.y)
-					_mover_camara()
+	elif e is InputEventKey and e.keycode == KEY_F and e.pressed:
+		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+	# Sin esto, la rueda movería el texto de al lado y las flechas, el foco.
+	if e is InputEventMouseButton or (e is InputEventKey and (e.keycode == KEY_F or e.keycode in MandoCamara.TECLAS)):
 		accept_event()
 
 

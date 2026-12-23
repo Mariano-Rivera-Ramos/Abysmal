@@ -412,7 +412,7 @@ func _purgar() -> void:
 ## lleva la cámara a ella.
 func elegir(m: MotorNave, sumar: bool, centrar: bool) -> void:
 	if centrar:
-		escena._pivote.position = Vector3(m.nave.global_position.x, 0, m.nave.global_position.z)
+		MandoCamara.ir_a(escena._camara, m.nave.global_position)
 		return
 	if not sumar:
 		escena.seleccion.clear()
@@ -693,7 +693,7 @@ class Minimapa extends Control:
 		var q := _cuadro()
 		var p := _mundo((e.position - q.position) / q.size)
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			hud.escena._pivote.position = p
+			MandoCamara.ir_a(hud.escena._camara, p)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			p.y = hud.escena.PLANO
 			hud.escena.ordenar(p, NAN, e.shift_pressed, GrupoFlota.SIGILO)
