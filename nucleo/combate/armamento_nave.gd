@@ -634,10 +634,9 @@ func _herir(blanco: Node3D, dano: float, distancia: float, nombre: String, punto
 	impacto.emit(blanco, dano, distancia, nombre)
 
 
-## Vida de la nave: un tercio de la potencia del núcleo, más los refuerzos de
-## casco (biblia: naves.md#casco).
+## Vida de la nave: la de su casco más los refuerzos (biblia: naves.md#casco).
 func casco_max() -> float:
-	return diseno.casco.potencia_nucleo / 3.0 * mult_casco if diseno and diseno.casco else INF
+	return diseno.casco.vida() * mult_casco if diseno and diseno.casco else INF
 
 
 ## Parte del daño al casco (0 a 1) que quita el blindaje de la zona golpeada.

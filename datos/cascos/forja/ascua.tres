@@ -144,4 +144,5 @@ anclajes = Array[ExtResource("1_6k7md")]([SubResource("Resource_qmn02"), SubReso
 firma = SubResource("Resource_gtn75")
 lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: la Forja no se esconde, así que delatarse le importa poco."
 potencia_nucleo = 100.0
+vida_fija = 20.0
 huecos_utilidad_trasera = 1

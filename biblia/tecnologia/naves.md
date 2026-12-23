@@ -79,7 +79,7 @@ Ver [Gemas](../mundo/gemas.md#núcleo-y-gemas-focales).
 
 **En prueba:** las naves **no llevan escudo**. Todo golpe llega al casco y su blindaje cuenta desde el primer disparo, así que el ángulo importa toda la batalla.
 
-- **Vida del casco = un tercio de la potencia del núcleo** (valor ajustable). Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
+- **Vida del casco = un tercio de la potencia del núcleo** (valor ajustable), salvo el Ascua, que tiene 20. Los valores de cada chasis están en su facción (ver [la Forja de Batis](../facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance)).
 - Para que las batallas duren parecido a cuando había escudo, las torretas pegan menos (ver [Puntería](armas.md#puntería)).
 - El módulo de **refuerzo de casco** (utilidad trasera) da más vida.
 - Con el módulo de **torpedos perforantes**, cada torpedo tiene un 30 % de atravesar el blindaje y pegar con todo su daño.

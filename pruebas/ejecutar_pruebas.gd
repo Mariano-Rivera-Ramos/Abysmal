@@ -1725,7 +1725,7 @@ func _prueba_blindaje() -> void:
 		var de_lado := arm.blindaje_en(t * golpes.babor)
 		var de_popa := arm.blindaje_en(t * golpes.popa)
 		_comprobar(de_proa > de_lado and de_lado > de_popa and de_popa > 0.0, "%s: aguanta más de proa (%.2f) que de lado (%.2f) y que de popa (%.2f)" % [nombre, de_proa, de_lado, de_popa])
-		_comprobar(is_equal_approx(arm.casco_max(), d.casco.potencia_nucleo / 3.0), "%s: casco %.0f, un tercio de la potencia" % [nombre, arm.casco_max()])
+		_comprobar(is_equal_approx(arm.casco_max(), {"ascua": 20.0, "martillo": 400.0 / 3.0, "crisol": 400.0}[nombre]), "%s: casco %.0f" % [nombre, arm.casco_max()])
 		arm._herir(nave, 10.0, 0.0, "", t * golpes.proa)
 		_comprobar(is_equal_approx(arm.dano_recibido, 10.0 * (1.0 - de_proa)), "%s: el blindaje cuenta desde el primer golpe" % nombre)
 		ArmamentoNave.blindaje_por_zonas = false

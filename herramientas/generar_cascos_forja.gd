@@ -55,6 +55,7 @@ func _casco_ascua() -> CascoDef:
 		return null
 	c.nombre = "Ascua"
 	c.potencia_nucleo = 100.0
+	c.vida_fija = 20.0
 	c.huecos_utilidad_trasera = 1
 	c.tonelaje = Tipos.Tonelaje.LIGERA
 	c.subclase = "exploración"
