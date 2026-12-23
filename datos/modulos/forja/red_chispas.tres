@@ -1,17 +1,30 @@
-[gd_resource type="Resource" script_class="ModuloDef" format=3]
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/metralla_antiprox.tres" id="1_cn5t6"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_7nquf"]
+
+[sub_resource type="Curve" id="Curve_gkqee"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [resource]
-script = ExtResource("1_mod")
+script = ExtResource("2_7nquf")
+alcance_max = 150.0
+cadencia = 240.0
+proyectil = ExtResource("1_cn5t6")
+ruido_disparo = 12.0
+luz_fogonazo = 40.0
+canones = 2
+dispersion_grados = 3.0
+prob_derribo_torpedo = 0.65
+caida_dano = SubResource("Curve_gkqee")
 nombre = "Red de chispas"
 tipo = 6
 anclaje_compatible = 7
-tamano = 1
-ruido_mecanico = 0.0
+lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
 nivel = 3
 tonelaje_minimo = 1
-investigacion = "Casco III"
 energia = 4.0
-energia_relativa = false
-efecto = "Antitorpedo: una lluvia de chispas que detona los torpedos antes de llegar. Muy luminosa."
+efecto = "Lluvia de chispas que detona el 65 % de los torpedos que cubre. Muy luminosa: delata al disparar."
+investigacion = "Casco III"
+tamano = 1

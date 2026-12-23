@@ -1,17 +1,41 @@
-[gd_resource type="Resource" script_class="ModuloDef" format=3]
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_sobrecargado.tres" id="1_ufb1l"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_85slb"]
+
+[sub_resource type="Curve" id="Curve_dmlp0"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_ipf25"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_b4nu2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [resource]
-script = ExtResource("1_mod")
+script = ExtResource("2_85slb")
+arco_grados = 300.0
+cadencia = 17.142857142857142
+proyectil = ExtResource("1_ufb1l")
+ruido_disparo = 50.0
+luz_fogonazo = 40.0
+canones = 2
+segundos_entre_disparos = 0.22
+dispersion_grados = 0.4
+segundos_purga = 15.0
+caida_dano = SubResource("Curve_dmlp0")
+caida_radio_luz = SubResource("Curve_b4nu2")
+caida_duracion_luz = SubResource("Curve_ipf25")
 nombre = "Torreta de crisol abierto"
 tipo = 6
 anclaje_compatible = 0
 tamano = 2
-ruido_mecanico = 0.0
+lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
 nivel = 3
 tonelaje_minimo = 1
-investigacion = "Fragua III · Gran Fragua nv. 2"
 energia = 90.0
-energia_relativa = false
-efecto = "Llega a sobrecarga a propósito: +40 % de daño, se calienta el doble de rápido."
+efecto = "Dos cañones con +40 % de daño sobre la doble. El calor extra aún no cuenta en batalla."
+investigacion = "Fragua III · Gran Fragua nv. 2"

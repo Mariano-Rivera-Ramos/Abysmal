@@ -1,6 +1,10 @@
 ## Torpedo: sale recto de un tubo fijo de proa. No lleva luz; se le ve solo
 ## por su estela de burbujas cuando algo la ilumina, y se le oye.
 ## La antiproximidad del blanco puede derribarlo a medio camino.
+##
+## Los guiados (ProyectilDef.guiado = POR_SONIDO) giran hacia la nave enemiga que
+## suene más cerca por delante. Si calla, siguen hasta donde la oyeron por última
+## vez y desde ahí van rectos.
 class_name Torpedo
 extends Node3D
 
@@ -9,6 +13,12 @@ signal impacto(nave: Node3D, punto: Vector3, distancia: float)
 signal contra_roca(punto: Vector3, distancia: float)
 
 const GRUPO := &"torpedos"
+## Torpedo guiado: grados por segundo que gira, metros a los que oye, medio
+## ángulo del cono en que escucha y segundos entre una escucha y la siguiente.
+const GIRO_GUIADO := 25.0
+const ESCUCHA_GUIADO := 400.0
+const CONO_GUIADO := 60.0
+const CADA_GUIADO := 0.25
 
 var arma: ArmaDef
 var direccion := Vector3.FORWARD
@@ -24,6 +34,9 @@ var _derribo_distancia := -1.0
 var _estela: CPUParticles3D
 var _helice: Node3D
 var _acabado := false
+## Último sitio donde oyó al blanco (Vector3.INF = no oye a nadie).
+var _rastro := Vector3.INF
+var _t_guiado := 0.0
 
 
 func _ready() -> void:
@@ -79,6 +92,8 @@ func _physics_process(delta: float) -> void:
 	if _acabado:
 		return
 	_helice.rotate_z(delta * 30.0)
+	if arma.proyectil.guiado == Tipos.Guiado.POR_SONIDO:
+		_guiar(delta)
 	var paso := arma.proyectil.velocidad * delta
 	var a := global_position
 	var b := a + direccion * paso
@@ -113,6 +128,37 @@ func _physics_process(delta: float) -> void:
 	if _recorrido >= arma.alcance_max:
 		# Sin combustible: se apaga y la estela se deshace.
 		_terminar()
+
+
+func _guiar(delta: float) -> void:
+	_t_guiado -= delta
+	if _t_guiado <= 0.0:
+		_t_guiado = CADA_GUIADO
+		_escuchar()
+	if _rastro == Vector3.INF:
+		return
+	var hacia := _rastro - global_position
+	hacia.y = 0.0
+	if hacia.length() < 5.0 or direccion.dot(hacia) <= 0.0:
+		_rastro = Vector3.INF
+		return
+	var paso := deg_to_rad(GIRO_GUIADO) * delta
+	direccion = direccion.rotated(Vector3.UP, clampf(direccion.signed_angle_to(hacia, Vector3.UP), -paso, paso)).normalized()
+	look_at(global_position + direccion, Vector3.UP)
+
+
+func _escuchar() -> void:
+	var mejor_d := INF
+	for n in RejillaEspacial.cerca(global_position, ESCUCHA_GUIADO, RejillaEspacial.Capa.NAVE):
+		var arm := ArmamentoNave.de(n)
+		if arm == null or arm.bando == bando or arm.esta_hundida or not arm.suena():
+			continue
+		var centro := arm.centro_global()
+		var hacia := centro - global_position
+		hacia.y = 0.0
+		if hacia.length() < mejor_d and rad_to_deg(direccion.angle_to(hacia)) <= CONO_GUIADO:
+			mejor_d = hacia.length()
+			_rastro = centro
 
 
 ## La antiproximidad acertó: estallará al llegar a `distancia` de `nave`.

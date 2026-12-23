@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_qepqu"]
+
+[resource]
+script = ExtResource("1_qepqu")
+nombre = "Torpedo guiado"
+velocidad = 60.0
+estela_luminosa = false
+ruido_en_vuelo = 15.0
+dano = 160.0
+radio_luz_impacto = 120.0
+duracion_luz_impacto = 2.5
+grosor = 0.55
+burbujas_por_metro = 0.8
+radio_explosion = 20.0
+guiado = 1

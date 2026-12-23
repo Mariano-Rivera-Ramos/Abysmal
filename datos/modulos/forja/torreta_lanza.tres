@@ -1,17 +1,39 @@
-[gd_resource type="Resource" script_class="ModuloDef" format=3]
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_lanza.tres" id="1_aerr0"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_dly0p"]
+
+[sub_resource type="Curve" id="Curve_ae5hi"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_vm03o"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_rdwt6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [resource]
-script = ExtResource("1_mod")
+script = ExtResource("2_dly0p")
+arco_grados = 300.0
+alcance_max = 937.5
+cadencia = 20.0
+proyectil = ExtResource("1_aerr0")
+segundos_entre_disparos = 0.22
+dispersion_grados = 0.4
+segundos_purga = 15.0
+caida_dano = SubResource("Curve_ae5hi")
+caida_radio_luz = SubResource("Curve_rdwt6")
+caida_duracion_luz = SubResource("Curve_vm03o")
 nombre = "Torreta \"lanza\""
 tipo = 6
 anclaje_compatible = 0
-tamano = 1
-ruido_mecanico = 0.0
+lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y deja un trazo de burbujas que delata al tirador."
 nivel = 2
 tonelaje_minimo = 0
-investigacion = "Fragua II"
 energia = 25.0
-energia_relativa = false
-efecto = "Ráfagas más largas: +25 % de alcance, −30 % de daño."
+efecto = "Ráfagas más largas: 940 m de alcance (+25 % sobre la mediana), −30 % de daño."
+investigacion = "Fragua II"
+tamano = 1

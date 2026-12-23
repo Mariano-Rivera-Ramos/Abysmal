@@ -4,14 +4,15 @@
 
 [resource]
 script = ExtResource("1_mod")
-nombre = "Motor forzado"
+nombre = "Transmisión mejorada"
 tipo = 0
 anclaje_compatible = 2
 tamano = 1
-ruido_mecanico = 3.0
+ruido_mecanico = 2.0
 nivel = 2
 tonelaje_minimo = 0
 investigacion = "Casco II"
 energia = 35.0
 energia_relativa = true
-efecto = "+20 % de velocidad y aceleración, mucho más ruidoso."
+efecto = "+20 % de velocidad y aceleración."
+mult_velocidad = 1.2

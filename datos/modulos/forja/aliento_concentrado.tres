@@ -1,17 +1,44 @@
-[gd_resource type="Resource" script_class="ModuloDef" format=3]
+[gd_resource type="Resource" script_class="AlientoDef" format=3]
 
-[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/aliento.tres" id="1_pk88u"]
+[ext_resource type="Script" path="res://nucleo/datos/aliento_def.gd" id="2_5hjf6"]
+
+[sub_resource type="Curve" id="Curve_15dwr"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_qy2fc"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_sihtt"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.55), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [resource]
-script = ExtResource("1_mod")
+script = ExtResource("2_5hjf6")
+montaje = 1
+alcance_max = 1000.0
+cadencia = 1.0
+proyectil = ExtResource("1_pk88u")
+ruido_disparo = 300.0
+luz_fogonazo = 400.0
+dispersion_grados = 0.0
+mordida_roca = 45.0
+radio_mordida = 40.0
+caida_dano = SubResource("Curve_15dwr")
+caida_radio_luz = SubResource("Curve_sihtt")
+caida_duracion_luz = SubResource("Curve_qy2fc")
 nombre = "Aliento concentrado"
 tipo = 6
 anclaje_compatible = 8
-tamano = 1
-ruido_mecanico = 0.0
+tamano = 5
+grado_gema_minimo = 2
+lore = "Un rayo de lava que colapsa en una bola de luz y burbujas. Vacía el núcleo del Crisol."
 nivel = 3
 tonelaje_minimo = 4
-investigacion = "Fragua III · Gran Fragua nv. 3"
 energia = 600.0
-energia_relativa = false
-efecto = "Rayo más corto y explosión más pequeña, pero carga en 10 s."
+efecto = "Carga en 10 s en vez de 15, pero el rayo llega a 1.000 m (1.500 el normal) y la explosión es más pequeña."
+segundos_carga = 10.0
+radio_explosion = 50.0
+investigacion = "Fragua III · Gran Fragua nv. 3"

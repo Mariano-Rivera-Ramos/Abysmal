@@ -192,8 +192,10 @@ func _tapada(p: Node3D, u: Node3D, cascos: Array[ArmamentoNave]) -> bool:
 func _escuchar() -> void:
 	var bandos := _bandos()
 	var puestos: Array[Vector3] = []
+	var oidos := PackedFloat32Array()
 	for p: Node3D in bandos[0]:
 		puestos.append(p.global_position)
+		oidos.append(SistemaVision.oido_de(p))
 	var previas := _pos_previa
 	_pos_previa = {}
 	for u: Node3D in bandos[1]:
@@ -202,7 +204,7 @@ func _escuchar() -> void:
 		var previa: Vector3 = previas.get(id, u.global_position)
 		if not (_ruido.has(id) or SistemaVision.se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa)):
 			continue
-		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha) <= alcance_escucha:
+		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha, oidos) <= alcance_escucha:
 			_apuntar(u, false)
 
 

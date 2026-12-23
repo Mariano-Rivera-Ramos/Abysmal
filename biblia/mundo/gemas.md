@@ -6,7 +6,7 @@ Las gemas son mineral mágico cristalizado. Sustituyen a los generadores, al com
 
 ## Ley de Resonancia
 
-Una gema que trabaja **vibra y brilla**: energía, sonido y luz son la misma cosa. Además, cualquier gema alcanzada por un ping de sonar **resuena con un eco propio**, distinto según su grado y su afinación. Ese eco permite identificar contactos poco a poco. De esta ley salen el sonar, el sigilo y el peligro de las criaturas.
+Una gema que trabaja **vibra y brilla**: energía, vibración y luz son la misma cosa. Además, cualquier gema alcanzada por un ping de sonar **resuena con un eco propio**, distinto según su grado y su afinación. Ese eco permite identificar contactos poco a poco. De esta ley salen el sonar, el sigilo y el peligro de las criaturas.
 
 ## Origen y grados
 
@@ -30,7 +30,6 @@ Cada módulo lleva una **gema focal** pequeña que canaliza la energía del núc
 - Si se daña una gema focal, cae ese módulo.
 - Si se daña el núcleo, la nave pierde energía y el jugador decide qué sistemas recortar con la que queda.
 - No se redistribuye energía a voluntad.
-- El **modo silencio** baja la salida del núcleo, y todas las gemas se atenúan a la vez.
 
 Ver [Naves](../tecnologia/naves.md).
 
@@ -50,7 +49,7 @@ Las tres facciones usan la misma gema de fumarola. Lo que cambia es cómo la afi
 
 | Estado | Lectura visual | Efecto |
 | --- | --- | --- |
-| Apagada | Sin emisión, cristal opaco | Sin energía, sin ruido, sin luz |
-| Funcionando | Emisión media, pulso estable | Energía, ruido y luz normales |
-| Sobrecargada | Emisión fuerte, parpadeo rápido | Más rendimiento, mucho más ruido y luz, riesgo de dañarse |
-| Dañada | Emisión irregular, grietas | Rendimiento inestable, ruido errático que delata |
+| Apagada | Sin emisión, cristal opaco | Sin energía, sin luz |
+| Funcionando | Emisión media, pulso estable | Energía y luz normales |
+| Sobrecargada | Emisión fuerte, parpadeo rápido | Más rendimiento, mucha más luz, riesgo de dañarse |
+| Dañada | Emisión irregular, grietas | Rendimiento inestable |

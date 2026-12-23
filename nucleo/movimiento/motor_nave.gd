@@ -81,6 +81,10 @@ static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
 	m.aceleracion = casco.velocidad_max / maxf(casco.segundos_a_velocidad_max, 0.1)
 	var arm := ArmamentoNave.de(nave_)
 	if arm:
+		# Los motores del diseño cambian la velocidad y, con ella, la aceleración.
+		var empuje := arm.diseno.mejora(&"mult_velocidad") if arm.diseno else 1.0
+		m.velocidad_max *= empuje
+		m.aceleracion *= empuje
 		m.radio = arm.radio_en_planta()
 		m.largo = arm.caja.size.z
 		m.ancho = arm.caja.size.x

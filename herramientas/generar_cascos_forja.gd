@@ -72,7 +72,7 @@ func _casco_ascua() -> CascoDef:
 	f.huella = PackedStringArray(["casco largo y bajo", "proa en espolón", "dos chimeneas", "tonelaje ligero"])
 	f.tamano_silueta = 15.0
 	c.firma = f
-	c.lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: como el fuego ya hace ruido, delatarse le cuesta poco."
+	c.lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: la Forja no se esconde, así que delatarse le importa poco."
 	return Comun.guardar(c, "res://datos/cascos/forja/ascua.tres")
 
 

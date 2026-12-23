@@ -1,6 +1,8 @@
 ## Astillero: la nave elegida en un dique seco, con los recuadros de sus huecos
 ## alrededor y la flota abajo. Al pulsar un recuadro se abre la ficha con los
 ## módulos que caben, según el tonelaje y el nivel de tecnología.
+## La flota es la del jugador (FlotaJugador): con lo que se monta aquí se pelea
+## en las batallas, y cada cambio se guarda.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
 ## si no hay ninguna abierta, vuelve al título.
@@ -8,15 +10,8 @@
 extends Node3D
 
 @export var catalogo: CatalogoModulos = preload("res://datos/astillero/catalogo_forja.tres")
-## La flota que se ve abajo. Cada nave es una copia: cambiar una no cambia otra.
-@export var flota_inicial: Array[DisenoNave] = [
-	preload("res://datos/cascos/forja/diseno_crisol.tres"),
-	preload("res://datos/cascos/forja/diseno_martillo.tres"),
-	preload("res://datos/cascos/forja/diseno_martillo.tres"),
-	preload("res://datos/cascos/forja/diseno_ascua.tres"),
-	preload("res://datos/cascos/forja/diseno_ascua.tres"),
-	preload("res://datos/cascos/forja/diseno_ascua.tres"),
-]
+## Naves que se enseñan con `solo_fondo`. Sin él, la flota del jugador.
+@export var flota_inicial: Array[DisenoNave] = []
 @export var tema: Theme = preload("res://datos/temas/astillero_forja.tres")
 @export var estado_gemas: EstadoGemaDef = preload("res://datos/estados_gema/funcionando.tres")
 @export var gema_por_defecto: GemaDef = preload("res://datos/gemas/gema_fumarola.tres")
@@ -87,9 +82,11 @@ var _grupo_huecos := ButtonGroup.new()
 
 
 func _ready() -> void:
-	for d in flota_inicial:
-		_flota.append(_copiar(d))
-	_nombrar_flota()
+	if solo_fondo:
+		for d in flota_inicial:
+			_flota.append(d.copiar())
+	else:
+		_flota = FlotaJugador.naves()
 	_crear_entorno()
 	_crear_interfaz()
 	_mostrar_nave(0)
@@ -99,29 +96,6 @@ func _ready() -> void:
 
 
 # ---------------------------------------------------------------- datos
-
-func _copiar(d: DisenoNave) -> DisenoNave:
-	var c := DisenoNave.new()
-	c.nombre = d.nombre
-	c.casco = d.casco
-	c.afinacion = d.afinacion
-	for a in d.asignaciones:
-		c.asignaciones.append(a.duplicate())
-	return c
-
-
-## "Martillo", "Martillo" -> "Martillo I", "Martillo II".
-func _nombrar_flota() -> void:
-	var cuenta := {}
-	for d in _flota:
-		cuenta[d.casco.nombre] = cuenta.get(d.casco.nombre, 0) + 1
-	var vistos := {}
-	for d in _flota:
-		var base := d.casco.nombre
-		vistos[base] = vistos.get(base, 0) + 1
-		var n: int = vistos[base]
-		d.nombre = base if cuenta[base] == 1 else "%s %s" % [base, ROMANOS[n] if n <= 3 else str(n)]
-
 
 func _diseno() -> DisenoNave:
 	return _flota[_i_nave]
@@ -596,6 +570,13 @@ void fragment() {
 	_sub_nave = Label.new()
 	_sub_nave.theme_type_variation = &"Subtitulo"
 	bloque.add_child(_sub_nave)
+	var fabrica := Button.new()
+	fabrica.text = "De fábrica"
+	fabrica.tooltip_text = "Devuelve esta nave a sus módulos de serie"
+	fabrica.custom_minimum_size = Vector2(110, 40)
+	fabrica.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fabrica.pressed.connect(_de_fabrica)
+	cabecera.add_child(fabrica)
 	var hueco := Control.new()
 	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hueco.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -655,7 +636,7 @@ void fragment() {
 	pie.add_child(pie_v)
 	var et_f := Label.new()
 	et_f.theme_type_variation = &"Subtitulo"
-	et_f.text = "FLOTA  ·  %d / 20  ·  Tab para pasar de nave" % _flota.size()
+	et_f.text = "FLOTA  ·  %d / 20  ·  Atacar lleva las 8 primeras; Defender, las 10  ·  Tab para pasar de nave" % _flota.size()
 	pie_v.add_child(et_f)
 	_barra_flota = HBoxContainer.new()
 	_barra_flota.add_theme_constant_override("separation", 8)
@@ -823,9 +804,10 @@ func _actualizar_cabecera() -> void:
 	var d := _diseno()
 	_titulo_nave.text = d.nombre.to_upper()
 	var tono: String = Tipos.NOMBRES_TONELAJE[d.casco.tonelaje]
-	_sub_nave.text = "Plantilla %s%s  ·  %s  ·  %d m/s" % [
+	_sub_nave.text = "Plantilla %s%s  ·  %s  ·  %d m/s  ·  escudo %d" % [
 		tono.to_lower(), " (el Arca)" if d.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else "",
-		d.casco.subclase.capitalize() if d.casco.subclase != "" else "", roundi(d.casco.velocidad_max)]
+		d.casco.subclase.capitalize() if d.casco.subclase != "" else "", roundi(d.velocidad_max()),
+		roundi(d.casco.potencia_nucleo / 3.0 * ArmamentoNave.ESCUDO_POR_CASCO * d.mejora(&"mult_escudo"))]
 	var usada := _energia_usada(d)
 	var total := d.casco.potencia_nucleo
 	_energia_texto.text = "%d / %d" % [roundi(usada), roundi(total)]
@@ -990,12 +972,19 @@ func _elegir(h: Hueco, m: ModuloDef) -> void:
 		_llenar_ficha(h)
 		return
 	_montar(h, m)
+	FlotaJugador.guardar()
 	_actualizar_recuadros()
 	_actualizar_cabecera()
 	_llenar_ficha(h)
 	h.boton.pivot_offset = h.boton.size * 0.5
 	TweenFX.punch_in(h.boton, 0.18, 0.12)
 	TweenFX.flash(h.etiqueta_modulo, 0.06, 2)
+
+
+## Devuelve la nave elegida a sus módulos de serie.
+func _de_fabrica() -> void:
+	FlotaJugador.restaurar(_diseno())
+	_mostrar_nave(_i_nave)
 
 
 func _aparecer(c: Control, retraso: float) -> void:
