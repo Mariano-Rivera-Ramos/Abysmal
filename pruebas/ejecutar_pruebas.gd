@@ -251,7 +251,7 @@ func _prueba_titulo() -> void:
 	change_scene_to_file(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
-	_comprobar(t.botones.size() == 6 and t.botones[0].has_focus() and not t._fondo._ui.visible, "seis entradas, la primera marcada, y el dique sin interfaz")
+	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
 	var version: String = ProjectSettings.get_setting("application/config/version")
 	_comprobar(t._version.text == "v" + version and FileAccess.get_file_as_string("res://VERSIONES.md").contains("\n## %s " % version), "enseña la versión %s, que está en VERSIONES.md" % version,
 		"la versión se cierra a la vez en project.godot y en VERSIONES.md")
@@ -261,10 +261,6 @@ func _prueba_titulo() -> void:
 	t.cambiar_nave(1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
-	t.botones[3].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "lleva al astillero")
-	current_scene.volver_al_titulo()
-	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
 	await process_frame
@@ -282,6 +278,11 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[2].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "lleva a la escaramuza")
+	AjustesEscaramuza.semilla = 7
+	current_scene.modificar.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "de ahí al astillero, a modificar tus naves")
+	current_scene.siguiente.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y con Siguiente se vuelve a la escaramuza, con su mapa")
 	current_scene.empezar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
 	await process_frame
@@ -290,7 +291,7 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
 	current_scene._ir(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "y de ahí al título")
-	current_scene.botones[4].pressed.emit()
+	current_scene.botones[3].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/glosario.tscn"), "lleva al glosario")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
@@ -2669,6 +2670,24 @@ func _prueba_astillero() -> void:
 	escena._de_fabrica()
 	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
 	_comprobar(minas.motivo_bloqueo(Tipos.Tonelaje.INSIGNIA, 3) != "", "las minas no se pueden elegir: aún no funcionan en batalla")
+	# Todas las fichas, con cada nivel de tecnología. Sin ventana no salen los
+	# cierres por recolocación sin fin: los caza herramientas/clics_astillero.gd.
+	var abiertas := 0
+	var cortadas: Array[String] = []
+	for i in [0, 1, 4]:
+		escena._mostrar_nave(i)
+		for nivel in [1, 2, 3]:
+			escena._fijar_tecnologia(nivel)
+			for h in escena._huecos:
+				await escena._abrir_ficha(h)
+				await process_frame
+				await process_frame
+				abiertas += 1
+				for o: Control in escena._ficha_lista.get_children():
+					if o is Button and o.size.y < (o.get_child(0) as Control).get_combined_minimum_size().y - 0.5:
+						cortadas.append("%s · %s" % [escena._diseno().nombre, h.titulo])
+				escena._cerrar_ficha()
+	_comprobar(abiertas > 0 and cortadas.is_empty(), "las %d fichas se abren y sus textos caben enteros %s" % [abiertas, cortadas])
 	escena.queue_free()
 
 

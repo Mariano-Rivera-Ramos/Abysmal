@@ -101,7 +101,7 @@ Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --c
 Abre `escenas/escaramuza.tscn` y pulsa **F6**, o entra desde el título. Eliges tu flota y la enemiga (un Crisol y hasta seis
 Martillos o Ascuas cada una; el tope es `MAX_ESCOLTAS` en `nucleo/datos/ajustes_escaramuza.gd`), la dificultad y el mapa. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
-número da siempre el mismo mapa. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
+número da siempre el mismo mapa. **Modificar mis naves** abre el astillero y al volver sigue todo como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
 hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
 parar a la IA, reponer naves…) no hacen nada aquí.
 
@@ -131,9 +131,10 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Escaramuza** la elección de flotas y mapa (`escaramuza`), **Astillero** el astillero y **Glosario** las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+**Escaramuza** la elección de flotas y mapa (`escaramuza`) y, desde ella, el astillero; **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
-y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
+y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o **Siguiente**, arriba a la derecha,
+llevan a la escaramuza.
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
 
@@ -151,13 +152,13 @@ Capturas automáticas: `godot --path . res://escenas/glosario.tscn -- --capturas
 
 ## Astillero (plantillas y módulos)
 
-Abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
+Entra desde la escaramuza con **Modificar mis naves**, o abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
 (torretas, utilidad delantera y sensor a la izquierda; defensa, motor y utilidad trasera a la derecha) y una línea a su
 sitio en el casco. Abajo, la flota: pulsa una nave para verla. Pulsa un recuadro y se abre la ficha con los módulos que
 caben: los que pide más tecnología, más tonelaje o más energía de la que queda salen bloqueados con el motivo. Arriba, la
 energía del núcleo y el nivel de tecnología (I, II, III) que hace de investigación por ahora.
 
-Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha o, si no hay ninguna, vuelve al título. Arrastra para girar la cámara y usa la
+Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha o, si no hay ninguna, vuelve a la escaramuza. Arrastra para girar la cámara y usa la
 rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tres`.
 
 Es tu flota de verdad: **Atacar** lleva las 8 primeras naves y **Defender** las 10, con los módulos que lleven. Cada cambio se
@@ -170,6 +171,8 @@ La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que ge
 animaciones de la ficha y los recuadros.
 
 Capturas automáticas: `godot --path . -s res://herramientas/capturas_astillero.gd -- arte/renders/astillero`.
+Clics al azar para cazar cierres (semilla y segundos): `godot --path . -s res://herramientas/clics_astillero.gd -- 1 60`. El
+registro sale en `user://clics_astillero_1.log`; tu flota no se toca. Hace falta ventana: con `--headless` no salieron los cierres.
 
 ## Estructura
 

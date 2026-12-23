@@ -342,9 +342,7 @@ func _dibujar() -> void:
 	if _der_desde != null:
 		var vista := _vista_arrastre(get_viewport().get_mouse_position())
 		if not vista.is_empty():
-			for i in vista.puestos.size():
-				_lineas.sombra(vista.puestos[i], vista.rumbo, vista.motores[i], 0.35)
-			_lineas.frente(vista.centro, vista.rumbo, maxf(vista.ancho * 0.5, 80.0))
+			_lineas.arrastre(vista)
 	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
 	for m in motores:
 		var c := DibujoOrdenes.COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)

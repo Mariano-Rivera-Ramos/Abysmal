@@ -94,9 +94,14 @@ func sombra(centro: Vector3, rumbo: float, m: MotorNave, alfa: float) -> void:
 		linea(pts[i], pts[(i + 1) % pts.size()], Color(COLOR_PUESTO, minf(alfa * 2.5, 0.9)))
 
 
-## Flecha que marca el frente de un arrastre, `largo` metros desde `desde`.
-func frente(desde: Vector3, rumbo: float, largo: float) -> void:
-	var hasta := desde + MotorNave.dir_de(rumbo) * largo
+## Lo que pide un arrastre (FormacionFlota.frente, más sus `motores` en orden de
+## puesto): la sombra de cada nave y una flecha hacia donde mirarán.
+func arrastre(vista: Dictionary) -> void:
+	var rumbo: float = vista.rumbo
+	for i in vista.motores.size():
+		sombra(vista.puestos[i], rumbo, vista.motores[i], 0.35)
+	var desde: Vector3 = vista.centro
+	var hasta := desde + MotorNave.dir_de(rumbo) * maxf(vista.ancho * 0.5, 80.0)
 	var lado := MotorNave.dir_de(rumbo + PI * 0.5) * 25.0
 	var atras := MotorNave.dir_de(rumbo) * -35.0
 	linea(desde, hasta, COLOR_SELECCION)

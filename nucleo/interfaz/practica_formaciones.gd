@@ -195,10 +195,7 @@ func _process(_delta: float) -> void:
 			_dibujo.sombra(m.destino(), _sueltas[m], m, 0.22)
 	var vista := _vista_arrastre(_raton)
 	if not vista.is_empty():
-		var orden := GrupoFlota.ordenar_por_tamano(seleccion)
-		for i in orden.size():
-			_dibujo.sombra(vista.puestos[i], vista.rumbo, orden[i], 0.35)
-		_dibujo.frente(vista.centro, vista.rumbo, maxf(vista.ancho * 0.5, 80.0))
+		_dibujo.arrastre(vista)
 	_dibujo.volcar()
 
 
@@ -248,8 +245,16 @@ func _vista_arrastre(pos: Vector2) -> Dictionary:
 	var hasta: Variant = _punto_del_agua(pos)
 	if hasta == null:
 		return {}
-	var largos := GrupoFlota.ordenar_por_tamano(seleccion).map(func(m: MotorNave) -> float: return m.largo)
-	return FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, largos, grupo.separacion, SEPARACIONES)
+	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
+	var largos := ordenadas.map(func(m: MotorNave) -> float: return m.largo)
+	var vista := FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, largos, grupo.separacion, SEPARACIONES)
+	# Como en `ordenar`: las sombras salen donde las naves llegarán de verdad.
+	var centro: Vector3 = vista.centro
+	vista.centro = centro.limit_length(RADIO_AGUA)
+	for i in ordenadas.size():
+		vista.puestos[i] += vista.centro - centro
+	vista.motores = ordenadas
+	return vista
 
 
 func _soltar_derecho(pos: Vector2) -> void:
