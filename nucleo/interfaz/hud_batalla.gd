@@ -11,7 +11,8 @@
 ##                          torpedos); pestañas por grupo
 ##   abajo a la derecha     órdenes: formaciones, marchas y armas
 ##   en el centro           al terminar la batalla, el resultado
-##                          (`mostrar_final`), con repetir o seguir mirando
+##                          (`mostrar_final`), con repetir, seguir mirando o
+##                          volver al título; con Esc, la pausa (`pausar`)
 ##
 ## Es una prueba de interfaz: no tiene reglas propias. Lee el estado de la
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
@@ -65,6 +66,8 @@ var _pestana := 0
 ## Panel del resultado; solo existe con la batalla terminada.
 var _final: PanelContainer
 var _terminada := false
+## Panel de pausa; solo existe con la batalla parada.
+var _pausa: PanelContainer
 
 
 func _ready() -> void:
@@ -229,6 +232,7 @@ func mostrar_final(victoria: bool, detalle: String) -> void:
 	v.add_child(h)
 	h.add_child(_boton("Repetir", "Empezar la batalla otra vez, con la misma dificultad", func(): escena.repetir_batalla(), 150))
 	h.add_child(_boton("Seguir mirando", "Cerrar este panel y quedarse en el mapa", _cerrar_final, 150))
+	h.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 150))
 	_colocar(_final, Control.PRESET_CENTER)
 	_final.grow_vertical = Control.GROW_DIRECTION_BOTH
 
@@ -237,6 +241,42 @@ func _cerrar_final() -> void:
 	if is_instance_valid(_final):
 		_final.queue_free()
 	_final = null
+
+
+## Para la batalla y ofrece seguir, repetirla o volver al título.
+func pausar() -> void:
+	if is_instance_valid(_pausa):
+		return
+	visible = true  # con la interfaz oculta (H) no se vería cómo seguir
+	get_tree().paused = true
+	_pausa = _panel(300)
+	_pausa.name = "Pausa"
+	_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 8)
+	_pausa.add_child(v)
+	var titulo := _etiqueta("Pausa", 32, C_CIAN)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(titulo)
+	var seguir := _boton("Seguir", "Volver a la batalla (Esc)", reanudar, 260)
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	seguir.shortcut = Shortcut.new()
+	seguir.shortcut.events = [esc]
+	v.add_child(seguir)
+	v.add_child(_boton("Repetir la batalla", "Empezarla otra vez, con la misma dificultad", func():
+		reanudar()
+		escena.repetir_batalla(), 260))
+	v.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 260))
+	_colocar(_pausa, Control.PRESET_CENTER)
+	_pausa.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func reanudar() -> void:
+	get_tree().paused = false
+	if is_instance_valid(_pausa):
+		_pausa.queue_free()
+	_pausa = null
 
 
 func _crear_minimapa() -> void:

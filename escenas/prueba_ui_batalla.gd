@@ -20,7 +20,7 @@
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
 ##     ayuda). Escudo y modo silencio salen apagados: aún no existen.
-##   H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
+##   Esc pausa (seguir, repetir o volver al título). H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
 ##   luego dispararlas todas (ver nucleo/interfaz/punteria_bengalas.gd).
 ##
 ## Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
@@ -46,6 +46,8 @@
 ## círculo, sin y con tiro adelantado (añade --punteria):
 ## godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta> --punteria
 extends "res://escenas/prueba_ataque_arca.gd"
+
+const TITULO := "res://escenas/titulo.tscn"
 
 var hud: HudBatalla
 ## Naves de tu flota al abrir la escena (clave de FLOTAS).
@@ -159,6 +161,13 @@ func _objetivo_cumplido() -> bool:
 
 func _texto_victoria() -> String:
 	return "Crisol enemigo destruido"
+
+
+## Deja la batalla y va a la pantalla de título.
+func volver_al_titulo() -> void:
+	get_tree().paused = false
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	get_tree().change_scene_to_file(TITULO)
 
 
 ## Termina al cumplir el objetivo o al quedarte sin naves. Si pasan las dos
@@ -397,6 +406,11 @@ func _unhandled_input(e: InputEvent) -> void:
 				return
 			if e.keycode == KEY_X:
 				_alternar_enemigas()
+				get_viewport().set_input_as_handled()
+				return
+			# Apuntando bengalas, Esc solo deja de apuntar (lo atiende super).
+			if e.keycode == KEY_ESCAPE and not bengalas.activa:
+				hud.pausar()
 				get_viewport().set_input_as_handled()
 				return
 	super(e)

@@ -2,7 +2,8 @@
 ## alrededor y la flota abajo. Al pulsar un recuadro se abre la ficha con los
 ## módulos que caben, según el tonelaje y el nivel de tecnología.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
-## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha.
+## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
+## si no hay ninguna abierta, vuelve al título.
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -20,6 +21,10 @@ extends Node3D
 @export var estado_gemas: EstadoGemaDef = preload("res://datos/estados_gema/funcionando.tres")
 @export var gema_por_defecto: GemaDef = preload("res://datos/gemas/gema_fumarola.tres")
 @export_range(1, 3) var nivel_tecnologia: int = 1
+## Solo la nave en su dique, sin interfaz ni teclas: el fondo de la pantalla de título.
+@export var solo_fondo := false
+
+const TITULO := "res://escenas/titulo.tscn"
 
 const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
@@ -56,6 +61,7 @@ var _tiempo := 0.0
 
 # Cámara orbital.
 var _camara: Camera3D
+var _luz_trabajo: DirectionalLight3D
 var _guinada := deg_to_rad(-118.0)
 var _cabeceo := deg_to_rad(24.0)
 var _distancia := 10.0
@@ -87,6 +93,9 @@ func _ready() -> void:
 	_crear_entorno()
 	_crear_interfaz()
 	_mostrar_nave(0)
+	if solo_fondo:
+		_ui.visible = false
+		set_process_unhandled_input(false)
 
 
 # ---------------------------------------------------------------- datos
@@ -254,6 +263,7 @@ func _crear_entorno() -> void:
 
 	# Luz de trabajo cálida desde el lado de la cámara (babor), para leer el casco.
 	var trabajo := DirectionalLight3D.new()
+	_luz_trabajo = trabajo
 	trabajo.light_color = Color(1.0, 0.78, 0.55)
 	trabajo.light_energy = 0.85
 	trabajo.rotation = Vector3(deg_to_rad(-35.0), deg_to_rad(-120.0), 0.0)
@@ -508,7 +518,14 @@ func _unhandled_input(evento: InputEvent) -> void:
 			KEY_1, KEY_2, KEY_3:
 				_fijar_tecnologia(evento.keycode - KEY_0)
 			KEY_ESCAPE:
-				_cerrar_ficha()
+				if _ficha.visible:
+					_cerrar_ficha()
+				else:
+					volver_al_titulo()
+
+
+func volver_al_titulo() -> void:
+	get_tree().change_scene_to_file(TITULO)
 
 
 # ---------------------------------------------------------------- interfaz
@@ -559,6 +576,13 @@ void fragment() {
 	cabecera.offset_top = 18
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
+	var volver := Button.new()
+	volver.text = "‹  Título"
+	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
+	volver.custom_minimum_size = Vector2(96, 40)
+	volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	volver.pressed.connect(volver_al_titulo)
+	cabecera.add_child(volver)
 	var bloque := VBoxContainer.new()
 	bloque.add_theme_constant_override("separation", 0)
 	cabecera.add_child(bloque)

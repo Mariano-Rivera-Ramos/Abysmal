@@ -8,7 +8,8 @@ La biblia del mundo está en [`biblia/`](biblia/README.md): es la referencia ofi
 ## Abrir el proyecto
 
 1. Abre Godot 4.7.2 y elige **Importar** → selecciona `project.godot`.
-2. Pulsa **F5**: arranca la vitrina con la Ascua de la Forja (Tab pasa al Martillo, al Crisol y al Vigía provisional).
+2. Pulsa **F5**: arranca la pantalla de título (ver [abajo](#pantalla-de-título)). Para las gemas, abre `escenas/vitrina_gemas.tscn` y
+   pulsa **F6**: sale la vitrina con la Ascua de la Forja (Tab pasa al Martillo, al Crisol y al Vigía provisional).
    Teclas: `F` flota a escala, `1`-`4` estado de las gemas, `Q`/`E` afinación, `W`/`S` empuje, `L` modo silencio,
    `A` Aliento de Batis (el Crisol se queda 5 s sin energía), espacio pausa.
 
@@ -115,6 +116,16 @@ avance automático, `Fin` juego libre, `K` ocultar el rótulo. Mover la cámara 
 
 Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capturas=arte/renders/demostracion`.
 
+## Pantalla de título
+
+`escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
+`prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
+**Astillero** el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
+y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda.
+
+Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
+
 ## Astillero (plantillas y módulos)
 
 Abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
@@ -123,7 +134,7 @@ sitio en el casco. Abajo, la flota: pulsa una nave para verla. Pulsa un recuadro
 caben: los que pide más tecnología, más tonelaje o más energía de la que queda salen bloqueados con el motivo. Arriba, la
 energía del núcleo y el nivel de tecnología (I, II, III) que hace de investigación por ahora.
 
-Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha. Arrastra para girar la cámara y usa la
+Teclas: `Tab` siguiente nave, `1`-`3` nivel de tecnología, `Esc` cierra la ficha o, si no hay ninguna, vuelve al título. Arrastra para girar la cámara y usa la
 rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tres`.
 
 La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que genera el tema desde código
