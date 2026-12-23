@@ -29,22 +29,22 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
-Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, y el escudo, el doble del casco.
+Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, menos en el Ascua, que tiene 20 (las torretas grandes le aciertan poco). Las naves no llevan escudo *(en prueba)*.
 
 ### Vida y daño base (ajustables para el balance)
 
-| Chasis | Escudo (el doble del casco) | Casco (un tercio de la potencia) |
-| --- | --- | --- |
-| Ascua | 67 | 33 |
-| Martillo | 267 | 133 |
-| Crisol | 800 | 400 |
+| Chasis | Casco |
+| --- | --- |
+| Ascua | 20 |
+| Martillo | 133 |
+| Crisol | 400 |
 
 | Arma | Daño por andanada a corta distancia | Disparos por andanada | Cadencia | Alcance |
 | --- | --- | --- | --- | --- |
-| Torreta mediana de ráfagas | 9 | 1 | cada 3 s | 750 m |
-| Torreta doble de ráfagas | 18 (9 por disparo) | 2, escalonados | cada 3,5 s | 800 m |
-| Torreta triple de ráfagas | 36 (12 por disparo) | 3, escalonados | cada 4 s | 850 m |
-| Torpedo | 200 | 1 | recarga 20 s por tubo | 500 m |
+| Torreta mediana de ráfagas | 3 | 1 | cada 3 s | 750 m |
+| Torreta doble de ráfagas | 8 (4 por disparo) | 2, escalonados | cada 3,5 s | 800 m |
+| Torreta triple de ráfagas | 15 (5 por disparo) | 3, escalonados | cada 4 s | 850 m |
+| Torpedo | 80 | 1 | recarga 20 s por tubo | 500 m |
 
 Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que no salen a la vez sino uno tras otro (0,22 s entre cañón y cañón), así que la doble y la triple se leen como una andanada que sale por partes. Menos disparos, pero más fuertes: el daño por ciclo no cambia, y cada explosión cuenta más.
 
@@ -54,7 +54,7 @@ Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que
 | Martillo | 25 m/s | 4 s | 4,5 s |
 | Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
 
-El daño baja con la distancia, como todo ataque. **Objetivo:** un Martillo contra otro tarda **unos 35-40 s en tumbar el escudo** y **15-20 s en hundirlo** después sin blindaje (19-25 s dándole de lado y 30-40 s de proa). Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
+El daño baja con la distancia, como todo ataque. **Objetivo:** que un Martillo contra otro tarde parecido a cuando había escudo. Medido solo con torretas y con blindaje: unos 65 s a 400 m, 100 s a 600 m y 130 s a 780 m (sin blindaje, 45, 70 y 95 s). Un Aliento de Batis en pleno centro (450) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
 
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 
@@ -92,15 +92,15 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 | --- | --- | --- |
 | Torreta "lanza" | Torreta | +25 % de alcance y −30 % de daño sobre la mediana |
 | Torreta de crisol abierto | Torreta | +40 % de daño sobre la doble. Se calienta el doble de rápido *(pendiente: el calor aún no existe)* |
-| Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 160 de daño |
-| Torpedos perforantes | Utilidad delantera | 30 % de atravesar el escudo (ver [Escudos](../tecnologia/naves.md#escudos)) |
+| Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 65 de daño |
+| Torpedos perforantes | Utilidad delantera | 30 % de atravesar el blindaje: ese torpedo pega con todo su daño |
 | Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.600 m (2.400 el normal) y su explosión es más pequeña (50 m de radio, no 80) |
 | Antiproximidad de doble cañón | Defensa | Derriba el 50 % de los torpedos que cubre (la normal, el 30 %) |
 | Red de chispas | Defensa | Derriba el 65 %, con mucha luz |
 | Transmisión mejorada | Motor | +20 % de velocidad y aceleración |
 | Motor de tobera estrecha | Motor | −20 % de velocidad; gasta menos energía y la deja libre para armas |
 | Refuerzo de motor | Utilidad trasera | +10 % de velocidad |
-| Amplificador de escudo | Utilidad trasera | +25 % de escudo |
+| Refuerzo de casco | Utilidad trasera | +15 % de vida del casco |
 | Sonar "oído fino" | Sensor | +30 % de alcance del sonar pasivo; los capitanes de la Forja que lo montan están mal vistos (escuchar en vez de hacerse oír) |
 | Sonar activo reforzado | Sensor | +300 m de ping |
 
@@ -109,11 +109,10 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 ## Armas y mecánicas
 
 - **Arma principal: láser en ráfagas**, de alcance medio (estilo Star Trek o Warhammer 40k). Hierve el agua a su paso y deja un **trazo de burbujas** que señala al tirador. Pierde fuerza con la distancia.
-- **Calor:** cada ráfaga calienta un poco las gemas del arma, pero el calor sube muy despacio. Disparando sin parar, el arma pasa a **sobrecargada** (más daño y riesgo de dañar su gema focal) hacia los **7 minutos de batalla**. Con pausas normales se enfría y casi nunca llega: sobrecalentarse es algo que normalmente no pasa. Solo lo aceleran causas externas: los impactos del fuego enemigo cuando ya no hay escudo y la sobrecarga a propósito con krill mágico. En dificultad baja no hay daño a la gema (ver [Dificultad](../juego/dificultad.md)).
+- **Calor:** cada ráfaga calienta un poco las gemas del arma, pero el calor sube muy despacio. Disparando sin parar, el arma pasa a **sobrecargada** (más daño y riesgo de dañar su gema focal) hacia los **7 minutos de batalla**. Con pausas normales se enfría y casi nunca llega: sobrecalentarse es algo que normalmente no pasa. Solo lo aceleran causas externas: los impactos del fuego enemigo y la sobrecarga a propósito con krill mágico. En dificultad baja no hay daño a la gema (ver [Dificultad](../juego/dificultad.md)).
 - **Sobrecalentada**, un arma de la Forja hace **daño extra**, pero primero empieza a **fallar** (la ráfaga no sale), y si se sigue forzando acaba **dañando su gema focal**.
 - **Purga:** es **por arma** (cada torreta tiene su chimenea) y se puede hacer **a mano cuando quieras**. Es larga y espectacular: durante **unos 15 segundos** esa arma calla y suelta una columna de burbujas que se ve.
-- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el sonar enemigo la capta y el enemigo puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego: la boca se enciende en naranja y tiñe el agua y la roca cercanas, y al disparar esa luz se apaga poco a poco. El rayo deja una línea tenue que brilla a su paso. Hay que orientar toda la nave. **Forma:** un gran chorro de lava sale recto por la proa y no para **hasta topar con algo**, sea una nave o la roca. Estalla **en el mismo instante en que lo toca**, en área: el daño es mayor en el centro y baja hacia el borde. La explosión ilumina la zona unos segundos. No atraviesa naves: la primera que encuentra protege a las de detrás. Si no topa con nada, se va estrechando hasta quedar en puras burbujas, sin estallar. **Alcance:** 2.400 m, casi el triple que la torreta triple (850 m). Llega más lejos de lo que oye la escucha pasiva (~1.500 m), así que a esa distancia hace falta que alguien marque el blanco. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos topa, más débil y más pequeña es la explosión (al final del alcance queda un 40 % del daño). Con fuego amigo activo (desde dificultad media), también se para en las naves propias y las daña; sin él, las cruza sin tocarlas. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor) **menos los escudos**, que tienen reserva propia. Se queda a oscuras y quieto justo después de su golpe más fuerte. **Espera:** después de dispararlo hay que esperar **60 segundos** para volver a cargarlo (ajustable), así que salen 2 o 3 Alientos por batalla.
-- **Escudo, "manto de vapor":** una capa de agua hirviendo alrededor del casco.
+- **Aliento de Batis:** la superarma del Crisol. Tarda **unos 15 segundos en cargar**: mientras carga, las gemas del Crisol brillan cada vez más y la nave ruge, así que el sonar enemigo la capta y el enemigo puede apartarse. La carga se puede cancelar sin coste. Es el fogonazo más brillante del juego: la boca se enciende en naranja y tiñe el agua y la roca cercanas, y al disparar esa luz se apaga poco a poco. El rayo deja una línea tenue que brilla a su paso. Hay que orientar toda la nave. **Forma:** un gran chorro de lava sale recto por la proa y no para **hasta topar con algo**, sea una nave o la roca. Estalla **en el mismo instante en que lo toca**, en área: el daño es mayor en el centro y baja hacia el borde. La explosión ilumina la zona unos segundos. No atraviesa naves: la primera que encuentra protege a las de detrás. Si no topa con nada, se va estrechando hasta quedar en puras burbujas, sin estallar. **Alcance:** 2.400 m, casi el triple que la torreta triple (850 m). Llega más lejos de lo que oye la escucha pasiva (~1.500 m), así que a esa distancia hace falta que alguien marque el blanco. Como todo ataque, pierde fuerza con la distancia: cuanto más lejos topa, más débil y más pequeña es la explosión (al final del alcance queda un 40 % del daño). Con fuego amigo activo (desde dificultad media), también se para en las naves propias y las daña; sin él, las cruza sin tocarlas. **Precio:** vacía el núcleo del Crisol, y durante **unos 5 segundos** todos sus sistemas se quedan sin energía (armas, luces, motor). Se queda a oscuras y quieto justo después de su golpe más fuerte. **Espera:** después de dispararlo hay que esperar **60 segundos** para volver a cargarlo (ajustable), así que salen 2 o 3 Alientos por batalla.
 
 **Efectos del fuego sobre los módulos del blanco:** el motor tiene más probabilidad de estallar, las armas se calientan (el blanco tiene que purgar antes) y el casco sufre un incendio interno que daña con el tiempo hasta que se apaga.
 
@@ -153,7 +152,7 @@ Perder una nave es perder gente formada, no solo metal. Al desmantelar una nave,
 
 Ver las reglas generales en [Investigación](../civilizacion/investigacion.md). En la Forja investigan los sacerdotes asignados a la Sala del Consejo. Ramas *(propuesta)*:
 - **Fragua:** armas, calor, Aliento de Batis.
-- **Casco:** chasis, núcleos, módulos, escudos.
+- **Casco:** chasis, núcleos, módulos.
 - **Comunidad:** alimento, población, educación, ritos.
 
 Revelaciones de Batis *(propuesta de ejemplos)*: llegar por primera vez a una caída de titán (rama Casco), descubrir un recurso especial nuevo (la rama que lo usa), consagrar una fumarola de un tipo nuevo (Comunidad), retirar una nave veterana cuya tripulación enseña lo aprendido (Fragua).

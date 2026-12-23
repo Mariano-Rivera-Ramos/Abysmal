@@ -7,7 +7,7 @@
 ##                          escenario con ese nivel
 ##   abajo a la izquierda   minimapa con el barrido del sonar (clic izq. lleva
 ##                          la cámara, clic der. manda a las elegidas en sigilo)
-##   abajo en el centro     una tarjeta por nave (escudo, casco, calor del motor,
+##   abajo en el centro     una tarjeta por nave (casco, calor del motor,
 ##                          torpedos); pestañas por grupo
 ##   abajo a la derecha     órdenes: formaciones, marchas y armas
 ##   en el centro           al terminar la batalla, el resultado
@@ -18,9 +18,8 @@
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
 ## cualquier escena que tenga lo mismo que `prueba_ataque_arca.gd` la puede usar.
 ##
-## Escudo y casco: casco = un tercio de la potencia y escudo = el doble (biblia:
-## facciones/forja-de-batis.md#vida-y-daño-base). El daño recibido baja primero
-## el escudo y luego el casco; al acabarse, la nave se hunde
+## Casco = un tercio de la potencia del núcleo (biblia:
+## facciones/forja-de-batis.md#vida-y-daño-base); al acabarse, la nave se hunde
 ## (nucleo/combate/hundimiento.gd) y su tarjeta desaparece.
 class_name HudBatalla
 extends Control
@@ -49,7 +48,6 @@ var _t_batalla := 0.0
 var _segmentos_sonar: Array[ColorRect] = []
 var _texto_sonar: Label
 var _reloj: Label
-var _arca_escudo: ProgressBar
 var _arca_casco: ProgressBar
 var _arca_estado: Label
 var _aviso: Label
@@ -172,9 +170,7 @@ func _crear_reloj() -> void:
 	h.add_child(v)
 	_arca_estado = _etiqueta("Arca enemiga", 13, C_DIM)
 	v.add_child(_arca_estado)
-	_arca_escudo = _barra(C_AZUL, 9)
-	v.add_child(_arca_escudo)
-	_arca_casco = _barra(C_CASCO, 6)
+	_arca_casco = _barra(C_CASCO, 9)
 	v.add_child(_arca_casco)
 	_colocar(p, Control.PRESET_CENTER_TOP, 16)
 	_aviso = _etiqueta("", 15, C_AMBAR)
@@ -499,16 +495,14 @@ func _actualizar_medidor_sonar() -> void:
 	_texto_sonar.text = "Sonar enemigo" + ((" · la delata: " + quien) if nivel >= 2 else "")
 
 
-## Escudo y casco que quedan (0-1) según el daño recibido.
-static func vida(arm: ArmamentoNave) -> Vector2:
-	return Vector2(clampf(arm.escudo_restante() / arm.escudo_max(), 0.0, 1.0), clampf(1.0 - arm.casco_perdido() / arm.casco_max(), 0.0, 1.0))
+## Casco que queda (0-1) según el daño recibido.
+static func vida(arm: ArmamentoNave) -> float:
+	return clampf(1.0 - arm.dano_recibido / arm.casco_max(), 0.0, 1.0)
 
 
 func _actualizar_arca() -> void:
 	var arm: ArmamentoNave = escena.arca
-	var v := vida(arm)
-	_arca_escudo.value = v.x
-	_arca_casco.value = v.y
+	_arca_casco.value = vida(arm)
 	var visto: bool = escena.vision.visibilidad_de(arm.nave) > 0.5 or not escena.vision.activa
 	if arm.esta_hundida:
 		_arca_estado.text = "Arca enemiga · hundida"
@@ -643,9 +637,7 @@ class Tarjeta extends Control:
 		draw_circle(Vector2(size.x - 11, 11), 5.0, HudBatalla.COLORES_SONAR[nivel].lightened(0.2))
 		var fuente := get_theme_default_font()
 		draw_string(fuente, Vector2(6, 64), String(motor.nave.name), HORIZONTAL_ALIGNMENT_CENTER, size.x - 12, 12, HudBatalla.C_INK)
-		var v := HudBatalla.vida(arm)
-		_barra(70, v.x, HudBatalla.C_AZUL, 6)
-		_barra(79, v.y, HudBatalla.C_CASCO, 6)
+		_barra(73, HudBatalla.vida(arm), HudBatalla.C_CASCO, 9)
 		_barra(88, motor.calor / MotorNave.CALOR_MAX, HudBatalla.C_AMBAR if not motor.recalentado else HudBatalla.C_ROJO, 3)
 		# Torpedos listos: un punto por tubo.
 		for i in arm.tubos.size():

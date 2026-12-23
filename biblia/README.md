@@ -51,7 +51,7 @@ Todo elemento nuevo (nave, criatura, arma, edificio) responde cuatro preguntas a
 - [Investigación](civilizacion/investigacion.md)
 
 **Tecnología**
-- [Naves](tecnologia/naves.md): tonelaje, núcleo, módulos, escudos y efectos.
+- [Naves](tecnologia/naves.md): tonelaje, núcleo, módulos, casco y efectos.
 - [Armas](tecnologia/armas.md)
 
 **Juego**

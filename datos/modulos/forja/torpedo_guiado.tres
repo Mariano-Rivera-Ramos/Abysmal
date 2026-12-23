@@ -22,6 +22,6 @@ lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; l
 nivel = 2
 tonelaje_minimo = 0
 energia = 8.0
-efecto = "El torpedo gira hacia lo que capta el sonar: naves a toda máquina o disparando. En sigilo y sin disparar, lo despistas. 160 de daño."
+efecto = "El torpedo gira hacia lo que capta el sonar: naves a toda máquina o disparando. En sigilo y sin disparar, lo despistas. 65 de daño."
 investigacion = "Fragua II"
 tamano = 1

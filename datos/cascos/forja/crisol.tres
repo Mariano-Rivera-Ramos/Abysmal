@@ -270,6 +270,6 @@ giro_grados_s = 12.0
 segundos_a_velocidad_max = 10.0
 anclajes = Array[ExtResource("1_tl3sm")]([SubResource("Resource_mdurr"), SubResource("Resource_s7h3u"), SubResource("Resource_mtp6d"), SubResource("Resource_344gh"), SubResource("Resource_ukglb"), SubResource("Resource_n31ql"), SubResource("Resource_4cgeh"), SubResource("Resource_d5leg"), SubResource("Resource_tr6pe"), SubResource("Resource_wdvcg"), SubResource("Resource_cg0sv"), SubResource("Resource_yf2kd"), SubResource("Resource_01n6b"), SubResource("Resource_j1fej"), SubResource("Resource_cfexj"), SubResource("Resource_lgyy6"), SubResource("Resource_1cg5d"), SubResource("Resource_0jujy"), SubResource("Resource_oddbh"), SubResource("Resource_tdumc"), SubResource("Resource_0kw18"), SubResource("Resource_kaih1"), SubResource("Resource_il2n1"), SubResource("Resource_8c0ro"), SubResource("Resource_8iutr"), SubResource("Resource_6m13y"), SubResource("Resource_yci7o")])
 firma = SubResource("Resource_4stm3")
-lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s, con solo el escudo en pie."
+lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s."
 potencia_nucleo = 1200.0
 huecos_utilidad_trasera = 3

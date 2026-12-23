@@ -12,7 +12,7 @@
 ##   X   IA enemiga sí / no
 ##   I   ver qué está haciendo cada grupo enemigo sí / no
 ##
-## Las naves sin escudo ni casco se hunden, las tuyas y las suyas; cualquier
+## Las naves sin casco se hunden, las tuyas y las suyas; cualquier
 ## botón de dificultad repone la batalla entera.
 ##
 ## Prueba automática (imprime los cambios de estado y hace fotos):

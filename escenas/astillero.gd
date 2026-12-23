@@ -804,10 +804,10 @@ func _actualizar_cabecera() -> void:
 	var d := _diseno()
 	_titulo_nave.text = d.nombre.to_upper()
 	var tono: String = Tipos.NOMBRES_TONELAJE[d.casco.tonelaje]
-	_sub_nave.text = "Plantilla %s%s  ·  %s  ·  %d m/s  ·  escudo %d" % [
+	_sub_nave.text = "Plantilla %s%s  ·  %s  ·  %d m/s  ·  casco %d" % [
 		tono.to_lower(), " (el Arca)" if d.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else "",
 		d.casco.subclase.capitalize() if d.casco.subclase != "" else "", roundi(d.velocidad_max()),
-		roundi(d.casco.potencia_nucleo / 3.0 * ArmamentoNave.ESCUDO_POR_CASCO * d.mejora(&"mult_escudo"))]
+		roundi(d.casco.vida() * d.mejora(&"mult_casco"))]
 	var usada := _energia_usada(d)
 	var total := d.casco.potencia_nucleo
 	_energia_texto.text = "%d / %d" % [roundi(usada), roundi(total)]

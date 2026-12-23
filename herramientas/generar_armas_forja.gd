@@ -13,7 +13,7 @@ const ASTILLERO := {
 	"torreta_mediana.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Ráfagas de láser a 750 m. La de serie del Ascua."],
 	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Dos cañones de ráfagas a 800 m. El doble de daño que la mediana."],
 	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Tres cañones de ráfagas a 850 m. La pieza de un acorazado."],
-	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."],
+	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 80 de daño a 500 m. Recarga 20 s."],
 	"antiproximidad.tres": [1, Tipos.Tonelaje.LIGERA, 2.0, "Defensa corta: derriba torpedos y castiga lo que se acerca."],
 	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava a 2.400 m que estalla en lo primero que toca; deja la nave 5 s a oscuras."],
 }
@@ -21,7 +21,7 @@ const ASTILLERO := {
 
 func _init() -> void:
 	# Láser en ráfagas: cada pulso hierve el agua y deja un trazo de burbujas.
-	var laser := _proyectil("laser_rafaga", "Pulso de láser", 380.0, 9.0)
+	var laser := _proyectil("laser_rafaga", "Pulso de láser", 380.0, 4.0)
 	laser.largo_trazo = 14.0
 	laser.grosor = 0.5
 	laser.burbujas_por_metro = 0.35
@@ -31,7 +31,12 @@ func _init() -> void:
 	laser.ruido_en_vuelo = 6.0
 	laser.arco_grados = 12.0  # en parábola: cae al suelo si falla
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
-	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 12.0)
+	# El de la torreta mediana: igual, con menos daño.
+	var laser_ligero: ProyectilDef = laser.duplicate()
+	laser_ligero.nombre = "Pulso de láser ligero"
+	laser_ligero.dano = 3.0
+	_guardar(laser_ligero, DIR_PROY + "laser_rafaga_ligero.tres")
+	var laser_pesado := _proyectil("laser_rafaga_pesado", "Pulso de láser pesado", 380.0, 5.0)
 	laser_pesado.largo_trazo = 18.0
 	laser_pesado.grosor = 0.8
 	laser_pesado.burbujas_por_metro = 0.45
@@ -42,7 +47,7 @@ func _init() -> void:
 	laser_pesado.arco_grados = 12.0
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
-	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 200.0)
+	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 80.0)
 	torpedo.estela_luminosa = false
 	torpedo.ruido_en_vuelo = 15.0
 	torpedo.grosor = 0.55
@@ -58,17 +63,19 @@ func _init() -> void:
 	metralla.radio_luz_impacto = 8.0
 	metralla.duracion_luz_impacto = 0.25
 	_guardar(metralla, DIR_PROY + "metralla_antiprox.tres")
-	var bola := _proyectil("aliento", "Aliento de Batis", 3000.0, 1200.0)
+	var bola := _proyectil("aliento", "Aliento de Batis", 3000.0, 450.0)
 	bola.largo_trazo = 0.0
 	bola.radio_explosion = 80.0
 	bola.radio_luz_impacto = 260.0
 	bola.duracion_luz_impacto = 5.0
 	_guardar(bola, DIR_PROY + "aliento.tres")
 
-	# Torretas de ráfagas (daño por ráfaga a corta distancia: 9 / 18 / 36).
-	_guardar(_torreta("Torreta mediana de ráfagas", 1, 1, 750.0, 3.0, laser), DIR_ARMAS + "torreta_mediana.tres")
-	_guardar(_torreta("Torreta doble de ráfagas", 2, 2, 800.0, 3.5, laser), DIR_ARMAS + "torreta_doble.tres")
-	_guardar(_torreta("Torreta triple de ráfagas", 3, 3, 850.0, 4.0, laser_pesado), DIR_ARMAS + "torreta_triple.tres")
+	# Torretas de ráfagas (daño por ráfaga a corta distancia: 3 / 8 / 15).
+	# La dispersión sale de la puntería a alcance máximo (biblia, armas.md): la
+	# mediana acierta el 80 % a un Ascua; la doble y la triple, el 75 % a un Martillo.
+	_guardar(_torreta("Torreta mediana de ráfagas", 1, 1, 750.0, 3.0, laser_ligero, 0.23), DIR_ARMAS + "torreta_mediana.tres")
+	_guardar(_torreta("Torreta doble de ráfagas", 2, 2, 800.0, 3.5, laser, 0.93), DIR_ARMAS + "torreta_doble.tres")
+	_guardar(_torreta("Torreta triple de ráfagas", 3, 3, 850.0, 4.0, laser_pesado, 0.88), DIR_ARMAS + "torreta_triple.tres")
 
 	var tubos := ArmaDef.new()
 	tubos.nombre = "Tubo de torpedos"
@@ -127,7 +134,7 @@ func _proyectil(_id: String, nombre: String, velocidad: float, dano: float) -> P
 	return p
 
 
-func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundos: float, proyectil: ProyectilDef) -> ArmaDef:
+func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundos: float, proyectil: ProyectilDef, dispersion: float) -> ArmaDef:
 	var a := ArmaDef.new()
 	a.nombre = nombre
 	a.tamano = tamano
@@ -138,7 +145,7 @@ func _torreta(nombre: String, tamano: int, canones: int, alcance: float, segundo
 	# Una andanada por ciclo, un disparo por cañón, escalonados.
 	a.disparos_por_rafaga = 1
 	a.segundos_entre_disparos = 0.22
-	a.dispersion_grados = 0.4
+	a.dispersion_grados = dispersion
 	a.proyectil = proyectil
 	a.ruido_disparo = 30.0 + 10.0 * tamano
 	a.luz_fogonazo = 20.0 + 10.0 * tamano

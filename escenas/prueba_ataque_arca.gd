@@ -26,7 +26,7 @@
 ##   N         niebla sí / no        C  recuadros de contacto sí / no
 ##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##             ambiente; solo alumbran gemas, motores, disparos y explosiones
-##   (las naves sin escudo ni casco se hunden y quedan en el fondo; R las repone)
+##   (las naves sin casco se hunden y quedan en el fondo; R las repone)
 ##   B         apuntar bengalas: clic der. pone zonas (una por nave elegida con
 ##             la suya cargada), clic izq. quita la última y otro clic der.
 ##             sobre la última, o B, dispara; doble clic der. repite la salva
@@ -1080,7 +1080,7 @@ func _capturar_hundimiento(carpeta: String) -> void:
 		await _esperar(1.0)
 		await _foto(carpeta, "%s_0_antes" % nombre)
 		var y := n.global_position.y
-		arm.recibir_dano(arm.escudo_max() + arm.casco_max())
+		arm.recibir_dano(arm.casco_max())
 		var h: Hundimiento = n.get_node("Hundimiento")
 		for paso in [[0.3, "1_revienta"], [1.5, "2_agonia"], [3.0, "3_cae"]]:
 			await _esperar(paso[0])
