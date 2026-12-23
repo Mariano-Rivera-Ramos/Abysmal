@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_prueba_punteria()
 	await _prueba_origen_disparo()
 	await _prueba_aliados_en_trayectoria()
+	await _prueba_aliento()
 	_prueba_arcos_tiro()
 	await _prueba_angulo_de_tiro()
 	_prueba_perfiles()
@@ -1762,7 +1763,7 @@ func _prueba_armas_forja() -> void:
 	var al: AlientoDef = load(dir + "aliento_batis.tres")
 	_comprobar(is_equal_approx(al.dano_explosion(0.0, 0.0), 450.0), "Aliento: 450 en el centro")
 	_comprobar(al.dano_explosion(0.0, 81.0) == 0.0, "Aliento: nada fuera de 80 m")
-	_comprobar(al.dano_explosion(1500.0, 0.0) < 450.0 * 0.5 and al.radio_explosion_a(1500.0) < 80.0, "Aliento: más débil y pequeño de lejos")
+	_comprobar(al.dano_explosion(al.alcance_max, 0.0) < 450.0 * 0.5 and al.radio_explosion_a(al.alcance_max) < 80.0, "Aliento: más débil y pequeño de lejos")
 	_comprobar(al.segundos_carga == 15.0 and al.segundos_apagon == 5.0 and al.segundos_espera == 60.0, "Aliento: 15 s de carga, 5 de apagón, 60 de espera")
 	for n in ["ascua", "martillo", "crisol"]:
 		var d: DisenoNave = load("res://datos/cascos/forja/diseno_%s.tres" % n)
@@ -1925,6 +1926,78 @@ func _prueba_aliados_en_trayectoria() -> void:
 	ArmamentoNave.fuego_amigo = true
 	for n in naves:
 		n.queue_free()
+
+
+## El rayo del Aliento: pega al llegar, se para en lo primero que toca, pierde
+## fuerza con la distancia y, si no topa con nada, se deshace sin estallar.
+func _prueba_aliento() -> void:
+	print("Aliento de Batis")
+	# Aquí se mide el daño: los blancos tienen que aguantarlo.
+	ArmamentoNave.naves_hundibles = false
+	RocaBatalla.mapa = null
+	var d: DisenoNave = load("res://datos/cascos/forja/diseno_crisol.tres")
+	# En su propia escena: con ella se van también las ráfagas de partículas.
+	var escena := Node3D.new()
+	root.add_child(escena)
+	var naves: Array[Node3D] = []
+	var arms: Array[ArmamentoNave] = []
+	for i in 3:
+		var n: Node3D = d.casco.modelo.instantiate()
+		escena.add_child(n)
+		naves.append(n)
+		arms.append(ArmamentoNave.montar(n, d, mini(i, 1)))
+	var def: AlientoDef = arms[0]._aliento.arma
+	_comprobar(def.alcance_max >= 850.0 * 2.5, "llega mucho más lejos que la torreta triple (%.0f m)" % def.alcance_max)
+	var dano := []
+	for lejos in [500.0, 1500.0]:
+		naves[1].global_position = Vector3(0, 0, -lejos)
+		naves[2].global_position = Vector3(0, 0, -lejos - 400.0)
+		var r := await _disparo_aliento(arms, def)
+		_comprobar(r.choco and absf(r.distancia - lejos) < 250.0, "a %.0f m se para en la primera nave (%.0f m)" % [lejos, r.distancia])
+		_comprobar(r.segundos <= r.distancia / def.proyectil.velocidad + 0.05, "y el daño entra al llegar (%.2f s)" % r.segundos)
+		_comprobar(r.dano[0] > 0.0 and r.dano[1] == 0.0, "a la de detrás no le llega")
+		dano.append(r.dano[0])
+	_comprobar(dano[1] < dano[0], "de lejos hace menos daño (%.0f y %.0f)" % dano)
+	ArmamentoNave.fuego_amigo = false
+	arms[1].bando = 0
+	var aliada := await _disparo_aliento(arms, def)
+	_comprobar(aliada.dano[0] == 0.0 and aliada.dano[1] > 0.0, "sin fuego amigo pasa de largo a la aliada")
+	ArmamentoNave.fuego_amigo = true
+	arms[1].bando = 1
+	naves[1].global_position = Vector3(3000, 0, 0)
+	naves[2].global_position = Vector3(0, 0, -def.alcance_max - 400.0)
+	var vacio := await _disparo_aliento(arms, def)
+	_comprobar(not vacio.choco and vacio.dano == [0.0, 0.0], "si no topa con nada no estalla ni daña")
+	_comprobar(RayoAliento.grosor_a(0.0, 100.0) == 1.0 and RayoAliento.grosor_a(100.0, 100.0) == 0.0, "se estrecha hasta quedar en nada")
+	ArmamentoNave.naves_hundibles = true
+	escena.queue_free()
+	await process_frame
+
+
+## Dispara y lleva el rayo a mano hasta que acaba.
+func _disparo_aliento(arms: Array[ArmamentoNave], def: AlientoDef) -> Dictionary:
+	for i in 2:
+		await physics_frame
+	for a in arms:
+		a.dano_recibido = 0.0
+	arms[0]._disparar_aliento(def)
+	var rayo: RayoAliento = null
+	for h in arms[0].nave.get_parent().get_children():
+		if h is RayoAliento and not h.is_queued_for_deletion():
+			rayo = h
+	rayo.set_process(false)
+	var t := 0.0
+	var resto := 0.0
+	while rayo.fase == RayoAliento.Fase.AVANZA and t < 5.0:
+		rayo._process(0.02)
+		t += 0.02
+	var res := {"choco": rayo.ha_chocado, "distancia": rayo.frente, "segundos": t, "dano": [arms[1].dano_recibido, arms[2].dano_recibido]}
+	while rayo.fase != RayoAliento.Fase.FIN and resto < 5.0:
+		rayo._process(0.02)
+		resto += 0.02
+	_comprobar(rayo.fase == RayoAliento.Fase.FIN, "el rayo acaba y se apaga")
+	rayo.queue_free()
+	return res
 
 
 func _prueba_arcos_tiro() -> void:
@@ -2584,7 +2657,7 @@ func _prueba_modulos_en_batalla() -> void:
 	_comprobar(is_equal_approx(crisol.dano_por_rafaga(), doble.dano_por_rafaga() * 1.4), "la de crisol abierto pega un 40 % más que la doble")
 	_comprobar(armado.antiprox.size() == 6 and is_equal_approx(armado.antiprox.map(func(a): return a.arma.prob_derribo_torpedo).max(), 0.65), "la red de chispas ocupa un hueco de defensa")
 	var concentrado: AlientoDef = load("res://datos/modulos/forja/aliento_concentrado.tres")
-	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1000.0, "el Aliento concentrado carga en 10 s")
+	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1600.0, "el Aliento concentrado carga en 10 s y llega a 1.600 m")
 	for arm in [base, rapido, fino, ping, armado]:
 		arm.nave.free()
 

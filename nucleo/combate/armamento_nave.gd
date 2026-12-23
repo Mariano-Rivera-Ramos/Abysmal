@@ -861,7 +861,8 @@ func _torpedo_cercano(a: Dictionary) -> Torpedo:
 
 # --- Aliento de Batis ----------------------------------------------------------
 
-## Empieza a cargar. El rayo irá recto por la proa hasta la distancia de `punto`.
+## Empieza a cargar contra `punto`. El rayo irá recto por la proa hasta topar con
+## algo, esté antes o después de `punto`.
 func cargar_aliento(punto: Vector3) -> bool:
 	if estado_aliento != EstadoAliento.LISTO:
 		return false
@@ -957,43 +958,24 @@ func _proceso_aliento(delta: float) -> void:
 
 func _disparar_aliento(def: AlientoDef) -> void:
 	_quitar_carga(true)
-	var boca: Vector3 = _aliento.anc.global_position
-	var proa := -nave.global_basis.z
-	# Hay que orientar toda la nave: el rayo va recto por la proa.
-	var distancia := clampf((_punto_aliento - boca).dot(proa), 30.0, def.alcance_max)
-	var punto := boca + proa * distancia
-	# El rayo se para en la primera roca y estalla allí.
-	var en_roca = RocaBatalla.corte(boca, punto, RocaBatalla.SALIDA_BOCA)
-	if en_roca != null:
-		punto = en_roca
-		distancia = maxf(boca.distance_to(punto), 30.0)
-	_punto_aliento = punto
+	# Hay que orientar toda la nave: el rayo va recto por la proa hasta topar con
+	# algo. Él mismo mira con qué choca mientras avanza, como los proyectiles.
 	var rayo := RayoAliento.new()
-	rayo.desde = boca
-	rayo.hasta = punto
-	rayo.ancho = def.ancho_haz
-	rayo.radio_explosion = def.radio_explosion_a(distancia)
-	rayo.radio_luz = def.radio_luz_a_distancia(distancia)
-	rayo.duracion_luz = def.duracion_luz_a_distancia(distancia)
+	rayo.arma = def
+	rayo.tirador = nave
+	rayo.bando = bando
+	rayo.desde = _aliento.anc.global_position
+	rayo.direccion = -nave.global_basis.z.normalized()
+	rayo.choca.connect(_explosion_aliento.bind(def))
 	_mundo().add_child(rayo)
-	# Daño de paso a lo que el rayo atraviesa.
-	for n in RejillaEspacial.en_segmento(boca, punto, def.ancho_haz * 0.5, RejillaEspacial.Capa.NAVE):
-		var arm := de(n)
-		if n == nave or arm == null or (arm.bando == bando and not fuego_amigo):
-			continue
-		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
-		var entrada = arm.caja.grow(def.ancho_haz * 0.5).intersects_segment(inv * boca, inv * punto)
-		if entrada != null:
-			var d := boca.distance_to(arm.centro_global())
-			_herir(n, def.dano_trayecto * def._muestra(def.caida_dano, d), d, def.nombre + " (rayo)", (n as Node3D).global_transform * (entrada as Vector3))
-	rayo.llego.connect(_explosion_aliento.bind(def, distancia))
 	estado_aliento = EstadoAliento.APAGON
 	_t_aliento = 0.0
 	_dejar_de_apuntar_proa()
 	_apagar_todo()
 
 
-func _explosion_aliento(punto: Vector3, def: AlientoDef, distancia: float) -> void:
+## El rayo topó con algo en `punto`, a `distancia` metros de la boca.
+func _explosion_aliento(punto: Vector3, distancia: float, def: AlientoDef) -> void:
 	# Si estalla contra la pared, se lleva un buen bocado de roca.
 	RocaBatalla.morder(punto, def)
 	for n in RejillaEspacial.cerca(punto, def.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):

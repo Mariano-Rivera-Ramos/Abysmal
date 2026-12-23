@@ -1,6 +1,8 @@
-## El Aliento de Batis: superarma fija de proa del Crisol. Un rayo de lava
-## que daña lo que atraviesa y colapsa en una bola de luz y burbujas en el
-## punto elegido. `proyectil.dano` es el daño en el centro de esa bola.
+## El Aliento de Batis: superarma fija de proa del Crisol. Un chorro de
+## lava que corre recto a `proyectil.velocidad` hasta topar con una nave o con la
+## roca y estalla allí en el acto. Si no topa con nada, se estrecha y se deshace
+## en burbujas al llegar a `alcance_max`. `proyectil.dano` es el daño en el
+## centro de la explosión, antes de la caída con la distancia.
 @tool
 class_name AlientoDef
 extends ArmaDef
@@ -11,8 +13,6 @@ extends ArmaDef
 @export_range(0.0, 30.0, 0.5) var segundos_apagon: float = 5.0
 ## Segundos desde el disparo hasta poder volver a cargar.
 @export_range(0.0, 600.0, 1.0) var segundos_espera: float = 60.0
-## Daño a cada nave que el rayo atraviesa camino del punto.
-@export_range(0.0, 10000.0, 1.0) var dano_trayecto: float = 300.0
 ## Ancho del rayo, en metros.
 @export_range(1.0, 100.0, 0.5) var ancho_haz: float = 20.0
 ## Radio de la explosión a distancia mínima. Cae con caida_radio_luz.
@@ -27,7 +27,7 @@ func _init() -> void:
 	anclaje_compatible = Tipos.TipoAnclaje.ALIENTO
 
 
-## Daño de la explosión a `distancia_centro` del punto, si el punto está a
+## Daño de la explosión a `distancia_centro` de donde topó el rayo, si topó a
 ## `distancia_disparo` del Crisol.
 func dano_explosion(distancia_disparo: float, distancia_centro: float) -> float:
 	var radio := radio_explosion_a(distancia_disparo)
