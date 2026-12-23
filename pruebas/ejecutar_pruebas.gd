@@ -1616,6 +1616,12 @@ func _prueba_escaramuza() -> void:
 
 	AjustesEscaramuza.enemigas.assign([1, 2])
 	AjustesEscaramuza.dificultad = 1
+	# Un módulo distinto en cada clase, para reconocer las naves del astillero.
+	var explosivas := {"Crisol": "torreta_triple_explosiva", "Martillo": "torreta_doble_explosiva", "Ascua": "torreta_mediana_explosiva"}
+	for d in FlotaJugador.naves():
+		for a in d.asignaciones:
+			if a.anclaje_id == "anc_torreta_01":
+				a.modulo = load("res://datos/armas/forja/%s.tres" % explosivas[d.casco.nombre])
 	var e: Node = load("res://escenas/batalla_escaramuza.tscn").instantiate()
 	root.add_child(e)
 	var veces := [0]
@@ -1628,6 +1634,9 @@ func _prueba_escaramuza() -> void:
 	_comprobar(cuenta.call(propias) == [1, 3, 3] and cuenta.call(e.enemigos()) == [1, 1, 2], "salen las flotas elegidas %s contra %s" % [cuenta.call(propias), cuenta.call(e.enemigos())])
 	var mios: Array = propias.map(func(n): return ArmamentoNave.de(n).diseno)
 	_comprobar(mios.map(func(d): return d.nombre) == ["Crisol", "Martillo I", "Martillo II", "Martillo III", "Ascua I", "Ascua II", "Ascua III"], "tus naves salen numeradas por clase %s" % [mios.map(func(d): return d.nombre)])
+	var con_explosiva := func(d: DisenoNave) -> bool: return d.asignaciones.any(func(a): return a.modulo is ArmaDef and a.modulo.municion == "Munición explosiva")
+	_comprobar(mios.all(con_explosiva) and not e.enemigos().any(func(n): return con_explosiva.call(ArmamentoNave.de(n).diseno)), "todas las tuyas llevan los módulos del astillero y ninguna enemiga")
+	FlotaJugador.ruta = FlotaJugador.ruta
 	var en_roca: Array = (propias + e.enemigos()).filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
 	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
 	_comprobar(e._nivel == 1, "con la dificultad elegida")
@@ -2784,6 +2793,12 @@ func _prueba_municion_explosiva() -> void:
 		_comprobar(is_equal_approx(blanco.dano_recibido, arma.proyectil.dano), "%s: el golpe directo cuenta una vez (%.1f)" % [caso, blanco.dano_recibido])
 		var explota := caso.ends_with("explosiva")
 		_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano if explota else vecina.dano_recibido == 0.0, "%s: a la de al lado le llega %.1f" % [caso, vecina.dano_recibido])
+		# Contra la roca, sin dar a nadie: solo cuenta la explosión.
+		blanco.dano_recibido = 0.0
+		var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
+		d.contra_roca.emit(punto + Vector3(2.0, 0, 0), 0.0)
+		_comprobar(blanco.dano_recibido > 0.0 if explota else blanco.dano_recibido == 0.0, "%s: si estalla en la roca de al lado le llega %.1f" % [caso, blanco.dano_recibido])
+		d.free()
 	ArmamentoNave.blindaje_por_zonas = con_blindaje
 	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()

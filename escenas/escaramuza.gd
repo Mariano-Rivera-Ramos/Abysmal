@@ -131,9 +131,9 @@ func _construir() -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override(&"separation", 24)
 	col.add_child(fila)
-	fila.add_child(_panel_flota("Tu flota", C_PROPIO, AjustesEscaramuza.propias))
+	fila.add_child(_panel_flota("Tu flota", C_PROPIO, AjustesEscaramuza.propias, false))
 	fila.add_child(_panel_mapa())
-	fila.add_child(_panel_flota("Flota enemiga", C_ENEMIGO, AjustesEscaramuza.enemigas))
+	fila.add_child(_panel_flota("Flota enemiga", C_ENEMIGO, AjustesEscaramuza.enemigas, true))
 	col.add_child(_pie())
 	_telon = ColorRect.new()
 	_telon.color = Color.BLACK
@@ -146,10 +146,9 @@ func _construir() -> void:
 	_telon.add_child(bajando)
 
 
-func _panel_flota(nombre: String, color: Color, cuenta: Array[int]) -> Control:
+func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: bool) -> Control:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(330, 0)
-	var enemiga := is_same(cuenta, AjustesEscaramuza.enemigas)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 14)
 	p.add_child(v)
