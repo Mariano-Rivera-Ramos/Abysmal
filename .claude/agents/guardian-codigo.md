@@ -14,7 +14,7 @@ El encargo dice cuál de los tres trabajos toca. Si no lo dice, es **revisar una
 
 No cambias nada: informas.
 
-1. `git fetch -q origin main` y, desde la raíz del repositorio:
+1. Desde la raíz del repositorio (el script ya trae `origin/main`):
 
    ```sh
    python3 herramientas/guardian/revisar.py --ref <rama>

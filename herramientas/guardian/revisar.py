@@ -6,7 +6,7 @@ Lo usa el agente .claude/agents/guardian-codigo.md, que es quien decide si impor
   python3 herramientas/guardian/revisar.py --ref mi-rama
   python3 herramientas/guardian/revisar.py --todo          todo el proyecto
 
-Lee los archivos de Git (del commit, no de la carpeta) y no cambia nada.
+Lee los archivos de Git (del commit, no de la carpeta). Solo pone al día origin/main.
 """
 import argparse
 import collections
@@ -180,6 +180,9 @@ def main():
 
     anadidas, cambios = {}, {}
     if not a.todo:
+        if not a.base:
+            # Con un origin/main viejo saldría como nuevo lo que ya estaba fusionado.
+            git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
         base = a.base or git("merge-base", "origin/main", a.ref).strip()
         anadidas, cambios = leer_diff(base, a.ref)
         print(f"Lo que añade {a.ref} sobre {base[:8]}")
