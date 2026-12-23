@@ -59,7 +59,9 @@ func volver_al_titulo() -> void:
 
 func abrir_tema(t: TemaGlosario) -> void:
 	tema_abierto = t
-	_botones_tema[t].set_pressed_no_signal(true)
+	# Sin señal, el ButtonGroup no suelta a los demás: se pone cada uno.
+	for otro: TemaGlosario in _botones_tema:
+		_botones_tema[otro].set_pressed_no_signal(otro == t)
 	_titulo.text = t.titulo
 	_texto.text = t.texto
 	_texto_final.text = t.texto_final
@@ -79,7 +81,8 @@ func abrir_tema(t: TemaGlosario) -> void:
 
 func abrir_ficha(f: FichaGlosario) -> void:
 	ficha_abierta = f
-	botones_ficha[tema_abierto.fichas.find(f)].set_pressed_no_signal(true)
+	for i in botones_ficha.size():
+		botones_ficha[i].set_pressed_no_signal(tema_abierto.fichas[i] == f)
 	_ficha_titulo.text = f.titulo
 	_ficha_dibujo.ficha = f
 	_ficha_texto.text = f.texto
@@ -217,7 +220,7 @@ func _boton_ficha(f: FichaGlosario) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Recuadro"
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(150, 150)
+	b.custom_minimum_size = Vector2(140, 150)
 	b.tooltip_text = "%s (tecla %d)" % [f.titulo, tema_abierto.fichas.find(f) + 1]
 	b.pressed.connect(abrir_ficha.bind(f))
 	var dibujo := DibujoFormacion.new()

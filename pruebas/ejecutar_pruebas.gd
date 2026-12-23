@@ -312,6 +312,10 @@ func _prueba_glosario() -> void:
 	g.botones_ficha[1].pressed.emit()
 	var nombres := p.motores.map(func(m): return m.nave.get_node("Armamento").diseno.casco.nombre)
 	_comprobar(nombres == ["Martillo", "Ascua", "Ascua", "Ascua"] and p.motores == naves and p.grupo.tipo == FormacionFlota.Tipo.CUNA, "de Escolta a Cuña van navegando las mismas cuatro naves (%s)" % [nombres])
+	g.abrir_ficha(g.tema_abierto.fichas[3])
+	g.abrir_ficha(g.tema_abierto.fichas[1])
+	var marcados: Array = g.botones_ficha.map(func(b): return b.button_pressed)
+	_comprobar(marcados == [false, true, false, false, false], "solo queda marcado el dibujo abierto (%s)" % [marcados])
 	p.grupo.set_physics_process(false)
 	for m in p.motores:
 		m.set_physics_process(false)

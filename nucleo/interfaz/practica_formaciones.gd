@@ -35,7 +35,7 @@ var _dibujo := DibujoOrdenes.new(-6.0)
 var _mat_aro := DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 var _guinada := 0.0
 var _cabeceo := deg_to_rad(55.0)
-var _distancia := 300.0
+var _distancia := 220.0
 var _girando := false
 var _raton := Vector2.ZERO
 var _der_desde: Variant = null
@@ -59,7 +59,7 @@ func _crear_mundo() -> void:
 	e.background_color = Color(0.004, 0.02, 0.028)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.25, 0.4, 0.46)
-	e.ambient_light_energy = 0.7
+	e.ambient_light_energy = 1.4
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	var entorno := WorldEnvironment.new()
@@ -68,7 +68,7 @@ func _crear_mundo() -> void:
 	var luz := DirectionalLight3D.new()
 	luz.rotation_degrees = Vector3(-55.0, 35.0, 0.0)
 	luz.light_color = Color(0.8, 0.9, 1.0)
-	luz.light_energy = 1.2
+	luz.light_energy = 2.4
 	_pantalla.add_child(luz)
 	# Arena con manchas: sin ellas no se nota que las naves avanzan.
 	var ruido := NoiseTexture2D.new()
@@ -139,7 +139,7 @@ func _nave(d: DisenoNave) -> MotorNave:
 	nombre.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nombre.fixed_size = true
 	nombre.no_depth_test = true
-	nombre.pixel_size = 0.0011
+	nombre.pixel_size = 0.0008
 	nombre.outline_size = 10
 	nombre.offset = Vector2(0.0, 60.0)
 	n.add_child(nombre)
