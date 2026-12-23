@@ -160,3 +160,12 @@ Los efectos propios de cada facción están activos en todas las dificultades. L
 El **Arca** es la **nave insignia** de una flota, el buque insignia de la armada: la más imponente y la del mejor arma. Es la plantilla de tonelaje insignia, va **una como máximo por flota** y su hueco de utilidad delantera está reservado a la superarma de su facción. La de la Forja es el **Crisol**.
 
 **Aparcado:** la idea de que el Arca coordina la flota y que perderla la desordena. Qué es "coordinar" no está definido por ahora.
+
+## Aparcado: esconderse apagando sistemas
+
+Ideas guardadas para más adelante. **No son reglas actuales:** hoy una nave se esconde yendo en sigilo, sin disparar ni hacer ping (ver [Sonar y visión](../juego/sonar-y-vision.md#qué-capta-el-sonar)).
+
+- **Modo silencio:** baja la salida del núcleo, con menos potencia y las gemas atenuadas. No todas las facciones lo tendrían: la Forja no, por su dogma ("el silencio es cobardía").
+- **Apagar el escudo para esconderse:** el escudo encendido delataría a la nave y su tonelaje. Encenderlo sería instantáneo; si la golpean sin él, se enciende solo, pero ese primer golpe llega al casco.
+
+Si vuelven, tendrán que funcionar con el sonar, no con un sistema de ruido.
