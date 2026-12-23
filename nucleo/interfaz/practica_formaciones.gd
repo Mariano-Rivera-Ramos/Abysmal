@@ -69,7 +69,10 @@ func _crear_mundo() -> void:
 	# Con la cámara tumbada, esconde el borde de la arena.
 	e.fog_enabled = true
 	e.fog_light_color = e.background_color
-	e.fog_density = 0.0005
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_density = 1.0
+	e.fog_depth_begin = 700.0
+	e.fog_depth_end = 1600.0
 	var entorno := WorldEnvironment.new()
 	entorno.environment = e
 	_pantalla.add_child(entorno)
