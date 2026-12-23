@@ -167,7 +167,7 @@ rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tre
 
 Los módulos de una clase los llevan todas tus naves de esa clase, también en **Atacar** y **Defender**. Cada cambio se
 guarda en `user://flota.json`; **De fábrica** devuelve la clase a los de serie. En las torretas se elige la munición: normal, o
-explosiva (estalla 2,5 veces más grande y alcanza a las naves de al lado, con un 30 % menos de daño). En batalla, deja el ratón sobre la tarjeta de una
+inteligente (la mitad de dispersión, pero dispara un 15 % más despacio). En batalla, deja el ratón sobre la tarjeta de una
 nave para ver qué lleva montado. Las naves enemigas van siempre de fábrica.
 
 La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que genera el tema desde código

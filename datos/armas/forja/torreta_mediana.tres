@@ -35,4 +35,4 @@ lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y 
 nivel = 1
 tonelaje_minimo = 0
 energia = 20.0
-efecto = "La de serie: todo el daño en la nave en la que pega. Un cañón a 750 m."
+efecto = "La de serie. Un cañón a 750 m."
