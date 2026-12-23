@@ -1,8 +1,8 @@
 ## Pantalla de escaramuza: a la izquierda tu flota, a la derecha la enemiga y en
 ## medio el mapa, como se verá en la batalla (tú al oeste). Los módulos de tus naves
-## se eligen antes, en el astillero. Cada flota lleva un Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS
-## naves más. El mapa se genera al momento a partir de su número: el mismo número da
-## siempre el mismo mapa.
+## se eligen antes, en el astillero. Cada flota lleva un Crisol y hasta
+## AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al momento a partir de
+## su número: el mismo número da siempre el mismo mapa.
 ## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al astillero.
 ##
 ## Capturas: godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>
@@ -228,7 +228,7 @@ func _panel_mapa() -> Control:
 func _pie() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 24)
-	volver = _boton("‹  Mis naves", _ir.bind(ASTILLERO), 150)
+	volver = _boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
 	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
 	var niveles := {}

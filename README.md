@@ -105,7 +105,7 @@ Entra desde el título: primero el astillero, donde eliges los módulos, y despu
 dificultad y el mapa. Cada flota lleva un Crisol y hasta seis Martillos o Ascuas; el tope es `MAX_ESCOLTAS` en
 `nucleo/datos/ajustes_escaramuza.gd`. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
-número da siempre el mismo mapa. **Mis naves** (o `Esc`) vuelve al astillero, y lo elegido sigue como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
+número da siempre el mismo mapa. **Astillero** (o `Esc`) vuelve al astillero, y lo elegido sigue como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
 hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
 parar a la IA, reponer naves…) no hacen nada aquí.
 
