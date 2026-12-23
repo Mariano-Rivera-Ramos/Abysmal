@@ -14,10 +14,14 @@ import re
 import subprocess
 import sys
 
+from catalogo import catalogo
+
 CODIGO = (".gd", ".gdshader", ".gdshaderinc", ".py", ".ps1")
 CON_NUMEROS = CODIGO + (".tres", ".tscn")
 AJENO = ("addons/", ".claude/", "herramientas/effekseer/GeneradorEfekseer/")
 PRUEBAS = "pruebas/"
+
+DEL_MOTOR = re.compile(r"_(ready|process|physics_process|input|unhandled_input|draw|init|initialize|enter_tree|exit_tree|notification)$")
 
 LINEAS_REPETIDAS = 6
 LINEAS_FUNCION = 80
@@ -115,6 +119,21 @@ def funciones(texto):
         yield (*inicio, ultima)
 
 
+def mismo_nombre(textos, anadidas):
+    """Funciones nuevas que se llaman como otra de otro archivo: puede ser la misma escrita dos veces."""
+    sitios = collections.defaultdict(list)
+    for ruta, texto in textos.items():
+        for i, l in enumerate(texto, 1):
+            m = FUNCION.match(l)
+            if m and not DEL_MOTOR.match(m.group(1) or m.group(2)):
+                sitios[m.group(1) or m.group(2)].append((ruta, i))
+    for nombre, donde in sitios.items():
+        nuevas = [s for s in donde if s[1] in anadidas.get(s[0], ())]
+        otras = [s for s in donde if s not in nuevas] or nuevas[1:]
+        if nuevas and otras:
+            yield f"{nuevas[0][0]}:{nuevas[0][1]}: {nombre}, también en " + ", ".join(f"{r}:{i}" for r, i in otras[:3])
+
+
 def comentarios(ruta, texto):
     """Bloques largos (salvo la cabecera del archivo) y código comentado."""
     bloque = []
@@ -197,6 +216,11 @@ def main():
         f"Bloques repetidos (desde {LINEAS_REPETIDAS} líneas)",
         (f"{n} líneas: {x[0]}:{x[1]}-{x[2]}  =  {y[0]}:{y[1]}-{y[2]}"
          for n, x, y in repetidos(textos) if toca(*x) or toca(*y)), a.tope)
+    if not a.todo:
+        escribir("Funciones nuevas con el nombre de otra", mismo_nombre(textos, anadidas), a.tope)
+    guardado = subprocess.run(["git", "show", f"{a.ref}:CATALOGO.md"], capture_output=True, text=True, encoding="utf-8").stdout
+    if guardado != catalogo(textos):
+        print("\nCATALOGO.md ATRASADO: ejecuta herramientas/guardian/catalogo.py y súbelo")
     largas = sorted(
         ((fin - ini + 1, r, ini, nombre) for r, t in textos.items() for nombre, ini, fin in funciones(t)
          if fin - ini >= LINEAS_FUNCION and toca(r, ini, fin)), reverse=True)

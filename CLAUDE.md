@@ -47,8 +47,11 @@
 2. **Antes de abrir un pull request que cambie código** (más de unas 30 líneas, o cualquier arreglo de un fallo o de rendimiento),
    lanza el subagente [`guardian-codigo`](.claude/agents/guardian-codigo.md) con la rama y qué problema resuelve. Funciona en la
    nube, sin Venator. Arregla lo que marque como `ARREGLAR ANTES`.
-3. **Comentarios puntuales:** el porqué, una unidad o una trampa; nunca lo que ya dice la línea ni la historia del cambio.
-4. **Versiones:** el número está en `project.godot` y las notas en [`VERSIONES.md`](VERSIONES.md). No los toques en un pull
+3. **Antes de escribir una función, mira [`CATALOGO.md`](CATALOGO.md)**, que lista las compartidas por tema. Si algo se va a usar en
+   dos sitios, va en la clase de su tema con un `##` de una frase, no copiado. Crea una librería nueva solo cuando haya un segundo
+   uso y ninguna encaje. Si tocas funciones compartidas, regenera el catálogo: `python3 herramientas/guardian/catalogo.py`.
+4. **Comentarios puntuales:** el porqué, una unidad o una trampa; nunca lo que ya dice la línea ni la historia del cambio.
+5. **Versiones:** el número está en `project.godot` y las notas en [`VERSIONES.md`](VERSIONES.md). No los toques en un pull
    request normal. Cuando Mariano pida cerrar versión, encárgaselo al guardián; la etiqueta de Git se pone tras fusionar.
 
 ## Otras referencias

@@ -209,6 +209,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/probar
 powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/medir.ps1 -Ref mi-rama
 # Avisos de código repetido, parches y comentarios en la rama actual (--todo para el proyecto entero)
 python3 herramientas/guardian/revisar.py
+# Regenerar CATALOGO.md (funciones compartidas) tras tocar alguna
+python3 herramientas/guardian/catalogo.py
 # Regenerar el modelo provisional y los datos de ejemplo
 godot --headless --path . -s res://herramientas/generar_modelo_provisional.gd
 godot --headless --path . --import

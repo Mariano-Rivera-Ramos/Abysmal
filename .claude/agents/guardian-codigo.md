@@ -22,7 +22,7 @@ No cambias nada: informas.
 
    Son avisos mecánicos sobre lo que añade la rama. Un aviso no es un fallo: decides tú leyendo esas líneas.
 2. Lee el diff (`git diff origin/main...<rama>`), sin `.tres`, `.import` ni binarios si son muchos. Si aparece un efecto,
-   sombreador o ayudante nuevo, mira en `MAPA.md` la fila "Piezas comunes de código" y busca con `grep` si ya existe.
+   sombreador o ayudante nuevo, busca en `CATALOGO.md` si ya existe.
 3. Juzga por este orden:
 
    - **¿Causa o parche?** Es lo primero. Es un parche si el cambio quita el síntoma y el problema sigue ahí. Señales:
@@ -33,7 +33,8 @@ No cambias nada: informas.
 
      Para cada uno di cuál es el problema de fondo, o qué hay que medir para saberlo, y dónde se arreglaría. Si el pull request
      dice que Mariano pidió ese número o ese recorte, es diseño y no parche.
-   - **Repetido.** Lo mismo escrito en dos sitios, o algo que ya hace una pieza común. Di cuál debe quedarse. Dos trozos
+   - **Repetido.** Lo mismo escrito en dos sitios, o algo que ya hace una pieza común. Di cuál debe quedarse y en qué clase del
+     catálogo. Una librería nueva solo se propone con dos usos reales y si ninguna encaja. Dos trozos
      parecidos que cambian por motivos distintos se dejan como están.
    - **De más.** Código sin usar, opciones que nadie pide, capas que solo llaman a otra, funciones que hacen varias cosas.
    - **Eficacia.** Trabajo por fotograma que podría hacerse una vez, búsquedas en todo el árbol, nodos o materiales creados en
