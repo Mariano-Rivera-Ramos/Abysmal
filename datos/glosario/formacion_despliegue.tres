@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FichaGlosario" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/ficha_glosario.gd" id="1_fic"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_martillo.tres" id="3_mar"]
+[ext_resource type="Resource" path="res://datos/cascos/forja/diseno_ascua.tres" id="4_asc"]
+
+[resource]
+script = ExtResource("1_fic")
+titulo = "Despliegue"
+texto = "La nave más grande en el centro, tres abiertas por delante y la quinta detrás.
+
+[color=#ff8c40]Cuándo usarla.[/color] Para acercarte a oscuras: las tres de delante llegan antes a donde puede haber alguien.
+
+[color=#ff8c40]Cuidado.[/color] Por detrás no cubre nadie hasta la quinta nave. Con más de cinco naves, las que sobran van en una fila al final."
+formacion = 4
+naves = Array[ExtResource("2_dis")]([ExtResource("3_mar"), ExtResource("4_asc"), ExtResource("4_asc"), ExtResource("4_asc")])
+separacion = 60.0

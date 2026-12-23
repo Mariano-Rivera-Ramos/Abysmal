@@ -5,6 +5,7 @@
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Escaramuza escaramuza.tscn: eliges las flotas y un mapa simétrico, y
 ##              desde ella se entra al astillero
+##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás del catálogo: es solo para
@@ -23,6 +24,8 @@ const ENTRADAS := [
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
 	{"texto": "Escaramuza", "escena": "res://escenas/escaramuza.tscn",
 		"detalle": "Elige tu flota, la enemiga y un mapa igual para los dos.\nDesde aquí modificas tus naves en el astillero."},
+	{"texto": "Glosario", "escena": "res://escenas/glosario.tscn",
+		"detalle": "Cómo funciona cada cosa, explicada y con naves\npara probarla."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
 ]
 ## Naves que se pueden enseñar en el dique; la primera es la que sale al arrancar.

@@ -43,11 +43,6 @@ const FLOTAS := {5: [1, 1, 3], 8: [1, 3, 4], 10: [1, 3, 6], 20: [1, 7, 12]}
 const SALIDA := Vector3(-1500, 0, 0)
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
-const COLOR_SELECCION := Color(1.0, 0.45, 0.2)
-const COLOR_PUESTO := Color(0.35, 0.85, 1.0)
-## Camino de las naves que van a toda máquina y en sobremarcha.
-const COLOR_TODA := Color(1.0, 0.7, 0.3)
-const COLOR_SOBREMARCHA := Color(1.0, 0.25, 0.2)
 
 @onready var _recuadro: Panel = $Interfaz/Recuadro
 
@@ -66,9 +61,7 @@ var _der_pantalla := Vector2.ZERO
 ## El botón derecho se pulsó como segundo clic de un doble clic.
 var _der_doble := false
 var _anillos := {}
-var _lineas: MeshInstance3D
-var _mat_lineas: StandardMaterial3D
-var _arrastre_ancho := 0.0
+var _lineas: DibujoOrdenes
 var _luz: DirectionalLight3D
 ## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
 var _automatico := false
@@ -84,15 +77,11 @@ func _ready() -> void:
 	_mapa.get_node("Atmosfera").camara = _camara
 	# Las rutas se preparan al principio para que la primera orden no dé un tirón.
 	RutasMapa.de(_mapa.get_node("Relieve"))
-	_lineas = MeshInstance3D.new()
-	_lineas.mesh = ImmediateMesh.new()
-	_mat_lineas = _material(COLOR_PUESTO)
-	_mat_lineas.vertex_color_use_as_albedo = true
-	_mat_lineas.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
 	_recuadro.visible = false
-	_mat_sel = _material(COLOR_SELECCION)
-	_mat_rojo = _material(Color(1.0, 0.15, 0.1))
+	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
+	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
 	_luz = DirectionalLight3D.new()
 	_luz.rotation_degrees = Vector3(-60, 30, 0)
@@ -347,121 +336,25 @@ func _dibujar() -> void:
 		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
 		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
 		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion, detalle)
-	var im: ImmediateMesh = _lineas.mesh
-	im.clear_surfaces()
-	var puntos := PackedVector3Array()
-	var colores := PackedColorArray()
-	# Solo de las naves elegidas: sus sombras de llegada (las de las órdenes en
-	# cola, más tenues) y el camino de cada una, con sus recodos.
-	var fantasmas: Array = []
 	for g in grupos:
-		var elegidas: Array[int] = []
-		for i in g.motores.size():
-			if g.motores[i] in seleccion:
-				elegidas.append(i)
-		if elegidas.is_empty():
-			continue
-		var activo := g.ocupado() or not g.cola.is_empty() \
-				or g.motores.any(func(m): return m.falta() > MotorNave.LLEGADA * 2)
-		if not activo:
-			continue
-		var finales := g.puestos_finales()
-		var trazos := g.trazos()
-		for i in elegidas:
-			fantasmas.append([finales[i], g.rumbo_final, g.motores[i], 0.22])
-			for orden in g.cola:
-				if orden.puestos.size() == g.motores.size():
-					fantasmas.append([orden.puestos[i], orden.rumbo, g.motores[i], 0.12])
-			var r: PackedVector3Array = trazos[i]
-			var col := Color(COLOR_SOBREMARCHA if g.sobremarcha else COLOR_TODA if g.marcha >= GrupoFlota.TODA else COLOR_PUESTO, 0.55)
-			for k in range(1, r.size()):
-				_linea(puntos, colores, r[k - 1], r[k], col)
-			# Un punto en cada recodo, para leer por dónde gira.
-			for k in range(1, r.size() - 1):
-				_circulo(puntos, colores, r[k], 4.0, col)
+		_lineas.camino(g, seleccion)
 	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
 	if _der_desde != null:
 		var vista := _vista_arrastre(get_viewport().get_mouse_position())
 		if not vista.is_empty():
-			for i in vista.puestos.size():
-				fantasmas.append([vista.puestos[i], vista.rumbo, vista.motores[i], 0.35])
-			var desde: Vector3 = vista.centro
-			var hasta: Vector3 = desde + MotorNave.dir_de(vista.rumbo) * maxf(_arrastre_ancho * 0.5, 80.0)
-			_linea(puntos, colores, desde, hasta, COLOR_SELECCION)
-			var lado := MotorNave.dir_de(vista.rumbo + PI * 0.5) * 25.0
-			var atras := MotorNave.dir_de(vista.rumbo) * -35.0
-			_linea(puntos, colores, hasta, hasta + atras + lado, COLOR_SELECCION)
-			_linea(puntos, colores, hasta, hasta + atras - lado, COLOR_SELECCION)
+			_lineas.arrastre(vista)
 	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
 	for m in motores:
-		var c := COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
+		var c := DibujoOrdenes.COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
 		var proa := m.proa()
 		var lado := proa.cross(Vector3.UP)
 		var tam := maxf(m.radio, 22.0)
 		var p := m.nave.global_position
-		_linea(puntos, colores, p + proa * tam, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_linea(puntos, colores, p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
-		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_linea(puntos, colores, p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
-	var tris := PackedVector3Array()
-	var tris_col := PackedColorArray()
-	for f in fantasmas:
-		_sombra(tris, tris_col, puntos, colores, f[0], f[1], f[2], f[3])
-	if tris.size() > 0:
-		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mat_lineas)
-		for i in tris.size():
-			im.surface_set_color(tris_col[i])
-			im.surface_add_vertex(tris[i])
-		im.surface_end()
-	if puntos.size() > 0:
-		im.surface_begin(Mesh.PRIMITIVE_LINES, _mat_lineas)
-		for i in puntos.size():
-			im.surface_set_color(colores[i])
-			im.surface_add_vertex(puntos[i])
-		im.surface_end()
-
-
-func _linea(p: PackedVector3Array, c: PackedColorArray, a: Vector3, b: Vector3, col: Color) -> void:
-	a.y = PLANO - 4.0
-	b.y = PLANO - 4.0
-	p.append(a)
-	p.append(b)
-	c.append(col)
-	c.append(col)
-
-
-## Sombra de destino al estilo Total War: una flecha del largo y el ancho de la
-## nave, donde quedará y mirando hacia donde mirará.
-func _sombra(t: PackedVector3Array, tc: PackedColorArray, l: PackedVector3Array, lc: PackedColorArray,
-		centro: Vector3, rumbo: float, m: MotorNave, alfa: float) -> void:
-	var proa := MotorNave.dir_de(rumbo)
-	var lado := proa.cross(Vector3.UP)
-	var largo := maxf(m.largo, 24.0)
-	var ancho := maxf(m.ancho * 1.3, 10.0)
-	var c := Vector3(centro.x, PLANO - 4.0, centro.z)
-	var punta := c + proa * largo * 0.5
-	var cuello := c + proa * (largo * 0.5 - minf(largo * 0.35, ancho * 1.4))
-	var cola := c - proa * largo * 0.5
-	var cuerpo := ancho * 0.5
-	var ala := ancho * 0.85
-	var pts := [punta, cuello + lado * ala, cuello + lado * cuerpo, cola + lado * cuerpo,
-		cola - lado * cuerpo, cuello - lado * cuerpo, cuello - lado * ala]
-	var relleno := Color(COLOR_PUESTO, alfa)
-	# Punta y cuerpo, en triángulos.
-	for tri in [[0, 1, 6], [2, 3, 4], [2, 4, 5]]:
-		for k in tri:
-			t.append(pts[k])
-			tc.append(relleno)
-	for i in pts.size():
-		_linea(l, lc, pts[i], pts[(i + 1) % pts.size()], Color(COLOR_PUESTO, minf(alfa * 2.5, 0.9)))
-
-
-func _circulo(p: PackedVector3Array, c: PackedColorArray, centro: Vector3, r: float, col: Color) -> void:
-	var lados := 24
-	for i in lados:
-		var a := TAU * i / lados
-		var b := TAU * (i + 1) / lados
-		_linea(p, c, centro + Vector3(cos(a), 0, sin(a)) * r, centro + Vector3(cos(b), 0, sin(b)) * r, col)
+		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 + lado * tam * 0.6, c)
+		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
+		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+	_lineas.volcar()
 
 
 ## Lo que pasaría al soltar el arrastre derecho en `raton` (en pantalla): naves,
@@ -481,26 +374,15 @@ func _vista_arrastre(raton: Vector2) -> Dictionary:
 	arrastre.y = 0.0
 	if arrastre.length() < 0.1:
 		return {}
-	var rumbo := FormacionFlota.rumbo_arrastre(arrastre, una)
 	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
 	var largos := ordenadas.map(func(m: MotorNave) -> float: return m.largo)
-	var sep := separacion
-	var ancho_unidad := FormacionFlota.ancho(tipo, ordenadas.size(), 1.0, [])
-	# Más largo que la formación más abierta no sirve: el centro se iría lejos.
-	arrastre = arrastre.limit_length(SEPARACION_MAX * maxf(ancho_unidad, 1.0))
-	_arrastre_ancho = arrastre.length()
-	if ancho_unidad > 0.01:
-		sep = clampf(_arrastre_ancho / ancho_unidad, SEPARACION_MIN, SEPARACION_MAX)
-	var medio := desde if una else desde + arrastre * 0.5
-	var locales := FormacionFlota.puestos(tipo, ordenadas.size(), sep, largos)
-	var b := Basis(Vector3.UP, rumbo)
-	var puestos: Array[Vector3] = []
-	for i in locales.size():
-		var q := medio + b * locales[i]
-		q.y = ordenadas[i].nave.global_position.y
-		puestos.append(q)
-	GrupoFlota.ajustar_a_roca(puestos, medio, rumbo, ordenadas, _mapa.get_node("Relieve"))
-	return {"motores": ordenadas, "rumbo": rumbo, "puestos": puestos, "separacion": sep, "centro": medio}
+	var vista := FormacionFlota.frente(tipo, desde, arrastre, largos, separacion, Vector2(SEPARACION_MIN, SEPARACION_MAX))
+	var puestos: Array[Vector3] = vista.puestos
+	for i in puestos.size():
+		puestos[i].y = ordenadas[i].nave.global_position.y
+	GrupoFlota.ajustar_a_roca(puestos, vista.centro, vista.rumbo, ordenadas, _mapa.get_node("Relieve"))
+	vista.motores = ordenadas
+	return vista
 
 
 func _actualizar_texto() -> void:
@@ -596,15 +478,9 @@ func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
 				seleccion.append(m)
 		return
 	# Un clic: la nave más cercana en pantalla, si está cerca del cursor.
-	var mejor: MotorNave = null
-	var mejor_d := 40.0
-	for m in motores:
-		var d := _camara.unproject_position(m.nave.global_position).distance_to(pos)
-		if d < mejor_d:
-			mejor_d = d
-			mejor = m
-	if mejor and not mejor in seleccion:
-		seleccion.append(mejor)
+	var cerca := MotorNave.mas_cercana_en_pantalla(motores, _camara, pos, 40.0)
+	if cerca and not cerca in seleccion:
+		seleccion.append(cerca)
 
 
 func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
@@ -625,25 +501,9 @@ func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 
 # --- Utilidades -----------------------------------------------------------------
 
-func _material(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = c
-	m.no_depth_test = true
-	return m
-
-
 ## Aro plano alrededor de una nave (`radio` interior y `grosor` en metros).
 func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
-	var toro := TorusMesh.new()
-	toro.inner_radius = radio
-	toro.outer_radius = radio + grosor
-	toro.rings = 48
-	var aro := MeshInstance3D.new()
-	aro.mesh = toro
-	aro.material_override = material
-	aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var aro := DibujoOrdenes.aro(radio, grosor, material)
 	add_child(aro)
 	return aro
 

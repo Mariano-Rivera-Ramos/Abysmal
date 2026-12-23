@@ -79,3 +79,16 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 - La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 
 Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes de Oscuridad primero, al quedar delatado).
+
+## Glosario del juego
+
+**Estado: En prueba** (escena `escenas/glosario.tscn`)
+
+Una pantalla que explica cómo funciona el juego. Se entra desde el título.
+
+- **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto con dibujos que se pulsan; a la derecha, la ficha de lo pulsado y una **práctica** con naves de verdad.
+- **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, sacar una nave y cambiar de formación. No hay enemigos ni roca.
+- La práctica de formaciones lleva siempre **las mismas cuatro naves** (un Martillo y tres Ascuas), para que al cambiar de formación se las vea moverse de un puesto a otro.
+- En los dibujos, cada nave es una punta de flecha, más grande cuanto mayor es su tonelaje.
+
+Por ahora solo está **Formaciones**. Sonar, Armas y Naves vienen después.

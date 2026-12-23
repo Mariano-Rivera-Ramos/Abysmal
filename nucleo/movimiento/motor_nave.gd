@@ -207,6 +207,18 @@ static func distancia_plana(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna
+## está a menos de `margen`.
+static func mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave:
+	var mejor: MotorNave = null
+	for m in lista:
+		var d := camara.unproject_position(m.nave.global_position).distance_to(pos)
+		if d < margen:
+			margen = d
+			mejor = m
+	return mejor
+
+
 ## rotation.y que hace mirar la proa (−Z) hacia `dir`.
 static func rumbo_de(dir: Vector3) -> float:
 	return atan2(-dir.x, -dir.z)
