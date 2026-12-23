@@ -76,10 +76,12 @@ func pos_arca() -> Vector3:
 	return mapa.salida_enemiga
 
 
+## Las tuyas, con los módulos que les pusiste en el astillero; las que elijas de
+## más y las del enemigo salen de fábrica. Las capturas, siempre de fábrica.
 func _disenos_flota(_n: int) -> Array[DisenoNave]:
 	var lista: Array[DisenoNave] = [AjustesEscaramuza.CRISOL]
 	lista.append_array(AjustesEscaramuza.escoltas(AjustesEscaramuza.propias))
-	return lista
+	return FlotaJugador.equipar(lista, _argumento("--capturas") != "")
 
 
 func _disenos_armada() -> Array[DisenoNave]:

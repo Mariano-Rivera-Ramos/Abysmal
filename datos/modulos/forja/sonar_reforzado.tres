@@ -14,4 +14,5 @@ tonelaje_minimo = 0
 investigacion = "Casco II"
 energia = 10.0
 energia_relativa = false
-efecto = "Ping de 1.300 m. Para la Forja, delatarse cuesta poco."
+efecto = "+300 m de alcance de ping. Para la Forja, delatarse cuesta poco."
+ping_extra = 300.0

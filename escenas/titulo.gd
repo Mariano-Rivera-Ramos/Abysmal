@@ -24,7 +24,7 @@ const ENTRADAS := [
 	{"texto": "Escaramuza", "escena": "res://escenas/escaramuza.tscn",
 		"detalle": "Elige tu flota, la enemiga y un mapa igual para los dos.\nUna batalla rápida."},
 	{"texto": "Astillero", "escena": "res://escenas/astillero.tscn",
-		"detalle": "Revisa las naves de la Forja y cambia sus módulos."},
+		"detalle": "Cambia los módulos de tus naves.\nCon ellos peleas al atacar y al defender."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
 ]
 ## Naves que se pueden enseñar en el dique; la primera es la que sale al arrancar.

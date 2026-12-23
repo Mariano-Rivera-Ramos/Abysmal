@@ -2,20 +2,30 @@
 
 **Estado: Canon**
 
-El sonido es el principal medio de detección. Acelerar, disparar, comunicarse, usar el escudo y purgar calor hacen ruido; cada acción puede revelar tu posición.
+El sonar es el principal medio de detección. **No hay un sistema de ruido:** ninguna nave, arma ni módulo hace más o menos ruido que otro. Una nave a tu alcance o la capta el sonar o no la capta.
+
+## Qué capta el sonar
+
+El sonar pasivo capta a una nave enemiga a su alcance si hace algo de esto:
+
+- **Se mueve más rápido que en sigilo.** Da igual cuánto: toda máquina y sobremarcha se captan a la misma distancia.
+- **Dispara**, también con la antiproximidad.
+- **Carga el Aliento de Batis** o la superarma de su facción.
+
+Un **ping** se capta desde más lejos que todo lo demás, y los **torpedos** en marcha se captan siempre. Quieta o en sigilo y sin hacer nada de lo anterior, una nave solo se descubre con un ping o a la vista. El escudo, el blindaje, la purga y los módulos no cambian nada de esto; hay módulos que mejoran el alcance de **tu** sonar.
 
 ## El barrido
 
-- Un **barrido de sonar pulsa cada 2 segundos** y marca dónde se produjo ruido.
+- Un **barrido de sonar pulsa cada 2 segundos** y marca dónde ha captado algo.
 - Cada pulso deja un **punto** donde detectó algo. El punto se **desvanece en 5 barridos** (10 segundos). La estela de puntos viejos permite deducir dirección y velocidad. Los puntos de una misma nave se unen con una línea tenue y no bajan de cierta opacidad hasta caducar, para leer el rumbo aunque estén juntos. Son **aros huecos azules** si el contacto no está identificado y **puntos rellenos naranjas** si lo está, como la marca de su recuadro.
 - El **contacto actual** se muestra como en un radar de la Segunda Guerra Mundial: con un **recuadro pequeño** alrededor y la información que se tenga de él.
 - El recuadro y su información **siguen sobre el último punto hasta que se pierde el contacto** (5 barridos, 10 s, sin oír ni ver la nave). Si la nave deja de oírse, el recuadro **se difumina un escalón en cada barrido** para avisar de que el contacto se está perdiendo; al moverse, el recuadro salta al punto nuevo y deja detrás los anteriores. Si una nave que se veía se pierde de vista, el recuadro se queda donde se la vio por última vez. Una vez vista, el recuadro **toma el tamaño de la nave y lo conserva mientras no se pierda el rastro**: no cambia al entrar y salir de la vista (fogonazos, impactos). Al perder el contacto, ese tamaño se olvida y vuelve el recuadro pequeño.
 - **Color del recuadro:** **azul** si el contacto no está identificado, **naranja** si lo está (el mismo naranja de la nave a la vista). No cambia al entrar y salir de la vista.
-- Los **torpedos** salen en el radar como un **triángulo** que apunta hacia donde van: **verde** si son tuyos, **rojo** si son enemigos. Los enemigos no llevan luz, pero se les oye: pitan en el sonar como las naves (punto por barrido que se desvanece y triángulo sobre el último eco) si alguna nave tuya está a distancia de escucha; si se ven, el triángulo va pegado a ellos. Al estallar desaparecen del radar del todo.
+- Los **torpedos** salen en el radar como un **triángulo** que apunta hacia donde van: **verde** si son tuyos, **rojo** si son enemigos. Los enemigos no llevan luz, pero el sonar los capta: pitan en el sonar como las naves (punto por barrido que se desvanece y triángulo sobre el último eco) si alguna nave tuya está a distancia de escucha; si se ven, el triángulo va pegado a ellos. Al estallar desaparecen del radar del todo.
 
 ## Identificación
 
-Con identificación progresiva (dificultades altas), los contactos empiezan como **"objeto sumergible no identificado"** y se identifican poco a poco, sobre todo por el **eco de resonancia** de sus gemas. La identidad descubierta (clase, tamaño, recuadro naranja) **se conserva mientras se sigue el rastro**. Solo se pierde con el rastro: si la nave sale de la zona de escucha o se queda quieta y en silencio hasta desvanecerse (5 barridos). Si vuelve a oírse, es un contacto nuevo sin identificar.
+Con identificación progresiva (dificultades altas), los contactos empiezan como **"objeto sumergible no identificado"** y se identifican poco a poco, sobre todo por el **eco de resonancia** de sus gemas. La identidad descubierta (clase, tamaño, recuadro naranja) **se conserva mientras se sigue el rastro**. Solo se pierde con el rastro: si la nave sale de la zona de escucha o se queda quieta o en sigilo hasta desvanecerse (5 barridos). Si vuelve a oírse, es un contacto nuevo sin identificar.
 
 ## Pasivo y activo
 
@@ -41,17 +51,17 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 - Tu nave que hizo ping queda señalada como **delatada** 10 s. La misma nave espera **10 s** entre pings *(ajustable)*.
 - En [Couch General](dificultad.md) tu ping no te delata; los enemigos se oyen en todas las dificultades.
 
-### La roca amortigua el sonido
+### La roca amortigua el sonar
 
 - Detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
-- Un **ping no atraviesa la roca**: no revela lo que hay detrás. Su ruido sí se oye al otro lado, como cualquier otro, a la mitad de distancia (~1.100 m).
-- Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonido pasa por ella.
+- Un **ping no atraviesa la roca**: no revela lo que hay detrás. Al otro lado sí se capta que alguien lo lanzó, a la mitad de distancia (~1.100 m).
+- Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonar pasa por ella.
 
 ## Luz
 
 - La oscuridad domina el mundo. La tecnología solo aporta puntos de luz.
 - Las naves con luz propia **se ven menos cuanto más lejos están**.
-- Las gemas brillan más cuanto más trabajan; en modo silencio se atenúan.
+- Las gemas brillan más cuanto más trabajan.
 - Los disparos, impactos y bengalas iluminan un momento; también los fogonazos pequeños de la antiproximidad, que alumbran el agua alrededor de la boca y abren la niebla. Los torpedos no iluminan su trayectoria.
 - **La luz de los ataques alumbra de verdad lo que tiene cerca:** cascos, agua y roca. Cada explosión, impacto y salva de torreta enciende un foco un instante sobre la nave que dispara o recibe, y la delata; la antiproximidad, que dispara muy seguido, solo enciende una luz corta que alumbra el casco junto a la boca, y es de las primeras que se apagan si no caben todas. La boca del Crisol se enciende en naranja mientras carga el Aliento y, al disparar, se apaga poco a poco (no de golpe); el rayo deja una línea tenue que brilla a su paso. Esta luz es solo para el ojo: no abre más niebla de la que ya abre cada disparo. *(En prueba; las luces comparten un presupuesto según la pantalla que ocupan y, si no caben todas, se quedan las que más alumbran. El nivel de calidad cambia cuántas se dibujan, nunca quién ve a quién.)*
 - **Abisal sin círculos de luz** *(en prueba)*: en combate, sin el realce de lo que ves, ni la luz de lectura sobre las naves. Queda una luz general tenue y verde azulada en el fondo marino, para adivinar el relieve; lo demás lo alumbran las gemas, los motores, los disparos, las explosiones, las bengalas y el Aliento. Quién ve a quién no cambia: lo que no ves sigue oculto. Ver [Dificultad](dificultad.md).

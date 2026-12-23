@@ -15,3 +15,4 @@ investigacion = "Casco II"
 energia = 40.0
 energia_relativa = false
 efecto = "+25 % de reserva del manto de vapor."
+mult_escudo = 1.25

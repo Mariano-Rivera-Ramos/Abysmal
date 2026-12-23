@@ -1,17 +1,28 @@
-[gd_resource type="Resource" script_class="ModuloDef" format=3]
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="1_mod"]
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/torpedo.tres" id="1_olev6"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_sd3nu"]
 
 [resource]
-script = ExtResource("1_mod")
+script = ExtResource("2_sd3nu")
+montaje = 1
+arco_grados = 0.0
+alcance_max = 500.0
+cadencia = 3.0
+proyectil = ExtResource("1_olev6")
+ruido_disparo = 30.0
+luz_fogonazo = 0.0
+dispersion_grados = 0.0
+mordida_roca = 10.0
+radio_mordida = 16.0
 nombre = "Tubo de torpedos perforantes"
 tipo = 6
 anclaje_compatible = 1
-tamano = 1
-ruido_mecanico = 0.0
+lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; lo capta el sonar."
 nivel = 3
 tonelaje_minimo = 1
-investigacion = "Fragua III"
 energia = 10.0
-energia_relativa = false
 efecto = "30 % de atravesar el escudo: mitad al escudo, mitad al casco."
+prob_perforar_escudo = 0.3
+investigacion = "Fragua III"
+tamano = 1

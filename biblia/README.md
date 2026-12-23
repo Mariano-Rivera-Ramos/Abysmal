@@ -22,7 +22,7 @@ Dentro de una entrada canon, lo que siga pendiente va marcado con *(pendiente)*.
 Todo elemento nuevo (nave, criatura, arma, edificio) responde cuatro preguntas antes de existir:
 
 1. ¿Qué gema usa y de dónde la saca?
-2. ¿Qué ruido hace y cuándo?
+2. ¿Cuándo lo capta el sonar?
 3. ¿Qué luz emite y por qué?
 4. ¿Cómo se reconoce desde la cámara estratégica?
 

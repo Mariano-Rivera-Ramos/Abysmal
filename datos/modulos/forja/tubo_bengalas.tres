@@ -15,3 +15,4 @@ investigacion = ""
 energia = 3.0
 energia_relativa = false
 efecto = "Lanza bengalas que alumbran una zona unos segundos."
+pendiente = true

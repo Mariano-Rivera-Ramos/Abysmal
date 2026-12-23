@@ -32,6 +32,9 @@ extends ModuloDef
 @export_range(0.0, 60.0, 0.5) var segundos_purga: float = 0.0
 ## Antiproximidad: probabilidad de derribar un torpedo que cubre.
 @export_range(0.0, 1.0, 0.01) var prob_derribo_torpedo: float = 0.0
+## Torpedos: probabilidad de atravesar el escudo (mitad del daño al escudo y
+## mitad al casco).
+@export_range(0.0, 1.0, 0.01) var prob_perforar_escudo: float = 0.0
 @export_group("Roca")
 ## Metros que baja la roca en el centro del impacto (0 = solo deja la marca).
 ## Ver biblia/tecnologia/armas.md: la roca se deja morder.

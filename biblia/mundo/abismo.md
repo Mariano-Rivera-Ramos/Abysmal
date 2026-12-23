@@ -26,4 +26,4 @@ El lado oscuro es todo lo que no es fumarola. Fuera de las fumarolas no hay **ca
 
 ## Sonido
 
-En el Abismo casi nada ve; todo escucha. Las criaturas cazan por vibración, y el sonido es el principal medio de detección (ver [Sonar y visión](../juego/sonar-y-vision.md)).
+En el Abismo casi nada ve; todo escucha. Las criaturas cazan por vibración, y el sonar es el principal medio de detección (ver [Sonar y visión](../juego/sonar-y-vision.md)).
