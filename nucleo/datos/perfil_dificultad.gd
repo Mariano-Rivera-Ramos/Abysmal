@@ -26,9 +26,11 @@ extends Resource
 @export_range(0.0, 3000.0, 1.0, "suffix:m") var radio_vision: float = 450.0
 ## Lo explorado queda en el mapa, en penumbra.
 @export var recordar_explorado: bool = true
-## Cuánto se aclara lo que tus naves ven, para leer la escena desde la cámara
-## estratégica. 0 = la oscuridad pura del Abismo.
-@export_range(0.0, 3.0, 0.01) var realce_lectura: float = 1.0
+## Cuánto se aclara todo lo que tus naves ven, fondo incluido. 0 = sin aclarar.
+@export_range(0.0, 3.0, 0.01) var realce_lectura: float = 0.0
+## Factor de la luz que despega del fondo el casco de las naves a la vista
+## (SistemaVision.energia_luz_lectura). No aclara el fondo lejos de ellas.
+@export_range(0.0, 1.5, 0.01) var luz_lectura_naves: float = 1.0
 ## Brillo que conserva lo explorado que ya no ves (0 = negro).
 @export_range(0.0, 1.0, 0.01) var penumbra_explorado: float = 0.35
 ## Brillo que conserva lo que nunca has visto (0 = negro).

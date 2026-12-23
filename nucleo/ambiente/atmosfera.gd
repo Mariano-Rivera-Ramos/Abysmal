@@ -25,7 +25,7 @@ extends Node3D
 @export var volumen_particulas: Vector3 = Vector3(120, 60, 120)
 ## Cámara a seguir. Vacío: la cámara activa del viewport (o la del editor).
 @export var camara: Camera3D
-## Prueba (Abisal): la luz general (la de lectura direccional y la ambiente) cambia
+## La luz general (la de lectura direccional y la ambiente) cambia
 ## a `color_luz_natural` y se multiplica por `luz_general_natural`. Lo demás lo alumbran las luces del mundo (gemas,
 ## motores, fogonazos, explosiones...). El fondo y la niebla de distancia siguen igual.
 @export var solo_luz_natural: bool = false:

@@ -112,8 +112,7 @@ func _ready() -> void:
 ## Reinicia el escenario con la dificultad `i` (0 Couch General · 1 Comandante ·
 ## 2 Abisal): la niebla y la luz de ese nivel, y todo como al empezar.
 func reiniciar_con_dificultad(i: int) -> void:
-	# En Abisal, como al abrir la escena: sin círculos de luz. En los otros dos
-	# niveles no aplica (solo existe en Abisal).
+	# En Abisal, como al abrir la escena: sin círculos de luz.
 	_solo_luz_natural = true
 	poner_nivel(i)  # cambia el perfil y borra lo explorado
 	vision.activa = true

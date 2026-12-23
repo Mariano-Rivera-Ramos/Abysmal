@@ -1,6 +1,6 @@
 // Niebla de guerra en pantalla, en tres capas (dibujo de Mariano, 2026-12-18):
-//   1. Cerca: lo que tus naves ven ahora. Artificialmente más claro, para leer
-//      bien lo que hay alrededor (realce de lectura).
+//   1. Cerca: lo que tus naves ven ahora, tal cual o aclarado si el perfil de
+//      dificultad tiene realce de lectura.
 //   2. Nebuloso: lo explorado que ya no ves. Se adivina el relieve tras una
 //      bruma; no se ven las naves enemigas.
 //   3. Opaco: lo nunca visto. Casi una pared de oscuridad.

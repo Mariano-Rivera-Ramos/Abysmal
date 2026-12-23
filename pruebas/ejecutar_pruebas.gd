@@ -582,6 +582,8 @@ func _prueba_perfiles() -> void:
 	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
 	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Couch General: niebla clásica y sin castigo por ping")
 	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Abisal: visión casi nula y todos los sistemas activos")
+	var comandante: PerfilDificultad = load("res://datos/dificultad/comandante.tres")
+	_comprobar(couch.realce_lectura == 0.0 and comandante.realce_lectura == 0.0, "Couch General y Comandante no aclaran el fondo")
 
 
 func _prueba_niebla() -> void:

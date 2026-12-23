@@ -57,10 +57,12 @@ func poner_nivel(i: int) -> void:
 	_aplicar_luz_natural()
 
 
+## Couch General y Comandante llevan siempre la luz general tenue; quitar los
+## círculos solo existe en Abisal.
 func _aplicar_luz_natural() -> void:
-	var si := _solo_luz_natural and vision.perfil.vision == Tipos.Vision.CASI_NULA
-	vision.sin_circulos = si
-	_mapa.get_node("Atmosfera").solo_luz_natural = si
+	var abisal := vision.perfil.vision == Tipos.Vision.CASI_NULA
+	vision.sin_circulos = _solo_luz_natural and abisal
+	_mapa.get_node("Atmosfera").solo_luz_natural = _solo_luz_natural or not abisal
 
 
 # --- Cámara ---------------------------------------------------------------------

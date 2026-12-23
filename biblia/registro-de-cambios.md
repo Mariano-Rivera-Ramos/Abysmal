@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-23 | Sonar y visión: Couch General y Comandante [ya no aclaran el fondo](juego/sonar-y-vision.md#luz) dentro de lo que ven tus naves; llevan la misma luz general tenue que Abisal. Lo que ve cada nave no cambia. |
 | 2026-12-23 | Batallas: [glosario del juego](juego/batallas.md#glosario-del-juego) en prueba, con índice, textos con dibujos y una práctica en la que el jugador manda cuatro naves de verdad. Primer tema: Formaciones. |
 | 2026-12-23 | **Naves sin escudo, en prueba.** Todo el daño va al casco, que no cambia en el Martillo (133) ni en el Crisol (400) y baja de 33 a 20 en el Ascua, porque las torretas grandes le aciertan poco, y el blindaje cuenta desde el primer golpe. Para compensar, las torretas pegan menos: mediana de 9 a 3 por andanada, doble de 18 a 8, triple de 36 a 15. En la misma proporción, para que haga falta el mismo número de golpes: torpedo de 200 a 80 (guiado, de 160 a 65) y Aliento de 1.200 a 450. El amplificador de escudo pasa a **refuerzo de casco** (+15 % de casco) y los torpedos perforantes atraviesan el blindaje en vez del escudo. |
 | 2026-12-23 | Armas: **puntería** definida a alcance máximo, en prueba: 80 % las torretas pequeñas contra un Ascua (antes, un 43 %) y 75 % las principales contra un Martillo (antes, casi el 100 %). El desvío pasa de 0,4° para todas a 0,23° la mediana, 0,93° la doble y 0,88° la triple. |
