@@ -258,7 +258,7 @@ func _piezas_del_centro() -> void:
 			_meseta(Vector2(-d, 0), r, _rng.randf_range(150.0, 280.0), largo, PI * 0.5)
 			_ocupar(Vector2.ZERO, d + r)
 		Centro.MURALLA:
-			var ancho := _rng.randf_range(140.0, 190.0)
+			var ancho := maxf(_rng.randf_range(0.065, 0.085) * _medio, 130.0)
 			var medio_paso := _rng.randf_range(130.0, 190.0)
 			for lado: float in _lados():
 				var paso := _rng.randf_range(0.42, 0.5) * _medio
@@ -270,7 +270,7 @@ func _piezas_del_centro() -> void:
 				_ocupar(Vector2(0, paso * lado), 330.0)
 			_ocupar(Vector2.ZERO, 420.0)
 		Centro.CORREDORES:
-			var ancho := _rng.randf_range(120.0, 170.0)
+			var ancho := maxf(_rng.randf_range(0.055, 0.075) * _medio, 120.0)
 			# Empiezan pasada la defensa de la salida.
 			var desde := minf(salida_propia.x + RADIO_CRESTA + 260.0, -300.0)
 			for lado: float in [1.0, -1.0]:
@@ -291,16 +291,19 @@ func _piezas_del_centro() -> void:
 
 
 ## Un trozo de la muralla del eje, entre dos distancias al centro, con una onda
-## suave para que no sea una regla. Más ancha que la onda: el eje siempre la corta.
+## suave y un peñasco encima para que no sea una regla. La onda no llega a sacarla
+## del eje: por ahí se cuentan las rutas.
 func _tramo_de_muralla(desde: float, hasta: float, lado: float, ancho: float) -> void:
 	if hasta - desde < 60.0:
 		return
-	var onda := _rng.randf_range(-0.25, 0.25) * ancho
+	var onda := _rng.randf_range(-0.4, 0.4) * ancho
 	var puntos: Array[Vector3] = []
 	for i in 5:
 		var t := i / 4.0
 		puntos.append(Vector3(onda * sin(t * PI), 0, lerpf(desde, hasta, t) * lado))
 	_cresta(puntos, ancho, _rng.randf_range(160.0, 260.0))
+	var r := minf(ancho * _rng.randf_range(0.9, 1.3), (hasta - desde) * 0.35)
+	_meseta(Vector2(0, lerpf(desde, hasta, _rng.randf_range(0.35, 0.65)) * lado), r, _rng.randf_range(200.0, 320.0), _rng.randf_range(1.0, 1.4), _rng.randf() * TAU)
 
 
 ## Una cresta sin huecos por unos puntos, y deja su sitio ocupado.
