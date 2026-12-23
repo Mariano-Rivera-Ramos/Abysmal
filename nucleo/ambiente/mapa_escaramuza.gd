@@ -124,7 +124,7 @@ func _repartir(con_flancos: bool) -> void:
 
 ## Dos brazos de roca delante de la salida, con la entrada entre ellos.
 func _cresta_de_la_salida() -> void:
-	for lado in [-1.0, 1.0]:
+	for lado: float in [-1.0, 1.0]:
 		var desde := _rng.randf_range(22.0, 32.0)
 		var hasta := desde + _rng.randf_range(30.0, 42.0)
 		var c := FormacionCresta.new()
@@ -166,9 +166,9 @@ func _piezas_del_centro() -> void:
 			var r := _rng.randf_range(0.17, 0.22) * _medio
 			var d := r + _rng.randf_range(0.14, 0.2) * _medio
 			# Con media vuelta, la del sur la pone la simetría.
-			for z in ([d] if relieve.simetria == MapaAbismo.Simetria.GIRO else [d, -d]):
+			for z: float in ([d] if relieve.simetria == MapaAbismo.Simetria.GIRO else [d, -d]):
 				_meseta(Vector2(0, z), r, _rng.randf_range(150.0, 260.0), _rng.randf_range(1.0, 1.4), _rng.randf() * TAU)
-			for z in [d, -d]:
+			for z: float in [d, -d]:
 				_ocupar(Vector2(0, z), r * 1.2)
 			# El centro queda libre para la sima.
 			_ocupar(Vector2(0, 0), 260.0)
