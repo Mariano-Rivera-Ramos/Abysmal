@@ -1,10 +1,10 @@
 ## Marcador hasta que exista la pieza de bioma «fumarola»: un cono de roca con la
-## boca encendida y su luz.
+## boca encendida y su luz, o solo el cono si está apagada.
 class_name FumarolaProvisional
 extends RefCounted
 
 
-static func crear(pos: Vector3) -> Node3D:
+static func crear(pos: Vector3, viva := true) -> Node3D:
 	var n := Node3D.new()
 	n.name = "FumarolaProvisional"
 	n.position = pos
@@ -18,6 +18,8 @@ static func crear(pos: Vector3) -> Node3D:
 	cono.position.y = 20.0
 	cono.material_override = MapaAbismo.MATERIAL_ROCA
 	n.add_child(cono)
+	if not viva:
+		return n
 	var boca := MeshInstance3D.new()
 	boca.name = "Boca"
 	var esfera := SphereMesh.new()

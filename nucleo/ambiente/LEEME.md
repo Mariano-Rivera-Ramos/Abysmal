@@ -68,7 +68,18 @@ Botones de `MapaAbismo` en el inspector:
 
 **Mapas iguales para los dos bandos:** `simetria` en `MapaAbismo` junta las dos mitades (oeste y este) reflejadas (`ESPEJO`) o giradas media vuelta (`GIRO`). Basta con poner las formaciones en una mitad; las zonas de atmósfera y las luces no se copian.
 
-`MapaEscaramuza.crear(semilla, simetría, lado)` genera un mapa entero así, con salidas protegidas, algo en el centro que lo parte en rutas y una fumarola por bando. Comprueba que un Crisol pueda ir de una salida a la otra por dos caminos o más. Lo usa la escaramuza.
+`MapaEscaramuza.crear(semilla, simetría, lado)` genera un mapa entero así, con salidas protegidas, algo en el centro que lo parte en rutas y una fumarola por bando. Lo usa la escaramuza. La semilla decide uno de seis tipos (un cuarto argumento lo fuerza):
+
+| Tipo | Cómo se juega |
+| --- | --- |
+| Meseta partida | Rodear la meseta por el norte o el sur, o atajar por un chasmo estrecho |
+| Bosque de agujas | Emboscadas entre columnas de roca, alrededor de un peñasco |
+| Las dos mesetas | Tres rutas anchas, con una sima en la del centro |
+| El anillo | Una sima rodeada de cuatro mesetas, con cuatro entradas, o darle la vuelta entera |
+| La muralla | Una cresta de pared a pared con un paso ancho y dos estrechos |
+| Tres corredores | Dos crestas a lo largo; en los mapas mayores, con un hueco para cambiar de corredor |
+
+Un reparto solo vale si un Crisol puede ir de una salida a la otra por dos caminos o más, si las salidas quedan despejadas y si se llega a las fumarolas. Tras tocar el generador, mira `escenas/hoja_mapas.tscn` (F6, flechas para cambiar de página): enseña ocho mapas de cada tipo y simetría.
 
 Validación: si un despliegue cae dentro de la roca, si los bandos no pueden llegar el uno al otro o si el mapa está demasiado cerrado, sale un aviso en la salida del editor.
 
