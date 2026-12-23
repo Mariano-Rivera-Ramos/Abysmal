@@ -3,10 +3,16 @@
 extends Node
 
 const FUEGO := Color(1.0, 0.45, 0.2)
+const TUBO := preload("res://datos/armas/forja/tubo_torpedos.tres")
+## Dentro de los 150 m que cubre la antiproximidad.
+const DISTANCIA_TORPEDOS := 170.0
 
 var _e: Node
 var _explosiones_s := 0.0
 var _t_explosion := 0.0
+var _torpedos_s := 0.0
+var _t_torpedo := 0.0
+var _lanzados := 0
 var _azar := RandomNumberGenerator.new()
 
 
@@ -39,6 +45,28 @@ func _lanzar_explosiones(delta: float) -> void:
 	while _t_explosion >= 1.0:
 		_t_explosion -= 1.0
 		_estallido(_cerca_del_arca(_azar), _azar.randf() < 0.5)
+
+
+## Suelta `_torpedos_s` torpedos por segundo contra el Arca. La rodean para que
+## tire toda su antiproximidad.
+func _lanzar_torpedos(delta: float) -> void:
+	_t_torpedo += delta * _torpedos_s
+	while _t_torpedo >= 1.0:
+		_t_torpedo -= 1.0
+		_lanzar_torpedo()
+
+
+## Un torpedo de la flota hacia el Arca, cada uno desde un lado distinto.
+func _lanzar_torpedo() -> void:
+	_lanzados += 1
+	var fuera := Vector3.RIGHT.rotated(Vector3.UP, _lanzados * 2.4)
+	var t := Torpedo.new()
+	t.arma = TUBO
+	t.direccion = -fuera
+	t.color = FUEGO
+	t.bando = 0
+	_e.add_child(t)
+	t.global_position = ArmamentoNave.centro_global_de(_e.arca.nave) + fuera * DISTANCIA_TORPEDOS
 
 
 func _cerca_del_arca(azar: RandomNumberGenerator) -> Vector3:

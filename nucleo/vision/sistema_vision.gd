@@ -366,19 +366,22 @@ func _sellar_disco(c: Vector3, r: float, fuerza: float) -> void:
 	var cy := (c.z - zona.position.y) / tamano_celda
 	var rc := r / tamano_celda
 	var suave := maxf(rc * 0.15, 1.0)
-	var x0 := maxi(int(cx - rc), 0)
-	var x1 := mini(int(cx + rc) + 1, ancho - 1)
 	var y0 := maxi(int(cy - rc), 0)
 	var y1 := mini(int(cy + rc) + 1, alto - 1)
 	for y in range(y0, y1 + 1):
 		var dy := y + 0.5 - cy
-		for x in range(x0, x1 + 1):
+		var resto := rc * rc - dy * dy
+		if resto <= 0.0:
+			continue
+		# Solo las celdas de esta fila que caen dentro del círculo.
+		var medio := sqrt(resto)
+		var fila := y * ancho
+		for x in range(maxi(int(cx - medio - 0.5), 0), mini(int(cx + medio - 0.5) + 1, ancho - 1) + 1):
+			var i := fila + x
+			if _objetivo[i] >= fuerza:
+				continue  # ya se ve del todo: con muchos estallidos se pisan casi todos
 			var dx := x + 0.5 - cx
-			var d := sqrt(dx * dx + dy * dy)
-			if d > rc:
-				continue
-			var val := clampf((rc - d) / suave, 0.0, 1.0) * fuerza
-			var i := y * ancho + x
+			var val := clampf((rc - sqrt(dx * dx + dy * dy)) / suave, 0.0, 1.0) * fuerza
 			if val > _objetivo[i]:
 				if _objetivo[i] == 0.0:
 					_tocadas.append(i)

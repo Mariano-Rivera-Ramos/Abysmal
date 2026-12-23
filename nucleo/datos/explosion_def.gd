@@ -4,7 +4,7 @@
 ##
 ## Piezas (todas opcionales):
 ##   destello      fogonazo inicial del color del elemento
-##   pulso         la burbuja de gas que crece, colapsa y rebota (atlas de Blender)
+##   pulso         la burbuja de gas que crece y se deshace al comprimirse (atlas de Blender)
 ##   onda          la cáscara de presión que se abre muy rápido
 ##   metal         chispazo, vapor y gotas de metal fundido contra un casco
 ##   columna       burbujas que suben hasta perderse (delata dónde estalló)

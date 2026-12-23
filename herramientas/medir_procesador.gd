@@ -8,9 +8,10 @@
 extends "res://herramientas/medidor_batalla.gd"
 
 const ESCENARIOS := [
-	["tranquilo", false, 0.0],
-	["batalla", true, 0.0],
-	["batalla y 20 explosiones/s", true, 20.0],
+	["tranquilo", false, 0.0, 0.0],
+	["batalla", true, 0.0, 0.0],
+	["batalla y 20 explosiones/s", true, 20.0, 0.0],
+	["lo mismo con antiproximidad", true, 20.0, 4.0],
 ]
 const NATIVOS := "(nodos sin script)"
 
@@ -48,6 +49,9 @@ func _ready() -> void:
 	_preparar_ventana()
 	_crear_crono("", -100000)
 	_crear_crono(NATIVOS, 5)
+	# Estos dos fijan su prioridad (900 y 1000) en _ready: van detrás de los demás.
+	_crear_crono("rafagas.gd", 901)
+	_crear_crono("gestor_luces.gd", 1001)
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)
 	RenderingServer.frame_post_draw.connect(_post_dibujo)
@@ -61,9 +65,11 @@ func _ready() -> void:
 		_e.fuego_libre(esc[1])
 		_e.arca_dispara(esc[1])
 		_explosiones_s = esc[2]
+		_torpedos_s = esc[3]
 		await _espera(5.0)
 		await _medir(esc[0])
 	_explosiones_s = 0.0
+	_torpedos_s = 0.0
 	_medir_funciones()
 	print("FIN")
 	get_tree().quit()
@@ -80,7 +86,7 @@ func _crear_crono(grupo: String, prioridad: int) -> void:
 
 func _agrupar(n: Node) -> void:
 	var s: Script = n.get_script()
-	if s == null or n is Crono or n == self:
+	if s == null or n is Crono or n == self or n is GestorLuces or n is RafagasParticulas:
 		return
 	var nombre := s.resource_path.get_file()
 	if nombre == "":
@@ -129,6 +135,7 @@ func _medir(nombre: String) -> void:
 		var ahora := Time.get_ticks_usec()
 		ms.append((ahora - antes) / 1000.0)
 		_lanzar_explosiones((ahora - antes) / 1000000.0)
+		_lanzar_torpedos((ahora - antes) / 1000000.0)
 		antes = ahora
 	var n := float(ms.size())
 	var total := (antes - t0) / 1000.0 / n
@@ -144,8 +151,23 @@ func _medir(nombre: String) -> void:
 	print("FOTOGRAMA media %.2f ms · mediana %.2f · p95 %.2f · %.2f pasos de física por fotograma" % [total, ms[int(n / 2)], ms[int(n * 0.95)], _ticks / n])
 	print("SCRIPTS %.2f · ENTRE SCRIPTS Y DIBUJO %.2f · DIBUJO %.2f · RESTO %.2f" % [scripts, _hueco / 1000.0 / n, _dibujo / 1000.0 / n, total - scripts - (_hueco + _dibujo) / 1000.0 / n])
 	print("NODOS %d · objetos dibujados %d · llamadas de dibujo %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	print("VIVOS " + _vivos())
 	for f in filas.slice(0, 14):
 		print("PARTE %.3f ms | %s" % f)
+
+
+## Cuántos nodos hay de cada pieza de los estallidos y disparos.
+func _vivos() -> String:
+	var cuenta := {}
+	for n in _e.find_children("*", "", true, false):
+		var tipo := ""
+		if n is Destello or n is ExplosionSubmarina or n is ImpactoCasco or n is DisparoArma or n is FocoLuz:
+			tipo = (n.get_script() as Script).get_global_name()
+		elif n is GPUParticles3D or n is CPUParticles3D or n is OmniLight3D or n.is_class("EffekseerEmitter3D"):
+			tipo = n.get_class()
+		if tipo != "":
+			cuenta[tipo] = cuenta.get(tipo, 0) + 1
+	return str(cuenta)
 
 
 ## Lo que tarda una llamada a cada pieza sospechosa.
@@ -162,6 +184,9 @@ func _medir_funciones() -> void:
 		"motor._separar": func(): m._separar(),
 		"motor._esquivar_roca": func(): m._esquivar_roca(m.proa() * 10.0),
 		"explosión nueva": func(): EfectosArmas.explosion(_e, _e.POS_ARCA, 20.0, FUEGO, 120.0, 2.5),
+		"fogonazo nuevo": func(): EfectosArmas.fogonazo(_e, _e.POS_ARCA, 2.0, FUEGO, 24.0, 0.12, 24.0, Vector3.UP, 0.0, true),
+		"torpedo nuevo": func(): _lanzar_torpedo(),
+		"visión._calcular": func(): _e.vision._calcular(0.0),
 		"impacto nuevo": func(): EfectosArmas.impacto(_e, _e.POS_ARCA, 8.0, FUEGO, 60.0, 0.9),
 	}
 	print("\n== por llamada ==")

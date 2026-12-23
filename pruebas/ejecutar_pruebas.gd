@@ -1169,6 +1169,7 @@ func _prueba_gestor_luces() -> void:
 	var cerca := GestorLuces.pantalla_cubierta(50.0, 200.0, 0.7, 1.78)
 	var lejos := GestorLuces.pantalla_cubierta(50.0, 800.0, 0.7, 1.78)
 	_comprobar(cerca > lejos and GestorLuces.pantalla_cubierta(50.0, 10.0, 0.7, 1.78) == 1.0, "una luz cuesta más cuanto más pantalla toca")
+	_comprobar(GestorLuces.repartir(PackedFloat32Array([1.0, 9.0]), PackedFloat32Array([1.0, 1.0]), 2.0) == PackedFloat32Array([1.0, 1.0]), "si caben todas, todas enteras")
 	var pesos := GestorLuces.repartir(PackedFloat32Array([1.0, 9.0, 4.0]), PackedFloat32Array([1.0, 1.0, 1.0]), 1.5)
 	_comprobar(pesos[1] == 1.0 and is_equal_approx(pesos[2], 0.5) and pesos[0] == 0.0, "el presupuesto va primero a las que más alumbran")
 	# Muchas luces a la vez: el gasto no pasa del presupuesto y los nodos, que
@@ -1201,6 +1202,7 @@ func _prueba_gestor_luces() -> void:
 	await process_frame
 	_comprobar(g.encendidas == 0, "olvida las luces borradas")
 	_prueba_luces_ambiente()
+	_prueba_sellar_disco()
 	await _prueba_rafagas()
 
 
@@ -1219,6 +1221,37 @@ func _prueba_luces_ambiente() -> void:
 	campo.free()
 
 
+## El círculo que abre la niebla, contra la cuenta celda a celda.
+func _prueba_sellar_disco() -> void:
+	print("Niebla: círculos de luz")
+	var v := SistemaVision.new()
+	v.zona = Rect2(0.0, 0.0, 600.0, 400.0)
+	v.ancho = ceili(600.0 / v.tamano_celda)
+	v.alto = ceili(400.0 / v.tamano_celda)
+	v._objetivo.resize(v.ancho * v.alto)
+	var esperado := PackedFloat32Array()
+	esperado.resize(v.ancho * v.alto)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 7
+	for k in 40:
+		var c := Vector3(azar.randf_range(-50.0, 650.0), 0.0, azar.randf_range(-50.0, 450.0))
+		var r := azar.randf_range(1.0, 150.0)
+		var fuerza := 1.0 if k % 2 else 0.6
+		v._sellar_disco(c, r, fuerza)
+		var rc := r / v.tamano_celda
+		for i in esperado.size():
+			var d := Vector2(i % v.ancho + 0.5, floorf(float(i) / v.ancho) + 0.5).distance_to(Vector2(c.x, c.z) / v.tamano_celda)
+			esperado[i] = maxf(esperado[i], clampf((rc - d) / maxf(rc * 0.15, 1.0), 0.0, 1.0) * fuerza)
+	var peor := 0.0
+	var tocadas := 0
+	for i in esperado.size():
+		peor = maxf(peor, absf(esperado[i] - v._objetivo[i]))
+		tocadas += int(v._objetivo[i] > 0.0)
+	_comprobar(peor < 0.0001, "40 círculos al azar abren lo mismo que celda a celda (diferencia %.6f)" % peor)
+	_comprobar(v._tocadas.size() == tocadas, "cada celda se apunta una sola vez")
+	v.free()
+
+
 func _prueba_rafagas() -> void:
 	print("Ráfagas de partículas")
 	var raiz := Node3D.new()
@@ -1228,6 +1261,16 @@ func _prueba_rafagas() -> void:
 		EfectosArmas.explosion(raiz, Vector3.ZERO, 20.0, Color.RED, 60.0, 0.9)
 	await process_frame
 	await process_frame
+	var materiales := {}
+	for m: MeshInstance3D in raiz.find_children("*", "MeshInstance3D", true, false):
+		if m.get_parent() is ExplosionSubmarina or m.get_parent() is ImpactoCasco:
+			materiales[m.material_override] = true
+	_comprobar(materiales.size() <= 3, "los estallidos del mismo color comparten material (%d)" % materiales.size())
+	var estallido := raiz.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ExplosionSubmarina)[0] as ExplosionSubmarina
+	estallido._process(1.0)
+	await process_frame
+	_comprobar(estallido.find_children("*", "OmniLight3D", true, false).is_empty() and not estallido.is_queued_for_deletion(),
+		"la luz y el foco se van al apagarse, antes que la bola")
 	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
 	var b := RafagasParticulas._burbujas

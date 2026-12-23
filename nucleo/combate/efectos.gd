@@ -27,6 +27,8 @@ static var _mats_burbuja_tinte := {}
 static var _malla_burbuja: QuadMesh
 static var _malla_chispa: SphereMesh
 static var _mats_aditivos := {}
+static var _mats_atlas := {}
+static var _malla_atlas: QuadMesh
 
 
 static func material_burbuja(tinte_agua: Color = Color.BLACK) -> ShaderMaterial:
@@ -64,17 +66,25 @@ static func material_aditivo(color: Color, energia: float) -> StandardMaterial3D
 	return m
 
 
-## Material de un estallido animado con un atlas de Blender (efecto_atlas.gdshader).
-static func material_atlas(ruta: String, columnas: int, filas: int, color: Color, energia_calor: float, suavizado: float, adelanto: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = SHADER_ATLAS
-	m.set_shader_parameter("atlas", textura(ruta))
-	m.set_shader_parameter("columnas", columnas)
-	m.set_shader_parameter("filas", filas)
-	m.set_shader_parameter("color_nucleo", color)
-	m.set_shader_parameter("energia_calor", energia_calor)
-	m.set_shader_parameter("suavizado", suavizado)
-	m.set_shader_parameter("adelanto", adelanto)
+## Cuadro de un estallido animado con un atlas de Blender (efecto_atlas.gdshader).
+## Los del mismo atlas y color comparten malla y material; lo de cada uno, y su
+## `progreso` y `opacidad`, se ponen con set_instance_shader_parameter.
+static func malla_atlas(ruta: String, columnas: int, filas: int, color: Color, energia_calor: float, suavizado: float, adelanto: float) -> MeshInstance3D:
+	var clave := [ruta, color]
+	if not _mats_atlas.has(clave):
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER_ATLAS
+		mat.set_shader_parameter("atlas", textura(ruta))
+		mat.set_shader_parameter("columnas", columnas)
+		mat.set_shader_parameter("filas", filas)
+		mat.set_shader_parameter("color_nucleo", color)
+		_mats_atlas[clave] = mat
+	if _malla_atlas == null:
+		_malla_atlas = QuadMesh.new()
+	var m := malla_sin_sombra(_malla_atlas, _mats_atlas[clave])
+	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
+	m.set_instance_shader_parameter(&"suavizado", suavizado)
+	m.set_instance_shader_parameter(&"adelanto", adelanto)
 	return m
 
 
