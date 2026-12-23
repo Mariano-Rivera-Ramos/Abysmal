@@ -26,6 +26,7 @@ luz_fogonazo = 400.0
 dispersion_grados = 0.0
 mordida_roca = 45.0
 radio_mordida = 40.0
+dano_en_borde = 0.25
 caida_dano = SubResource("Curve_15dwr")
 caida_radio_luz = SubResource("Curve_sihtt")
 caida_duracion_luz = SubResource("Curve_qy2fc")

@@ -17,6 +17,7 @@ point_count = 2
 
 [resource]
 script = ExtResource("2_saxut")
+municion = "Munición normal"
 arco_grados = 300.0
 alcance_max = 850.0
 cadencia = 15.0
@@ -38,4 +39,4 @@ lore = "Láser de la Forja en andanadas escalonadas. Hierve el agua a su paso y 
 nivel = 1
 tonelaje_minimo = 2
 energia = 160.0
-efecto = "Tres cañones de ráfagas a 850 m. La pieza de un acorazado."
+efecto = "La de serie: todo el daño en la nave en la que pega. Tres cañones a 850 m."
