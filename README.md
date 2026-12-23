@@ -160,7 +160,7 @@ animaciones de la ficha y los recuadros.
 
 Capturas automáticas: `godot --path . -s res://herramientas/capturas_astillero.gd -- arte/renders/astillero`.
 Clics al azar para cazar cierres (semilla y segundos): `godot --path . -s res://herramientas/clics_astillero.gd -- 1 60`. El
-registro sale en `user://clics_astillero_1.log`; tu flota no se toca.
+registro sale en `user://clics_astillero_1.log`; tu flota no se toca. Hace falta ventana: con `--headless` no salieron los cierres.
 
 ## Estructura
 

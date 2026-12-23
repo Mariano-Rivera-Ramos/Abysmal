@@ -2602,8 +2602,8 @@ func _prueba_astillero() -> void:
 	escena._de_fabrica()
 	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
 	_comprobar(minas.motivo_bloqueo(Tipos.Tonelaje.INSIGNIA, 3) != "", "las minas no se pueden elegir: aún no funcionan en batalla")
-	# Todas las fichas, con cada nivel de tecnología: la de la torreta de proa
-	# dejaba la interfaz recolocándose sin fin hasta cerrar el juego.
+	# Todas las fichas, con cada nivel de tecnología. El cierre que hubo al abrir la
+	# torreta de proa no sale sin ventana: eso lo caza herramientas/clics_astillero.gd.
 	var abiertas := 0
 	var cortadas: Array[String] = []
 	for i in [0, 1, 4]:
