@@ -675,6 +675,8 @@ void fragment() {
 	var scroll := ScrollContainer.new()
 	_scroll_ficha = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Con su sitio siempre guardado, que salga la barra no cambia el ancho del texto.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.custom_minimum_size = Vector2(0, 120)
 	fv.add_child(scroll)
 	_ficha_lista = VBoxContainer.new()
@@ -854,15 +856,23 @@ func _abrir_ficha(h: Hueco) -> void:
 	_hueco_sel = h
 	_ficha.visible = true
 	await _llenar_ficha(h)
+	# Mientras tanto se ha cerrado o se ha elegido otro hueco.
+	if _hueco_sel != h:
+		return
 	# Junto al recuadro, del lado de la nave.
 	var r := h.boton.get_global_rect()
 	var pantalla := get_viewport().get_visible_rect().size
 	var izq := r.get_center().x < pantalla.x * 0.5
 	var tam := _ficha.size
 	var x := r.end.x + 46.0 if izq else r.position.x - 46.0 - tam.x
-	var y := clampf(r.get_center().y - tam.y * 0.4, 90.0, pantalla.y - tam.y - 120.0)
+	# En una ventana baja puede tapar la cabecera o la flota, pero no salirse.
+	var tope := maxf(12.0, pantalla.y - tam.y - 120.0)
+	var y := clampf(r.get_center().y - tam.y * 0.4, minf(90.0, tope), tope)
 	_ficha.position = Vector2(x, y)
 	_ficha.pivot_offset = Vector2(0.0 if izq else tam.x, tam.y * 0.4)
+	# Si la animación anterior no ha acabado, parte del tamaño entero y no del que llevaba.
+	_ficha.scale = Vector2.ONE
+	_ficha.modulate.a = 1.0
 	TweenFX.pop_in(_ficha, 0.22, 0.06)
 
 
@@ -959,8 +969,10 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 		bl.add_theme_color_override("font_color", C_AVISO)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
-	# La altura la marca el contenido.
-	marg.resized.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
+	# La altura la marca el contenido, y solo cuando de verdad cambia. Con `resized`
+	# se usaba la del ancho anterior: si la barra de desplazamiento entraba y salía,
+	# las dos se perseguían sin fin y el juego se cerraba.
+	marg.minimum_size_changed.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
 	b.custom_minimum_size.y = 0
 	b.pressed.connect(_elegir.bind(h, m))
 	b.ready.connect(func(): b.custom_minimum_size.y = marg.get_combined_minimum_size().y)
