@@ -2601,6 +2601,24 @@ func _prueba_astillero() -> void:
 	escena._de_fabrica()
 	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
 	_comprobar(minas.motivo_bloqueo(Tipos.Tonelaje.INSIGNIA, 3) != "", "las minas no se pueden elegir: aún no funcionan en batalla")
+	# Todas las fichas, con cada nivel de tecnología: la de la torreta de proa
+	# dejaba la interfaz recolocándose sin fin hasta cerrar el juego.
+	var abiertas := 0
+	var cortadas: Array[String] = []
+	for i in [0, 1, 4]:
+		escena._mostrar_nave(i)
+		for nivel in [1, 2, 3]:
+			escena._fijar_tecnologia(nivel)
+			for h in escena._huecos:
+				await escena._abrir_ficha(h)
+				await process_frame
+				await process_frame
+				abiertas += 1
+				for o: Control in escena._ficha_lista.get_children():
+					if o is Button and o.size.y < (o.get_child(0) as Control).get_combined_minimum_size().y - 0.5:
+						cortadas.append("%s · %s" % [escena._diseno().nombre, h.titulo])
+				escena._cerrar_ficha()
+	_comprobar(abiertas > 0 and cortadas.is_empty(), "las %d fichas se abren y sus textos caben enteros %s" % [abiertas, cortadas])
 	escena.queue_free()
 
 
