@@ -1,6 +1,6 @@
-## Pantalla de escaramuza: a la izquierda tu flota, que se elige antes en el
-## astillero; a la derecha la enemiga y en medio el mapa, como se verá en la batalla
-## (tú al oeste). Cada flota lleva un Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS
+## Pantalla de escaramuza: a la izquierda tu flota, a la derecha la enemiga y en
+## medio el mapa, como se verá en la batalla (tú al oeste). Los módulos de tus naves
+## se eligen antes, en el astillero. Cada flota lleva un Crisol y hasta AjustesEscaramuza.MAX_ESCOLTAS
 ## naves más. El mapa se genera al momento a partir de su número: el mismo número da
 ## siempre el mismo mapa.
 ## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al astillero.
@@ -94,6 +94,11 @@ func _elegir_tamano(lado: float) -> void:
 
 # --- Flotas ---------------------------------------------------------------------
 
+func _cambiar_nave(cuenta: Array[int], i: int, cuantas: int) -> void:
+	AjustesEscaramuza.cambiar(cuenta, i, cuantas)
+	_refrescar()
+
+
 func igualar_enemiga() -> void:
 	AjustesEscaramuza.enemigas.assign(AjustesEscaramuza.propias)
 	_refrescar()
@@ -156,17 +161,19 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	v.add_child(HSeparator.new())
 	v.add_child(_fila_nave(AjustesEscaramuza.CRISOL, _texto("1", 24, C_LOGO)))
 	for i in AjustesEscaramuza.ESCOLTAS.size():
-		var numero: Control
-		if enemiga:
-			var c := ContadorNaves.new(cuenta, i)
-			c.cambiado.connect(_refrescar)
-			_refrescos.append(c.refrescar)
-			_marcar_foco(c.menos)
-			_marcar_foco(c.mas)
-			numero = c
-		else:
-			numero = _texto(str(cuenta[i]), 24, C_LOGO)
-		v.add_child(_fila_nave(AjustesEscaramuza.ESCOLTAS[i], numero))
+		var menos := _boton("−", func(): _cambiar_nave(cuenta, i, -1), 44)
+		var mas := _boton("+", func(): _cambiar_nave(cuenta, i, 1), 44)
+		var n := _texto("", 24, C_LOGO)
+		n.custom_minimum_size = Vector2(36, 0)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var fila := _fila_nave(AjustesEscaramuza.ESCOLTAS[i], menos)
+		fila.add_child(n)
+		fila.add_child(mas)
+		v.add_child(fila)
+		_refrescos.append(func():
+			n.text = str(cuenta[i])
+			menos.disabled = cuenta[i] == 0
+			mas.disabled = AjustesEscaramuza.total(cuenta) >= AjustesEscaramuza.MAX_ESCOLTAS)
 	var total := _texto("", 16, C_TEXTO)
 	v.add_child(total)
 	_refrescos.append(func(): total.text = "Escoltas: %d de %d" % [AjustesEscaramuza.total(cuenta), AjustesEscaramuza.MAX_ESCOLTAS])
@@ -258,18 +265,14 @@ func _boton(texto: String, accion: Callable, ancho := 0.0) -> Button:
 	b.text = texto
 	b.custom_minimum_size = Vector2(ancho, 44)
 	b.add_theme_font_size_override(&"font_size", 17)
-	_marcar_foco(b)
-	b.pressed.connect(accion)
-	return b
-
-
-## El tema no marca el foco: aquí se maneja también con teclado o mando.
-func _marcar_foco(b: Button) -> void:
+	# El tema no marca el foco: aquí se maneja también con teclado o mando.
 	var foco := StyleBoxFlat.new()
 	foco.draw_center = false
 	foco.border_color = C_BRASA
 	foco.set_border_width_all(2)
 	b.add_theme_stylebox_override(&"focus", foco)
+	b.pressed.connect(accion)
+	return b
 
 
 func _texto(t: String, tamano: int, color: Color) -> Label:

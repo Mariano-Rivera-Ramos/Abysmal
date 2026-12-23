@@ -1,9 +1,9 @@
 ## Astillero: la nave elegida en un dique seco, con los recuadros de sus huecos
-## alrededor. Abajo, las tres clases y cuántas naves de cada una van a la escaramuza.
+## alrededor. Abajo, las tres clases.
 ## Al pulsar un recuadro se abre la ficha con los módulos que caben, según el
 ## tonelaje y el nivel de tecnología.
 ## Lo que se monta en una clase (FlotaJugador) lo llevan todas sus naves en las
-## batallas, y cada cambio se guarda. De aquí se pasa a elegir el mapa.
+## batallas, y cada cambio se guarda. De aquí se pasa a elegir las flotas y el mapa.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente clase, 1-3 nivel de tecnología, Esc cierra la ficha o,
 ## si no hay ninguna abierta, vuelve al título.
@@ -73,8 +73,6 @@ var _ui: Control
 var _lineas: Control
 var _col_izq: VBoxContainer
 var _col_der: VBoxContainer
-var _contadores: Array[ContadorNaves] = []
-var _total_naves: Label
 var _titulo_nave: Label
 var _sub_nave: Label
 var _energia_barra: ProgressBar
@@ -641,20 +639,21 @@ void fragment() {
 	_ui.add_child(pie)
 	var pie_v := VBoxContainer.new()
 	pie.add_child(pie_v)
-	_total_naves = Label.new()
-	_total_naves.theme_type_variation = &"Subtitulo"
-	pie_v.add_child(_total_naves)
+	var et_f := Label.new()
+	et_f.theme_type_variation = &"Subtitulo"
+	et_f.text = "TUS NAVES  ·  Los módulos valen para todas las de su clase  ·  Tab para pasar de una a otra"
+	pie_v.add_child(et_f)
 	var clases := HBoxContainer.new()
-	clases.add_theme_constant_override("separation", 14)
+	clases.add_theme_constant_override("separation", 8)
 	pie_v.add_child(clases)
 	for i in _flota.size():
-		clases.add_child(_clase(i))
-	_actualizar_total()
+		botones_nave.append(_boton_nave(i))
+		clases.add_child(botones_nave[i])
 
 	volver = _boton_paso("‹  Título", TITULO, Control.PRESET_BOTTOM_LEFT)
 	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
-	siguiente = _boton_paso("Siguiente: Mapa  ›", ESCARAMUZA, Control.PRESET_BOTTOM_RIGHT)
-	siguiente.tooltip_text = "Elegir el mapa y la flota enemiga. Tus cambios ya están guardados."
+	siguiente = _boton_paso("Siguiente: Flotas  ›", ESCARAMUZA, Control.PRESET_BOTTOM_RIGHT)
+	siguiente.tooltip_text = "Elegir las dos flotas y el mapa. Tus cambios ya están guardados."
 	siguiente.add_theme_color_override("font_color", C_BRASA)
 
 	# Ficha de opciones (oculta hasta elegir un hueco).
@@ -724,29 +723,6 @@ func _boton_paso(texto: String, escena: String, esquina: Control.LayoutPreset) -
 	_ui.add_child(b)
 	b.set_anchors_and_offsets_preset(esquina, Control.PRESET_MODE_MINSIZE, 28)
 	return b
-
-
-## Una clase en la barra de abajo: el botón para verla y cuántas llevas.
-func _clase(i: int) -> Control:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	var b := _boton_nave(i)
-	botones_nave.append(b)
-	h.add_child(b)
-	for k in AjustesEscaramuza.ESCOLTAS.size():
-		if AjustesEscaramuza.ESCOLTAS[k].casco == _flota[i].casco:
-			var c := ContadorNaves.new(AjustesEscaramuza.propias, k)
-			c.cambiado.connect(_actualizar_total)
-			_contadores.append(c)
-			h.add_child(c)
-	return h
-
-
-func _actualizar_total() -> void:
-	for c in _contadores:
-		c.refrescar()
-	_total_naves.text = "TU FLOTA  ·  1 Crisol y %d de %d escoltas  ·  los módulos valen para todas las de su clase" % [
-		AjustesEscaramuza.total(AjustesEscaramuza.propias), AjustesEscaramuza.MAX_ESCOLTAS]
 
 
 func _boton_nave(i: int) -> Button:

@@ -101,7 +101,7 @@ Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --c
 
 ## Escaramuza (mapas simétricos)
 
-Entra desde el título: primero el astillero, donde eliges tus naves, y después (`escenas/escaramuza.tscn`) la flota enemiga, la
+Entra desde el título: primero el astillero, donde eliges los módulos, y después (`escenas/escaramuza.tscn`) las dos flotas, la
 dificultad y el mapa. Cada flota lleva un Crisol y hasta seis Martillos o Ascuas; el tope es `MAX_ESCOLTAS` en
 `nucleo/datos/ajustes_escaramuza.gd`. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
@@ -135,7 +135,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Escaramuza** el astillero y, desde él, la elección de enemigo y mapa (`escaramuza`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+**Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` vuelve al título.
 
@@ -157,8 +157,8 @@ Capturas automáticas: `godot --path . res://escenas/glosario.tscn -- --capturas
 
 Entra desde el título con **Escaramuza**, o abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
 (torretas, utilidad delantera y sensor a la izquierda; defensa, motor y utilidad trasera a la derecha) y una línea a su
-sitio en el casco. Abajo, las tres clases (Crisol, Martillo y Ascua): pulsa una para verla y
-elige con `−` y `+` cuántas llevas a la escaramuza. **Siguiente**, abajo a la derecha, pasa al mapa. Pulsa un recuadro y se abre la ficha con los módulos que
+sitio en el casco. Abajo, las tres clases (Crisol, Martillo y Ascua): pulsa una para verla.
+**Siguiente**, abajo a la derecha, pasa a elegir las flotas y el mapa. Pulsa un recuadro y se abre la ficha con los módulos que
 caben: los que pide más tecnología, más tonelaje o más energía de la que queda salen bloqueados con el motivo. Arriba, la
 energía del núcleo y el nivel de tecnología (I, II, III) que hace de investigación por ahora.
 

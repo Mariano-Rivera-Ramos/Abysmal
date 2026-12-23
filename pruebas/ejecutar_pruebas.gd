@@ -285,7 +285,7 @@ func _prueba_titulo() -> void:
 	await _hasta_escena("res://escenas/astillero.tscn")
 	AjustesEscaramuza.semilla = 7
 	current_scene.siguiente.pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "con Siguiente se pasa a elegir el mapa")
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "con Siguiente se pasa a elegir las flotas y el mapa")
 	current_scene.volver.pressed.emit()
 	await _hasta_escena("res://escenas/astillero.tscn")
 	current_scene.siguiente.pressed.emit()
@@ -1621,20 +1621,14 @@ func _prueba_escaramuza() -> void:
 	AjustesEscaramuza.enemigas.assign([2, 4])
 	AjustesEscaramuza.semilla = 3
 	AjustesEscaramuza.lado = 3600.0
-	var astillero: Node = load("res://escenas/astillero.tscn").instantiate()
-	root.add_child(astillero)
-	await process_frame
-	var martillos: ContadorNaves = astillero._contadores[0]
-	var ascuas: ContadorNaves = astillero._contadores[1]
-	_comprobar(astillero.botones_nave.size() == 3 and astillero._contadores.size() == 2, "el astillero enseña las tres clases y deja elegir cuántos Martillos y Ascuas")
-	_comprobar(martillos.mas.disabled and ascuas.mas.disabled, "con seis escoltas no cabe otra")
-	ascuas.menos.pressed.emit()
-	martillos.mas.pressed.emit()
-	_comprobar(AjustesEscaramuza.propias == [3, 3] and martillos.mas.disabled, "quitando un Ascua cabe otro Martillo")
-	astillero.queue_free()
 	var p: Control = load("res://escenas/escaramuza.tscn").instantiate()
 	root.add_child(p)
 	await process_frame
+	p._cambiar_nave(AjustesEscaramuza.propias, 0, 1)
+	_comprobar(AjustesEscaramuza.propias == [2, 4], "con seis escoltas no cabe otra")
+	p._cambiar_nave(AjustesEscaramuza.propias, 1, -1)
+	p._cambiar_nave(AjustesEscaramuza.propias, 0, 1)
+	_comprobar(AjustesEscaramuza.propias == [3, 3], "quitando un Ascua cabe otro Martillo")
 	p.enemiga_al_azar()
 	var azar := AjustesEscaramuza.total(AjustesEscaramuza.enemigas)
 	_comprobar(azar > 0 and azar <= AjustesEscaramuza.MAX_ESCOLTAS, "la flota enemiga al azar respeta el tope (%d)" % azar)
@@ -2740,6 +2734,7 @@ func _prueba_astillero() -> void:
 	# cierres por recolocación sin fin: los caza herramientas/clics_astillero.gd.
 	var abiertas := 0
 	var cortadas: Array[String] = []
+	_comprobar(escena.botones_nave.size() == 3, "abajo salen solo las tres clases")
 	for i in escena._flota.size():
 		escena._mostrar_nave(i)
 		for h in escena._huecos:

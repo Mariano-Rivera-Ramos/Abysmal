@@ -22,7 +22,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 **Estado: En prueba** (escenas `escenas/escaramuza.tscn` y `escenas/batalla_escaramuza.tscn`)
 
 - Batallas rápidas contra la IA, fuera de la campaña: se eligen **tu flota, la enemiga, el mapa y la dificultad**.
-- Por ahora, cada bando lleva **1 Crisol y hasta 6 naves más** (Martillos y Ascuas). Primero se pasa por el [astillero](../tecnologia/naves.md#núcleo-módulos-y-huecos) a elegir tus naves y sus módulos, y después se eligen el enemigo y el mapa. Por ahora los módulos se eligen **por clase**: los de los Martillos valen para todos tus Martillos. Las naves del enemigo llevan los de serie *(propuesta)*.
+- Por ahora, cada bando lleva **1 Crisol y hasta 6 naves más** (Martillos y Ascuas). Primero se pasa por el [astillero](../tecnologia/naves.md#núcleo-módulos-y-huecos) a elegir los módulos de tus naves, y después se eligen las flotas y el mapa. Por ahora los módulos se eligen **por clase**: los de los Martillos valen para todos tus Martillos. Las naves del enemigo llevan los de serie *(propuesta)*.
 - El mapa se genera al azar y es **igual para los dos bandos**, como en StarCraft, para que el terreno no dé ventaja: girado media vuelta o en espejo. Cada mapa tiene un número y se puede repetir.
 - Todos tienen una salida protegida por crestas para cada bando, **dos rutas o más** por las que cabe un Crisol y una fumarola por bando. Las fumarolas son decorado: en las batallas no se extraen recursos.
 - El enemigo sale a por ti con la [IA estándar](#ia-estándar). Se gana y se pierde como en las demás batallas.
