@@ -1895,11 +1895,14 @@ func _prueba_aliento() -> void:
 	print("Aliento de Batis")
 	RocaBatalla.mapa = null
 	var d: DisenoNave = load("res://datos/cascos/forja/diseno_crisol.tres")
+	# En su propia escena: con ella se van también las ráfagas de partículas.
+	var escena := Node3D.new()
+	root.add_child(escena)
 	var naves: Array[Node3D] = []
 	var arms: Array[ArmamentoNave] = []
 	for i in 3:
 		var n: Node3D = d.casco.modelo.instantiate()
-		root.add_child(n)
+		escena.add_child(n)
 		naves.append(n)
 		arms.append(ArmamentoNave.montar(n, d, mini(i, 1)))
 	var def: AlientoDef = arms[0]._aliento.arma
@@ -1925,8 +1928,7 @@ func _prueba_aliento() -> void:
 	var vacio := await _disparo_aliento(arms, def)
 	_comprobar(not vacio.choco and vacio.dano == [0.0, 0.0], "si no topa con nada no estalla ni daña")
 	_comprobar(RayoAliento.grosor_a(0.0, 100.0) == 1.0 and RayoAliento.grosor_a(100.0, 100.0) == 0.0, "se estrecha hasta quedar en nada")
-	for n in naves:
-		n.queue_free()
+	escena.queue_free()
 	await process_frame
 
 
@@ -1938,7 +1940,7 @@ func _disparo_aliento(arms: Array[ArmamentoNave], def: AlientoDef) -> Dictionary
 		a.dano_recibido = 0.0
 	arms[0]._disparar_aliento(def)
 	var rayo: RayoAliento = null
-	for h in root.get_children():
+	for h in arms[0].nave.get_parent().get_children():
 		if h is RayoAliento and not h.is_queued_for_deletion():
 			rayo = h
 	rayo.set_process(false)

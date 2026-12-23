@@ -18,8 +18,8 @@ float ancho_en(float d) {
 	return grosor * (1.0 - smoothstep(inicio_estrecho, 1.0, d / alcance));
 }
 
-// Lleva un vértice del cilindro unidad a metros; `veces` ensancha la malla.
-vec3 en_chorro(vec3 v, float veces) {
+// Lleva un vértice del cilindro unidad a metros; `ensanche` agranda la malla.
+vec3 en_chorro(vec3 v, float ensanche) {
 	float d = mix(cola, frente, v.y + 0.5);
-	return vec3(v.x, 0.0, v.z) * max(radio * ancho_en(d), 0.05) * veces + vec3(0.0, d, 0.0);
+	return vec3(v.x, 0.0, v.z) * max(radio * ancho_en(d), 0.05) * ensanche + vec3(0.0, d, 0.0);
 }
