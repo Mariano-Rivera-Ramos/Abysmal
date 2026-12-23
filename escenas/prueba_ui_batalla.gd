@@ -242,9 +242,10 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 		arm.herida.connect(_alertar)
 		lista.append(m)
 	enemigas.append_array(lista)
+	lista.append_array(ya_creadas)
 	var g := GrupoFlota.new()
 	add_child(g)
-	g.formar(lista + ya_creadas, formacion, separacion_)
+	g.formar(lista, formacion, separacion_)
 	# Que empiecen ya en su puesto.
 	var puestos := g.puestos_mundo()
 	for i in g.motores.size():
