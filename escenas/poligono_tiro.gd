@@ -434,12 +434,12 @@ func _secuencia_capturas(carpeta: String) -> void:
 	await _captura(carpeta, "12_aliento_carga_final")
 	_vista = 3
 	_aplicar_vista()
-	await _esperar(1.2)
+	await _esperar(0.6)
 	await _captura(carpeta, "13_aliento_rayo")
-	await _esperar(1.05)
-	await _captura(carpeta, "14_aliento_colapso")
+	await _esperar(0.4)
+	await _captura(carpeta, "14_aliento_estalla")
 	await _esperar(0.5)
-	await _captura(carpeta, "15_aliento_explosion")
+	await _captura(carpeta, "15_aliento_se_va")
 	await _esperar(1.8)
 	await _captura(carpeta, "16_aliento_bola_ilumina")
 	_vista = 0

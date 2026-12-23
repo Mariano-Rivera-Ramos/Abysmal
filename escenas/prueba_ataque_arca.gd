@@ -948,11 +948,49 @@ func _capturar_aliento(carpeta: String) -> void:
 	while crisol.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO:
 		await get_tree().process_frame
 	var t := 0.0
-	for paso in [[0.2, "1_a_0.2s"], [0.6, "2_a_0.6s"], [1.0, "3_a_1.0s"], [1.4, "4_a_1.4s"], [2.0, "5_a_2.0s"]]:
+	for paso in [[0.08, "1_avanza"], [0.35, "2_estalla"], [0.8, "3_sostiene"], [1.2, "4_se_va"], [2.2, "5_burbujas"]]:
 		while t < paso[0] - 0.001:
 			await get_tree().process_frame
 			t += get_process_delta_time()
 		await _fotos_aliento(carpeta, crisol, paso[1])
+	await _capturar_aliento_perdido(carpeta, crisol)
+
+
+## El mismo disparo hacia donde hay más agua libre: no topa con nada y se deshace.
+func _capturar_aliento_perdido(carpeta: String, crisol: ArmamentoNave) -> void:
+	await _esperar(6.0)
+	var def: AlientoDef = crisol._aliento.arma
+	var mejor := -1.0
+	var rumbo := 0.0
+	for i in 72:
+		crisol.nave.rotation.y = TAU * i / 72.0
+		var a: Vector3 = crisol._aliento.anc.global_position
+		var b := a - crisol.nave.global_basis.z.normalized() * def.alcance_max
+		var corte = RocaBatalla.corte(a, b, RocaBatalla.SALIDA_BOCA)
+		var fin: Vector3 = corte if corte != null else b
+		if ArmamentoNave.choque_segmento(get_tree(), a, fin, crisol.nave, crisol.bando, def.ancho_haz).is_empty() and a.distance_to(fin) > mejor:
+			mejor = a.distance_to(fin)
+			rumbo = crisol.nave.rotation.y
+	crisol.nave.rotation.y = rumbo
+	print("Aliento sin blanco: %.0f m de agua libre de %.0f" % [mejor, def.alcance_max])
+	# Si ni así cabe entero, se acorta para que acabe en el agua y no en la roca.
+	def = def.duplicate()
+	def.alcance_max = minf(def.alcance_max, mejor - 60.0)
+	var boca: Vector3 = crisol._aliento.anc.global_position
+	var proa := -crisol.nave.global_basis.z.normalized()
+	crisol._disparar_aliento(def)
+	var t := 0.0
+	for paso in [[0.75, "1_lejos"], [1.5, "2_se_estrecha"], [2.6, "3_burbujas"]]:
+		while t < paso[0]:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		get_tree().paused = true
+		for v in [["entero", 0.5, 1900.0], ["punta", 0.8, 500.0]]:
+			_vista(boca + proa * def.alcance_max * v[1], v[2], -45.0)
+			for k in 20:
+				await get_tree().process_frame
+			await _foto(carpeta, "perdido_%s_%s" % [v[0], paso[1]])
+		get_tree().paused = false
 
 
 ## La flota de 20 dispara 30 s de proa y otros 30 s en ángulo: cuenta los
