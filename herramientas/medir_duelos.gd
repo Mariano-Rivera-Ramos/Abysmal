@@ -5,6 +5,7 @@
 ##   godot --headless --fixed-fps 60 --path . -s res://herramientas/medir_duelos.gd
 extends SceneTree
 
+## Cada caso sale dos veces: primero sin blindaje y luego con él.
 ## Duelos a la vez de cada caso, lejos unos de otros.
 const DUELOS := 8
 const SEPARACION := 6000.0

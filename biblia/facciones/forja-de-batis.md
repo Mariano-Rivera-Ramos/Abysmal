@@ -44,7 +44,7 @@ Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.20
 | Torreta mediana de ráfagas | 3 | 1 | cada 3 s | 750 m |
 | Torreta doble de ráfagas | 8 (4 por disparo) | 2, escalonados | cada 3,5 s | 800 m |
 | Torreta triple de ráfagas | 15 (5 por disparo) | 3, escalonados | cada 4 s | 850 m |
-| Torpedo | 200 | 1 | recarga 20 s por tubo | 500 m |
+| Torpedo | 80 | 1 | recarga 20 s por tubo | 500 m |
 
 Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que no salen a la vez sino uno tras otro (0,22 s entre cañón y cañón), así que la doble y la triple se leen como una andanada que sale por partes. Menos disparos, pero más fuertes: el daño por ciclo no cambia, y cada explosión cuenta más.
 
@@ -54,7 +54,7 @@ Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que
 | Martillo | 25 m/s | 4 s | 4,5 s |
 | Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
 
-El daño baja con la distancia, como todo ataque. **Objetivo:** que un Martillo contra otro tarde parecido a cuando había escudo. Un Aliento de Batis en pleno centro (1.200) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
+El daño baja con la distancia, como todo ataque. **Objetivo:** que un Martillo contra otro tarde parecido a cuando había escudo. Medido solo con torretas y con blindaje: unos 65 s a 400 m, 100 s a 600 m y 130 s a 780 m (sin blindaje, 45, 70 y 95 s). Un Aliento de Batis en pleno centro (450) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
 
 Huecos de cada chasis. La dotación de la tabla anterior es el diseño por defecto.
 
@@ -92,7 +92,7 @@ Habrá **muchos módulos por cada tipo de hueco**. Los primeros de la Forja, **e
 | --- | --- | --- |
 | Torreta "lanza" | Torreta | +25 % de alcance y −30 % de daño sobre la mediana |
 | Torreta de crisol abierto | Torreta | +40 % de daño sobre la doble. Se calienta el doble de rápido *(pendiente: el calor aún no existe)* |
-| Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 160 de daño |
+| Torpedos guiados | Utilidad delantera | Giran hacia la nave enemiga más cercana que capte el sonar; si se pone en sigilo y deja de disparar, la pierden. 65 de daño |
 | Torpedos perforantes | Utilidad delantera | 30 % de atravesar el blindaje: ese torpedo pega con todo su daño |
 | Aliento concentrado | Utilidad delantera del Crisol | Carga en 10 s; llega a 1.000 m y su explosión es más pequeña (50 m de radio, no 80) |
 | Antiproximidad de doble cañón | Defensa | Derriba el 50 % de los torpedos que cubre (la normal, el 30 %) |

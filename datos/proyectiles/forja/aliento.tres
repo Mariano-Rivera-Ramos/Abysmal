@@ -6,7 +6,7 @@
 script = ExtResource("1_5kdy1")
 nombre = "Aliento de Batis"
 velocidad = 3000.0
-dano = 1200.0
+dano = 450.0
 radio_luz_impacto = 260.0
 duracion_luz_impacto = 5.0
 radio_explosion = 80.0

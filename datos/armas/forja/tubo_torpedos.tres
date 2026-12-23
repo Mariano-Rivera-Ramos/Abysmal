@@ -22,4 +22,4 @@ lore = "Tubo fijo de proa: hay que orientar toda la nave. El torpedo no se ve; l
 nivel = 1
 tonelaje_minimo = 0
 energia = 5.0
-efecto = "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."
+efecto = "Tubo fijo de proa: torpedo de 80 de daño a 500 m. Recarga 20 s."

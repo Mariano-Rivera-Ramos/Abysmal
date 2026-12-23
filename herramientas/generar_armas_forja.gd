@@ -13,7 +13,7 @@ const ASTILLERO := {
 	"torreta_mediana.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Ráfagas de láser a 750 m. La de serie del Ascua."],
 	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Dos cañones de ráfagas a 800 m. El doble de daño que la mediana."],
 	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Tres cañones de ráfagas a 850 m. La pieza de un acorazado."],
-	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."],
+	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 80 de daño a 500 m. Recarga 20 s."],
 	"antiproximidad.tres": [1, Tipos.Tonelaje.LIGERA, 2.0, "Defensa corta: derriba torpedos y castiga lo que se acerca."],
 	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava y explosión en área; deja la nave 5 s a oscuras."],
 }
@@ -47,7 +47,7 @@ func _init() -> void:
 	laser_pesado.arco_grados = 12.0
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
-	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 200.0)
+	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 80.0)
 	torpedo.estela_luminosa = false
 	torpedo.ruido_en_vuelo = 15.0
 	torpedo.grosor = 0.55
@@ -63,7 +63,7 @@ func _init() -> void:
 	metralla.radio_luz_impacto = 8.0
 	metralla.duracion_luz_impacto = 0.25
 	_guardar(metralla, DIR_PROY + "metralla_antiprox.tres")
-	var bola := _proyectil("aliento", "Aliento de Batis", 3000.0, 1200.0)
+	var bola := _proyectil("aliento", "Aliento de Batis", 3000.0, 450.0)
 	bola.largo_trazo = 0.0
 	bola.radio_explosion = 80.0
 	bola.radio_luz_impacto = 260.0
