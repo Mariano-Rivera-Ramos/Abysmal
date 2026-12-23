@@ -169,7 +169,7 @@ Capturas automáticas: `godot --path . -s res://herramientas/capturas_astillero.
 | `addons/abysmal_herramientas/` | Plugin de editor: importador de modelos (y, más adelante, Astillero y demás herramientas) |
 | `datos/` | Datos de ejemplo (`.tres`), editables en el inspector |
 | `modelos/` | Modelos GLB (`modelos/forja/`: naves de la Forja de Batis) |
-| `nucleo/combate/` | Ataques en escena: `ArmamentoNave` (apunta, dispara, recarga, purga, Aliento), proyectiles, torpedos y efectos (explosión submarina, burbujas, rayo de lava) |
+| `nucleo/combate/` | Ataques en escena: `ArmamentoNave` (apunta, dispara, recarga, purga, Aliento), proyectiles, torpedos y efectos (explosión submarina, burbujas, chorro de lava del Aliento) |
 | `nucleo/naves/` | Utilidades de naves en escena (`LucesNave`: luces, brasas y toberas) |
 | `arte/` | Archivos `.blend` y renders de revisión (Godot no los importa) |
 | `escenas/` | Escenas de prueba |

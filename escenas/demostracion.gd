@@ -562,13 +562,13 @@ func _ataque(id: int) -> void:
 			return
 		t += 0.1
 	_encuadrar(crisol.nave.global_position.lerp(POS_ARCA, 0.5), 900.0, -40.0)
-	if not await _pausa(0.5, id):
+	if not await _pausa(0.15, id):
 		return
 	await _foto_si("05_aliento_rayo")
-	if not await _pausa(1.2, id):
+	if not await _pausa(0.5, id):
 		return
 	await _foto_si("05_aliento_explosion")
-	_rotulo("Aliento de Batis: el rayo de lava colapsa en una bola que estalla y alumbra la zona unos segundos. Daño al Arca enemiga: %.0f." % arca.dano_recibido)
+	_rotulo("Aliento de Batis: el rayo de lava corre hasta topar con algo, estalla allí mismo y alumbra la zona unos segundos. Daño al Arca enemiga: %.0f." % arca.dano_recibido)
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("05_aliento_apagon")

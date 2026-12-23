@@ -15,7 +15,7 @@ const ASTILLERO := {
 	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Tres cañones de ráfagas a 850 m. La pieza de un acorazado."],
 	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 200 de daño a 500 m. Recarga 20 s."],
 	"antiproximidad.tres": [1, Tipos.Tonelaje.LIGERA, 2.0, "Defensa corta: derriba torpedos y castiga lo que se acerca."],
-	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava y explosión en área; deja la nave 5 s a oscuras."],
+	"aliento_batis.tres": [1, Tipos.Tonelaje.INSIGNIA, 500.0, "La superarma del Arca. Rayo de lava a 2.400 m que estalla en lo primero que toca; deja la nave 5 s a oscuras."],
 }
 
 
@@ -104,7 +104,7 @@ func _init() -> void:
 	aliento.nombre = "Aliento de Batis"
 	aliento.tamano = 5
 	aliento.grado_gema_minimo = Tipos.GradoGema.GEMA_TITAN
-	aliento.alcance_max = 1500.0
+	aliento.alcance_max = 2400.0
 	aliento.cadencia = 1.0
 	aliento.proyectil = bola
 	aliento.ruido_disparo = 300.0
@@ -113,7 +113,7 @@ func _init() -> void:
 	aliento.caida_dano = Comun.curva(1.0, 0.4)
 	aliento.caida_radio_luz = Comun.curva(1.0, 0.55)
 	aliento.caida_duracion_luz = Comun.curva(1.0, 0.6)
-	aliento.lore = "Un rayo de lava que colapsa en una bola de luz y burbujas. Vacía el núcleo del Crisol."
+	aliento.lore = "Un chorro de lava que no para hasta topar con algo y estalla allí. Vacía el núcleo del Crisol."
 	_guardar(aliento, DIR_ARMAS + "aliento_batis.tres")
 	print("Armas de la Forja generadas.")
 	quit()
