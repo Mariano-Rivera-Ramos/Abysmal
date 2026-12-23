@@ -260,8 +260,8 @@ func _prueba_titulo() -> void:
 	AjustesEscaramuza.semilla = 7
 	current_scene.modificar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "de ahí al astillero, a modificar tus naves")
-	current_scene.volver()
-	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y se vuelve a la escaramuza, con su mapa")
+	current_scene.siguiente.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and current_scene._numero.value == 7, "y con Siguiente se vuelve a la escaramuza, con su mapa")
 	current_scene.empezar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
 	await process_frame

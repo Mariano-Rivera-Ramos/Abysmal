@@ -5,7 +5,7 @@
 ## en las batallas, y cada cambio se guarda.
 ## Biblia: tecnologia/naves.md (plantillas, requisitos de un módulo).
 ## Teclas: Tab siguiente nave, 1-3 nivel de tecnología, Esc cierra la ficha o,
-## si no hay ninguna abierta, vuelve a la escaramuza, que es desde donde se entra.
+## si no hay ninguna abierta, pasa a la escaramuza, igual que el botón Siguiente.
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
@@ -63,6 +63,7 @@ var _distancia := 10.0
 var _arrastrando := false
 
 # Interfaz.
+var siguiente: Button
 var _ui: Control
 var _lineas: Control
 var _col_izq: VBoxContainer
@@ -495,10 +496,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 				if _ficha.visible:
 					_cerrar_ficha()
 				else:
-					volver()
+					ir_a_escaramuza()
 
 
-func volver() -> void:
+func ir_a_escaramuza() -> void:
 	get_tree().change_scene_to_file(ESCARAMUZA)
 
 
@@ -550,13 +551,6 @@ void fragment() {
 	cabecera.offset_top = 18
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
-	var b_volver := Button.new()
-	b_volver.text = "‹  Escaramuza"
-	b_volver.tooltip_text = "Volver a la escaramuza (Esc)"
-	b_volver.custom_minimum_size = Vector2(96, 40)
-	b_volver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b_volver.pressed.connect(volver)
-	cabecera.add_child(b_volver)
 	var bloque := VBoxContainer.new()
 	bloque.add_theme_constant_override("separation", 0)
 	cabecera.add_child(bloque)
@@ -620,6 +614,16 @@ void fragment() {
 		b.pressed.connect(_fijar_tecnologia.bind(n))
 		fila_t.add_child(b)
 		_botones_tec.append(b)
+
+	siguiente = Button.new()
+	siguiente.text = "Siguiente: Escaramuza  ›"
+	siguiente.tooltip_text = "Elegir flotas y mapa para pelear (Esc). Tus cambios ya están guardados."
+	siguiente.custom_minimum_size = Vector2(230, 52)
+	siguiente.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	siguiente.add_theme_font_size_override("font_size", 18)
+	siguiente.add_theme_color_override("font_color", C_BRASA)
+	siguiente.pressed.connect(ir_a_escaramuza)
+	cabecera.add_child(siguiente)
 
 	# Columnas de recuadros.
 	_col_izq = _columna(Control.PRESET_CENTER_LEFT, 28)

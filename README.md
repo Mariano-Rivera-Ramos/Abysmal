@@ -133,8 +133,8 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
 **Escaramuza** la elección de flotas y mapa (`escaramuza`) y, desde ella, el astillero. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
-y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o el botón de arriba a la izquierda
-vuelven a la escaramuza.
+y ofrece seguir, repetir o volver al título; en el astillero, `Esc` o **Siguiente**, arriba a la derecha,
+llevan a la escaramuza.
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
 
