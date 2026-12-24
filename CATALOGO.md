@@ -188,7 +188,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `equipar(disenos: Array[DisenoNave], de_fabrica := false) -> Array[DisenoNave]`: Cambia cada diseño de fábrica por el del jugador para esa clase, o lo deja con los módulos de serie con `de_fabrica`.
 - `restaurar(d: DisenoNave)`: Devuelve una nave del jugador a sus módulos de serie y guarda.
 - `guardar()`
-- `cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool`: En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño del de serie.
+- `cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool`: En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño y con los cañones del de serie.
 
 **`LucesNave`** · `nucleo/naves/luces_nave.gd`
 

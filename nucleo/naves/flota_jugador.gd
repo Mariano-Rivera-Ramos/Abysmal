@@ -89,12 +89,12 @@ static func _de_clase(lista: Array[DisenoNave], casco: CascoDef) -> DisenoNave:
 
 
 ## En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño
-## del de serie.
+## y con los cañones del de serie.
 static func cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool:
 	var serie := _de_serie(casco)
 	if m.anclaje_compatible != Tipos.TipoAnclaje.TORRETA or serie == null:
 		return false
-	return serie.asignaciones.any(func(a: AsignacionModulo) -> bool: return a.anclaje_id == id and a.modulo.tamano != m.tamano)
+	return serie.asignaciones.any(func(a: AsignacionModulo) -> bool: return a.anclaje_id == id and (a.modulo.tamano != m.tamano or a.modulo.get("canones") != m.get("canones")))
 
 
 ## Monta lo guardado sobre las naves de fábrica. Un hueco que no esté guardado
