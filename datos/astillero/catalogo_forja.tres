@@ -28,8 +28,10 @@
 [ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_inteligente.tres" id="m23"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/tubo_bengalas.tres" id="m24"]
 [ext_resource type="Resource" path="res://datos/armas/forja/torreta_triple_inteligente.tres" id="m25"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_pesada.tres" id="m26"]
+[ext_resource type="Resource" path="res://datos/armas/forja/torreta_doble_pesada_inteligente.tres" id="m27"]
 
 [resource]
 script = ExtResource("1_cat")
 faccion = "La Forja de Batis"
-modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13"), ExtResource("m14"), ExtResource("m15"), ExtResource("m16"), ExtResource("m17"), ExtResource("m18"), ExtResource("m19"), ExtResource("m20"), ExtResource("m21"), ExtResource("m22"), ExtResource("m23"), ExtResource("m24"), ExtResource("m25")])
+modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13"), ExtResource("m14"), ExtResource("m15"), ExtResource("m16"), ExtResource("m17"), ExtResource("m18"), ExtResource("m19"), ExtResource("m20"), ExtResource("m21"), ExtResource("m22"), ExtResource("m23"), ExtResource("m24"), ExtResource("m25"), ExtResource("m26"), ExtResource("m27")])

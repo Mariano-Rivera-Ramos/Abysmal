@@ -7,7 +7,7 @@ Escribe arte/blender/forja_crisol.blend, modelos/forja/crisol.glb y
 arte/blender/crisol_horneado.png (oclusión y bordes, también dentro del GLB).
 Base: referencias/forja-crisol-y-ascuas.jpg y facciones 4.13 y 4.16.
 Dotación: Aliento de Batis (la propia proa es el arma), 1 torreta triple
-delante del puente y 1 doble en la popa, 5 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
+delante del puente y 1 doble pesada en la popa, 5 antiproximidad por lado (Mariano, 2026-12-18), sin torpedos.
 Los conductos de purga del Aliento ocupan la mitad delantera del casco.
 """
 import math
@@ -175,7 +175,7 @@ def construir():
 
     # ---- torreta triple dorsal, delante de la torre ----
     K.torreta(1, (0, 20.0, 11.7), escala=7.0, canones=3, padre=casco)
-    # Torreta doble en la popa, mirando hacia atrás (Mariano, 2026-12-18),
+    # Torreta doble pesada en la popa, mirando hacia atrás (Mariano, 2026-12-18),
     # sobre una barbeta, lejos del calor del Aliento.
     est.append(K.cilindro("barbeta_popa", 5.2, 2.2, (0, -54.0, 8.7), K.M.PLACA, casco, seg=24, r2=4.6))
     est.append(K.cilindro("barbeta_popa_aro", 4.75, 0.3, (0, -54.0, 9.85), K.M.BRONCE, casco, seg=24))

@@ -14,6 +14,8 @@ const ASTILLERO := {
 	"torreta_mediana_inteligente.tres": [1, Tipos.Tonelaje.LIGERA, 20.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Un cañón a 750 m."],
 	"torreta_doble.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "La de serie. Dos cañones a 800 m."],
 	"torreta_doble_inteligente.tres": [1, Tipos.Tonelaje.MEDIA, 70.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Dos cañones a 800 m."],
+	"torreta_doble_pesada.tres": [1, Tipos.Tonelaje.PESADA, 100.0, "La de serie. Dos cañones pesados a 850 m."],
+	"torreta_doble_pesada_inteligente.tres": [1, Tipos.Tonelaje.PESADA, 100.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Dos cañones pesados a 850 m."],
 	"torreta_triple.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "La de serie. Tres cañones a 850 m."],
 	"torreta_triple_inteligente.tres": [1, Tipos.Tonelaje.PESADA, 160.0, "Corrige el tiro: la mitad de dispersión. Dispara un 15 % más despacio. Tres cañones a 850 m."],
 	"tubo_torpedos.tres": [1, Tipos.Tonelaje.LIGERA, 5.0, "Tubo fijo de proa: torpedo de 80 de daño a 500 m. Recarga 20 s."],
@@ -73,15 +75,18 @@ func _init() -> void:
 	bola.duracion_luz_impacto = 5.0
 	_guardar(bola, DIR_PROY + "aliento.tres")
 
-	# Torretas de ráfagas (daño por ráfaga a corta distancia: 3 / 8 / 15).
+	# Torretas de ráfagas (daño por ráfaga a corta distancia: 3 / 8 / 15; la doble pesada, 10).
 	# La dispersión sale de la puntería a alcance máximo (biblia, armas.md): la
 	# mediana acierta el 80 % a un Ascua; la doble y la triple, el 75 % a un Martillo.
 	_guardar(_torreta("Torreta mediana de ráfagas", 1, 1, 750.0, 3.0, laser_ligero, 0.23), DIR_ARMAS + "torreta_mediana.tres")
 	_guardar(_torreta("Torreta doble de ráfagas", 2, 2, 800.0, 3.5, laser, 0.93), DIR_ARMAS + "torreta_doble.tres")
 	_guardar(_torreta("Torreta triple de ráfagas", 3, 3, 850.0, 4.0, laser_pesado, 0.88), DIR_ARMAS + "torreta_triple.tres")
+	# La doble pesada es la triple con un cañón menos: cada disparo es idéntico.
+	_guardar(_torreta("Torreta doble pesada de ráfagas", 3, 2, 850.0, 4.0, laser_pesado, 0.88), DIR_ARMAS + "torreta_doble_pesada.tres")
 	_guardar(_con_inteligente(_torreta("Torreta mediana inteligente", 1, 1, 750.0, 3.0, laser_ligero, 0.23)), DIR_ARMAS + "torreta_mediana_inteligente.tres")
 	_guardar(_con_inteligente(_torreta("Torreta doble inteligente", 2, 2, 800.0, 3.5, laser, 0.93)), DIR_ARMAS + "torreta_doble_inteligente.tres")
 	_guardar(_con_inteligente(_torreta("Torreta triple inteligente", 3, 3, 850.0, 4.0, laser_pesado, 0.88)), DIR_ARMAS + "torreta_triple_inteligente.tres")
+	_guardar(_con_inteligente(_torreta("Torreta doble pesada inteligente", 3, 2, 850.0, 4.0, laser_pesado, 0.88)), DIR_ARMAS + "torreta_doble_pesada_inteligente.tres")
 
 	var tubos := ArmaDef.new()
 	tubos.nombre = "Tubo de torpedos"
