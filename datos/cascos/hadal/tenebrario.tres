@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="CascoDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_7kub8"]
+[ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_7g3iu"]
+[ext_resource type="PackedScene" path="res://modelos/hadal/tenebrario.glb" id="3_0seek"]
+[ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_gelk8"]
+
+[sub_resource type="Resource" id="Resource_rhhyf"]
+script = ExtResource("1_7kub8")
+id = "anc_aliento_01"
+tipo = 8
+posicion = Vector3(0, 14.929312, -79.82092)
+rotacion = Vector3(-1.5707964, 0, 0)
+arco_grados = 0.0
+tamano_maximo = 5
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_ex0ia"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_01"
+tipo = 7
+posicion = Vector3(11.763932, 8.482563, -66.92743)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_d2st6"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_02"
+tipo = 7
+posicion = Vector3(8.714378, 8.482563, -38.086708)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_c0ceu"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_03"
+tipo = 7
+posicion = Vector3(8.534984, 8.482563, -7.549481)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_o1sha"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_04"
+tipo = 7
+posicion = Vector3(8.434679, 8.482563, 19.594723)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_q6rba"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_05"
+tipo = 7
+posicion = Vector3(8.029182, 8.482563, 48.435436)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_os2ha"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_06"
+tipo = 7
+posicion = Vector3(-11.763932, 8.482563, -66.92743)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_7cdp2"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_07"
+tipo = 7
+posicion = Vector3(-8.717342, 8.482563, -38.086708)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_n82ee"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_08"
+tipo = 7
+posicion = Vector3(-8.531572, 8.482563, -7.549481)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_es4hm"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_09"
+tipo = 7
+posicion = Vector3(-8.433242, 8.482563, 19.594723)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_7rsjo"]
+script = ExtResource("1_7kub8")
+id = "anc_antiprox_10"
+tipo = 7
+posicion = Vector3(-7.953412, 8.482563, 48.435436)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_yx8nq"]
+script = ExtResource("1_7kub8")
+id = "anc_motor_01"
+tipo = 2
+posicion = Vector3(0, 0.33930254, 84.06221)
+rotacion = Vector3(1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_cpkhf"]
+script = ExtResource("1_7kub8")
+id = "anc_nucleo_01"
+tipo = 5
+arco_grados = 0.0
+zona = "ciudadela"
+
+[sub_resource type="Resource" id="Resource_w8ww2"]
+script = ExtResource("1_7kub8")
+id = "anc_sensor_01"
+tipo = 3
+posicion = Vector3(0, 47.502357, 0.9330826)
+arco_grados = 360.0
+zona = "torre"
+
+[sub_resource type="Resource" id="Resource_fsxpw"]
+script = ExtResource("1_7kub8")
+id = "anc_torreta_01"
+posicion = Vector3(0, 16.589775, -48.096134)
+arco_grados = 300.0
+tamano_maximo = 3
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_tyr8j"]
+script = ExtResource("1_7kub8")
+id = "anc_torreta_02"
+posicion = Vector3(0, 14.323414, 51.828465)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 300.0
+tamano_maximo = 3
+zona = "popa"
+
+[sub_resource type="Curve" id="Curve_dhqa3"]
+_limits = [0.0, 60.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 60), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_qnbes"]
+script = ExtResource("2_7g3iu")
+ruido_base = 30.0
+ruido_por_velocidad = SubResource("Curve_dhqa3")
+luz_base = 25.0
+eco_base = 12.0
+huella = PackedStringArray("casco colosal", "basílica con torres", "faroles en alto", "tonelaje insignia")
+tamano_silueta = 180.0
+
+[resource]
+script = ExtResource("4_gelk8")
+nombre = "Tenebrario"
+tonelaje = 4
+subclase = "arca"
+modelo = ExtResource("3_0seek")
+masa_toneladas = 42000.0
+giro_grados_s = 12.0
+segundos_a_velocidad_max = 10.0
+anclajes = Array[ExtResource("1_7kub8")]([SubResource("Resource_rhhyf"), SubResource("Resource_ex0ia"), SubResource("Resource_d2st6"), SubResource("Resource_c0ceu"), SubResource("Resource_o1sha"), SubResource("Resource_q6rba"), SubResource("Resource_os2ha"), SubResource("Resource_7cdp2"), SubResource("Resource_n82ee"), SubResource("Resource_es4hm"), SubResource("Resource_7rsjo"), SubResource("Resource_yx8nq"), SubResource("Resource_cpkhf"), SubResource("Resource_w8ww2"), SubResource("Resource_fsxpw"), SubResource("Resource_tyr8j")])
+firma = SubResource("Resource_qnbes")
+potencia_nucleo = 1200.0
+huecos_utilidad_trasera = 3
+lore = "Arca del Coro de Hadal, una basílica con casco. Sus faroles se apagan uno a uno durante el oficio, como las velas del candelabro que le da el nombre."

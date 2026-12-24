@@ -31,6 +31,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_forja import usar_gpu
+
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 TMP = tempfile.mkdtemp(prefix="abysmal_efectos_")
 
@@ -69,7 +72,7 @@ def escena_nueva():
     sc.view_settings.exposure = 0.0
     sc.render.image_settings.file_format = "OPEN_EXR"
     sc.render.image_settings.color_depth = "32"
-    _usar_gpu(sc)
+    print("Cycles en", usar_gpu())
     w = bpy.data.worlds.new("mundo")
     sc.world = w
     try:
@@ -86,28 +89,6 @@ def escena_nueva():
     cam.location = (0.0, -10.0, 0.0)
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)
     return sc
-
-
-def _usar_gpu(sc):
-    try:
-        cp = bpy.context.preferences.addons["cycles"].preferences
-        for tipo in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
-            try:
-                cp.compute_device_type = tipo
-                cp.get_devices()
-            except Exception:
-                continue
-            gpus = [d for d in cp.devices if d.type == tipo]
-            if gpus:
-                for d in cp.devices:
-                    d.use = d.type == tipo
-                sc.cycles.device = "GPU"
-                print("Cycles en GPU:", tipo, [d.name for d in gpus])
-                return
-    except Exception as e:  # noqa: BLE001
-        print("Sin GPU:", e)
-    sc.cycles.device = "CPU"
-    print("Cycles en CPU")
 
 
 def fondo(sc, fuerza, color=(1.0, 1.0, 1.0)):

@@ -498,6 +498,23 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
 
 # ---------------------------------------------------------------- salida
 
+def usar_gpu():
+    """Usa la tarjeta gráfica si Blender encuentra una; si no, el procesador."""
+    pref = bpy.context.preferences.addons["cycles"].preferences
+    for tipo in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        try:
+            pref.compute_device_type = tipo
+        except TypeError:
+            continue
+        pref.get_devices()
+        gpus = [x for x in pref.devices if x.type == tipo]
+        if gpus:
+            for x in pref.devices:
+                x.use = x.type == tipo
+            bpy.context.scene.cycles.device = "GPU"
+            return tipo
+    return "CPU"
+
 def detallar(largo, angulo=30.0):
     """Pase de detalle antes de exportar, no destructivo (modificadores):
     - sombreado suave con aristas vivas a partir de `angulo` grados,
@@ -600,7 +617,7 @@ def _grupo_gltf():
     return g
 
 
-def hornear(largo, ruta_png, resolucion=None, muestras=64):
+def hornear(largo, ruta_png, resolucion=None, muestras=64, dispositivo="CPU"):
     """Hornea en una textura lo que solo la geometría sabe y el shader de
     Godot no puede adivinar:
       R  oclusión (los rincones, juntas entre piezas y bajos de torretas)
@@ -639,7 +656,7 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64):
 
     # 2. Horneado.
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    sc.cycles.device = dispositivo
     sc.cycles.samples = muestras
     sc.render.bake.margin = 6
     sc.render.bake.margin_type = "EXTEND"
@@ -709,15 +726,15 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64):
     return ruta_png
 
 
-def exportar(ruta_blend, ruta_glb, largo=None, horneado=False):
-    """horneado: hornea oclusión y bordes (hornear()) y los mete en el GLB.
+def exportar(ruta_blend, ruta_glb, largo=None, horneado=False, resolucion=None, dispositivo="CPU"):
+    """horneado: hornea oclusión y bordes (hornear()) y los mete en el GLB; resolucion en píxeles, si no la del tamaño de la nave.
     Una copia suelta queda junto al .blend (<nave>_horneado.png, para verla o
     retocarla); Godot extrae la del GLB al importar."""
     if largo:
         detallar(largo)
     if horneado and largo:
         nave = os.path.splitext(os.path.basename(ruta_glb))[0]
-        hornear(largo, os.path.join(os.path.dirname(ruta_blend), nave + "_horneado.png"))
+        hornear(largo, os.path.join(os.path.dirname(ruta_blend), nave + "_horneado.png"), resolucion, dispositivo=dispositivo)
     os.makedirs(os.path.dirname(ruta_blend), exist_ok=True)
     os.makedirs(os.path.dirname(ruta_glb), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=ruta_blend)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Afinacion" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/afinacion.gd" id="1_cfd2x"]
+
+[resource]
+script = ExtResource("1_cfd2x")
+nombre = "Índigo de Hadal"
+elemento = 2
+color_emision = Color(0.2, 0.13, 1, 1)
+color_secundario = Color(0.07, 0.05, 0.35, 1)
+mult_pulso = 0.7
+filosofia = "Hielo del Coro de Hadal: el frío que apaga las luces ajenas. Color a prueba."

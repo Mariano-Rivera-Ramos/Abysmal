@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_prueba_modelo_ascua()
 	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
+	_prueba_modelos_hadal()
 	_prueba_zonas_forja()
 	_prueba_blindaje()
 	_prueba_armas_forja()
@@ -1226,6 +1227,51 @@ func _prueba_modelo_ascua() -> void:
 	_comprobar(moviles >= 3, "la torreta de bola y las antiproximidad son móviles (%d)" % moviles)
 	nave.free()
 	otra.free()
+
+
+## Las naves de Hadal: que no pesen más que su equivalente de la Forja, que cada farol sea
+## una gema, que lleven zonas y que su diseño monte las armas que pidió Mariano.
+func _prueba_modelos_hadal() -> void:
+	print("Modelos de Hadal")
+	for par in [["tenebrario", "crisol", 14, 0, 10], ["sepulcro", "martillo", 2, 2, 4], ["vigilia", "ascua", 3, 2, 4]]:
+		var nave := (load("res://modelos/hadal/%s.glb" % par[0]) as PackedScene).instantiate()
+		var ref := (load("res://modelos/forja/%s.glb" % par[1]) as PackedScene).instantiate()
+		var a := _peso(nave)
+		var b := _peso(ref)
+		_comprobar(a.triangulos <= b.triangulos and a.superficies <= b.superficies, "%s no pesa más que %s (%s frente a %s)" % [par[0], par[1], a, b])
+		var faroles := AplicadorGemas.buscar_gemas(nave).filter(func(g): return String(g.name).begins_with("gema_farol"))
+		_comprobar(faroles.size() == par[2], "%s: cada farol es una gema (%d de %d)" % [par[0], faroles.size(), par[2]])
+		var lamparas := CascoDef._todos_los_nodos(nave).filter(func(n): return n is Light3D)
+		_comprobar(lamparas.is_empty(), "%s: sin lámparas propias" % par[0])
+		var zonas := CascoDef.leer_zonas_de_escena(nave)
+		_comprobar(Tipos.ZONAS.all(func(z): return zonas.has(z)), "%s: tiene las 6 zonas" % par[0])
+		_comprobar(nave.find_child("anc_torreta_02", true, false) != null and nave.find_child("mov_torreta_02", true, false) != null, "%s: dos torretas que giran" % par[0])
+		nave.free()
+		ref.free()
+		var d: DisenoNave = load("res://datos/cascos/hadal/diseno_%s.tres" % par[0])
+		var errores := d.validar()
+		_comprobar(errores.is_empty(), "%s: diseño válido (%s)" % [par[0], ", ".join(errores)])
+		_comprobar(d.casco.tonelaje == (load("res://datos/cascos/forja/%s.tres" % par[1]) as CascoDef).tonelaje, "%s: mismo tonelaje que %s" % [par[0], par[1]])
+		var montadas := {}
+		for asig in d.asignaciones:
+			var tipo := d.casco.buscar_anclaje(asig.anclaje_id).tipo
+			montadas[tipo] = montadas.get(tipo, 0) + 1
+		_comprobar(montadas.get(Tipos.TipoAnclaje.TORRETA, 0) == 2 and montadas.get(Tipos.TipoAnclaje.TUBO_PROA, 0) == par[3] and montadas.get(Tipos.TipoAnclaje.ANTIPROX, 0) == par[4], "%s: 2 torretas, %d tubos y %d antiproximidad (por tipo: %s)" % [par[0], par[3], par[4], montadas])
+		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
+	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
+	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
+	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega como uno de la triple del Crisol (%.1f y %.1f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
+
+
+## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).
+func _peso(raiz: Node) -> Dictionary:
+	var peso := {"triangulos": 0, "superficies": 0}
+	for n in CascoDef._todos_los_nodos(raiz):
+		if n is MeshInstance3D and n.visible:
+			peso.superficies += n.mesh.get_surface_count()
+			for i in n.mesh.get_surface_count():
+				peso.triangulos += n.mesh.surface_get_array_index_len(i) / 3
+	return peso
 
 
 func _prueba_modelo_crisol() -> void:
