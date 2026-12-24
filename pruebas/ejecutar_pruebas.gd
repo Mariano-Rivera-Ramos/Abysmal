@@ -1240,7 +1240,7 @@ func _prueba_modelos_hadal() -> void:
 		var b := _peso(ref)
 		_comprobar(a.triangulos <= b.triangulos and a.superficies <= b.superficies, "%s no pesa más que %s (%s frente a %s)" % [par[0], par[1], a, b])
 		var faroles := AplicadorGemas.buscar_gemas(nave).filter(func(g): return String(g.name).begins_with("gema_farol"))
-		_comprobar(faroles.size() == par[2], "%s: cada farol es una gema (%d)" % [par[0], faroles.size()])
+		_comprobar(faroles.size() == par[2], "%s: cada farol es una gema (%d de %d)" % [par[0], faroles.size(), par[2]])
 		var lamparas := CascoDef._todos_los_nodos(nave).filter(func(n): return n is Light3D)
 		_comprobar(lamparas.is_empty(), "%s: sin lámparas propias" % par[0])
 		var zonas := CascoDef.leer_zonas_de_escena(nave)
@@ -1256,11 +1256,11 @@ func _prueba_modelos_hadal() -> void:
 		for asig in d.asignaciones:
 			var tipo := d.casco.buscar_anclaje(asig.anclaje_id).tipo
 			montadas[tipo] = montadas.get(tipo, 0) + 1
-		_comprobar(montadas.get(Tipos.TipoAnclaje.TORRETA, 0) == 2 and montadas.get(Tipos.TipoAnclaje.TUBO_PROA, 0) == par[3] and montadas.get(Tipos.TipoAnclaje.ANTIPROX, 0) == par[4], "%s: 2 torretas, %d tubos y %d antiproximidad" % [par[0], par[3], par[4]])
+		_comprobar(montadas.get(Tipos.TipoAnclaje.TORRETA, 0) == 2 and montadas.get(Tipos.TipoAnclaje.TUBO_PROA, 0) == par[3] and montadas.get(Tipos.TipoAnclaje.ANTIPROX, 0) == par[4], "%s: 2 torretas, %d tubos y %d antiproximidad (por tipo: %s)" % [par[0], par[3], par[4], montadas])
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
 	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
 	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
-	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega como uno de la triple del Crisol")
+	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega como uno de la triple del Crisol (%.1f y %.1f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
 
 
 ## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).

@@ -498,6 +498,23 @@ def zonas_casco(largo, semiancho, z_quilla, z_cubierta, y_proa, y_popa, techo_pr
 
 # ---------------------------------------------------------------- salida
 
+def usar_gpu():
+    """Usa la tarjeta gráfica si Blender encuentra una; si no, el procesador."""
+    pref = bpy.context.preferences.addons["cycles"].preferences
+    for tipo in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        try:
+            pref.compute_device_type = tipo
+        except TypeError:
+            continue
+        pref.get_devices()
+        gpus = [x for x in pref.devices if x.type == tipo]
+        if gpus:
+            for x in pref.devices:
+                x.use = x.type == tipo
+            bpy.context.scene.cycles.device = "GPU"
+            return tipo
+    return "CPU"
+
 def detallar(largo, angulo=30.0):
     """Pase de detalle antes de exportar, no destructivo (modificadores):
     - sombreado suave con aristas vivas a partir de `angulo` grados,

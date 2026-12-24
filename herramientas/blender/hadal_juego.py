@@ -19,7 +19,6 @@ from mathutils import Matrix, Vector
 
 import kit_forja as K
 import hadal_piezas as P
-from hadal_conceptos import usar_gpu
 
 RAIZ = os.path.dirname(os.path.dirname(_AQUI))
 
@@ -67,10 +66,15 @@ def armar(nombre):
     d = NAVES[nombre]
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
-    toca = lambda desde, hacia: bpy.context.scene.ray_cast(dg, desde, hacia)[1]
-    puntos = [(toca(Vector((s * 60, y, z)), Vector((-s, 0, 0))), (s, 0, 0)) for s in (1, -1) for y, z in d.get("costado", ())]
+    puntos = []
+    for s in (1, -1):
+        for y, z in d.get("costado", ()):
+            toca, p, *_ = bpy.context.scene.ray_cast(dg, Vector((s * 60, y, z)), Vector((-s, 0, 0)))
+            if not toca:
+                raise ValueError(f"{nombre}: no hay casco para la antiproximidad en y={y}, z={z}")
+            puntos.append((p, Vector((s, 0, 0))))
     for p, frente in puntos:
-        P.antiproximidad(p + Vector(frente) * d["antiprox"] * 0.4, frente, d["antiprox"])
+        P.antiproximidad(p + frente * d["antiprox"] * 0.4, frente, d["antiprox"])
     bocas = list(d.get("bocas", ()))
     for x, y, z in d.get("tubos", ()):
         for s in (1, -1):
@@ -205,7 +209,7 @@ def main():
     K.MATERIALES_CASCO = tuple(COLORES)
     K.exportar(os.path.join(RAIZ, "arte", "blender", f"hadal_{nombre}.blend"), os.path.join(RAIZ, "modelos", "hadal", nombre + ".glb"),
                largo=NAVES[nombre]["largo"], horneado="--sin-hornear" not in args, resolucion=2048,
-               dispositivo="CPU" if usar_gpu() == "CPU" else "GPU")
+               dispositivo="CPU" if K.usar_gpu() == "CPU" else "GPU")
 
 
 if __name__ == "__main__":

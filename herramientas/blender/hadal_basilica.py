@@ -367,7 +367,7 @@ if __name__ == "__main__":
     H.luces_y_mundo()
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    print("HADAL", H.usar_gpu(), len(bpy.data.objects), "objetos", flush=True)
+    print("HADAL", K.usar_gpu(), len(bpy.data.objects), "objetos", flush=True)
     sc.cycles.samples = int(args[1]) if len(args) > 1 else 128
     sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = 1920, 1080

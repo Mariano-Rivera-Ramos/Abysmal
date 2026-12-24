@@ -12,7 +12,6 @@ from mathutils import Vector
 
 import kit_forja as K
 from kit_forja import TAU
-from hadal_conceptos import usar_gpu
 
 INDIGO = (0.075, 0.04, 1.0)
 
@@ -529,6 +528,6 @@ def principal(cam, nombre, camaras, construir):
     carpeta = os.path.abspath(args[0])
     os.makedirs(carpeta, exist_ok=True)
     construir()
-    print(nombre.upper(), usar_gpu(), len(bpy.data.objects), "piezas", flush=True)
+    print(nombre.upper(), K.usar_gpu(), len(bpy.data.objects), "piezas", flush=True)
     disparar(cam, nombre, camaras, carpeta, args[3].split(",") if len(args) > 3 else ["concepto", "bloques", *camaras], int(args[1]) if len(args) > 1 else 128, int(args[2]) if len(args) > 2 else 100)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(carpeta, f"{nombre}.blend"))

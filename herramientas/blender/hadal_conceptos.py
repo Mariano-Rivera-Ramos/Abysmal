@@ -477,24 +477,6 @@ def disparar(carpeta, estilo, muestras, porcentaje):
         bpy.ops.render.render(write_still=True)
 
 
-def usar_gpu():
-    """Usa la tarjeta gráfica si Blender encuentra una; si no, el procesador."""
-    pref = bpy.context.preferences.addons["cycles"].preferences
-    for tipo in ("OPTIX", "CUDA", "HIP"):
-        try:
-            pref.compute_device_type = tipo
-        except TypeError:
-            continue
-        pref.get_devices()
-        gpus = [x for x in pref.devices if x.type == tipo]
-        if gpus:
-            for x in pref.devices:
-                x.use = x.type == tipo
-            bpy.context.scene.cycles.device = "GPU"
-            return tipo
-    return "CPU"
-
-
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     carpeta = os.path.abspath(args[0])
@@ -505,6 +487,6 @@ if __name__ == "__main__":
     for e in elegidos:
         escena(e)
         luces_y_mundo()
-        print("HADAL", e, usar_gpu(), flush=True)
+        print("HADAL", e, K.usar_gpu(), flush=True)
         disparar(carpeta, e, muestras, porcentaje)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(carpeta, f"hadal_{e}.blend"))
