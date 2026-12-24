@@ -11,6 +11,8 @@ const PERFILES := [
 ]
 ## Altura del plano en el que se mueven las naves.
 const PLANO := 30.0
+## Píxeles mínimos alrededor de una nave para acertarle con un clic.
+const RADIO_CLIC := 30.0
 
 @onready var _mapa: Node3D = $MapaPrueba
 @onready var _camara: Camera3D = $Pivote/Brazo/Camara
@@ -68,6 +70,16 @@ func _aplicar_luz_natural() -> void:
 	_mapa.get_node("Atmosfera").solo_luz_natural = _solo_luz_natural or not abisal
 
 
+## En el abismo no se ve nada: una luz para las escenas en las que se viene a mirar.
+func _crear_luz_de_trabajo() -> DirectionalLight3D:
+	var luz := DirectionalLight3D.new()
+	luz.rotation_degrees = Vector3(-60, 30, 0)
+	luz.light_energy = 1.2
+	luz.light_color = Color(0.8, 0.9, 1.0)
+	add_child(luz)
+	return luz
+
+
 # --- Cámara ---------------------------------------------------------------------
 
 func _entrada_camara(e: InputEvent) -> void:
@@ -81,6 +93,16 @@ func _punto_bajo_raton(pos: Vector2) -> Variant:
 	if dir.y > -0.01:
 		return null
 	return origen + dir * ((PLANO - origen.y) / dir.y)
+
+
+## Píxeles del cursor a algo de `radio` metros que está en `p`; INF si no lo toca.
+func _distancia_clic(cursor: Vector2, p: Vector3, radio: float) -> float:
+	if _camara.is_position_behind(p):
+		return INF
+	var s := _camara.unproject_position(p)
+	var borde := _camara.unproject_position(p + _camara.global_basis.x * radio)
+	var d := s.distance_to(cursor)
+	return d if d < maxf(s.distance_to(borde), RADIO_CLIC) else INF
 
 
 # --- Capturas automáticas -------------------------------------------------------

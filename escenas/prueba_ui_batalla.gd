@@ -51,6 +51,10 @@ extends "res://escenas/prueba_ataque_arca.gd"
 const TITULO := "res://escenas/titulo.tscn"
 
 var hud: HudBatalla
+## Pantalla donde se prepara esta batalla ("" = ninguna) y el botón que lleva a ella.
+var pantalla_previa := ""
+var texto_previa := ""
+var nombre_objetivo := "Arca enemiga"
 ## Naves de tu flota al abrir la escena (clave de FLOTAS).
 var tamano_inicial := 8
 
@@ -163,11 +167,25 @@ func _texto_victoria() -> String:
 	return "Crisol enemigo destruido"
 
 
+## Las naves que hay que hundir (la interfaz enseña su casco).
+func objetivos() -> Array[ArmamentoNave]:
+	return [arca]
+
+
 ## Deja la batalla y va a la pantalla de título.
 func volver_al_titulo() -> void:
+	_salir_a(TITULO)
+
+
+## Vuelve a la pantalla donde se preparó, con lo elegido tal como estaba.
+func volver_a_preparar() -> void:
+	_salir_a(pantalla_previa)
+
+
+func _salir_a(escena: String) -> void:
 	get_tree().paused = false
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
-	get_tree().change_scene_to_file(TITULO)
+	get_tree().change_scene_to_file(escena)
 
 
 ## Termina al cumplir el objetivo o al quedarte sin naves. Si pasan las dos

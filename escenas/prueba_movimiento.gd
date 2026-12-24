@@ -82,12 +82,7 @@ func _ready() -> void:
 	_recuadro.visible = false
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
-	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
-	_luz = DirectionalLight3D.new()
-	_luz.rotation_degrees = Vector3(-60, 30, 0)
-	_luz.light_energy = 1.2
-	_luz.light_color = Color(0.8, 0.9, 1.0)
-	add_child(_luz)
+	_luz = _crear_luz_de_trabajo()
 	crear_flota(5)
 	var carpeta := _argumento("--capturas")
 	if carpeta != "":
@@ -157,7 +152,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	var n: Node3D = diseno.casco.modelo.instantiate()
 	n.name = _nombre_nave(diseno)
 	add_child(n)
-	pos.y = PLANO + (10.0 if diseno.casco == CRISOL.casco else 0.0)
+	pos.y = PLANO + (10.0 if diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else 0.0)
 	n.position = pos
 	n.rotation.y = -PI * 0.5
 	var arm := ArmamentoNave.montar(n, diseno, 0)
@@ -345,14 +340,7 @@ func _dibujar() -> void:
 	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
 	for m in motores:
 		var c := DibujoOrdenes.COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
-		var proa := m.proa()
-		var lado := proa.cross(Vector3.UP)
-		var tam := maxf(m.radio, 22.0)
-		var p := m.nave.global_position
-		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
-		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+		_lineas.flecha(m.nave.global_position, m.proa(), m.radio, c)
 	_lineas.volcar()
 
 

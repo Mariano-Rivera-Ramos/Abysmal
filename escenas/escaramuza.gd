@@ -11,14 +11,12 @@ extends Control
 const ASTILLERO := "res://escenas/astillero.tscn"
 const BATALLA := "res://escenas/batalla_escaramuza.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
-const DIFICULTADES := ["Couch General", "Comandante", "Abisal"]
 const SIMETRIAS := {
 	MapaAbismo.Simetria.GIRO: ["Media vuelta", "Tu lado, girado media vuelta, es el del enemigo: los dos tenéis lo mismo a cada mano"],
 	MapaAbismo.Simetria.ESPEJO: ["Espejo", "El lado enemigo es el tuyo reflejado"],
 }
-const C_LOGO := Color(0.86, 0.93, 0.95)
-const C_TEXTO := Color(0.62, 0.72, 0.75)
-const C_BRASA := Color(1.0, 0.55, 0.25)
+const C_LOGO := PiezasMenu.C_LOGO
+const C_TEXTO := PiezasMenu.C_TEXTO
 const C_PROPIO := Color(0.25, 0.82, 0.88)
 const C_ENEMIGO := Color(1.0, 0.54, 0.16)
 const C_FUMAROLA := Color(0.45, 1.0, 0.35)
@@ -92,6 +90,11 @@ func _elegir_tamano(lado: float) -> void:
 	_refrescar()
 
 
+func _elegir_dificultad(i: int) -> void:
+	AjustesEscaramuza.dificultad = i
+	_refrescar()
+
+
 # --- Flotas ---------------------------------------------------------------------
 
 func _cambiar_nave(cuenta: Array[int], i: int, cuantas: int) -> void:
@@ -130,7 +133,7 @@ func _construir() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 18)
 	centro.add_child(col)
-	var titulo := _texto("ESCARAMUZA", 44, C_LOGO)
+	var titulo := PiezasMenu.texto("ESCARAMUZA", 44, C_LOGO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(titulo)
 	var fila := HBoxContainer.new()
@@ -140,15 +143,8 @@ func _construir() -> void:
 	fila.add_child(_panel_mapa())
 	fila.add_child(_panel_flota("Flota enemiga", C_ENEMIGO, AjustesEscaramuza.enemigas, true))
 	col.add_child(_pie())
-	_telon = ColorRect.new()
-	_telon.color = Color.BLACK
-	_telon.visible = false
-	_telon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_telon = PiezasMenu.telon()
 	add_child(_telon)
-	var bajando := _texto("Descendiendo…", 24, C_TEXTO)
-	bajando.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	bajando.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_telon.add_child(bajando)
 
 
 func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: bool) -> Control:
@@ -157,13 +153,13 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 14)
 	p.add_child(v)
-	v.add_child(_texto(nombre, 26, color))
+	v.add_child(PiezasMenu.texto(nombre, 26, color))
 	v.add_child(HSeparator.new())
-	v.add_child(_fila_nave(AjustesEscaramuza.CRISOL, _texto("1", 24, C_LOGO)))
+	v.add_child(_fila_nave(AjustesEscaramuza.CRISOL, PiezasMenu.texto("1", 24, C_LOGO)))
 	for i in AjustesEscaramuza.ESCOLTAS.size():
-		var menos := _boton("−", func(): _cambiar_nave(cuenta, i, -1), 44)
-		var mas := _boton("+", func(): _cambiar_nave(cuenta, i, 1), 44)
-		var n := _texto("", 24, C_LOGO)
+		var menos := PiezasMenu.boton("−", func(): _cambiar_nave(cuenta, i, -1), 44)
+		var mas := PiezasMenu.boton("+", func(): _cambiar_nave(cuenta, i, 1), 44)
+		var n := PiezasMenu.texto("", 24, C_LOGO)
 		n.custom_minimum_size = Vector2(36, 0)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var fila := _fila_nave(AjustesEscaramuza.ESCOLTAS[i], menos)
@@ -174,19 +170,19 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 			n.text = str(cuenta[i])
 			menos.disabled = cuenta[i] == 0
 			mas.disabled = AjustesEscaramuza.total(cuenta) >= AjustesEscaramuza.MAX_ESCOLTAS)
-	var total := _texto("", 16, C_TEXTO)
+	var total := PiezasMenu.texto("", 16, C_TEXTO)
 	v.add_child(total)
 	_refrescos.append(func(): total.text = "Escoltas: %d de %d" % [AjustesEscaramuza.total(cuenta), AjustesEscaramuza.MAX_ESCOLTAS])
 	if enemiga:
-		v.add_child(_boton("Igual que la mía", igualar_enemiga))
-		v.add_child(_boton("Al azar", enemiga_al_azar))
+		v.add_child(PiezasMenu.boton("Igual que la mía", igualar_enemiga))
+		v.add_child(PiezasMenu.boton("Al azar", enemiga_al_azar))
 	return p
 
 
 func _fila_nave(diseno: DisenoNave, derecha: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 8)
-	var nombre := _texto(diseno.casco.nombre, 20, C_LOGO)
+	var nombre := PiezasMenu.texto(diseno.casco.nombre, 20, C_LOGO)
 	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(nombre)
 	h.add_child(derecha)
@@ -201,96 +197,47 @@ func _panel_mapa() -> Control:
 	_vista = VistaMapa.new()
 	_vista.custom_minimum_size = Vector2(480, 480)
 	v.add_child(_vista)
-	_pie_mapa = _texto("", 15, C_TEXTO)
+	_pie_mapa = PiezasMenu.texto("", 15, C_TEXTO)
 	_pie_mapa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_pie_mapa)
 	var numero := HBoxContainer.new()
 	numero.add_theme_constant_override(&"separation", 8)
 	v.add_child(numero)
-	numero.add_child(_texto("Mapa n.º", 16, C_TEXTO))
+	numero.add_child(PiezasMenu.texto("Mapa n.º", 16, C_TEXTO))
 	_numero = SpinBox.new()
 	_numero.min_value = 1
 	_numero.max_value = AjustesEscaramuza.SEMILLA_MAX
 	_numero.value = AjustesEscaramuza.semilla
 	_numero.value_changed.connect(_elegir_semilla)
 	numero.add_child(_numero)
-	var otro := _boton("Otro mapa", otro_mapa)
+	var otro := PiezasMenu.boton("Otro mapa", otro_mapa)
 	otro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	numero.add_child(otro)
 	var tamanos := {}
 	for nombre: String in MapaEscaramuza.TAMANOS:
 		tamanos[MapaEscaramuza.TAMANOS[nombre]] = [nombre, ""]
-	v.add_child(_opciones(tamanos, func(): return AjustesEscaramuza.lado, _elegir_tamano))
-	v.add_child(_opciones(SIMETRIAS, func(): return AjustesEscaramuza.simetria, _elegir_simetria))
+	v.add_child(PiezasMenu.opciones(tamanos, func(): return AjustesEscaramuza.lado, _elegir_tamano, _refrescos))
+	v.add_child(PiezasMenu.opciones(SIMETRIAS, func(): return AjustesEscaramuza.simetria, _elegir_simetria, _refrescos))
 	return p
 
 
 func _pie() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 24)
-	volver = _boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
+	volver = PiezasMenu.boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
 	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
-	var niveles := {}
-	for i in DIFICULTADES.size():
-		niveles[i] = [DIFICULTADES[i], preload("res://escenas/escena_mapa.gd").PERFILES[i].descripcion]
-	var dificultad := _opciones(niveles, func(): return AjustesEscaramuza.dificultad, func(i: int):
-		AjustesEscaramuza.dificultad = i
-		_refrescar())
+	var dificultad := PiezasMenu.dificultades(func(): return AjustesEscaramuza.dificultad, _elegir_dificultad, _refrescos)
 	dificultad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(dificultad)
-	empezar = _boton("Empezar", _ir.bind(BATALLA), 220)
+	empezar = PiezasMenu.boton("Empezar", _ir.bind(BATALLA), 220)
 	empezar.add_theme_font_size_override(&"font_size", 24)
 	h.add_child(empezar)
 	return h
 
 
-## Una fila de botones de los que solo hay uno pulsado. `opciones`: valor ->
-## [texto, ayuda].
-func _opciones(opciones: Dictionary, actual: Callable, elegir: Callable) -> HBoxContainer:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override(&"separation", 6)
-	for valor in opciones:
-		var b := _boton(opciones[valor][0], elegir.bind(valor))
-		b.tooltip_text = opciones[valor][1]
-		b.toggle_mode = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(b)
-		_refrescos.append(func(): b.set_pressed_no_signal(actual.call() == valor))
-	return h
-
-
-func _boton(texto: String, accion: Callable, ancho := 0.0) -> Button:
-	var b := Button.new()
-	b.text = texto
-	b.custom_minimum_size = Vector2(ancho, 44)
-	b.add_theme_font_size_override(&"font_size", 17)
-	# El tema no marca el foco: aquí se maneja también con teclado o mando.
-	var foco := StyleBoxFlat.new()
-	foco.draw_center = false
-	foco.border_color = C_BRASA
-	foco.set_border_width_all(2)
-	b.add_theme_stylebox_override(&"focus", foco)
-	b.pressed.connect(accion)
-	return b
-
-
-func _texto(t: String, tamano: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override(&"font_size", tamano)
-	l.add_theme_color_override(&"font_color", color)
-	return l
-
-
-## Preparar el mapa tarda un momento: el rótulo se dibuja antes de cambiar.
 func _ir(escena: String) -> void:
-	if _telon.visible:
-		return
-	_telon.visible = escena == BATALLA
-	await get_tree().process_frame
-	await get_tree().process_frame
-	get_tree().change_scene_to_file(escena)
+	PiezasMenu.ir(_telon, escena)
 
 
 # --- El mapa desde arriba -------------------------------------------------------

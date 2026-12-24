@@ -73,6 +73,8 @@ func _initialize() -> void:
 	await _prueba_batalla_defensa()
 	_prueba_mapa_escaramuza()
 	await _prueba_escaramuza()
+	await _prueba_editor()
+	await _prueba_editor_hadal()
 	await _prueba_glosario()
 	await _prueba_titulo()
 	_borrar_flota_de_prueba()
@@ -126,6 +128,15 @@ func _comprobar(condicion: bool, descripcion: String, raiz := "") -> void:
 				print("        en %s:%d (%s)" % [traza.get_frame_file(1), traza.get_frame_line(1), traza.get_frame_function(1)])
 		if raiz:
 			print("        raíz: ", raiz)
+
+
+## Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen: aquí
+## van las escenas que se prueban con el ratón.
+func _pantalla_de_prueba() -> SubViewport:
+	var pantalla := SubViewport.new()
+	pantalla.size = Vector2i(1920, 1080)
+	root.add_child(pantalla)
+	return pantalla
 
 
 func _avanzar(segundos: float) -> void:
@@ -252,7 +263,7 @@ func _prueba_titulo() -> void:
 	change_scene_to_file(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "el título se abre")
 	var t := current_scene
-	_comprobar(t.botones.size() == 5 and t.botones[0].has_focus() and not t._fondo._ui.visible, "cinco entradas, la primera marcada, y el dique sin interfaz")
+	_comprobar(t.botones.size() == 6 and t.botones[0].has_focus() and not t._fondo._ui.visible, "seis entradas, la primera marcada, y el dique sin interfaz")
 	var version: String = ProjectSettings.get_setting("application/config/version")
 	_comprobar(t._version.text == "v" + version and FileAccess.get_file_as_string("res://VERSIONES.md").contains("\n## %s " % version), "enseña la versión %s, que está en VERSIONES.md" % version,
 		"la versión se cierra a la vez en project.godot y en VERSIONES.md")
@@ -294,11 +305,21 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/batalla_escaramuza.tscn"), "y de ahí a su batalla")
 	await process_frame
 	current_scene.hud.pausar()
-	current_scene.cambiar_escaramuza()
+	current_scene.volver_a_preparar()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
 	change_scene_to_file(TITULO)
 	await _hasta_escena(TITULO)
 	current_scene.botones[3].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/editor.tscn"), "Editor lleva al editor de naves")
+	current_scene.empezar.pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/batalla_editor.tscn"), "y de ahí a su batalla")
+	await process_frame
+	current_scene.hud.pausar()
+	current_scene.volver_a_preparar()
+	_comprobar(await _hasta_escena("res://escenas/editor.tscn") and not paused, "de la que se vuelve al editor")
+	current_scene._ir(TITULO)
+	_comprobar(await _hasta_escena(TITULO), "y de él al título")
+	current_scene.botones[4].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/glosario.tscn"), "lleva al glosario")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
@@ -1794,6 +1815,114 @@ func _prueba_escaramuza() -> void:
 	await process_frame
 
 
+## Editor: se ponen naves en los dos bandos y la batalla sale igual, con el enemigo quieto.
+func _prueba_editor() -> void:
+	print("Editor de naves")
+	var catalogo := AjustesEditor.catalogo()
+	_comprobar(catalogo.has("Forja") and catalogo["Forja"] == FlotaJugador.FABRICA, "el catálogo sale de los datos: Crisol, Martillo y Ascua de la Forja %s" % [catalogo.keys()])
+	var p: Node = load("res://escenas/editor.tscn").instantiate()
+	var pantalla := _pantalla_de_prueba()
+	pantalla.add_child(p)
+	await process_frame
+	var mal: Array = AjustesEditor.naves.filter(func(n): return not p.puede_ponerse(n.diseno, n.posicion, n))
+	_comprobar(AjustesEditor.naves.size() == 6 and mal.is_empty() and not p.empezar.disabled, "abre con una nave de cada clase por bando, todas en sitio libre %s" % [mal.map(func(n): return n.posicion)])
+	p.vaciar(1)
+	_comprobar(AjustesEditor.de_bando(1).is_empty() and AjustesEditor.de_bando(0).size() == 3 and p.empezar.disabled, "sin enemigas no se puede empezar")
+	var sitio := Vector3(-760, 0, 160)
+	_comprobar(p.poner(FlotaJugador.ASCUA, 1, sitio, 1.0) and not p.poner(FlotaJugador.ASCUA, 1, sitio, 1.0), "se pone un Ascua enemiga, y otra encima no cabe")
+	_comprobar(not p.poner(FlotaJugador.ASCUA, 1, Vector3(99999, 0, 0), 1.0), "ni fuera del mapa")
+	_comprobar(p.poner(FlotaJugador.MARTILLO, 1, sitio + Vector3(0, 0, -120), 2.0) and not p.empezar.disabled, "con otra más ya se puede empezar")
+	# Con el ratón: poner arrastrando, mover y quitar.
+	var agua := func(lugar: Vector3) -> Vector2: return p._camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
+	var libre := sitio + Vector3(-250, 0, 0)
+	p.elegir_pincel(FlotaJugador.ASCUA, 0)
+	p._pulsar_izquierdo(agua.call(libre))
+	p._arrastrar(agua.call(libre + Vector3(0, 0, 150)))
+	p._soltar_izquierdo()
+	var nueva: AjustesEditor.NaveColocada = AjustesEditor.naves[-1]
+	_comprobar(nueva.bando == 0 and nueva.posicion.distance_to(libre) < 2.0 and absf(angle_difference(nueva.rumbo, PI)) < 0.05, "clic y arrastre pone la nave mirando hacia el cursor (%s, rumbo %.2f)" % [nueva.posicion, nueva.rumbo])
+	p.elegir_pincel(null, 0)
+	p._pulsar_izquierdo(agua.call(libre))
+	p._arrastrar(agua.call(libre + Vector3(0, 0, 100)))
+	p._soltar_izquierdo()
+	_comprobar(nueva.posicion.distance_to(libre + Vector3(0, 0, 100)) < 2.0, "sin nave elegida, el arrastre la mueve (%s)" % nueva.posicion)
+	p._der_pantalla = agua.call(nueva.posicion)
+	p._soltar_derecho(p._der_pantalla)
+	_comprobar(not nueva in AjustesEditor.naves and AjustesEditor.naves.size() == 5, "y el clic derecho la quita")
+	pantalla.queue_free()
+	await process_frame
+
+	AjustesEditor.dificultad = 0
+	var e: Node = load("res://escenas/batalla_editor.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var en_su_sitio := func(naves: Array, bando: int) -> bool:
+		var colocadas := AjustesEditor.de_bando(bando)
+		return naves.size() == colocadas.size() and range(naves.size()).all(func(i: int) -> bool:
+			return ArmamentoNave.de(naves[i]).diseno.casco == colocadas[i].diseno.casco and MotorNave.distancia_plana(naves[i].global_position, colocadas[i].posicion) < 1.0 and is_equal_approx(naves[i].rotation.y, colocadas[i].rumbo))
+	var propias := func() -> Array: return e.motores.map(func(m): return m.nave)
+	var rivales := func() -> Array: return e.objetivos().map(func(a): return a.nave)
+	_comprobar(en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1) and e._nivel == 0, "la batalla empieza con cada nave donde se puso y la dificultad elegida")
+	# Una tuya a tiro dispara: el enemigo ni se mueve ni responde.
+	var arm := ArmamentoNave.de(e.motores[1].nave)
+	arm.nave.global_position = e.arca.nave.global_position + Vector3(-300, 0, 0)
+	arm.objetivo = e.objetivos()[1].nave
+	arm.fuego_libre = true
+	await _avanzar(8.0)
+	var respuestas: int = e.objetivos().reduce(func(t, a): return t + a.disparos_hechos, 0)
+	_comprobar(arm.disparos_hechos > 0 and respuestas == 0 and en_su_sitio.call(rivales.call(), 1), "atacado, el enemigo se queda quieto y no dispara (%d disparos tuyos, %d suyos)" % [arm.disparos_hechos, respuestas])
+	e.arca.recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(not e.terminada, "hundir la primera no termina la batalla")
+	e.objetivos()[1].recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria"), "hundirlas todas es victoria")
+	e.repetir_batalla()
+	await process_frame
+	_comprobar(e.enemigos().size() == 2 and en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1), "y repetir las devuelve todas a su sitio")
+	e.queue_free()
+	await process_frame
+
+
+## Las naves de Hadal en los dos bandos: se colocan, la batalla arranca y las tuyas pelean.
+func _prueba_editor_hadal() -> void:
+	print("Editor con naves de Hadal")
+	var hadal: Array = AjustesEditor.catalogo().get("Hadal", [])
+	var nombres := hadal.map(func(d): return d.casco.nombre)
+	_comprobar(nombres == ["Tenebrario", "Sepulcro", "Vigilia"], "el catálogo las trae, de la más grande a la más chica %s" % [nombres])
+	AjustesEditor.naves.clear()
+	var p: Node = load("res://escenas/editor.tscn").instantiate()
+	var pantalla := _pantalla_de_prueba()
+	pantalla.add_child(p)
+	await process_frame
+	for bando in 2:
+		var botones: Array = p._ui.find_children("*", "Button", true, false).filter(func(b): return b.text in nombres)
+		_comprobar(botones.size() == 6 - 3 * bando, "botones de Hadal sin usar: %d" % botones.size())
+		for i in hadal.size():
+			_comprobar(p.poner(hadal[i], bando, AjustesEditor.sitio_inicial(bando, i), AjustesEditor.rumbo_inicial(bando)), "%s se coloca en el bando %d" % [nombres[i], bando])
+	pantalla.queue_free()
+	await process_frame
+
+	AjustesEditor.dificultad = 0
+	var e: Node = load("res://escenas/batalla_editor.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var propias: Array = e.motores.map(func(m): return ArmamentoNave.de(m.nave))
+	var cascos := hadal.map(func(d): return d.casco)
+	_comprobar(propias.map(func(a): return a.diseno.casco) == cascos and e.objetivos().map(func(a): return a.diseno.casco) == cascos, "la batalla arranca con las tres en cada bando")
+	for i in propias.size():
+		propias[i].nave.global_position = e.objetivos()[i].nave.global_position + Vector3(-300, 0, 0)
+		propias[i].objetivo = e.objetivos()[i].nave
+		propias[i].fuego_libre = true
+	await _avanzar(8.0)
+	for i in propias.size():
+		_comprobar(propias[i].disparos_hechos > 0 and e.objetivos()[i].disparos_hechos == 0, "%s tuya dispara y la enemiga no responde (%d y %d)" % [nombres[i], propias[i].disparos_hechos, e.objetivos()[i].disparos_hechos])
+	e.queue_free()
+	await process_frame
+
+
 func _prueba_fondo_abisal() -> void:
 	print("Fondo abisal con formaciones")
 	var mapa := MapaAbismo.new()
@@ -2725,10 +2854,7 @@ func _prueba_ia_flota() -> void:
 func _prueba_arrastre() -> void:
 	print("Frente al arrastrar")
 	var escena: Node = load("res://escenas/prueba_movimiento.tscn").instantiate()
-	# Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen.
-	var pantalla := SubViewport.new()
-	pantalla.size = Vector2i(1920, 1080)
-	root.add_child(pantalla)
+	var pantalla := _pantalla_de_prueba()
 	pantalla.add_child(escena)
 	await process_frame
 	escena.set_process(false)

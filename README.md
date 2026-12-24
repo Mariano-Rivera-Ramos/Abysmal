@@ -111,6 +111,19 @@ parar a la IA, reponer naves…) no hacen nada aquí.
 
 Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera).
 
+## Editor de naves
+
+Entra desde el título con **Editor** (`escenas/editor.tscn`). El mapa de prueba, con luz y sin niebla, para colocar hasta 20 naves
+por bando: a la izquierda las tuyas, a la derecha las enemigas. Elige una y haz clic en el agua para ponerla; si arrastras,
+mira hacia el cursor. Sin ninguna elegida, arrastra una nave para moverla, `Q` y `E` la giran, y el clic derecho o `Supr` la quitan.
+**Empezar** abre `escenas/batalla_editor.tscn` con cada nave en su sitio. El enemigo se queda quieto y no ataca; solo
+su antiproximidad tira a los torpedos. `Esc` en la batalla deja volver al editor, con todo como estaba. Tus naves llevan
+los módulos del astillero. Lo colocado dura mientras el juego está abierto.
+
+La lista sale de `datos/cascos/<facción>/diseno_*.tres`: una facción nueva aparece sola.
+
+Capturas automáticas: `godot --path . res://escenas/editor.tscn -- --capturas=<carpeta>` y lo mismo con `batalla_editor`.
+
 ## IA enemiga estándar
 
 Abre `escenas/prueba_ia.tscn` y pulsa **F6**. La misma interfaz, con otro despliegue y un enemigo que pelea: una flota (1 Martillo
@@ -135,7 +148,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
-**Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+**Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo y la Ascua, solo para mirarlos. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` vuelve al título.
 

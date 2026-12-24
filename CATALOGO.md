@@ -18,6 +18,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `de(n: Node) -> ArmamentoNave`: El armamento de una nave, o null si no lleva.
 - `viva(n) -> bool`: ¿Sigue existiendo y peleando? Sin tipo: puede llegar una nave ya borrada.
 - `choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary`: La primera nave cuyo casco corta el segmento a-b, sin contar `excluir` ni, sin fuego amigo, las del mismo bando.
+- `caja_de(nave_: Node3D) -> AABB`: Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
+- `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`
 - `velocidad_de(n: Node3D) -> Vector3`: Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
 
@@ -205,6 +207,14 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Datos
 
+**`AjustesEditor`** · `nucleo/datos/ajustes_editor.gd`
+
+- `catalogo() -> Dictionary[String, Array]`: Los diseños que se pueden colocar: facción -> diseños, del más grande al más chico.
+- `colocar(diseno: DisenoNave, bando: int, posicion: Vector3, rumbo: float) -> NaveColocada`
+- `de_bando(bando: int) -> Array[NaveColocada]`
+- `sitio_inicial(bando: int, i: int) -> Vector3`: Tres sitios libres por bando, el del medio para el Arca.
+- `rumbo_inicial(bando: int) -> float`: Tus naves miran al este y las enemigas al oeste.
+
 **`AjustesEscaramuza`** · `nucleo/datos/ajustes_escaramuza.gd`
 
 - `total(cuenta: Array[int]) -> int`
@@ -281,6 +291,15 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `entrada(e: InputEvent, camara: Camera3D, zoom := ZOOM, inclinacion := INCLINACION)`: Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
 - `ambos_botones(e: InputEvent) -> bool`: ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el mapa: quien lo use olvida entonces el clic que hubiera a medias.
 - `ir_a(camara: Camera3D, punto: Vector3)`: Lleva la cámara a `punto` sin cambiar el zoom ni el giro.
+
+**`PiezasMenu`** · `nucleo/interfaz/piezas_menu.gd`
+
+- `texto(t: String, tamano: int, color: Color) -> Label`
+- `boton(texto_: String, accion: Callable, ancho := 0.0) -> Button`
+- `opciones(valores: Dictionary, actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: Una fila de botones de los que solo hay uno pulsado.
+- `dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: La fila de opciones con los tres niveles de dificultad.
+- `telon() -> ColorRect`: Pantalla negra con el rótulo de carga, oculta hasta que haga falta.
+- `ir(telon_: ColorRect, escena: String)`: Cambia de escena.
 
 ## Sombreadores comunes
 
