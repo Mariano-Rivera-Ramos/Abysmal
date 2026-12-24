@@ -146,6 +146,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`GrupoFlota`** · `nucleo/movimiento/grupo_flota.gd`
 
 - `ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]`
+- `exacto(grupos: Array[GrupoFlota], naves: Array[MotorNave]) -> GrupoFlota`: El grupo de `grupos` que tiene exactamente esas naves, o null.
+- `sacar(naves: Array[MotorNave], grupos: Array[GrupoFlota], fijo: GrupoFlota = null)`: Saca las naves de los `grupos` y borra los que se quedan vacíos, menos `fijo`.
 - `ajustar_a_roca(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo)`: Los puestos que caen en roca se corren al hueco libre más cercano, del lado del centro de la formación y sin pisar otro puesto.
 
 **`MotorNave`** · `nucleo/movimiento/motor_nave.gd`
@@ -295,6 +297,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `entrada(e: InputEvent, camara: Camera3D, zoom := ZOOM, inclinacion := INCLINACION)`: Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
 - `ambos_botones(e: InputEvent) -> bool`: ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el mapa: quien lo use olvida entonces el clic que hubiera a medias.
 - `ir_a(camara: Camera3D, punto: Vector3)`: Lleva la cámara a `punto` sin cambiar el zoom ni el giro.
+- `encuadrar(camara: Camera3D, punto: Vector3, distancia: float, inclinacion: float)`: Pone la cámara mirando a `punto` desde `distancia` metros, con esa inclinación (grados) y sin giro.
+- `doble_retroceso(e: InputEvent) -> bool`: ¿Es `e` la segunda pulsación seguida de Retroceso?
 
 **`PiezasMenu`** · `nucleo/interfaz/piezas_menu.gd`
 

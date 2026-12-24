@@ -479,7 +479,7 @@ func _niebla(id: int) -> void:
 	_rotulo("Bengala sobre el Arca: la luz la revela, pero también dice al enemigo que lo has encontrado.")
 	var bengala := lanzar_bengala(POS_ARCA)
 	_encuadrar(POS_ARCA, 750.0, -50.0)
-	# Vuela a 30 m/s: la foto, cuando ya alumbra al Arca.
+	# La foto, cuando ya alumbra al Arca.
 	var t := 0.0
 	while t < 25.0 and is_instance_valid(bengala) and not bengala.encendida():
 		if not await _pausa(0.5, id):

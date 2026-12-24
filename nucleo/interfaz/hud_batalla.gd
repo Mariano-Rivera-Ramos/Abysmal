@@ -9,7 +9,8 @@
 ##                          la cámara, clic der. manda a las elegidas en sigilo)
 ##   abajo en el centro     una tarjeta por nave (casco, calor del motor,
 ##                          torpedos); pestañas por grupo
-##   abajo a la derecha     órdenes: formaciones, marchas y armas
+##   abajo a la derecha     órdenes: formaciones, marchas y armas; se arrastra
+##                          por su cabecera y se pliega con su botón
 ##   en el centro           al terminar la batalla, el resultado
 ##                          (`mostrar_final`), con repetir, seguir mirando o
 ##                          volver al título; con Esc, la pausa (`pausar`)
@@ -55,6 +56,12 @@ var _pestanas: HBoxContainer
 var _rejilla: GridContainer
 var _minimapa: Minimapa
 var _botones := {}
+var _ordenes: PanelContainer
+## Lo que se esconde al plegar las órdenes.
+var _cuerpo_ordenes: VBoxContainer
+var _boton_plegar: Button
+## El jugador las sacó de su esquina.
+var _ordenes_movidas := false
 var _firma_flota := ""
 ## Nave -> segundo de la batalla en que disparó por última vez.
 var _ultimo_disparo := {}
@@ -79,6 +86,8 @@ func _ready() -> void:
 	_crear_minimapa()
 	_crear_tarjetas()
 	_crear_ordenes()
+	# Diferido: las anclas mueven el panel después de este aviso.
+	resized.connect(_sujetar_ordenes, CONNECT_DEFERRED)
 
 
 # --- Construcción ---------------------------------------------------------------------
@@ -346,10 +355,26 @@ func _fila(v: VBoxContainer, titulo: String) -> HBoxContainer:
 
 
 func _crear_ordenes() -> void:
-	var p := _panel()
+	_ordenes = _panel()
+	var todo := VBoxContainer.new()
+	todo.add_theme_constant_override(&"separation", 4)
+	_ordenes.add_child(todo)
+	var cabecera := HBoxContainer.new()
+	cabecera.mouse_filter = Control.MOUSE_FILTER_STOP
+	cabecera.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	cabecera.tooltip_text = "Arrastra para mover este panel"
+	cabecera.gui_input.connect(_arrastrar_ordenes)
+	todo.add_child(cabecera)
+	var titulo := _etiqueta("Órdenes")
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(titulo)
+	_boton_plegar = _boton("Plegar", "Esconder o enseñar las órdenes; las teclas siguen funcionando", plegar_ordenes)
+	_boton_plegar.custom_minimum_size.y = 28
+	cabecera.add_child(_boton_plegar)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 4)
-	p.add_child(v)
+	todo.add_child(v)
+	_cuerpo_ordenes = v
 	var f := _fila(v, "Formación")
 	for i in FormacionFlota.NOMBRES.size():
 		var nombre: String = FormacionFlota.NOMBRES[i]
@@ -385,7 +410,33 @@ func _crear_ordenes() -> void:
 	s.add_child(ping)
 	_botones["ping"] = ping
 	v.add_child(_etiqueta("Clic der. mover en sigilo · doble clic toda máquina\nClic der. sobre un enemigo: atacar · H ocultar la interfaz", 12, C_DIM))
-	_colocar(p, Control.PRESET_BOTTOM_RIGHT)
+	_colocar(_ordenes, Control.PRESET_BOTTOM_RIGHT)
+
+
+func _arrastrar_ordenes(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_ordenes_movidas = true
+		_ordenes.position += e.relative
+		_sujetar_ordenes()
+
+
+## Que el panel movido no se salga de la pantalla.
+func _sujetar_ordenes() -> void:
+	if _ordenes_movidas:
+		_ordenes.position = _ordenes.position.clamp(Vector2.ZERO, (size - _ordenes.size).max(Vector2.ZERO))
+
+
+## Pliega o abre las órdenes. No se mueve la esquina del panel más cercana a la
+## de la pantalla, para que plegado se quede en el borde.
+func plegar_ordenes() -> void:
+	var antes := _ordenes.get_rect()
+	var centro := antes.get_center()
+	var fija := Vector2(float(centro.x > size.x * 0.5), float(centro.y > size.y * 0.5))
+	_cuerpo_ordenes.visible = not _cuerpo_ordenes.visible
+	_boton_plegar.text = "Plegar" if _cuerpo_ordenes.visible else "Abrir"
+	_ordenes.reset_size()
+	_ordenes.position += (antes.size - _ordenes.size) * fija
+	_sujetar_ordenes()
 
 
 # --- Órdenes ---------------------------------------------------------------------------
