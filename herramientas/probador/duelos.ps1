@@ -7,7 +7,8 @@
 #   ... -Ref main -Distancias 300,600,900 -Naves vigilia,ascua
 #
 # Usa herramientas/medir_duelos.gd sin ventana: no ocupa la pantalla y da igual que alguien use el PC.
-# Guarda cada duelo en %TEMP%\abysmal_probador\duelos: repetir la misma orden sigue donde iba.
+# Guarda cada duelo en %TEMP%\abysmal_probador\duelos: repetir la misma orden sigue donde iba, y el
+# dashboard ensena todo lo medido de esa version, tambien con otras distancias.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
@@ -82,8 +83,7 @@ $partes = foreach ($v in $versiones.Values) {
 $json = '{{"fecha":"{0}","blindaje":{1},"versiones":[{2}]}}' -f (Get-Date -Format "dd/MM/yyyy"), $(if ($SinBlindaje) { "false" } else { "true" }), ($partes -join ",`n")
 $panel = Join-Path $dirDuelos "duelos.html"
 [System.IO.File]::WriteAllText($panel, [System.IO.File]::ReadAllText($plantilla, $utf8).Replace("__DATOS__", $json.Replace("<", "\u003c")), $utf8)
-$total = @(Leer $versiones["rama"].Archivo | Where-Object { $_ -match '"tipo":"duelo"' }).Count
-Write-Output "Rama: $Ref ($($sha.Substring(0, 8))), $total combinaciones medidas ($([int]$reloj.Elapsed.TotalSeconds) s)"
+Write-Output "Rama: $Ref ($($sha.Substring(0, 8))) ($([int]$reloj.Elapsed.TotalSeconds) s)"
 Write-Output "Dashboard: $panel"
 Write-Output $(if ($pendiente) { "PENDIENTE (no cabia en esta llamada): repite la misma orden y sigue donde iba." } else { "MEDIDO" })
 $candado.Close()

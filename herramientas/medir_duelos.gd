@@ -46,7 +46,8 @@ class Lado:
 			return
 		disparos = arm.disparos_hechos
 		dano = rival.dano_recibido
-		if dano >= rival.casco_max():
+		# Con el mismo margen que ArmamentoNave.recibir_dano.
+		if dano >= rival.casco_max() - 0.001:
 			tiempo = t
 			casco_final = clampf(1.0 - arm.dano_recibido / arm.casco_max(), 0.0, 1.0)
 			acabado = true

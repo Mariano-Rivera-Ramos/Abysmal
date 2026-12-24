@@ -90,8 +90,9 @@ function ttk(v,a,b,postura=e.postura){
   return{d,s,estimado:true,texto:'≈ '+seg(s)+' s'};
 }
 function cambio(a,b){
-  const x=ttk(base,a,b).s,y=ttk(actual,a,b).s;
-  if(!x||!y)return'';
+  const antes=ttk(base,a,b),x=antes.s,y=ttk(actual,a,b).s;
+  if(!antes.d)return'';
+  if(!x||!y)return x===y?'':`, antes ${antes.texto}`;
   const p=Math.round(100*(y-x)/x);
   return p?`, antes ${seg(x)} s (${p>0?'+':''}${p}\u00a0%)`:', igual que antes';
 }
@@ -99,7 +100,7 @@ function resultado(a,b){
   const x=ttk(actual,a,b),y=ttk(actual,b,a);
   if(!x.d||!y.d)return'';
   if(a===b)return'Contra otra igual';
-  if(!x.s&&!y.s)return'Ninguna llega';
+  if(!x.s&&!y.s)return x.d.disparos||y.d.disparos?'Ninguna se hace daño':'Ninguna llega';
   if(!x.d.gana&&!y.d.gana)return'Ninguna cae en 10 minutos';
   const [g,quien,nave]=x.d.gana>=y.d.gana?[x.d,'Gana',a]:[y.d,'Pierde',b];
   if(x.d.gana===y.d.gana)return`Empate, ${g.gana} de ${g.duelos} cada una`;
@@ -153,7 +154,7 @@ $('filtros').addEventListener('click',ev=>{
   pintar();
   $(b.id).focus();
 });
-$('metodo').textContent=`Cada pareja pelea 8 veces y el tiempo es la media. De frente, proa contra proa, solo tira la torreta de proa. De lado, costado contra costado, tiran todas. ${D.blindaje?'El blindaje por zonas está puesto, como en Comandante y Abisal: el golpe de proa y el de costado no hacen el mismo daño.':'Sin blindaje por zonas, como en Couch General.'} El signo ≈ marca un cálculo por el daño por segundo, porque algún blanco aguantó 10 minutos.`;
+$('metodo').textContent=`Cada pareja pelea ${Math.min(...[...actual.duelos.values()].map(d=>d.duelos))} veces y el tiempo es la media. De frente, proa contra proa, solo tira la torreta de proa. De lado, costado contra costado, tiran todas. ${D.blindaje?'El blindaje por zonas está puesto, como en Comandante y Abisal: el golpe de proa y el de costado no hacen el mismo daño.':'Sin blindaje por zonas, como en Couch General.'} El signo ≈ marca un cálculo por el daño por segundo, porque algún blanco aguantó 10 minutos.`;
 $('origen').textContent=`Medido el ${D.fecha}: ${versiones.map(v=>`${v.nombre} (${v.sha})`).join(', comparado con ')}.`;
 if(orden.length)pintar();else $('ficha').textContent='No hay duelos medidos.';
 }
