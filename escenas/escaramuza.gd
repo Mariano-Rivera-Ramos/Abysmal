@@ -90,6 +90,11 @@ func _elegir_tamano(lado: float) -> void:
 	_refrescar()
 
 
+func _elegir_dificultad(i: int) -> void:
+	AjustesEscaramuza.dificultad = i
+	_refrescar()
+
+
 # --- Flotas ---------------------------------------------------------------------
 
 func _cambiar_nave(cuenta: Array[int], i: int, cuantas: int) -> void:
@@ -222,9 +227,7 @@ func _pie() -> Control:
 	volver = PiezasMenu.boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
 	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
-	var dificultad := PiezasMenu.dificultades(func(): return AjustesEscaramuza.dificultad, func(i: int):
-		AjustesEscaramuza.dificultad = i
-		_refrescar(), _refrescos)
+	var dificultad := PiezasMenu.dificultades(func(): return AjustesEscaramuza.dificultad, _elegir_dificultad, _refrescos)
 	dificultad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(dificultad)
 	empezar = PiezasMenu.boton("Empezar", _ir.bind(BATALLA), 220)
@@ -233,14 +236,8 @@ func _pie() -> Control:
 	return h
 
 
-## Preparar el mapa tarda un momento: el rótulo se dibuja antes de cambiar.
 func _ir(escena: String) -> void:
-	if _telon.visible:
-		return
-	_telon.visible = escena == BATALLA
-	await get_tree().process_frame
-	await get_tree().process_frame
-	get_tree().change_scene_to_file(escena)
+	PiezasMenu.ir(_telon, escena)
 
 
 # --- El mapa desde arriba -------------------------------------------------------

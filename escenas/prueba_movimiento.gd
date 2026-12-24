@@ -82,12 +82,7 @@ func _ready() -> void:
 	_recuadro.visible = false
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
-	# Luz de trabajo: en el abismo no se ve nada y aquí se viene a ver cómo se mueven.
-	_luz = DirectionalLight3D.new()
-	_luz.rotation_degrees = Vector3(-60, 30, 0)
-	_luz.light_energy = 1.2
-	_luz.light_color = Color(0.8, 0.9, 1.0)
-	add_child(_luz)
+	_luz = _crear_luz_de_trabajo()
 	crear_flota(5)
 	var carpeta := _argumento("--capturas")
 	if carpeta != "":

@@ -18,6 +18,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `de(n: Node) -> ArmamentoNave`: El armamento de una nave, o null si no lleva.
 - `viva(n) -> bool`: ¿Sigue existiendo y peleando? Sin tipo: puede llegar una nave ya borrada.
 - `choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary`: La primera nave cuyo casco corta el segmento a-b, sin contar `excluir` ni, sin fuego amigo, las del mismo bando.
+- `caja_de(nave_: Node3D) -> AABB`: Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
+- `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`
 - `velocidad_de(n: Node3D) -> Vector3`: Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
 
@@ -296,6 +298,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `opciones(valores: Dictionary, actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: Una fila de botones de los que solo hay uno pulsado.
 - `dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: La fila de opciones con los tres niveles de dificultad.
 - `telon() -> ColorRect`: Pantalla negra con el rótulo de carga, oculta hasta que haga falta.
+- `ir(telon_: ColorRect, escena: String)`: Cambia de escena.
 
 ## Sombreadores comunes
 

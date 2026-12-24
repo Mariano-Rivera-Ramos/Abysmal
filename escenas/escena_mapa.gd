@@ -70,6 +70,16 @@ func _aplicar_luz_natural() -> void:
 	_mapa.get_node("Atmosfera").solo_luz_natural = _solo_luz_natural or not abisal
 
 
+## En el abismo no se ve nada: una luz para las escenas en las que se viene a mirar.
+func _crear_luz_de_trabajo() -> DirectionalLight3D:
+	var luz := DirectionalLight3D.new()
+	luz.rotation_degrees = Vector3(-60, 30, 0)
+	luz.light_energy = 1.2
+	luz.light_color = Color(0.8, 0.9, 1.0)
+	add_child(luz)
+	return luz
+
+
 # --- Cámara ---------------------------------------------------------------------
 
 func _entrada_camara(e: InputEvent) -> void:

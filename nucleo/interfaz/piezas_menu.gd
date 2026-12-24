@@ -66,3 +66,14 @@ static func telon() -> ColorRect:
 	bajando.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	t.add_child(bajando)
 	return t
+
+
+## Cambia de escena. Preparar un mapa tarda un momento: el telón se dibuja antes.
+static func ir(telon_: ColorRect, escena: String) -> void:
+	if telon_.visible:
+		return
+	telon_.visible = true
+	var arbol := telon_.get_tree()
+	await arbol.process_frame
+	await arbol.process_frame
+	arbol.change_scene_to_file(escena)

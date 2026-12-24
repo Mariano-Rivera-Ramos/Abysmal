@@ -56,11 +56,7 @@ var _refrescos: Array[Callable] = []
 
 func _ready() -> void:
 	_mapa.get_node("Atmosfera").camara = _camara
-	var luz := DirectionalLight3D.new()
-	luz.rotation_degrees = Vector3(-60, 30, 0)
-	luz.light_energy = 1.2
-	luz.light_color = Color(0.8, 0.9, 1.0)
-	add_child(luz)
+	_crear_luz_de_trabajo()
 	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
 	for c in C_BANDOS:
@@ -143,9 +139,8 @@ func _radio(casco: CascoDef) -> float:
 	if not _radios.has(casco):
 		var n: Node3D = casco.modelo.instantiate()
 		add_child(n)
-		var caja := CascoDef.caja_de_mallas(n, func(m: MeshInstance3D) -> bool: return m.visible and not m.has_meta(Tipos.META_ZONA))
+		_radios[casco] = ArmamentoNave.radio_de_caja(ArmamentoNave.caja_de(n))
 		n.free()
-		_radios[casco] = Vector2(caja.size.x, caja.size.z).length() * 0.5
 	return _radios[casco]
 
 
@@ -361,9 +356,7 @@ func _pie() -> Control:
 	h.add_theme_constant_override(&"separation", 24)
 	p.add_child(h)
 	h.add_child(PiezasMenu.boton("‹  Título", _ir.bind(TITULO), 130))
-	var dificultad := PiezasMenu.dificultades(func(): return AjustesEditor.dificultad, func(i: int):
-		AjustesEditor.dificultad = i
-		_refrescar(), _refrescos)
+	var dificultad := PiezasMenu.dificultades(func(): return AjustesEditor.dificultad, _elegir_dificultad, _refrescos)
 	dificultad.custom_minimum_size = Vector2(480, 0)
 	h.add_child(dificultad)
 	empezar = PiezasMenu.boton("Empezar", _ir.bind(BATALLA), 200)
@@ -373,6 +366,11 @@ func _pie() -> Control:
 		empezar.disabled = AjustesEditor.de_bando(0).is_empty() or AjustesEditor.de_bando(1).is_empty()
 		empezar.tooltip_text = "Hace falta al menos una nave en cada bando" if empezar.disabled else "Jugar con estas naves")
 	return p
+
+
+func _elegir_dificultad(i: int) -> void:
+	AjustesEditor.dificultad = i
+	_refrescar()
 
 
 func _refrescar() -> void:
@@ -386,14 +384,8 @@ func _avisar(aviso: String) -> void:
 	_ayuda.add_theme_color_override(&"font_color", PiezasMenu.C_BRASA if aviso != "" else PiezasMenu.C_LOGO)
 
 
-## Preparar la batalla tarda un momento: el rótulo se dibuja antes de cambiar.
 func _ir(escena: String) -> void:
-	if _telon.visible:
-		return
-	_telon.visible = true
-	await get_tree().process_frame
-	await get_tree().process_frame
-	get_tree().change_scene_to_file(escena)
+	PiezasMenu.ir(_telon, escena)
 
 
 # --- Capturas ----------------------------------------------------------------------------

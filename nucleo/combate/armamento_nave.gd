@@ -239,7 +239,7 @@ func _preparar() -> void:
 	nave.set_meta(META, self)
 	mult_casco = diseno.mejora(&"mult_casco")
 	mult_escucha = diseno.mejora(&"mult_escucha")
-	caja = _caja_local()
+	caja = caja_de(nave)
 	_crear_cuerpo_casco()
 	RejillaEspacial.entrar(nave, RejillaEspacial.Capa.NAVE, radio_en_planta())
 	_gemas = AplicadorGemas.buscar_gemas(nave)
@@ -282,11 +282,12 @@ func _preparar() -> void:
 	_luces_normales()
 
 
-func _caja_local() -> AABB:
+## Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
+static func caja_de(nave_: Node3D) -> AABB:
 	var resultado := AABB()
 	var primera := true
-	var inv := nave.global_transform.affine_inverse()
-	for n in CascoDef._todos_los_nodos(nave):
+	var inv := nave_.global_transform.affine_inverse()
+	for n in CascoDef._todos_los_nodos(nave_):
 		if n is MeshInstance3D:
 			var c: AABB = inv * (n as MeshInstance3D).global_transform * (n as MeshInstance3D).get_aabb()
 			resultado = c if primera else resultado.merge(c)
@@ -299,9 +300,13 @@ func _caja_local() -> AABB:
 
 ## Radio en XZ, desde el origen de la nave, que abarca toda su caja.
 func radio_en_planta() -> float:
+	return radio_de_caja(caja)
+
+
+static func radio_de_caja(caja_: AABB) -> float:
 	var r := 0.0
 	for i in 8:
-		var p := caja.get_endpoint(i)
+		var p := caja_.get_endpoint(i)
 		r = maxf(r, Vector2(p.x, p.z).length())
 	return r
 
