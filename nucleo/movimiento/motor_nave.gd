@@ -398,12 +398,15 @@ func holgura_con(otra: MotorNave) -> Dictionary:
 	return {"holgura": d - grueso() - otra.grueso(), "dir": lejos.normalized() if lejos.length() > 0.01 else Vector3.RIGHT}
 
 
+## Las demás naves de su mundo 3D: la práctica del glosario tiene el suyo, y puede
+## estar abierta sobre una batalla.
 func _otras() -> Array[MotorNave]:
 	var lista: Array[MotorNave] = []
 	if not is_inside_tree():
 		return lista
-	for n in get_tree().get_nodes_in_group(GRUPO):
-		if n != nave and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
+	var mundo := nave.get_world_3d()
+	for n: Node3D in get_tree().get_nodes_in_group(GRUPO):
+		if n != nave and not n.is_queued_for_deletion() and n.get_world_3d() == mundo:
 			lista.append(de(n))
 	return lista
 

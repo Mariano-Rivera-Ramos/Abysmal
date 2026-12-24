@@ -304,7 +304,7 @@ static func fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alc
 ## Se borra sola cuando acaba de emitir.
 static func soltar_y_borrar(emisor: GeometryInstance3D, despues: float) -> void:
 	emisor.set(&"emitting", false)
-	var t := emisor.get_tree().create_timer(despues)
+	var t := emisor.get_tree().create_timer(despues, false)
 	t.timeout.connect(emisor.queue_free)
 
 

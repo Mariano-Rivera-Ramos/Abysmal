@@ -2,8 +2,8 @@
 ##   arriba a la izquierda  medidor de sonar de la flota (Oculta · En el
 ##                          sonar · Delatada)
 ##   arriba en el centro    reloj de la batalla y estado del Arca enemiga
-##   arriba a la derecha    dificultad (solo si la escena tiene
-##                          `reiniciar_con_dificultad`): cada botón reinicia el
+##   arriba a la derecha    ayuda: pausa y abre el glosario (`abrir_glosario`);
+##                          debajo, la dificultad: cada botón reinicia el
 ##                          escenario con ese nivel
 ##   abajo a la izquierda   minimapa con el barrido del sonar (clic izq. lleva
 ##                          la cámara, clic der. manda a las elegidas en sigilo)
@@ -40,6 +40,7 @@ const NIVELES_SONAR := ["Oculta", "En el sonar", "Delatada"]
 const COLORES_SONAR := [Color(0.18, 0.44, 0.47), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
 const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
+const GLOSARIO := "res://escenas/glosario.tscn"
 const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 
 ## La escena de batalla (prueba_ui_batalla.gd o una que la extienda).
@@ -73,6 +74,8 @@ var _final: PanelContainer
 var _terminada := false
 ## Panel de pausa; solo existe con la batalla parada.
 var _pausa: PanelContainer
+## Capa con el glosario; solo existe mientras se consulta.
+var _glosario: CanvasLayer
 
 
 func _ready() -> void:
@@ -82,7 +85,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crear_medidor_sonar()
 	_crear_reloj()
-	_crear_dificultad()
+	_crear_ayuda_y_dificultad()
 	_crear_minimapa()
 	_crear_tarjetas()
 	_crear_ordenes()
@@ -192,14 +195,23 @@ func _crear_reloj() -> void:
 	_colocar(_aviso, Control.PRESET_CENTER_TOP, 100)
 
 
-func _crear_dificultad() -> void:
-	if escena == null or not escena.has_method(&"reiniciar_con_dificultad"):
-		return
+func _crear_ayuda_y_dificultad() -> void:
 	var p := _panel()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 4)
 	p.add_child(v)
-	var f := _fila(v, "Dificultad (reinicia el escenario)")
+	var ayuda := _boton("?  Ayuda", "Pausa la batalla y abre el glosario", abrir_glosario)
+	ayuda.custom_minimum_size.y = 28
+	_botones["ayuda"] = ayuda
+	var cabecera := HBoxContainer.new()
+	v.add_child(cabecera)
+	var titulo := _etiqueta("Dificultad (reinicia el escenario)", 12, C_DIM)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(titulo)
+	cabecera.add_child(ayuda)
+	var f := HBoxContainer.new()
+	f.add_theme_constant_override(&"separation", 5)
+	v.add_child(f)
 	for i in BOTONES_DIFICULTAD.size():
 		var perfil: PerfilDificultad = escena.perfil_de(i)
 		var b := _boton(BOTONES_DIFICULTAD[i], "Reiniciar en %s: %s" % [BOTONES_DIFICULTAD[i], perfil.descripcion],
@@ -286,6 +298,32 @@ func reanudar() -> void:
 	if is_instance_valid(_pausa):
 		_pausa.queue_free()
 	_pausa = null
+
+
+## Para la batalla y abre encima el glosario; al cerrarlo sigue donde estaba.
+func abrir_glosario() -> void:
+	if is_instance_valid(_glosario):
+		return
+	get_tree().paused = true
+	# El glosario la tapa entera: no se gasta en dibujarla.
+	get_viewport().disable_3d = true
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	_glosario = CanvasLayer.new()
+	_glosario.layer = 10
+	_glosario.process_mode = Node.PROCESS_MODE_ALWAYS
+	var g: Control = load(GLOSARIO).instantiate()
+	g.volver_a_batalla = cerrar_glosario
+	_glosario.add_child(g)
+	add_child(_glosario)
+
+
+func cerrar_glosario() -> void:
+	# La batalla sigue cuando las naves de la práctica ya no están: si no, su visión
+	# y la IA las contarían durante un fotograma.
+	_glosario.tree_exited.connect(func() -> void:
+		get_viewport().disable_3d = false
+		get_tree().paused = false, CONNECT_DEFERRED)
+	_glosario.queue_free()
 
 
 func _crear_minimapa() -> void:

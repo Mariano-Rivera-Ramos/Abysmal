@@ -758,7 +758,7 @@ func _columna_purga(chimenea: Node3D, segundos: float) -> void:
 	b.damping_max = 1.5
 	chimenea.add_child(b)
 	b.emitting = true
-	get_tree().create_timer(segundos).timeout.connect(func(): if is_instance_valid(b): EfectosArmas.soltar_y_borrar(b, vida + 0.2))
+	get_tree().create_timer(segundos, false).timeout.connect(func(): if is_instance_valid(b): EfectosArmas.soltar_y_borrar(b, vida + 0.2))
 
 
 # --- Torpedos ----------------------------------------------------------------
@@ -772,7 +772,8 @@ func lanzar_torpedos() -> int:
 		if t.espera > 0.0:
 			continue
 		t.espera = t.arma.segundos_por_ciclo()
-		get_tree().create_timer(ENTRE_TORPEDOS * n).timeout.connect(_lanzar_torpedo.bind(t))
+		# false, como en todo el combate: en pausa el temporizador también se para.
+		get_tree().create_timer(ENTRE_TORPEDOS * n, false).timeout.connect(_lanzar_torpedo.bind(t))
 		n += 1
 	if n > 0:
 		_t_salva = ENTRE_TORPEDOS * n
@@ -817,7 +818,7 @@ func _lanzar_torpedo(t: Dictionary) -> void:
 	_mundo().add_child(b)
 	b.global_position = t.anc.global_position
 	b.emitting = true
-	get_tree().create_timer(3.0).timeout.connect(b.queue_free)
+	get_tree().create_timer(3.0, false).timeout.connect(b.queue_free)
 
 
 func torpedos_listos() -> int:
@@ -1028,7 +1029,7 @@ func _quitar_carga(fundido := false) -> void:
 		if fundido:
 			var c := _carga_chispas
 			c.emitting = false
-			c.get_tree().create_timer(c.lifetime + 0.1).timeout.connect(c.queue_free)
+			c.get_tree().create_timer(c.lifetime + 0.1, false).timeout.connect(c.queue_free)
 		else:
 			_carga_chispas.queue_free()
 	_carga_chispas = null

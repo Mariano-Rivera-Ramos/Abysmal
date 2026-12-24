@@ -145,7 +145,9 @@ func _crear_flota(ficha: FichaGlosario) -> void:
 func _nave(d: DisenoNave) -> MotorNave:
 	var n: Node3D = d.casco.modelo.instantiate()
 	_pantalla.add_child(n)
-	ArmamentoNave.montar(n, d, 0)
+	# Las armas, quietas: con una batalla en pausa detrás del glosario, su
+	# antiproximidad derribaría los torpedos de esa batalla.
+	ArmamentoNave.montar(n, d, 0).set_physics_process(false)
 	var m := MotorNave.montar(n, d.casco)
 	var aro := DibujoOrdenes.aro(m.radio * 1.05, maxf(1.5, m.radio * 0.06), _mat_aro)
 	aro.position.y = _dibujo.altura
