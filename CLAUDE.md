@@ -54,6 +54,15 @@
 5. **Versiones:** el número está en `project.godot` y las notas en [`VERSIONES.md`](VERSIONES.md). No los toques en un pull
    request normal. Cuando Mariano pida cerrar versión, encárgaselo al guardián; la etiqueta de Git se pone tras fusionar.
 
+## De arte conceptual a 3D: usa el agente modelador
+
+1. **Si Mariano da una imagen y quiere ese objeto en 3D**, encárgaselo al agente
+   [`modelador-concepto`](.claude/agents/modelador-concepto.md): desglosa la imagen, iguala la cámara, hace los bloques y corrige
+   comparando lado a lado.
+2. Se lanza igual que el probador (subagente en Venator, o Remote Control cambiando `probador.md` por `modelador-concepto.md`),
+   pero con el modelo que dice su definición. Encargo: ruta de la imagen, qué objeto es, rama y cambios sobre el dibujo.
+3. Hace maquetas de concepto. El modelo para Godot, con anclajes y zonas, sigue saliendo de `kit_forja.py`.
+
 ## Otras referencias
 
 - La biblia (`biblia/`) es la fuente oficial del mundo y las reglas; si algo la contradice, manda la biblia.
