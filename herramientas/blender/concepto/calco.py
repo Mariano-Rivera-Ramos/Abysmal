@@ -16,7 +16,7 @@ def punto_de_fuga(a1, a2, b1, b2):
 
 class Camara:
     def __init__(self, ancho, alto, fuga, angulo, origen, distancia):
-        """fuga: punto de fuga de popa. angulo: grados entre la eslora y la dirección de vista (90 = perfil puro).
+        """fuga: punto de fuga de popa; si cae a la derecha, la proa mira a la izquierda y se ve babor (-X). angulo: grados entre la eslora y la dirección de vista (90 = perfil puro).
         origen: píxel donde cae el (0, 0, 0). distancia: de la cámara a ese punto."""
         self.ancho, self.alto = ancho, alto
         dx, dy = fuga[0] - ancho / 2, alto / 2 - fuga[1]
@@ -26,10 +26,11 @@ class Camara:
         for _ in range(60):
             f = abs(dx) * math.cos(math.atan(dy / f)) / math.tan(th)
         self.f, self.p = f, math.atan(dy / f)
-        fh = (-math.sin(th), -math.cos(th))
+        lado = -1 if dx > 0 else 1
+        fh = (-lado * math.sin(th), -math.cos(th))
         c, s = math.cos(self.p), math.sin(self.p)
         self.frente = (fh[0] * c, fh[1] * c, -s)
-        self.derecha = (-math.cos(th), math.sin(th), 0.0)
+        self.derecha = (-math.cos(th), lado * math.sin(th), 0.0)
         self.arriba = (fh[0] * s, fh[1] * s, c)
         r = self.rayo(*origen)
         self.pos = tuple(-v * distancia for v in r)

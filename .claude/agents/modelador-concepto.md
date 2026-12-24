@@ -15,8 +15,9 @@ Mariano manda sobre la imagen, y la biblia sobre lo que no diga ninguno de los d
 
 ## Cómo se hace
 
-Ejemplo completo: `herramientas/blender/hadal_tenebrario.py`. Reutiliza sus piezas y las de `kit_forja.py` y
-`hadal_conceptos.py`; si algo lo van a usar dos objetos, sácalo a un archivo común en vez de copiarlo.
+Ejemplos completos: `herramientas/blender/hadal_tenebrario.py` y `hadal_sepulcro.py`. Reutiliza las piezas de
+`hadal_piezas.py` (materiales, formas, faroles, torretas, luces y render) y de `kit_forja.py`; si algo lo van a usar dos
+objetos, va ahí en vez de copiarse.
 
 1. **Desglosa.** Abre la imagen y también ampliaciones de cada zona con una rejilla de píxeles encima. Apunta:
    - Formas grandes, de mayor a menor (cilindro, caja, cuña…), con el píxel de sus extremos.
@@ -43,6 +44,7 @@ Ejemplo completo: `herramientas/blender/hadal_tenebrario.py`. Reutiliza sus piez
 
 - Con AgX, una emisión alta se lava a blanco. Para que se vea el color, baja la fuerza y satura; el halo lo pone el compositor.
 - Un anillo a un lado del cuadro se ve más estrecho de lo que es: ábrelo hasta que cuadre con el dibujo.
+- Una lámpara dentro de un vidrio opaco no ilumina nada: quita la sombra del vidrio (`visible_shadow = False`).
 - Las piezas de pocos lados van con caras planas; suavizadas parecen derretidas.
 - El hierro oscuro sin luz ambiente se pierde: los cantos claros y los rincones oscuros son los que hacen que se lea.
 
