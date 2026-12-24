@@ -207,7 +207,9 @@ func _seguir_cursor() -> void:
 func _entrada_boton(e: InputEvent, boton: Button, diseno: DisenoNave, bando: int) -> void:
 	if not e is InputEventMouse:
 		return
-	var fuera := not boton.get_global_rect().has_point(e.global_position)
+	# No `global_position`: es la de la ventana, sin la escala de la interfaz.
+	var cursor: Vector2 = boton.get_global_transform_with_canvas() * e.position
+	var fuera := not boton.get_global_rect().has_point(cursor)
 	if e is InputEventMouseMotion:
 		if fuera and not _sacando and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_sacando = true
@@ -216,7 +218,7 @@ func _entrada_boton(e: InputEvent, boton: Button, diseno: DisenoNave, bando: int
 	elif e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
 		# Soltar en el mismo botón es un clic: lo atiende `pressed`.
 		if _sacando and fuera:
-			_soltar_de_lista(e.global_position)
+			_soltar_de_lista(cursor)
 		_sacando = false
 
 
