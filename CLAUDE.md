@@ -39,6 +39,15 @@
    más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
 4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`.
 
+## Equilibrio: usa el agente balanceador
+
+1. **Si un cambio toca daño, vida, blindaje, cadencia, alcance, puntería, munición o la dotación de una nave**, encárgaselo antes de
+   fusionar al agente [`balanceador`](.claude/agents/balanceador.md) (modelo barato): compara cuánto tarda cada nave en hundir a otra
+   en la rama y en su base.
+2. Se lanza igual que el probador, cambiando `probador.md` por `balanceador.md`. Encargo: rama `<rama>`, qué cambia y, si hace falta,
+   qué duelos. No ocupa la pantalla y puede medir con Mariano usando el PC, pero no a la vez que otra prueba.
+3. Dice qué se sale, no qué número poner: eso lo decide Mariano.
+
 ## Código limpio y versiones: usa el agente guardián
 
 1. **Arregla la causa, no el síntoma.** Antes de corregir un fallo o una caída de FPS, explica por qué pasa. Recortar el efecto,
@@ -61,7 +70,13 @@
    comparando lado a lado.
 2. Se lanza igual que el probador (subagente en Venator, o Remote Control cambiando `probador.md` por `modelador-concepto.md`),
    pero con el modelo que dice su definición. Encargo: ruta de la imagen, qué objeto es, rama y cambios sobre el dibujo.
-3. Hace maquetas de concepto. El modelo para Godot, con anclajes y zonas, sigue saliendo de `kit_forja.py`.
+3. Hace maquetas de concepto. Para que la nave pelee en Godot, sigue con la skill
+   [`nave-jugable`](.claude/skills/nave-jugable/SKILL.md).
+
+## La copia de Mariano
+
+- Para poner al día `C:\Users\maria\Godot\Abysmal`, usa siempre la skill
+  [`actualizar-mi-pc`](.claude/skills/actualizar-mi-pc/SKILL.md). Ningún agente prueba ni edita nada en esa copia.
 
 ## Otras referencias
 

@@ -240,6 +240,8 @@ godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/probar.ps1 -Ref mi-rama -Pruebas -Cargar todas
 # Comparar los FPS de una rama subida con los de su base (unos 7 minutos, sin tocar el PC)
 powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/medir.ps1 -Ref mi-rama
+# Comparar cuánto tarda cada nave en hundir a otra en una rama subida y en su base (sin ventana)
+powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/duelos.ps1 -Ref mi-rama
 # Avisos de código repetido, parches y comentarios en la rama actual (--todo para el proyecto entero)
 python3 herramientas/guardian/revisar.py
 # Regenerar CATALOGO.md (funciones compartidas) tras tocar alguna
