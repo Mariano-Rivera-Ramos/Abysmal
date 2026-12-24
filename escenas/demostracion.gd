@@ -89,21 +89,10 @@ func _crear_arca() -> void:
 
 
 func _crear_martillo_escolta() -> void:
-	var n: Node3D = MARTILLO.casco.modelo.instantiate()
-	n.name = "Martillo enemigo"
-	add_child(n)
-	n.rotation.y = arca.nave.rotation.y
 	# Al costado de babor del Arca (su -X local), lejos del rombo de la patrulla.
 	var costado := -arca.nave.global_transform.basis.x
-	n.global_position = Vector3(POS_ARCA.x, PLANO, POS_ARCA.z) + costado * SEPARACION_MARTILLO
-	martillo_enemigo = ArmamentoNave.montar(n, MARTILLO, 1, ZAFIRO)
-	martillo_enemigo.giro_grados_s = 0.0
-	martillo_enemigo.impacto.connect(_al_impacto.bind(n.name))
-	martillo_enemigo.hundida.connect(_al_hundirse_enemiga)
-	# Motor sin proceso, como el del Arca: solo para que la flota lo rodee.
-	var m := MotorNave.montar(n, MARTILLO.casco)
-	m.parar()
-	m.process_mode = Node.PROCESS_MODE_DISABLED
+	var pos := Vector3(POS_ARCA.x, PLANO, POS_ARCA.z) + costado * SEPARACION_MARTILLO
+	martillo_enemigo = _crear_quieta(MARTILLO, "Martillo enemigo", pos, arca.nave.rotation.y)
 
 
 ## Las naves solo se hunden en el juego libre: el recorrido las necesita

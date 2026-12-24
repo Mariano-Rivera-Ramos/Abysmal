@@ -63,6 +63,16 @@ func linea(a: Vector3, b: Vector3, col: Color) -> void:
 	_colores_lineas.append(col)
 
 
+## Punta de flecha sobre una nave de `radio` metros: su rumbo se lee desde lejos.
+func flecha(p: Vector3, proa: Vector3, radio: float, col: Color) -> void:
+	var tam := maxf(radio, 22.0)
+	var lado := proa.cross(Vector3.UP) * tam * 0.6
+	var cola := p - proa * tam * 0.6
+	for ala: Vector3 in [cola + lado, cola - lado]:
+		linea(p + proa * tam, ala, col)
+		linea(p - proa * tam * 0.3, ala, col)
+
+
 func circulo(centro: Vector3, r: float, col: Color) -> void:
 	var lados := 24
 	for i in lados:

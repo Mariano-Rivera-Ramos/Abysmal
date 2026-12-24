@@ -205,6 +205,13 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Datos
 
+**`AjustesEditor`** · `nucleo/datos/ajustes_editor.gd`
+
+- `catalogo() -> Dictionary[String, Array]`: Los diseños que se pueden colocar: facción -> diseños, del más grande al más chico.
+- `colocar(diseno: DisenoNave, bando: int, posicion: Vector3, rumbo: float) -> NaveColocada`
+- `de_bando(bando: int) -> Array[NaveColocada]`
+- `rumbo_inicial(bando: int) -> float`: Tus naves miran al este y las enemigas al oeste.
+
 **`AjustesEscaramuza`** · `nucleo/datos/ajustes_escaramuza.gd`
 
 - `total(cuenta: Array[int]) -> int`
@@ -281,6 +288,14 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `entrada(e: InputEvent, camara: Camera3D, zoom := ZOOM, inclinacion := INCLINACION)`: Rueda = zoom, botón central = girar, izquierdo y derecho a la vez = mover.
 - `ambos_botones(e: InputEvent) -> bool`: ¿Están pulsados a la vez el botón izquierdo y el derecho? Así se arrastra el mapa: quien lo use olvida entonces el clic que hubiera a medias.
 - `ir_a(camara: Camera3D, punto: Vector3)`: Lleva la cámara a `punto` sin cambiar el zoom ni el giro.
+
+**`PiezasMenu`** · `nucleo/interfaz/piezas_menu.gd`
+
+- `texto(t: String, tamano: int, color: Color) -> Label`
+- `boton(texto_: String, accion: Callable, ancho := 0.0) -> Button`
+- `opciones(valores: Dictionary, actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: Una fila de botones de los que solo hay uno pulsado.
+- `dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: La fila de opciones con los tres niveles de dificultad.
+- `telon() -> ColorRect`: Pantalla negra con el rótulo de carga, oculta hasta que haga falta.
 
 ## Sombreadores comunes
 

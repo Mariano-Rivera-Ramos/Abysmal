@@ -5,6 +5,7 @@
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Escaramuza astillero.tscn: eliges los módulos de tus naves, y de ahí
 ##              pasas a las flotas y el mapa (escaramuza.tscn)
+##   Editor     editor.tscn: colocas naves de los dos bandos y las pruebas
 ##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
@@ -24,6 +25,8 @@ const ENTRADAS := [
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
 	{"texto": "Escaramuza", "escena": "res://escenas/astillero.tscn",
 		"detalle": "Prepara tus naves en el astillero y elige después\nlas dos flotas y un mapa igual para los dos."},
+	{"texto": "Editor", "escena": "res://escenas/editor.tscn",
+		"detalle": "Coloca las naves que quieras, tuyas y enemigas,\ny pruébalas. El enemigo se queda quieto."},
 	{"texto": "Glosario", "escena": "res://escenas/glosario.tscn",
 		"detalle": "Cómo funciona cada cosa, explicada y con naves\npara probarla."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
@@ -34,9 +37,9 @@ const NAVES: Array[DisenoNave] = [
 	preload("res://datos/cascos/forja/diseno_martillo.tres"),
 	preload("res://datos/cascos/forja/diseno_ascua.tres"),
 ]
-const C_LOGO := Color(0.86, 0.93, 0.95)
-const C_TEXTO := Color(0.62, 0.72, 0.75)
-const C_BRASA := Color(1.0, 0.55, 0.25)
+const C_LOGO := PiezasMenu.C_LOGO
+const C_TEXTO := PiezasMenu.C_TEXTO
+const C_BRASA := PiezasMenu.C_BRASA
 const C_CARMESI := Color(0.95, 0.16, 0.1)
 ## Vaivén de la cámara alrededor de la nave (radianes) y lo que tarda (s).
 const VAIVEN := 0.3
@@ -125,7 +128,7 @@ func _crear_selector(ui: Control) -> void:
 	fila.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	fila.add_theme_constant_override(&"separation", 12)
 	ui.add_child(fila)
-	_nombre_nave = _texto(NAVES[0].casco.nombre.to_upper(), 26, C_LOGO)
+	_nombre_nave = PiezasMenu.texto(NAVES[0].casco.nombre.to_upper(), 26, C_LOGO)
 	_nombre_nave.custom_minimum_size = Vector2(220, 0)
 	_nombre_nave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for d in [["‹", -1, "Nave anterior (flecha izquierda)"], ["›", 1, "Nave siguiente (flecha derecha)"]]:
@@ -183,7 +186,7 @@ func _crear_menu() -> void:
 	var letra := FontVariation.new()
 	letra.base_font = TEMA.default_font
 	letra.spacing_glyph = 16
-	var logo := _texto("ABYSMAL", 112, C_LOGO)
+	var logo := PiezasMenu.texto("ABYSMAL", 112, C_LOGO)
 	logo.add_theme_font_override(&"font", letra)
 	col.add_child(logo)
 	var raya := ColorRect.new()
@@ -191,21 +194,21 @@ func _crear_menu() -> void:
 	raya.custom_minimum_size = Vector2(120, 3)
 	raya.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(raya)
-	col.add_child(_texto("La oscuridad no es ausencia de mundo.\nEs un mundo que todavía no puedes comprender.", 18, C_TEXTO))
+	col.add_child(PiezasMenu.texto("La oscuridad no es ausencia de mundo.\nEs un mundo que todavía no puedes comprender.", 18, C_TEXTO))
 	col.add_child(_hueco(44))
 	for e in ENTRADAS:
 		var b := _entrada(e)
 		col.add_child(b)
 		botones.append(b)
 	col.add_child(_hueco(20))
-	_detalle = _texto("", 17, C_TEXTO)
+	_detalle = PiezasMenu.texto("", 17, C_TEXTO)
 	# Alto de dos líneas: el menú no salta al cambiar de entrada.
 	_detalle.custom_minimum_size = Vector2(0, 52)
 	col.add_child(_detalle)
 
 	_crear_selector(ui)
 
-	_version = _texto("v" + str(ProjectSettings.get_setting("application/config/version")), 15, C_TEXTO)
+	_version = PiezasMenu.texto("v" + str(ProjectSettings.get_setting("application/config/version")), 15, C_TEXTO)
 	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
 	ui.add_child(_version)
 
@@ -215,18 +218,10 @@ func _crear_menu() -> void:
 	_telon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_telon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(_telon)
-	_bajando = _texto("Descendiendo…", 24, C_TEXTO)
+	_bajando = PiezasMenu.texto("Descendiendo…", 24, C_TEXTO)
 	_bajando.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_bajando.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_telon.add_child(_bajando)
-
-
-func _texto(t: String, tamano: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override(&"font_size", tamano)
-	l.add_theme_color_override(&"font_color", color)
-	return l
 
 
 func _hueco(alto: float) -> Control:

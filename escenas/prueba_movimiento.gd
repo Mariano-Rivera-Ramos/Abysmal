@@ -345,14 +345,7 @@ func _dibujar() -> void:
 	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
 	for m in motores:
 		var c := DibujoOrdenes.COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
-		var proa := m.proa()
-		var lado := proa.cross(Vector3.UP)
-		var tam := maxf(m.radio, 22.0)
-		var p := m.nave.global_position
-		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_lineas.linea(p + proa * tam, p - proa * tam * 0.6 - lado * tam * 0.6, c)
-		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 + lado * tam * 0.6, c)
-		_lineas.linea(p - proa * tam * 0.3, p - proa * tam * 0.6 - lado * tam * 0.6, c)
+		_lineas.flecha(m.nave.global_position, m.proa(), m.radio, c)
 	_lineas.volcar()
 
 

@@ -11,6 +11,8 @@ const PERFILES := [
 ]
 ## Altura del plano en el que se mueven las naves.
 const PLANO := 30.0
+## Píxeles mínimos alrededor de una nave para acertarle con un clic.
+const RADIO_CLIC := 30.0
 
 @onready var _mapa: Node3D = $MapaPrueba
 @onready var _camara: Camera3D = $Pivote/Brazo/Camara
@@ -81,6 +83,16 @@ func _punto_bajo_raton(pos: Vector2) -> Variant:
 	if dir.y > -0.01:
 		return null
 	return origen + dir * ((PLANO - origen.y) / dir.y)
+
+
+## Píxeles del cursor a algo de `radio` metros que está en `p`; INF si no lo toca.
+func _distancia_clic(cursor: Vector2, p: Vector3, radio: float) -> float:
+	if _camara.is_position_behind(p):
+		return INF
+	var s := _camara.unproject_position(p)
+	var borde := _camara.unproject_position(p + _camara.global_basis.x * radio)
+	var d := s.distance_to(cursor)
+	return d if d < maxf(s.distance_to(borde), RADIO_CLIC) else INF
 
 
 # --- Capturas automáticas -------------------------------------------------------

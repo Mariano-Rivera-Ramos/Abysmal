@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://escenas/editor.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://escenas/mapas/mapa_prueba.tscn" id="2_mapa"]
+
+[node name="Editor" type="Node3D"]
+script = ExtResource("1_ed")
+
+[node name="MapaPrueba" parent="." instance=ExtResource("2_mapa")]
+
+[node name="Pivote" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1130, 0, 0)
+
+[node name="Brazo" type="Node3D" parent="Pivote"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0)
+
+[node name="Camara" type="Camera3D" parent="Pivote/Brazo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1400)
+fov = 45.0
+far = 8000.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Interfaz"]
+visible = false
