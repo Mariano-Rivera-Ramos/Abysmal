@@ -17,6 +17,10 @@ from hadal_conceptos import usar_gpu
 INDIGO = (0.075, 0.04, 1.0)
 
 
+# Lo pone hadal_juego.py antes de construir: menos caras y sin adornos que desde la cámara de batalla no se ven.
+LIGERO = False
+
+
 class Mat:
     pass
 
@@ -230,11 +234,18 @@ def interpola(tabla, y):
 
 def carambanos(puntos, n, largo, rng, grueso=0.16):
     """Hielo colgando de una línea, en grupos, con un reborde de nieve."""
+    if LIGERO:
+        n = math.ceil(n / 3)
     for _ in range(n):
         i = rng.randrange(len(puntos) - 1)
         a, b = Vector(puntos[i]), Vector(puntos[i + 1])
         base, borde = a.lerp(b, rng.random()), (b - a).normalized()
         grupo = rng.random() ** 2.2
+        if LIGERO:
+            for k in range(2):
+                p, h = base + borde * (k * 1.1 - 0.5), largo * rng.uniform(0.45, 1.0)
+                cil(grueso * 1.7, p, p - Vector((0, 0, h)), Mat.HIELO, 4, 0.004, "hielo")
+            continue
         lomo = [base + borde * u * (1.1 + 1.4 * grupo) + Vector((0, 0, 0.08 * math.sin(u * 9))) for u in (i / 4 - 1 for i in range(9))]
         tubo(lomo, [grueso * (0.9 + grupo) * (1.05 - abs(i / 4 - 1)) * rng.uniform(0.7, 1.3) for i in range(9)], Mat.HIELO, "nieve")
         for k in range(rng.randint(3, 6)):
@@ -249,15 +260,16 @@ def globo(p, r, cupula=False, luz=60.0, alto=1.0):
     """Farol redondo enjaulado."""
     p = Vector(p)
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r * 0.86)
-    o = K.objeto("farol", bm, Mat.FAROL, liso=True, pos=p)
+    bmesh.ops.create_uvsphere(bm, u_segments=8 if LIGERO else 20, v_segments=6 if LIGERO else 12, radius=r * (0.92 if LIGERO else 0.86))
+    o = K.objeto("farol", bm, Mat.FAROL, liso=not LIGERO, pos=p)
     o.scale.z = alto
     o.visible_shadow = False  # si no, el vidrio tapa la lámpara de dentro
-    for k in range(5):
-        a = k * math.pi / 5
-        tubo([p + Vector((math.cos(a) * math.cos(t) * r, math.sin(a) * math.cos(t) * r, math.sin(t) * r * alto)) for t in (i * TAU / 24 for i in range(24))], r * 0.05, Mat.HIERRO, ciclico=True)
-    for t in (-0.55, 0.0, 0.55):
-        tubo([p + Vector((math.cos(a) * math.cos(t) * r, math.sin(a) * math.cos(t) * r, math.sin(t) * r * alto)) for a in (i * TAU / 24 for i in range(24))], r * 0.055, Mat.HIERRO, ciclico=True)
+    lados, meridianos = (12, 3) if LIGERO else (24, 5)
+    for k in range(meridianos):
+        a = k * math.pi / meridianos
+        tubo([p + Vector((math.cos(a) * math.cos(t) * r, math.sin(a) * math.cos(t) * r, math.sin(t) * r * alto)) for t in (i * TAU / lados for i in range(lados))], r * 0.05, Mat.HIERRO, ciclico=True)
+    for t in (0.0,) if LIGERO else (-0.55, 0.0, 0.55):
+        tubo([p + Vector((math.cos(a) * math.cos(t) * r, math.sin(a) * math.cos(t) * r, math.sin(t) * r * alto)) for a in (i * TAU / lados for i in range(lados))], r * 0.055, Mat.HIERRO, ciclico=True)
     cil(r * 0.75, p - Vector((0, 0, r * (alto + 0.75))), p - Vector((0, 0, r * alto * 0.45)), Mat.HIERRO, 14, r * 1.06, "copa")
     if cupula:
         cil(r * 1.02, p + Vector((0, 0, r * 0.42)), p + Vector((0, 0, r * 1.25)), Mat.HIERRO, 10, r * 0.15, "cupula")
@@ -333,14 +345,23 @@ def ojo(p, lado, r):
 
 # ---------------------------------------------------------------- armas
 
+def movil(tipo, pivote, sentido, antes):
+    """Marca como pieza que gira lo creado desde `antes` y pone su anclaje. tipo: "torreta" o "antiprox"."""
+    nn = f"{sum(o.name.startswith(f'anc_{tipo}_') for o in antes) + 1:02d}"
+    for o in set(K._COL.objects) - antes:
+        o["gira"] = f"{tipo}_{nn}"
+    K.vacio(f"anc_{tipo}_{nn}", pivote, rot=(0, 0, 0 if sentido > 0 else math.pi))
+
+
 def torreta(y, z, sentido, escala, elevacion, largo, alto=1.0):
     """Torreta de placas, sin curvas, con dos cañones largos. sentido: 1 a proa, -1 a popa. alto: achata el cuerpo."""
     f = lambda x, v, h: (x * escala, y + sentido * v * escala, z + 0.6 + h * escala * alto)
     bajo = [(-2.3, -3.6), (2.3, -3.6), (3.0, -2.2), (3.1, 0.8), (2.0, 3.5), (-2.0, 3.5), (-3.1, 0.8), (-3.0, -2.2)]
     tapa = [(-1.7, -3.0), (1.7, -3.0), (2.3, -1.9), (2.3, 0.3), (1.6, 1.9), (-1.6, 1.9), (-2.3, 0.3), (-2.3, -1.9)]
-    rejilla("torreta", [[f(a, b, 0.2) for a, b in ((p * 0.86, q * 0.86) for p, q in bajo)], [f(a, b, 0.9) for a, b in bajo], [f(a * 1.0, b * 1.0, 1.7) for a, b in bajo], [f(a, b, 3.7) for a, b in tapa]], Mat.PIEDRA, True, True)
     cil(3.1 * escala, (0, y, z - 0.2), (0, y, z + 0.5), Mat.MURO, 24)
     cil(2.7 * escala, (0, y, z + 0.4), (0, y, z + 0.9), Mat.NEGRO, 24)
+    antes = set(K._COL.objects)
+    rejilla("torreta", [[f(a, b, 0.2) for a, b in ((p * 0.86, q * 0.86) for p, q in bajo)], [f(a, b, 0.9) for a, b in bajo], [f(a * 1.0, b * 1.0, 1.7) for a, b in bajo], [f(a, b, 3.7) for a, b in tapa]], Mat.PIEDRA, True, True)
     for a, b in ((-1.0, -1.6), (0.7, -0.4)):
         cil(0.62 * escala, f(a, b, 3.6), f(a, b, 3.98), Mat.PIEDRA, 8, 0.5 * escala)
     for s in (1, -1):
@@ -353,6 +374,7 @@ def torreta(y, z, sentido, escala, elevacion, largo, alto=1.0):
         cil(0.36 * escala, a + d * largo * 0.4, a + d * largo, Mat.CASCO, 14, 0.33 * escala)
         cil(0.47 * escala, a + d * largo * 0.93, a + d * largo * 1.01, Mat.PIEDRA, 14)
         cil(0.24 * escala, a + d * largo, a + d * (largo * 1.012), Mat.NEGRO, 12)
+    movil("torreta", (0, y, z + 0.6), sentido, antes)
 
 
 # ---------------------------------------------------------------- efectos

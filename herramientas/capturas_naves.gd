@@ -1,7 +1,7 @@
-## Capturas de revisión de las naves de la Forja, para comparar materiales y
+## Capturas de revisión de las naves de la Forja y de Hadal, para comparar materiales y
 ## detalle (antes / después). No es la luz del juego: es un banco de pruebas.
 ## Uso (con ventana, hace falta la GPU):
-##   godot --path . --resolution 1600x900 -s res://herramientas/capturas_naves.gd -- --salida=<carpeta>
+##   godot --path . --resolution 1600x900 -s res://herramientas/capturas_naves.gd -- --salida=<carpeta> [--solo=tenebrario,sepulcro]
 ## Por cada nave guarda:
 ##   <nave>_vitrina      la luz tenue de la vitrina de gemas (como siempre)
 ##   <nave>_fogonazo     un fogonazo de la torreta ilumina el casco
@@ -13,9 +13,12 @@ const NAVES := {
 	"ascua": "res://modelos/forja/ascua.glb",
 	"martillo": "res://modelos/forja/martillo.glb",
 	"crisol": "res://modelos/forja/crisol.glb",
+	"tenebrario": "res://modelos/hadal/tenebrario.glb",
+	"sepulcro": "res://modelos/hadal/sepulcro.glb",
 }
 
 var _salida := ""
+var _solo := PackedStringArray()
 var _escena: Node3D
 var _camara: Camera3D
 var _entorno: Environment
@@ -25,6 +28,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--salida="):
 			_salida = a.get_slice("=", 1)
+		elif a.begins_with("--solo="):
+			_solo = a.get_slice("=", 1).split(",")
 	if _salida.is_empty():
 		push_error("Falta --salida=<carpeta>")
 		quit(1)
@@ -36,6 +41,8 @@ func _initialize() -> void:
 func _capturar() -> void:
 	root.size = Vector2i(1600, 900)
 	for nombre in NAVES:
+		if not _solo.is_empty() and not nombre in _solo:
+			continue
 		await _nave(nombre, NAVES[nombre])
 	print("Capturas listas en ", _salida)
 	quit()
@@ -71,7 +78,7 @@ func _nave(nombre: String, ruta: String) -> void:
 	await _montar()
 	var nave: Node3D = (load(ruta) as PackedScene).instantiate()
 	_escena.add_child(nave)
-	AplicadorGemas.aplicar_a_todas(nave, load("res://datos/afinaciones/carmesi_fuego.tres"),
+	AplicadorGemas.aplicar_a_todas(nave, load("res://datos/afinaciones/%s.tres" % ("indigo_hadal" if "/hadal/" in ruta else "carmesi_fuego")),
 			load("res://datos/estados_gema/funcionando.tres"))
 	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.3)
 	var caja := _caja_de(nave)

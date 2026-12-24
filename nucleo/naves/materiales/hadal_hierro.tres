@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://nucleo/naves/casco_forja.gdshader" id="1"]
+
+[resource]
+resource_name = "hadal_hierro"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color_pintura = Color(0.25, 0.265, 0.28, 1)
+shader_parameter/metalico_pintura = 0.45
+shader_parameter/rugosidad_pintura = 0.55
+shader_parameter/tam_placa = Vector2(3.4, 1.7)
+shader_parameter/desgaste = 0.45
+shader_parameter/suciedad = 0.6
+shader_parameter/color_patina = Color(0.36, 0.17, 0.09, 1)
+shader_parameter/patina = 0.45
+shader_parameter/nieve = 0.75

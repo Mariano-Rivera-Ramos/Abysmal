@@ -362,7 +362,7 @@ def energia(rng):
 
 # ---------------------------------------------------------------- escena
 
-def construir():
+def nave():
     K.usar_coleccion(K.escena_nueva("Tenebrario"))
     materiales()
     rng = random.Random(7)
@@ -373,6 +373,10 @@ def construir():
     torreta(-38.0, cubierta(-38.0), -1, 1.0, 12, 9.6)
     proa(rng)
     apagavelas()
+
+
+def construir():
+    nave()
     energia(random.Random(11))
     nieve_marina(CAM, random.Random(5))
     luces((0.8, 0.52), (1.0, 0.45, 0.95), (-1, 0.4, 0.5))

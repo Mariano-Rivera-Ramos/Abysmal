@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_prueba_modelo_ascua()
 	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
+	_prueba_modelos_hadal()
 	_prueba_zonas_forja()
 	_prueba_blindaje()
 	_prueba_armas_forja()
@@ -1226,6 +1227,38 @@ func _prueba_modelo_ascua() -> void:
 	_comprobar(moviles >= 3, "la torreta de bola y las antiproximidad son móviles (%d)" % moviles)
 	nave.free()
 	otra.free()
+
+
+## Las naves de Hadal, que aún no tienen CascoDef: que no pesen más que su equivalente
+## de la Forja, que cada farol sea una gema y que lleven anclajes y zonas.
+func _prueba_modelos_hadal() -> void:
+	print("Modelos de Hadal")
+	for par in [["tenebrario", "crisol", 14], ["sepulcro", "martillo", 2]]:
+		var nave := (load("res://modelos/hadal/%s.glb" % par[0]) as PackedScene).instantiate()
+		var ref := (load("res://modelos/forja/%s.glb" % par[1]) as PackedScene).instantiate()
+		var a := _peso(nave)
+		var b := _peso(ref)
+		_comprobar(a.triangulos <= b.triangulos and a.superficies <= b.superficies, "%s no pesa más que %s (%s frente a %s)" % [par[0], par[1], a, b])
+		var faroles := AplicadorGemas.buscar_gemas(nave).filter(func(g): return String(g.name).begins_with("gema_farol"))
+		_comprobar(faroles.size() == par[2], "%s: cada farol es una gema (%d)" % [par[0], faroles.size()])
+		var lamparas := CascoDef._todos_los_nodos(nave).filter(func(n): return n is Light3D)
+		_comprobar(lamparas.is_empty(), "%s: sin lámparas propias" % par[0])
+		var zonas := CascoDef.leer_zonas_de_escena(nave)
+		_comprobar(Tipos.ZONAS.all(func(z): return zonas.has(z)), "%s: tiene las 6 zonas" % par[0])
+		_comprobar(nave.find_child("anc_torreta_02", true, false) != null and nave.find_child("mov_torreta_02", true, false) != null, "%s: dos torretas que giran" % par[0])
+		nave.free()
+		ref.free()
+
+
+## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).
+func _peso(raiz: Node) -> Dictionary:
+	var peso := {"triangulos": 0, "superficies": 0}
+	for n in CascoDef._todos_los_nodos(raiz):
+		if n is MeshInstance3D and n.visible:
+			peso.superficies += n.mesh.get_surface_count()
+			for i in n.mesh.get_surface_count():
+				peso.triangulos += n.mesh.surface_get_array_index_len(i) / 3
+	return peso
 
 
 func _prueba_modelo_crisol() -> void:

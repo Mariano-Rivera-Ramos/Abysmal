@@ -17,7 +17,7 @@ from mathutils import Vector
 
 from kit_forja import TAU
 from calco import Camara
-from hadal_piezas import (Mat, caja, carambanos, cil, farolillo, interpola, lamina, luces, malla, materiales, nieve_marina,
+from hadal_piezas import (Mat, caja, carambanos, cil, farolillo, interpola, lamina, luces, malla, materiales, movil, nieve_marina,
                           principal, rejilla, torreta, tubo)
 
 # Los dos puntos de fuga del dibujo (eslora y manga) dan unos 75 mm y 48 grados.
@@ -174,11 +174,13 @@ def torreta_chica(p):
     """Torreta redonda de un cañón, mirando a popa."""
     p = Vector(p)
     cil(2.4, p, p + Vector((0, 0, 0.5)), Mat.NEGRO, 24)
+    antes = set(K._COL.objects)
     rejilla("torreta_chica", [[p + Vector((math.sin(a) * r, math.cos(a) * r, z)) for a in (k * TAU / 12 for k in range(12))] for r, z in ((2.0, 0.45), (2.15, 1.5), (1.7, 2.6), (0.9, 3.0))], Mat.PIEDRA, True, True)
     d = Vector((0, -1, 0.05)).normalized()
     caja(p + Vector((-0.6, -2.4, 0.9)), p + Vector((0.6, -1.2, 2.3)), Mat.NEGRO, "tronera")
     cil(0.42, p + Vector((0, -1.8, 1.6)), p + Vector((0, -1.8, 1.6)) + d * 2.0, Mat.CASCO, 12)
     cil(0.27, p + Vector((0, -1.8, 1.6)), p + Vector((0, -1.8, 1.6)) + d * 4.6, Mat.CASCO, 12)
+    movil("antiprox", p, -1, antes)
 
 
 # ---------------------------------------------------------------- superestructura
@@ -282,7 +284,7 @@ def estela(rng):
             tubo(p, [(0.6 + 0.35 * i) * (1.05 - i / 7.5) for i in range(8)], Mat.VAHO, "vaho")["efecto"] = 1
 
 
-def construir():
+def nave():
     K.usar_coleccion(K.escena_nueva("Sepulcro"))
     materiales()
     rng = random.Random(4)
@@ -293,6 +295,10 @@ def construir():
     popa(rng)
     torreta(4.2, 9.0, 1, 1.3, 1, 6.6, 0.82)
     torreta(-43.0, 9.0, -1, 1.12, 7, 8.0, 0.8)
+
+
+def construir():
+    nave()
     estela(random.Random(8))
     nieve_marina(CAM, random.Random(5))
     luces((0.45, 0.72), (-0.75, 0.35, 1.0), (0.7, -0.7, 0.12))
