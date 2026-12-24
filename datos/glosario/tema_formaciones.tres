@@ -15,12 +15,13 @@ texto = "Una formación decide en qué puesto navega cada nave. Los puestos se r
 
 La flota marcha a la velocidad de su nave más lenta, y no sale hasta que todas están en su puesto.
 
-Pulsa un dibujo para ver qué hace esa formación y probarla con naves de verdad:"
-fichas = Array[ExtResource("2_fic")]([ExtResource("f_escolta"), ExtResource("f_cuna"), ExtResource("f_linea"), ExtResource("f_columna"), ExtResource("f_despliegue")])
-texto_final = "[color=#ff8c40]Cuál elegir.[/color] Ninguna da más daño ni más casco. Lo que cambia es quién llega primero, quién le tapa el tiro a quién y por dónde cabe la flota. Una nave no dispara si tiene a una aliada en la trayectoria.
+Pulsa un dibujo encima de la pantallita, a la derecha, y las naves tomarán esa formación. Debajo se explica para qué sirve.
+
+[color=#ff8c40]Cuál elegir.[/color] Ninguna da más daño ni más casco. Lo que cambia es quién llega primero, quién le tapa el tiro a quién y por dónde cabe la flota. Una nave no dispara si tiene a una aliada en la trayectoria.
 
 [color=#ff8c40]Junto a la roca.[/color] Si un puesto cae en la roca, se corre al hueco libre más cercano. En un paso estrecho, la formación se estrecha sola.
 
-[color=#ff8c40]Sacar una nave.[/color] Si mandas una sola, las demás conservan su puesto y queda el hueco. Se cierra al volver a elegir formación.
+[color=#ff8c40]Sacar naves.[/color] Elige una con un clic, o varias arrastrando un cuadro, y mándalas: las demás conservan su puesto y queda el hueco. Se cierra al volver a elegir formación.
 
 [color=#ff8c40]En batalla.[/color] Se cambian con las teclas 1 a 5 o con los botones de abajo a la derecha. Arrastra con el botón derecho para trazar el frente: su largo es el ancho de la formación."
+fichas = Array[ExtResource("2_fic")]([ExtResource("f_escolta"), ExtResource("f_cuna"), ExtResource("f_linea"), ExtResource("f_columna"), ExtResource("f_despliegue")])
