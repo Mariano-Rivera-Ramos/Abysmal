@@ -685,7 +685,6 @@ func _vigilar_escarcha() -> void:
 	for m in motores:
 		if is_instance_valid(m):
 			a = minf(a, m.agilidad)
-	a = snappedf(a, 0.05)
 	if a != _agilidad:
 		_agilidad = a
 		_limites()
