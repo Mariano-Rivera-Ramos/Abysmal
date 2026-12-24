@@ -211,7 +211,7 @@ func enemigo_avanza() -> void:
 		_rumbo[e.nave].destino = d + Vector3(-150, 0, -700) if d.z > -100.0 else e.nave.global_position + Vector3(150, 0, 700)
 
 
-func lanzar_bengala(p: Vector3) -> void:
+func lanzar_bengala(p: Vector3) -> Bengala:
 	var desde := _propias[0].centro_global()
 	var mejor := INF
 	for arm in _propias:
@@ -221,7 +221,7 @@ func lanzar_bengala(p: Vector3) -> void:
 			desde = arm.centro_global()
 	var destino := p
 	destino.y = maxf(p.y, 0.0) + 60.0
-	Bengala.lanzar(self, desde, destino, BENGALA)
+	return Bengala.lanzar(self, desde, destino, BENGALA)
 
 
 func _aliento() -> void:
@@ -302,9 +302,8 @@ func _capturar(carpeta: String) -> void:
 	enemigo_abre_fuego()
 	# 4. Abisal: una bengala sobre el grupo enemigo.
 	await _esperar(2.0)
-	lanzar_bengala(Vector3(-800, 30, 180))
-	# Vuela a 30 m/s unos 500 m antes de encenderse.
-	await _esperar(20.0)
+	await _hasta(lanzar_bengala(Vector3(-800, 30, 180)).encendida, 30.0)
+	await _esperar(3.0)
 	await _foto(carpeta, "07_abisal_bengala")
 	# 5. Abisal: el grupo enemigo se mueve en la oscuridad. El sonar lo oye en
 	# cada barrido y deja su estela de puntos; la onda sale de todas tus naves.

@@ -59,6 +59,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	await _prueba_punteria_bengalas()
+	await _prueba_controles_batalla()
 	_prueba_generador_explosiones()
 	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
@@ -1428,6 +1429,15 @@ func _prueba_bengala() -> void:
 	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
 	var bengala := Bengala.lanzar(raiz, Vector3(0, 60, 0), Vector3(0, 60, 0), def)
 	bengala._process(0.1)
+	var lejana := Bengala.lanzar(raiz, Vector3.ZERO, Vector3(900, 0, 0), def)
+	var vuelo := 0.0
+	while not lejana.encendida() and vuelo < 60.0:
+		lejana._process(0.05)
+		vuelo += 0.05
+	_comprobar(vuelo < 7.0, "vuela 900 m en menos de 7 s (%.1f s)" % vuelo)
+	lejana.free()
+	for b in raiz.get_children().filter(func(n): return n is BrasaBengala and n.global_position.x > 1.0):
+		b.free()
 	var brasas := raiz.get_children().filter(func(n): return n is BrasaBengala)
 	_comprobar(bengala.encendida() and brasas.size() == 1, "al encenderse suelta una brasa")
 	var brasa: BrasaBengala = brasas[0]
@@ -1512,6 +1522,66 @@ func _prueba_punteria_bengalas() -> void:
 	_comprobar(not b.activa and en_agua.call() == 8, "el derecho sin zonas sale sin disparar")
 	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Abisal")
 	e.queue_free()
+	await process_frame
+
+
+## Doble Retroceso, la F con y sin nave elegida y el panel de órdenes.
+func _prueba_controles_batalla() -> void:
+	print("Cámara y panel de órdenes")
+	var pantalla := _pantalla_de_prueba()
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	pantalla.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var pulsar := func(tecla: Key, eco := false) -> void:
+		var t := InputEventKey.new()
+		t.keycode = tecla
+		t.pressed = true
+		t.echo = eco
+		e._unhandled_input(t)
+	var lejos_de := func(p: Vector3) -> float: return MotorNave.distancia_plana(e._pivote.position, p)
+	var distancia: float = e._distancia
+	var inclinacion: float = e._brazo.rotation.x
+	var desordenar := func() -> void:
+		e._vista(Vector3(900, 0, 900), 300.0, -20.0)
+		e._pivote.rotation.y = 1.0
+	desordenar.call()
+	pulsar.call(KEY_BACKSPACE)
+	pulsar.call(KEY_BACKSPACE, true)
+	_comprobar(e._distancia == 300.0, "un solo Retroceso, aunque se mantenga pulsado, no toca la cámara")
+	pulsar.call(KEY_BACKSPACE)
+	_comprobar(is_equal_approx(e._distancia, distancia) and is_equal_approx(e._brazo.rotation.x, inclinacion) and e._pivote.rotation.y == 0.0
+			and lejos_de.call(MotorNave.centro_de(e.motores)) < 0.1, "dos seguidos vuelven a la vista del principio, sobre la flota")
+	desordenar.call()
+	pulsar.call(KEY_BACKSPACE)
+	await create_timer(MandoCamara.DOBLE_MS / 1000.0 + 0.1).timeout
+	pulsar.call(KEY_BACKSPACE)
+	_comprobar(e._distancia == 300.0, "dos Retrocesos separados no cuentan")
+	e.seleccion.assign([e.motores[-1]])
+	pulsar.call(KEY_F)
+	_comprobar(lejos_de.call(e.motores[-1].nave.global_position) < 0.1, "F va a la nave elegida")
+	e.seleccion.clear()
+	pulsar.call(KEY_F)
+	var crisol: MotorNave = e.motores.filter(func(m): return ArmamentoNave.de(m.nave).diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA)[0]
+	_comprobar(lejos_de.call(crisol.nave.global_position) < 0.1 and e.seleccion.is_empty(), "sin nada elegido, F va al Arca y no elige nada")
+	var hud: HudBatalla = e.hud
+	var panel := hud._ordenes
+	var abierto := panel.get_rect()
+	hud.plegar_ordenes()
+	_comprobar(panel.size.y < 80.0 and panel.get_rect().end.is_equal_approx(abierto.end), "plegado queda la cabecera en su esquina (%s)" % panel.get_rect())
+	hud.plegar_ordenes()
+	_comprobar(panel.get_rect().is_equal_approx(abierto), "al abrirlo vuelve a su sitio")
+	var arrastre := InputEventMouseMotion.new()
+	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT
+	arrastre.relative = Vector2(-300, -200)
+	hud._arrastrar_ordenes(arrastre)
+	_comprobar(panel.position.is_equal_approx(abierto.position + arrastre.relative), "se arrastra por la cabecera")
+	arrastre.relative = Vector2(-5000, -5000)
+	hud._arrastrar_ordenes(arrastre)
+	_comprobar(panel.position == Vector2.ZERO, "y no se sale de la pantalla")
+	hud.plegar_ordenes()
+	_comprobar(panel.position == Vector2.ZERO, "plegado arriba a la izquierda, se queda ahí")
+	pantalla.queue_free()
 	await process_frame
 
 

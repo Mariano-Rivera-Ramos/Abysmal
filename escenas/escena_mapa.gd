@@ -19,6 +19,10 @@ const RADIO_CLIC := 30.0
 @onready var _pivote: Node3D = $Pivote
 @onready var _brazo: Node3D = $Pivote/Brazo
 @onready var _texto: Label = $Interfaz/Texto
+## La vista con la que se abre la escena: a ella vuelve el doble Retroceso.
+@onready var _centro_inicial := _pivote.position
+@onready var _distancia_inicial := _camara.position.z
+@onready var _inclinacion_inicial := _brazo.rotation_degrees.x
 
 ## Solo en las escenas que llaman a _montar_vision.
 var vision: SistemaVision
@@ -84,6 +88,13 @@ func _crear_luz_de_trabajo() -> DirectionalLight3D:
 
 func _entrada_camara(e: InputEvent) -> void:
 	MandoCamara.entrada(e, _camara, _zoom_limites, _inclinacion_limites)
+	if MandoCamara.doble_retroceso(e):
+		_vista(_centro_predeterminado(), _distancia_inicial, _inclinacion_inicial)
+
+
+## Adónde mira la cámara predeterminada (las escenas con flota, a la flota).
+func _centro_predeterminado() -> Vector3:
+	return _centro_inicial
 
 
 ## Punto del plano de las naves bajo el cursor; null si apunta al horizonte.
@@ -136,6 +147,4 @@ func _foto(carpeta: String, nombre: String) -> void:
 
 
 func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
-	MandoCamara.ir_a(_camara, centro)
-	_distancia = distancia
-	_brazo.rotation.x = deg_to_rad(inclinacion)
+	MandoCamara.encuadrar(_camara, centro, distancia, inclinacion)

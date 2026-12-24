@@ -61,7 +61,9 @@ de izquierda a derecha miran hacia el fondo de la pantalla y de derecha a izquie
 donde empieza el arrastre y mira hacia el cursor; si empieza sobre ella, gira en el sitio.
 
 Con el botón izquierdo y el derecho pulsados a la vez, arrastrar mueve el mapa, como `WASD` o las flechas; no elige naves
-ni da órdenes. Vale en todas las escenas que usan `escena_mapa.gd`.
+ni da órdenes. `Retroceso` dos veces seguidas vuelve a la cámara predeterminada, sobre tu flota. Las dos cosas valen en todas
+las escenas que usan `escena_mapa.gd` (en la demostración, `Retroceso` es el capítulo anterior). `F` lleva la cámara a las
+naves elegidas; sin ninguna elegida, a tu Arca.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- --capturas=arte/renders/ataque_arca`.
 
@@ -73,7 +75,7 @@ arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con 
 (clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con
 casco, calor del motor y torpedos (clic elige, `Mayús` suma, doble clic va a la nave; pestañas por grupo); y los
 **botones de órdenes** abajo a la derecha (formación, sigilo, toda máquina, sobremarcha, fuego, torpedos, Aliento,
-purga, bengala, ping). Las teclas de la prueba de ataque
+purga, bengala, ping), en un panel que se arrastra por su cabecera y se pliega con **Plegar**. Las teclas de la prueba de ataque
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
 cargadas (una por nave elegida, recarga de 15 s); clic izquierdo pone cada zona, derecho quita la última, y otro clic
 izquierdo sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic izquierdo sin zonas repite
