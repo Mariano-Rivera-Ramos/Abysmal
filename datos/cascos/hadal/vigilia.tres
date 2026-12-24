@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="CascoDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_nlb1j"]
+[ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_trgp5"]
+[ext_resource type="PackedScene" path="res://modelos/hadal/vigilia.glb" id="3_i6u57"]
+[ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_4phgp"]
+
+[sub_resource type="Resource" id="Resource_q4egm"]
+script = ExtResource("1_nlb1j")
+id = "anc_antiprox_01"
+tipo = 7
+posicion = Vector3(1.2534295, 0.88421047, -3.5526314)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_p6g50"]
+script = ExtResource("1_nlb1j")
+id = "anc_antiprox_02"
+tipo = 7
+posicion = Vector3(1.1464068, 0.568421, 2.9210527)
+rotacion = Vector3(0, -1.5707964, 0)
+arco_grados = 240.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_oiacq"]
+script = ExtResource("1_nlb1j")
+id = "anc_antiprox_03"
+tipo = 7
+posicion = Vector3(-1.2534295, 0.88421047, -3.5526314)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_o3mqg"]
+script = ExtResource("1_nlb1j")
+id = "anc_antiprox_04"
+tipo = 7
+posicion = Vector3(-1.1535605, 0.568421, 2.9210527)
+rotacion = Vector3(0, 1.5707964, 0)
+arco_grados = 240.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_v1iy0"]
+script = ExtResource("1_nlb1j")
+id = "anc_motor_01"
+tipo = 2
+posicion = Vector3(0, 0.047368422, 7.026315)
+rotacion = Vector3(1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_ff6xf"]
+script = ExtResource("1_nlb1j")
+id = "anc_nucleo_01"
+tipo = 5
+arco_grados = 0.0
+zona = "ciudadela"
+
+[sub_resource type="Resource" id="Resource_ktoqi"]
+script = ExtResource("1_nlb1j")
+id = "anc_sensor_01"
+tipo = 3
+posicion = Vector3(0, 3.1578946, 0.078947365)
+arco_grados = 360.0
+zona = "torre"
+
+[sub_resource type="Resource" id="Resource_yjrdf"]
+script = ExtResource("1_nlb1j")
+id = "anc_torreta_01"
+posicion = Vector3(0, 1.3736842, -3.3947365)
+arco_grados = 300.0
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_v6hat"]
+script = ExtResource("1_nlb1j")
+id = "anc_torreta_02"
+posicion = Vector3(0, 1.4368421, 2.2263157)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 300.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_fyifs"]
+script = ExtResource("1_nlb1j")
+id = "anc_tubo_01"
+tipo = 1
+posicion = Vector3(0.9789473, -0.6631578, -6.5526314)
+rotacion = Vector3(-1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_kqny1"]
+script = ExtResource("1_nlb1j")
+id = "anc_tubo_02"
+tipo = 1
+posicion = Vector3(-0.9789473, -0.6631578, -6.5526314)
+rotacion = Vector3(-1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "proa"
+
+[sub_resource type="Curve" id="Curve_msh2n"]
+_limits = [0.0, 28.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 28), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_hi1ay"]
+script = ExtResource("2_trgp5")
+ruido_base = 6.0
+ruido_por_velocidad = SubResource("Curve_msh2n")
+luz_base = 2.0
+eco_base = 1.5
+huella = PackedStringArray("casco redondo", "dos barriles a los costados", "deriva alta", "tonelaje ligero")
+tamano_silueta = 15.0
+
+[resource]
+script = ExtResource("4_4phgp")
+nombre = "Vigilia"
+subclase = "exploración"
+modelo = ExtResource("3_i6u57")
+masa_toneladas = 220.0
+velocidad_max = 40.0
+giro_grados_s = 90.0
+segundos_a_velocidad_max = 2.0
+alcance_ping = 1300.0
+anclajes = Array[ExtResource("1_nlb1j")]([SubResource("Resource_q4egm"), SubResource("Resource_p6g50"), SubResource("Resource_oiacq"), SubResource("Resource_o3mqg"), SubResource("Resource_v1iy0"), SubResource("Resource_ff6xf"), SubResource("Resource_ktoqi"), SubResource("Resource_yjrdf"), SubResource("Resource_v6hat"), SubResource("Resource_fyifs"), SubResource("Resource_kqny1")])
+firma = SubResource("Resource_hi1ay")
+vida_fija = 20.0
+huecos_utilidad_trasera = 1
+lore = "Casco ligero del Coro de Hadal. Va por delante de la flota con un farol a proa, y es lo último que se ve antes de que el agua se quede a oscuras."
