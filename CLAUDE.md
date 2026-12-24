@@ -46,7 +46,8 @@
    en la rama y en su base.
 2. Se lanza igual que el probador, cambiando `probador.md` por `balanceador.md`. Encargo: rama `<rama>`, qué cambia y, si hace falta,
    qué duelos. No ocupa la pantalla y puede medir con Mariano usando el PC, pero no a la vez que otra prueba.
-3. Dice qué se sale, no qué número poner: eso lo decide Mariano.
+3. Da el antes y el después, no un veredicto: solo cuenta torretas, uno contra uno. Un duelo desigual puede ser lo que toca; lo decide
+   Mariano.
 
 ## Código limpio y versiones: usa el agente guardián
 

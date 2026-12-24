@@ -11,10 +11,18 @@ description: >
 
 Ejemplo completo: las tres naves de Hadal, PR 101. Trabaja en la rama del hilo; todo lo que abre Blender o Godot va en Venator.
 
-## 1. Preguntar lo que solo decide Mariano
+## 1. La biblia primero, y preguntar lo que falte
 
-Lee en la biblia la entrada de la facción, `biblia/tecnologia/naves.md` y las cuatro preguntas de `biblia/README.md`. Lo que ya esté
-decidido no se pregunta. Lo que falte, en **una sola** tarjeta con una propuesta recomendada:
+Lee la entrada de la facción, `biblia/tecnologia/naves.md` y las cuatro preguntas de `biblia/README.md`. **Si la facción no tiene esa
+nave decidida, para** y díselo a Mariano: esta skill no inventa naves. Antes de tocar Godot, la biblia tiene que decir de esta nave:
+
+- qué gema usa, cuándo la capta el sonar, qué luz emite y cómo se reconoce desde la cámara estratégica;
+- para qué sirve, qué sacrifica y cómo la responde el rival.
+
+La skill fija las preguntas, no las respuestas: la luz y la silueta salen de la facción, no de la Forja. La Forja brilla constante,
+Hadal apenas brilla y la electricidad parpadea.
+
+Lo ya decidido no se pregunta. Lo que falte, en **una sola** tarjeta con una propuesta recomendada:
 
 - **Dotación:** cuántas torretas y de cuántos cañones, dónde van, tubos de torpedos y antiproximidad. Mira la maqueta: una cúpula
   o un cañón pequeño del dibujo puede ser torreta, antiproximidad o adorno, y eso lo dice él.
@@ -48,8 +56,8 @@ La maqueta no vale para el juego: lo que más pesa no son los triángulos, sino 
 
 ## 4. Todos los sitios donde sale
 
-Aquí es donde se olvidan cosas: con Hadal, la vitrina del inicio quedó fuera y hubo que pedirla aparte. Empieza por buscar dónde se
-nombra a otra nave ya hecha:
+La vitrina del inicio se olvidó con Hadal. La tabla puede quedarse vieja, así que manda la búsqueda; si sale un sitio nuevo, añádelo
+aquí en el mismo pull request:
 
 ```sh
 grep -rnE 'vigilia|diseno_ascua' --include=*.gd --include=*.py --include=*.md .
@@ -76,7 +84,9 @@ clon de Mariano, y con estas normas: no cerrar programas ajenos, no arreglar nad
 
 1. Blender 5.3.1, `--background --factory-startup`: la versión ligera con horneado.
 2. Godot: importar, generador, importar.
-3. Capturas: `capturas_naves.gd -- --salida=<carpeta> --solo=<naves>`. Míralas tú: que se reconozca de lejos y no salga negra.
+3. Capturas: `capturas_naves.gd -- --salida=<carpeta> --solo=<naves>`. Pide a la vez su equivalente de las
+   otras facciones y compara las `_estrategica`: se tiene que distinguir por silueta y luz, no solo por el color. Esa comparación la
+   ve Mariano antes de fusionar.
 4. Subir a la rama los `.glb` con sus `.import`, `.blend`, horneados, `.tres`, `.uid` nuevos y las capturas en JPG. Los PNG de prueba
    no: si entran en un commit, engordan el repositorio aunque luego se borren.
 
@@ -90,5 +100,5 @@ Con la rama subida, y **de uno en uno** (si otro hilo usa Venator, acuerda el tu
 ## 6. Entregar
 
 Capturas, y una tabla con dotación, triángulos y mallas frente a su equivalente, FPS y duelos. Después: qué se añadió que no estaba
-en el dibujo, qué es provisional y qué falta. Si una nave destaca en los duelos, dale el número y una propuesta; no lo cambies sin él.
+en el dibujo, qué es provisional y qué falta. Da los duelos con lo que no cuentan; no cambies números sin él.
 Cuando se fusione, ofrécele poner su copia al día con la skill `actualizar-mi-pc`.

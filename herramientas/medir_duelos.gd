@@ -18,7 +18,9 @@ const CASOS := [
 	["ascua", "ascua", 600.0], ["martillo", "ascua", 600.0], ["crisol", "martillo", 600.0],
 	["vigilia", "ascua", 600.0], ["ascua", "vigilia", 600.0],
 	["sepulcro", "martillo", 600.0], ["martillo", "sepulcro", 600.0],
-	["tenebrario", "crisol", 600.0], ["crisol", "tenebrario", 600.0]]
+	["tenebrario", "crisol", 600.0], ["crisol", "tenebrario", 600.0],
+	# Donde el flak llega y la Forja no: sin vuelta, porque no habría respuesta.
+	["vigilia", "ascua", 900.0], ["sepulcro", "martillo", 900.0], ["tenebrario", "crisol", 900.0]]
 
 
 func _initialize() -> void:

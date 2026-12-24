@@ -1,5 +1,5 @@
 # Compara cuanto tarda cada nave en hundir a otra en una rama y en su base, en un PC con Windows,
-# y dice que duelos cambian y que naves quedan por encima de su equivalente.
+# y da el antes y el despues. No juzga: que una nave gane a otra puede ser su papel.
 # Lo usa el agente .claude/agents/balanceador.md.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File duelos.ps1 -Ref mi-rama
@@ -19,8 +19,6 @@ param(
 )
 . (Join-Path $PSScriptRoot "comun.ps1")
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
-$LimiteCambio = 0.15   # un duelo cambia si su media se mueve mas que esto
-$LimiteVentaja = 0.25  # una nave destaca si hunde a su rival en este tanto menos de tiempo que al reves
 
 $sha = Resolver $Ref
 if ($Base) { $shaBase = Resolver $Base } else { $shaBase = "$(& git -C $Clon merge-base origin/main $sha 2>$null)" }
@@ -70,7 +68,7 @@ foreach ($v in $versiones.Keys) {
 	Escribir-Errores $r $null
 	if (-not $quedan.Count) { continue }
 	if ($r.Tope -and $nuevas.Count) { $pendiente = $true; continue }
-	Write-Output "VEREDICTO: NO MEDIDO, los duelos de la $v no acabaron: $(Estado $r) ($($r.Log))"
+	Write-Output "NO MEDIDO, los duelos de la $v no acabaron: $(Estado $r) ($($r.Log))"
 	$candado.Close(); exit 2
 }
 
@@ -81,8 +79,8 @@ function Texto($p) {
 	if ($p[5] -eq "FALTA") { return "no existe" }
 	"{0:0} s ({1:0} a {2:0}{3})" -f [double]$p[5], [double]$p[6], [double]$p[7], $(if ([int]$p[8]) { ", $($p[8]) de 8 sin hundir" })
 }
-$cambian = @(); $destacan = @()
-Write-Output "Segundos en hundir al blanco, media de 8 duelos (de la mas corta a la mas larga), $(if ($SinBlindaje) { 'sin' } else { 'con' }) blindaje:"
+Write-Output "NO CUENTA: torpedos, Aliento, area sobre varias naves, modulos, formaciones ni maniobra. No dice si el juego esta equilibrado."
+Write-Output "Segundos en hundir al blanco, media de 8 duelos (del mas corto al mas largo), $(if ($SinBlindaje) { 'sin' } else { 'con' }) blindaje:"
 foreach ($c in $lista) {
 	$t, $b, $m = $c.Split(":")
 	$ahora = $datos["rama"][$c]
@@ -90,9 +88,10 @@ foreach ($c in $lista) {
 	$antes = $datos["base"][$c]
 	$nota = ""
 	$x = Media $antes; $y = Media $ahora
-	if ($x -and $y -and [Math]::Abs($y - $x) / $x -ge $LimiteCambio) {
-		$nota = "  CAMBIA {0:+0;-0} %" -f (100 * ($y - $x) / $x)
-		$cambian += "$t contra $b a $m m ({0:0} -> {1:0} s)" -f $x, $y
+	if ($x -and $y) {
+		$nota = "  {0:+0;-0;0} %" -f (100 * ($y - $x) / $x)
+		# Si los 8 duelos de una version y de otra se mezclan, la diferencia puede ser azar.
+		if ([double]$ahora[6] -gt [double]$antes[7] -or [double]$ahora[7] -lt [double]$antes[6]) { $nota += ", CLARO" }
 	}
 	Write-Output "  $t contra $b a $m m: $(Texto $antes) -> $(Texto $ahora)$nota"
 }
@@ -100,19 +99,9 @@ foreach ($c in $lista) {
 	$t, $b, $m = $c.Split(":")
 	if ($t -ge $b -or $lista -notcontains "${b}:${t}:$m") { continue }  # cada pareja, una vez
 	$suyo = Media $datos["rama"][$c]; $otro = Media $datos["rama"]["${b}:${t}:$m"]
-	if (-not $suyo -or -not $otro) { continue }
-	$gana, $pierde = $(if ($suyo -le $otro) { $t, $b } else { $b, $t })
-	$menos = 1 - [Math]::Min($suyo, $otro) / [Math]::Max($suyo, $otro)
-	$linea = "{0} hunde a {1} en un {2:0} % menos de tiempo que al reves, a {3} m" -f $gana, $pierde, (100 * $menos), $m
-	Write-Output "  PAREJA: $linea"
-	if ($menos -ge $LimiteVentaja) { $destacan += $linea }
+	if ($suyo -and $otro) { Write-Output ("  PAREJA a {0} m: {1} hunde a {2} en {3:0} s; {2} hunde a {1} en {4:0} s" -f $m, $t, $b, $suyo, $otro) }
 }
-if ($pendiente) { Write-Output "PENDIENTE (no cabia en esta llamada): repite la misma orden y sigue donde iba." }
 Write-Output "Datos: $dirDuelos ($([int]$reloj.Elapsed.TotalSeconds) s)"
-$fin = @()
-if ($cambian.Count) { $fin += "CAMBIA: " + ($cambian -join "; ") }
-if ($destacan.Count) { $fin += "DESTACA: " + ($destacan -join "; ") }
-if (-not $fin.Count) { $fin = @("SIN DIFERENCIAS por encima de los limites") }
-Write-Output "VEREDICTO$(if ($pendiente) { ' PROVISIONAL' }): $($fin -join ' | ')"
+Write-Output $(if ($pendiente) { "PENDIENTE (no cabia en esta llamada): repite la misma orden y sigue donde iba." } else { "MEDIDO" })
 $candado.Close()
 exit $(if ($pendiente) { 3 } else { 0 })
