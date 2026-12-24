@@ -39,6 +39,18 @@
    más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
 4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`.
 
+## Equilibrio: mide los duelos
+
+1. **Si un cambio toca daño, vida, blindaje, cadencia, alcance, puntería, munición o la dotación de una nave**, mide antes de fusionar
+   con `herramientas/probador/duelos.ps1 -Ref <rama> -Comparar`, en Venator. Enfrenta uno contra uno a todas las naves, de frente
+   (solo tira la torreta de proa) y de lado (tiran todas), y deja un dashboard, `duelos.html`: se elige una nave y se ve cuánto tarda
+   en hundir a cada otra y en caer, junto a lo que tardaba antes. Una nave nueva entra sola por su `diseno_*.tres`.
+2. Desde la nube, por Remote Control como el probador, pero pidiendo esa orden y nada más. Se ejecuta con los scripts sacados de la
+   rama (`git archive origin/<rama> herramientas`) a una carpeta de `%TEMP%`. Si acaba en `PENDIENTE`, se repite igual. No ocupa la
+   pantalla, pero no va a la vez que otra prueba.
+3. Dale a Mariano el dashboard, no un veredicto: solo cuenta torretas y naves quietas. Un duelo desigual puede ser lo que toca; lo
+   decide él.
+
 ## Código limpio y versiones: usa el agente guardián
 
 1. **Arregla la causa, no el síntoma.** Antes de corregir un fallo o una caída de FPS, explica por qué pasa. Recortar el efecto,
@@ -61,7 +73,13 @@
    comparando lado a lado.
 2. Se lanza igual que el probador (subagente en Venator, o Remote Control cambiando `probador.md` por `modelador-concepto.md`),
    pero con el modelo que dice su definición. Encargo: ruta de la imagen, qué objeto es, rama y cambios sobre el dibujo.
-3. Hace maquetas de concepto. El modelo para Godot, con anclajes y zonas, sigue saliendo de `kit_forja.py`.
+3. Hace maquetas de concepto. Para que la nave pelee en Godot, sigue con la skill
+   [`nave-jugable`](.claude/skills/nave-jugable/SKILL.md).
+
+## La copia de Mariano
+
+- Para poner al día `C:\Users\maria\Godot\Abysmal`, usa siempre la skill
+  [`actualizar-mi-pc`](.claude/skills/actualizar-mi-pc/SKILL.md). Ningún agente prueba ni edita nada en esa copia.
 
 ## Otras referencias
 
