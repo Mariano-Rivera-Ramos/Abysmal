@@ -3060,6 +3060,9 @@ func _prueba_flak() -> void:
 	var blanco := _montar_nave(_martillo_con({}), Vector3(7400, 0, 0), 1)
 	var vecina := _montar_nave(_martillo_con({}), Vector3(7400 + blanco.caja.size.x + 5.0, 0, 0), 1)
 	RejillaEspacial.refrescar_ya()
+	# Las escenas de batalla probadas antes dejan puesto el blindaje de su dificultad.
+	var con_zonas := ArmamentoNave.blindaje_por_zonas
+	ArmamentoNave.blindaje_por_zonas = false
 	var c := blanco.caja
 	var costado := blanco.nave.global_transform * Vector3(c.end.x, c.get_center().y, c.get_center().z)
 	tirador._al_impactar(blanco.nave, costado, 0.0, arma)
@@ -3070,6 +3073,7 @@ func _prueba_flak() -> void:
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
 	_comprobar(blanco.dano_recibido > 0.0, "si estalla en la roca de al lado también le llega (%.1f)" % blanco.dano_recibido)
 	d.free()
+	ArmamentoNave.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
 
