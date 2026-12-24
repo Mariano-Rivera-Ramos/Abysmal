@@ -262,8 +262,7 @@ func _vista_arrastre(pos: Vector2) -> Dictionary:
 	if hasta == null:
 		return {}
 	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
-	var largos := ordenadas.map(func(m: MotorNave) -> float: return m.largo)
-	var vista := FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, largos, grupo.separacion, SEPARACIONES)
+	var vista := FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, FormacionFlota.medidas_de(ordenadas), grupo.separacion, SEPARACIONES)
 	# Como en `ordenar`: las sombras salen donde las naves llegarán de verdad.
 	var centro: Vector3 = vista.centro
 	vista.centro = centro.limit_length(RADIO_AGUA)

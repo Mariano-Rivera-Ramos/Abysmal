@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-24 | Batallas: las [formaciones](juego/batallas.md#movimiento-y-formaciones) se arman alrededor de la nave más grande, que no se mueve, y dejan espacio según el tamaño de cada nave. El Crisol ya no espera ni esquiva a sus naves pequeñas: ellas lo rodean y le dejan paso. |
 | 2026-12-24 | Hielo: la facción se llama [**el Coro de Hadal**](facciones/hielo.md), su color es el índigo y sus naves son Vigilia, Sepulcro y Tenebrario. El [**flak**](facciones/hielo.md#flak) entra en prueba: estalla en área (20, 30 o 40 m) y pega como el láser de su tamaño. La [**escarcha**](tecnologia/naves.md#escarcha) queda en espera. |
 | 2026-12-24 | Forja: la torreta de popa del Crisol pasa de doble a [**doble pesada**](facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance): los mismos cañones que la triple, pero dos. Daño por andanada de 8 a 10, alcance de 800 a 850 m, cada 4 s en vez de 3,5 y energía de 70 a 100. La doble del Martillo no cambia. |
 | 2026-12-23 | Batallas: el [glosario del juego](juego/batallas.md#glosario-del-juego) añade **Movimiento**, con los cinco controles de la cámara y su práctica. |

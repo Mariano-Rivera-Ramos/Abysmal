@@ -41,6 +41,7 @@ const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
 ## Composición de la flota por tamaño: [Crisol, Martillo, Ascua].
 const FLOTAS := {5: [1, 1, 3], 8: [1, 3, 4], 10: [1, 3, 6], 20: [1, 7, 12]}
 const SALIDA := Vector3(-1500, 0, 0)
+const SEPARACION := 160.0
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
 
@@ -50,7 +51,7 @@ var motores: Array[MotorNave] = []
 var grupos: Array[GrupoFlota] = []
 var seleccion: Array[MotorNave] = []
 var tipo := FormacionFlota.Tipo.ESCOLTA
-var separacion := 160.0
+var separacion := SEPARACION
 var en_formacion := true
 ## Arcos de tiro de las naves elegidas (tecla Y).
 var arcos_visibles := true
@@ -126,12 +127,8 @@ func crear_flota(n: int) -> void:
 	_rojas.clear()
 	_tamano = n
 	var disenos := _disenos_flota(n)
-	# Primero desordenadas, mirando al este; luego se forman.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for i in disenos.size():
-		var p := salida() + Vector3(rng.randf_range(-250, 250), 0, rng.randf_range(-300, 300))
-		motores.append(_nave(disenos[i], p))
+	for d in disenos:
+		motores.append(_nave(d, salida()))
 	seleccion = motores.duplicate()
 	RutasMapa.de(_mapa.get_node("Relieve")).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))
 	var g := _nuevo_grupo(motores)
@@ -218,6 +215,7 @@ func _grupo_listo() -> GrupoFlota:
 	g.en_formacion = en_formacion
 	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
 		g.cambiar(tipo, separacion)
+	separacion = g.separacion
 	return g
 
 
@@ -297,14 +295,19 @@ func poner_formacion(t: FormacionFlota.Tipo) -> void:
 		seleccion = motores.duplicate()
 	if seleccion.is_empty():
 		return
+	# Un arrastre corto estrecha solo esa orden: la formación nueva sale abierta.
+	separacion = maxf(separacion, SEPARACION)
 	var g := _grupo_de_seleccion()
 	g.cambiar(tipo, separacion)
+	separacion = g.separacion
 
 
 func poner_separacion(s: float) -> void:
 	separacion = clampf(s, SEPARACION_MIN, SEPARACION_MAX)
 	if not seleccion.is_empty():
-		_grupo_de_seleccion().cambiar(tipo, separacion)
+		var g := _grupo_de_seleccion()
+		g.cambiar(tipo, separacion)
+		separacion = g.separacion
 
 
 # --- Cada fotograma -------------------------------------------------------------
@@ -362,8 +365,7 @@ func _vista_arrastre(raton: Vector2) -> Dictionary:
 	if arrastre.length() < 0.1:
 		return {}
 	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
-	var largos := ordenadas.map(func(m: MotorNave) -> float: return m.largo)
-	var vista := FormacionFlota.frente(tipo, desde, arrastre, largos, separacion, Vector2(SEPARACION_MIN, SEPARACION_MAX))
+	var vista := FormacionFlota.frente(tipo, desde, arrastre, FormacionFlota.medidas_de(ordenadas), separacion, Vector2(SEPARACION_MIN, SEPARACION_MAX))
 	var puestos: Array[Vector3] = vista.puestos
 	for i in puestos.size():
 		puestos[i].y = ordenadas[i].nave.global_position.y

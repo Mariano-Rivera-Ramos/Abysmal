@@ -23,6 +23,14 @@ const FRENO := 1.5
 const REVERSA := 0.3
 ## Metros de agua que quiere tener libres a cada costado al buscar ruta.
 const MARGEN_ROCA := 10.0
+## Metros de agua que deja una nave con las demás, además de su ancho.
+const MARGEN_NAVES := 8.0
+## Las chicas rodean a las grandes de su bando a esta distancia del casco (m)...
+const MARGEN_RODEO := 10.0
+## ...cuentan con lo que la grande va a avanzar en estos segundos...
+const AVISO_PASO := 12.0
+## ...y miran si se cruza en estos metros de camino.
+const MIRA_RODEO := 250.0
 ## Sobremarcha: la nave va a esta fracción de su velocidad máxima (toda
 ## máquina + 30 %), pero solo aguanta CALOR_MAX segundos; luego se recalienta y
 ## no se puede volver a pedir hasta que el motor se enfría del todo.
@@ -270,7 +278,9 @@ func paso(delta: float) -> void:
 		elif _vel_destino.length() < 0.5:
 			tope = minf(tope, sqrt(2.0 * aceleracion * FRENO * maxf(d - LLEGADA * 0.5, 0.0)))
 		querida = querida.limit_length(tope)
-	querida += _apartarse()
+	var otras := _otras()
+	querida = _rodear(querida, punto if _activo else pos, otras)
+	querida += _apartarse(otras)
 	querida = _esquivar_roca(querida)
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
@@ -332,7 +342,7 @@ func paso(delta: float) -> void:
 		nave.global_position = siguiente
 		if sentido > 0.0:
 			_atascada = 0.0
-	_separar()
+	_separar(otras)
 	_luces_motor()
 
 
@@ -396,12 +406,103 @@ func _puede_estar_a(m: MotorNave, margen: float) -> bool:
 	return Vector2(p.x - q.x, p.z - q.z).length_squared() < r * r
 
 
+func _es_de_mi_bando(m: MotorNave) -> bool:
+	var mia := ArmamentoNave.de(nave)
+	var suya := ArmamentoNave.de(m.nave)
+	return mia == null or suya == null or mia.bando == suya.bando
+
+
+## ¿Tiene `m` que quitarse del camino de esta nave? Las chicas ceden el paso a las
+## grandes de su bando, y las grandes no se desvían ni frenan por ellas.
+func _me_cede_el_paso(m: MotorNave) -> bool:
+	return m.tamano < tamano and _es_de_mi_bando(m)
+
+
+## La velocidad que lleva a `hasta` sin cruzarse con las naves más grandes de su
+## bando: si una está en medio la rodea por el lado más corto, y si le viene encima
+## se aparta hacia un costado.
+func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vector3:
+	var pos := Vector3(nave.global_position.x, 0.0, nave.global_position.z)
+	hasta.y = 0.0
+	var cerca := INF
+	var meta := hasta
+	var popa_m := Vector3.ZERO
+	var proa_m := Vector3.ZERO
+	var radio_m := 0.0
+	var tapa := false
+	for m in otras:
+		if not m._me_cede_el_paso(self):
+			continue
+		# La grande, estirada por delante con lo que avanzará respecto a `hasta`.
+		var marcha_m := m.proa() * (1.0 if m.velocidad >= 0.0 else -1.0)
+		var avance := maxf(absf(m.velocidad) - _vel_destino.dot(marcha_m), 0.0) * AVISO_PASO
+		var r := m.grueso() + largo * 0.5 + MARGEN_RODEO
+		if distancia_plana(pos, m.nave.global_position) > r + m.largo * 0.5 + avance + MIRA_RODEO:
+			continue
+		var centro_m := Vector3(m.nave.global_position.x, 0.0, m.nave.global_position.z)
+		var medio := marcha_m * maxf(m.largo - m.ancho, 0.0) * 0.5
+		var a := centro_m - medio
+		var b := centro_m + medio + marcha_m * avance
+		# Si la grande tapa el destino, vale el borde más cercano a un costado.
+		var meta_m := hasta
+		var del_eje := distancia_plana(hasta, Geometry3D.get_closest_point_to_segment(hasta, a, b))
+		if del_eje < r:
+			var lado := marcha_m.cross(Vector3.UP)
+			if ((pos if del_eje < 0.5 else hasta) - centro_m).dot(lado) < 0.0:
+				lado = -lado
+			meta_m = hasta + lado * (r * 1.05 - absf((hasta - centro_m).dot(lado)))
+		var camino := Geometry3D.get_closest_points_between_segments(pos, pos + (meta_m - pos).limit_length(MIRA_RODEO), a, b)
+		var estorba := distancia_plana(camino[0], camino[1]) < r * 0.97
+		if not estorba and del_eje >= r:
+			continue
+		var d := distancia_plana(pos, Geometry3D.get_closest_point_to_segment(pos, a, b))
+		if d < cerca:
+			cerca = d
+			meta = meta_m
+			popa_m = a
+			proa_m = b
+			radio_m = r
+			tapa = estorba
+	if cerca == INF:
+		return querida
+	var tope := velocidad_max * factor()
+	var fuera := pos - Geometry3D.get_closest_point_to_segment(pos, popa_m, proa_m)
+	if not tapa or (cerca < radio_m and fuera.dot(meta - pos) > 0.0):
+		return (_vel_destino + (meta - pos) * GANANCIA).limit_length(tope)
+	# Las dos tangentes al casco: por la izquierda y por la derecha.
+	var base := atan2(-fuera.z, -fuera.x)
+	var r_tangente := radio_m * 1.05
+	var mejor := INF
+	var rumbo_rodeo := Vector3.ZERO
+	for s: float in [1.0, -1.0]:
+		var angulo := -INF
+		var tramo := 0.0
+		for punta: Vector3 in [popa_m, proa_m]:
+			var w := punta - pos
+			var l := w.length()
+			var ang := s * wrapf(atan2(w.z, w.x) - base, -PI, PI) + asin(minf(1.0, r_tangente / maxf(l, 1.0)))
+			if ang > angulo:
+				angulo = ang
+				tramo = sqrt(maxf(l * l - r_tangente * r_tangente, 0.0))
+		var dir := Vector3(cos(base + s * angulo), 0.0, sin(base + s * angulo))
+		# A igualdad de rodeo sigue por donde ya va; un lado con roca, el último.
+		var coste := tramo + distancia_plana(pos + dir * tramo, meta) - 20.0 * dir.dot(proa())
+		if mapa and _rayo_libre(pos, dir, tramo) < tramo:
+			coste += 1000.0
+		if coste < mejor:
+			mejor = coste
+			rumbo_rodeo = dir
+	if cerca < radio_m and cerca > 0.01:
+		rumbo_rodeo += fuera / cerca * (1.0 - cerca / radio_m)
+	return rumbo_rodeo.normalized() * tope
+
+
 ## Empuje para no acercarse demasiado a las naves cercanas (de cualquier bando).
-func _apartarse() -> Vector3:
+func _apartarse(otras: Array[MotorNave]) -> Vector3:
 	var empuje := Vector3.ZERO
-	var margen := 8.0 + ancho
-	for m in _otras():
-		if not _puede_estar_a(m, margen):
+	var margen := MARGEN_NAVES + ancho
+	for m in otras:
+		if not _puede_estar_a(m, margen) or _me_cede_el_paso(m):
 			continue
 		var h := holgura_con(m)
 		if h.holgura < margen:
@@ -409,14 +510,15 @@ func _apartarse() -> Vector3:
 	return empuje.limit_length(velocidad_max * 0.5)
 
 
-## Si aun así se tocan, se separan: la más pequeña cede más.
-func _separar() -> void:
-	for m in _otras():
-		if not _puede_estar_a(m, 0.0):
+## Si aun así se tocan, se separan: la más pequeña cede más, y todo si la otra es
+## una grande de su bando.
+func _separar(otras: Array[MotorNave]) -> void:
+	for m in otras:
+		if not _puede_estar_a(m, 0.0) or _me_cede_el_paso(m):
 			continue
 		var h := holgura_con(m)
 		if h.holgura < 0.0:
-			var parte := m.tamano / maxf(m.tamano + tamano, 1.0)
+			var parte := 1.0 if m._me_cede_el_paso(self) else m.tamano / maxf(m.tamano + tamano, 1.0)
 			var mover: Vector3 = (h.dir as Vector3) * -float(h.holgura) * parte
 			if mapa == null or _libre(nave.global_position + mover):
 				nave.global_position += mover
