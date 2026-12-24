@@ -2,6 +2,9 @@
 ## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 extends SceneTree
 
+## Ancho y largo de los modelos de la Forja (m), para las pruebas sin modelo.
+const MEDIDAS_NAVES := {"crisol": Vector2(41, 196), "martillo": Vector2(18.5, 67), "ascua": Vector2(5, 16)}
+
 ## Sale al final si algo falla: quien lo lea debe buscar la causa, no callar la prueba.
 const ARREGLAR_LA_RAIZ := """
 CÓMO ARREGLARLO: busca la causa, no la tapes.
@@ -47,6 +50,7 @@ func _initialize() -> void:
 	await _prueba_ping()
 	await _prueba_rejilla()
 	_prueba_formaciones()
+	_prueba_crisol_con_chicas()
 	await _prueba_movimiento()
 	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
@@ -2607,7 +2611,7 @@ func _prueba_formaciones() -> void:
 	print("Formaciones")
 	for t in FormacionFlota.NOMBRES:
 		for n in [1, 5, 20]:
-			var p := FormacionFlota.puestos(t, n, 160.0, [])
+			var p := FormacionFlota.puestos(t, n, 160.0)
 			var juntas := false
 			for i in p.size():
 				for j in range(i + 1, p.size()):
@@ -2618,8 +2622,120 @@ func _prueba_formaciones() -> void:
 	_comprobar(x[1].x > 0 and x[1].z < 0 and x[2].x < 0 and x[2].z < 0 and x[3].z > 0 and x[4].x < 0 and x[4].z > 0, "Escolta: 2 y 3 delante, 4 y 5 detrás, como en el dibujo")
 	var c := FormacionFlota.puestos(FormacionFlota.Tipo.CUNA, 5, 100.0)
 	_comprobar(c[1].z > 0 and c[3].z > c[1].z and c[1].x == -c[2].x, "Cuña: el 1 en la punta y las filas abren hacia atrás")
-	var col := FormacionFlota.puestos(FormacionFlota.Tipo.COLUMNA, 3, 100.0, [180.0, 60.0, 15.0])
+	var col := FormacionFlota.puestos(FormacionFlota.Tipo.COLUMNA, 3, 100.0, PackedVector2Array([Vector2(40, 180), Vector2(18, 60), Vector2(5, 15)]))
 	_comprobar(absf(col[1].z) > 90.0 + 30.0 and col[2].z > 90.0 + 7.5, "Columna: deja sitio al largo del Crisol")
+	# A la separación mínima, ninguna pareja se estorba y alguna está justo en el límite.
+	var medidas := PackedVector2Array([MEDIDAS_NAVES.crisol, MEDIDAS_NAVES.martillo, MEDIDAS_NAVES.martillo])
+	for i in 7:
+		medidas.append(MEDIDAS_NAVES.ascua)
+	for t in FormacionFlota.NOMBRES:
+		var s := FormacionFlota.separacion_minima(t, medidas)
+		var p := FormacionFlota.puestos(t, medidas.size(), s, medidas)
+		var sobra := INF
+		for i in p.size():
+			for j in i:
+				sobra = minf(sobra, FormacionFlota.hueco(p[i] - p[j], medidas[i], medidas[j]) - FormacionFlota.hueco_minimo(medidas[i], medidas[j]))
+		_comprobar(absf(sobra - FormacionFlota.HOLGURA_PUESTOS) < 0.5, "%s con un Crisol: a la separación mínima (%.0f m) sobran %.1f m entre las más juntas" % [FormacionFlota.NOMBRES[t], s, sobra])
+
+
+## Una nave sin modelo, con el casco de la Forja y sus medidas de verdad, parada.
+func _nave_de_medidas(nombre: String, pos: Vector3) -> MotorNave:
+	var n := Node3D.new()
+	root.add_child(n)
+	n.global_position = pos
+	n.rotation.y = -PI * 0.5
+	var m := MotorNave.montar(n, load("res://datos/cascos/forja/%s.tres" % nombre))
+	m.ancho = MEDIDAS_NAVES[nombre].x
+	m.largo = MEDIDAS_NAVES[nombre].y
+	m.radio = m.largo * 0.5
+	m.ir_a(pos, n.rotation.y)
+	m.set_physics_process(false)
+	return m
+
+
+## El Crisol con naves chicas: la formación se arma a su alrededor y en marcha son
+## ellas las que se apartan.
+func _prueba_crisol_con_chicas() -> void:
+	print("El Crisol y sus naves chicas")
+	var azar := RandomNumberGenerator.new()
+	for semilla in [2, 4, 6]:
+		azar.seed = semilla
+		var lista: Array[MotorNave] = []
+		for nombre in ["crisol", "martillo", "martillo", "martillo", "ascua", "ascua", "ascua", "ascua", "ascua", "ascua"]:
+			lista.append(_nave_de_medidas(nombre, Vector3(azar.randf_range(-250, 250), 0, azar.randf_range(-300, 300))))
+		var crisol := lista[0]
+		var sitio := crisol.nave.global_position
+		var g := GrupoFlota.new()
+		root.add_child(g)
+		g.set_physics_process(false)
+		# Con la separación que deja un arrastre corto.
+		g.formar(lista, FormacionFlota.Tipo.ESCOLTA, 50.0)
+		for t in FormacionFlota.NOMBRES:
+			g.cambiar(t, 50.0)
+			var s := _simular_grupo(g, 90.0, func(): return g.desorden() < 15.0 and lista.all(func(m): return absf(m.velocidad) < 0.5))
+			_comprobar(s < 90.0, "%s (semilla %d): se forma antes de 90 s (%.0f s)" % [FormacionFlota.NOMBRES[t], semilla, s])
+		_comprobar(MotorNave.distancia_plana(sitio, crisol.nave.global_position) < 5.0, "y el Crisol no se ha movido 5 m de su sitio (%.1f m)" % MotorNave.distancia_plana(sitio, crisol.nave.global_position))
+		g.mover_a(g.centro + Vector3(-700, 0, 200))
+		var tarda := _simular_grupo(g, 250.0, func(): return not g.ocupado() and g.desorden() < 15.0)
+		_comprobar(tarda < 200.0, "media vuelta y 730 m en formación antes de 200 s (%.0f s)" % tarda)
+		for m in lista:
+			m.nave.free()
+		g.free()
+	# Al otro lado del Crisol (proa a +X): junto a la popa y delante de la proa, donde
+	# los dos rodeos se parecen o cambian de golpe.
+	for caso: Array in [["la popa", Vector3(-79.6, 0, -61.9), Vector3(-92, 0, 92)], ["la proa", Vector3(140, 0, 0.3), Vector3(-92, 0, 92)]]:
+		var quieto := _nave_de_medidas("crisol", Vector3.ZERO)
+		var rodea := _nave_de_medidas("martillo", caso[1])
+		rodea.ir_a(caso[2], rodea.nave.rotation.y)
+		var pasa := 0.0
+		while pasa < 60.0 and rodea.falta() > MotorNave.LLEGADA:
+			rodea.paso(1.0 / 30.0)
+			pasa += 1.0 / 30.0
+		_comprobar(pasa < 40.0, "desde %s, un Martillo rodea al Crisol antes de 40 s (%.0f s)" % [caso[0], pasa], "si duda entre los dos lados: MotorNave._contorno")
+		quieto.nave.free()
+		rodea.nave.free()
+	# El Crisol solo, con naves suyas paradas en su camino.
+	var solo := _nave_de_medidas("crisol", Vector3.ZERO)
+	var paradas: Array[MotorNave] = []
+	for i in 5:
+		paradas.append(_nave_de_medidas("martillo" if i % 2 else "ascua", Vector3(250 + 90 * i, 0, (i % 3 - 1) * 25)))
+	# Una sin órdenes, como las recién puestas en el editor de naves.
+	paradas[2].parar()
+	var sitios := paradas.map(func(m): return m.nave.global_position)
+	solo.ir_a(Vector3(900, 0, 0))
+	var t := 0.0
+	var hueco := INF
+	var desvio := 0.0
+	while t < 150.0 and solo.falta() > MotorNave.LLEGADA:
+		solo.paso(1.0 / 30.0)
+		for m in paradas:
+			m.paso(1.0 / 30.0)
+			hueco = minf(hueco, solo.holgura_con(m).holgura)
+		desvio = maxf(desvio, absf(solo.nave.global_position.z))
+		t += 1.0 / 30.0
+	_comprobar(t < 105.0 and desvio < 1.0, "el Crisol cruza entre naves suyas en menos de 105 s y sin desviarse 1 m (%.0f s, %.1f m)" % [t, desvio])
+	_comprobar(hueco > 0.0, "ellas se apartan antes de que las toque (%.1f m)" % hueco)
+	for k in 30 * 30:
+		for m in paradas:
+			m.paso(1.0 / 30.0)
+	var lejos := 0.0
+	for i in paradas.size():
+		lejos = maxf(lejos, MotorNave.distancia_plana(sitios[i], paradas[i].nave.global_position))
+		paradas[i].nave.free()
+	_comprobar(lejos < 10.0, "y vuelven a su sitio cuando ha pasado, a menos de 10 m (%.1f m)" % lejos)
+	solo.nave.free()
+
+
+## Avanza `g` y sus naves hasta que se cumpla `fin` o pasen `tope` segundos. Devuelve
+## los segundos que han pasado.
+func _simular_grupo(g: GrupoFlota, tope: float, fin: Callable) -> float:
+	var t := 0.0
+	while t < tope and (t < 1.0 or not fin.call()):
+		g.paso(1.0 / 30.0)
+		for m in g.motores:
+			m.paso(1.0 / 30.0)
+		t += 1.0 / 30.0
+	return t
 
 
 ## Naves sin modelo con el casco de la Forja, movidas a mano a 60 pasos por segundo.

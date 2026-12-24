@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-24 | Batallas: las [formaciones](juego/batallas.md#movimiento-y-formaciones) se arman alrededor de la nave más grande, que no se mueve, y dejan espacio según el tamaño de cada nave. El Crisol ya no espera ni esquiva a sus naves pequeñas: ellas lo rodean y le dejan paso. |
 | 2026-12-24 | Batallas: en el [glosario del juego](juego/batallas.md#glosario-del-juego), los dibujos que se pulsan pasan a estar encima de la práctica, y en ella ya se eligen varias naves con el recuadro y se mandan aparte, como en batalla. |
 | 2026-12-24 | Batallas: `F` sin naves elegidas lleva la cámara al Arca, `Retroceso` dos veces vuelve a la vista del principio y el [panel de órdenes](juego/batallas.md#interfaz-de-batalla) se mueve y se pliega. |
 | 2026-12-24 | Armas: las [bengalas](tecnologia/armas.md) vuelan cinco veces más rápido (150 m/s, antes 30). Lo que arden, su recarga y la caída de la brasa no cambian. |

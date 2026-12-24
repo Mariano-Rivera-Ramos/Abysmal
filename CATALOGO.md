@@ -134,10 +134,14 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 **`FormacionFlota`** · `nucleo/movimiento/formacion_flota.gd`
 
-- `puestos(tipo: Tipo, n: int, separacion: float, largos: Array = []) -> Array[Vector3]`: Puestos de `n` naves.
-- `ancho(tipo: Tipo, n: int, separacion: float, largos: Array = []) -> float`: Ancho de la formación de lado a lado (m), para ajustar la separación al ancho que pide el jugador al arrastrar.
+- `medidas_de(motores: Array[MotorNave]) -> PackedVector2Array`: Ancho (x) y largo (y) de cada nave, en el orden de `motores`.
+- `puestos(tipo: Tipo, n: int, separacion: float, medidas := PackedVector2Array()) -> Array[Vector3]`: Puestos de `n` naves.
+- `ancho(tipo: Tipo, n: int, separacion: float) -> float`: Ancho de la formación de lado a lado (m), para ajustar la separación al ancho que pide el jugador al arrastrar.
+- `hueco_minimo(a: Vector2, b: Vector2) -> float`: Metros de agua que piden entre sus cascos dos naves con esas `medidas`: con menos, los motores se empujan (MotorNave._apartarse) y no se quedan en su puesto.
+- `hueco(d: Vector3, a: Vector2, b: Vector2) -> float`: Metros de agua entre los cascos de dos naves paralelas; `d` va de una a otra en coordenadas de la formación.
+- `separacion_minima(tipo: Tipo, medidas: PackedVector2Array) -> float`: La separación más corta con la que esas naves caben en sus puestos sin estorbarse: el Crisol pide mucha más que un grupo de Ascuas.
 - `rumbo_arrastre(arrastre: Vector3, una_sola: bool) -> float`: Rumbo final (rotation.y) que pide un arrastre en el plano.
-- `frente(tipo: Tipo, desde: Vector3, arrastre: Vector3, largos: Array, separacion: float, limites: Vector2) -> Dictionary`: La formación que pide un arrastre en el agua desde `desde`: el largo del arrastre es su ancho, entre las separaciones `limites`.
+- `frente(tipo: Tipo, desde: Vector3, arrastre: Vector3, medidas: PackedVector2Array, separacion: float, limites: Vector2) -> Dictionary`: La formación que pide un arrastre en el agua desde `desde`: el largo del arrastre es su ancho, entre las separaciones `limites` y nunca menos de la que piden las naves por sus `medidas`, en orden de puesto.
 
 **`GrupoFlota`** · `nucleo/movimiento/grupo_flota.gd`
 
