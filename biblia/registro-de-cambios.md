@@ -4,6 +4,8 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-24 | Batallas: `F` sin naves elegidas lleva la cámara al Arca, `Retroceso` dos veces vuelve a la vista del principio y el [panel de órdenes](juego/batallas.md#interfaz-de-batalla) se mueve y se pliega. |
+| 2026-12-24 | Armas: las [bengalas](tecnologia/armas.md) vuelan cinco veces más rápido (150 m/s, antes 30). Lo que arden, su recarga y la caída de la brasa no cambian. |
 | 2026-12-24 | Hielo: la facción se llama [**el Coro de Hadal**](facciones/hielo.md), su color es el índigo y sus naves son Vigilia, Sepulcro y Tenebrario. El [**flak**](facciones/hielo.md#flak) entra en prueba: estalla en área (20, 30 o 40 m) y pega como el láser de su tamaño. La [**escarcha**](tecnologia/naves.md#escarcha) queda en espera. |
 | 2026-12-24 | Forja: la torreta de popa del Crisol pasa de doble a [**doble pesada**](facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance): los mismos cañones que la triple, pero dos. Daño por andanada de 8 a 10, alcance de 800 a 850 m, cada 4 s en vez de 3,5 y energía de 70 a 100. La doble del Martillo no cambia. |
 | 2026-12-23 | Batallas: el [glosario del juego](juego/batallas.md#glosario-del-juego) añade **Movimiento**, con los cinco controles de la cámara y su práctica. |
