@@ -142,6 +142,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`GrupoFlota`** · `nucleo/movimiento/grupo_flota.gd`
 
 - `ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]`
+- `exacto(grupos: Array[GrupoFlota], naves: Array[MotorNave]) -> GrupoFlota`: El grupo de `grupos` que tiene exactamente esas naves, o null.
+- `sacar(naves: Array[MotorNave], grupos: Array[GrupoFlota], fijo: GrupoFlota = null)`: Saca las naves de los `grupos` y borra los que se quedan vacíos, menos `fijo`.
 - `ajustar_a_roca(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo)`: Los puestos que caen en roca se corren al hueco libre más cercano, del lado del centro de la formación y sin pisar otro puesto.
 
 **`MotorNave`** · `nucleo/movimiento/motor_nave.gd`

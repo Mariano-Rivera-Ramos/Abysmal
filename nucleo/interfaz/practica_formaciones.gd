@@ -181,18 +181,13 @@ func _formar(tipo: FormacionFlota.Tipo, separacion: float) -> void:
 ## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas. Si
 ## son todas, vuelven a la formación de la ficha.
 func _grupo_de_seleccion() -> GrupoFlota:
-	for g in grupos:
-		if g.motores.size() == seleccion.size() and seleccion.all(func(m: MotorNave) -> bool: return m in g.motores):
-			return g
+	var exacto := GrupoFlota.exacto(grupos, seleccion)
+	if exacto:
+		return exacto
 	if seleccion.size() == motores.size():
 		_formar(grupo.tipo, grupo.separacion)
 		return grupo
-	for g in grupos.duplicate():
-		for m in seleccion:
-			g.quitar(m)
-		if g != grupo and g.motores.is_empty():
-			grupos.erase(g)
-			g.queue_free()
+	GrupoFlota.sacar(seleccion, grupos, grupo)
 	var aparte := GrupoFlota.new()
 	_pantalla.add_child(aparte)
 	grupos.append(aparte)

@@ -169,21 +169,11 @@ func _al_hundirse(_n: Node3D, m: MotorNave) -> void:
 	if _anillos.has(m):
 		_anillos[m].queue_free()
 		_anillos.erase(m)
-	_sacar_de_grupos([m])
-
-
-## Las naves dejan su grupo; los que se quedan vacíos se borran.
-func _sacar_de_grupos(lista: Array[MotorNave]) -> void:
-	for g in grupos.duplicate():
-		for m in lista:
-			g.quitar(m)
-		if g.motores.is_empty():
-			grupos.erase(g)
-			g.queue_free()
+	GrupoFlota.sacar([m], grupos)
 
 
 func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
-	_sacar_de_grupos(lista)
+	GrupoFlota.sacar(lista, grupos)
 	var g := GrupoFlota.new()
 	g.en_formacion = en_formacion
 	g.sin_ruta.connect(_avisar_sin_ruta)
@@ -194,10 +184,7 @@ func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
 
 ## El grupo que tiene exactamente las naves elegidas, si lo hay.
 func _grupo_exacto() -> GrupoFlota:
-	for g in grupos:
-		if g.motores.size() == seleccion.size() and seleccion.all(func(m): return m in g.motores):
-			return g
-	return null
+	return GrupoFlota.exacto(grupos, seleccion)
 
 
 ## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas.

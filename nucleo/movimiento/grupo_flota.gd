@@ -94,6 +94,24 @@ static func ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]:
 	return copia
 
 
+## El grupo de `grupos` que tiene exactamente esas naves, o null.
+static func exacto(grupos: Array[GrupoFlota], naves: Array[MotorNave]) -> GrupoFlota:
+	for g in grupos:
+		if g.motores.size() == naves.size() and naves.all(func(m: MotorNave) -> bool: return m in g.motores):
+			return g
+	return null
+
+
+## Saca las naves de los `grupos` y borra los que se quedan vacíos, menos `fijo`.
+static func sacar(naves: Array[MotorNave], grupos: Array[GrupoFlota], fijo: GrupoFlota = null) -> void:
+	for g: GrupoFlota in grupos.duplicate():
+		for m in naves:
+			g.quitar(m)
+		if g != fijo and g.motores.is_empty():
+			grupos.erase(g)
+			g.queue_free()
+
+
 ## Forma las naves donde están, mirando hacia donde mira la más grande.
 func formar(lista: Array[MotorNave], tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
 	motores = ordenar_por_tamano(lista)
