@@ -9,7 +9,9 @@
 script = ExtResource("1_fic")
 gesto = 4
 titulo = "Ir a la nave"
-texto = "La tecla [color=#ff8c40]F[/color] lleva la cámara a las naves que tienes elegidas, sin cambiar el zoom ni el giro. Si son varias, va al centro del grupo.
+texto = "La tecla [color=#ff8c40]F[/color] lleva la cámara a las naves que tienes elegidas, sin cambiar el zoom ni el giro. Si son varias, va al centro del grupo. Sin ninguna elegida, en batalla va a tu Arca.
+
+[color=#ff8c40]¿Te has perdido?[/color] Pulsa [color=#ff8c40]Retroceso dos veces[/color]: la cámara vuelve a la vista del principio, sobre tu flota.
 
 [color=#ff8c40]En batalla[/color] hay otras dos formas: doble clic en la tarjeta de una nave, o clic en el minimapa para ir a cualquier punto.
 

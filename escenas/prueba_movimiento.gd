@@ -27,7 +27,10 @@
 ##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
 ##                        cubre cada arma principal, como en Total War; con
 ##                        varias elegidas, solo la zona que cubren)
-##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar, F = ir a la selección.
+##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar.
+##   F                    cámara a la selección; sin nada elegido, a tu Arca (o a
+##                        tu nave más grande si no llevas Arca)
+##   Retroceso dos veces  cámara predeterminada, sobre tu flota
 ##
 ## Las sombras de llegada y el camino de cada nave (con sus recodos y las
 ## órdenes en cola) solo se dibujan para las naves elegidas.
@@ -391,7 +394,7 @@ func _actualizar_texto() -> void:
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
 		estado += " · " + texto_sobremarcha(g_sel)
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección (sin ella, a tu Arca) · Retroceso dos veces = cámara predeterminada%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -449,8 +452,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_H:
 				_texto.visible = not _texto.visible
 			KEY_F:
-				if not seleccion.is_empty():
-					MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+				ir_a_seleccion()
+
+
+## Cámara a las naves elegidas; sin ninguna, al Arca, que es siempre la más grande.
+func ir_a_seleccion() -> void:
+	if not seleccion.is_empty():
+		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+	elif not motores.is_empty():
+		MandoCamara.ir_a(_camara, GrupoFlota.ordenar_por_tamano(motores)[0].nave.global_position)
+
+
+func _centro_predeterminado() -> Vector3:
+	return super() if motores.is_empty() else MotorNave.centro_de(motores)
 
 
 func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
