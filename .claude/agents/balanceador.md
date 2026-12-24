@@ -30,6 +30,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/abysmal_scripts/herra
 | `-Casos vigilia:ascua:600,ascua:vigilia:600` | Solo esos duelos. En los dos sentidos, se ven los dos tiempos juntos |
 | `-SinBlindaje` | Como en Couch General. De serie mide con blindaje, como en Comandante y Abisal |
 
+Una nave que aún no está en `main` no sale en la lista de serie: pide sus duelos con `-Casos`.
+
 Si sale `PENDIENTE`, repite el mismo bloque: sigue donde iba. Si sale `NO SE PUDO PROBAR` porque otra prueba usa el PC, espera un
 minuto y repite, hasta cinco veces. No ocupa la pantalla y da igual que Mariano use el PC. No cierres ningún Godot: el script ya
 cierra los suyos.

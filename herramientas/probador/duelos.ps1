@@ -57,17 +57,25 @@ foreach ($v in $versiones.Keys) {
 	$datos[$v] = Guardados $archivo
 	$faltan = @($lista | Where-Object { -not $datos[$v].ContainsKey($_) })
 	if (-not $faltan.Count) { continue }
+	# Importar puede tardar minutos: si no queda sitio, se deja para la llamada siguiente.
+	if ((Queda) -lt 180) { $pendiente = $true; continue }
 	Preparar $v $versiones[$v]
 	$queda = Queda
 	if ($queda -lt 60) { $pendiente = $true; continue }
 	$r = Lanzar $v "duelos_$v.txt" "--headless --fixed-fps 60 -s `"$medidor`" -- --casos=$($faltan -join ',') --blindaje=$blindaje" ($queda - 15)
 	$nuevas = @($r.Lineas | Where-Object { $_ -match "^DUELO;" })
+	if ((Errores $r.Lineas).Graves.Count) {
+		Write-Output "Errores en la ${v}:"
+		Escribir-Errores $r $null
+		Write-Output "NO MEDIDO: con errores del juego los duelos no valen y no se guardan ($($r.Log))"
+		$candado.Close(); exit 2
+	}
 	if ($nuevas.Count) { Add-Content $archivo $nuevas -Encoding ASCII }
 	$datos[$v] = Guardados $archivo
 	$quedan = @($lista | Where-Object { -not $datos[$v].ContainsKey($_) })
-	Escribir-Errores $r $null
 	if (-not $quedan.Count) { continue }
-	if ($r.Tope -and $nuevas.Count) { $pendiente = $true; continue }
+	# Sin ningun duelo nuevo en una llamada casi entera, repetir no serviria.
+	if ($r.Tope -and ($nuevas.Count -or $queda -lt $TopeTotal * 0.75)) { $pendiente = $true; continue }
 	Write-Output "NO MEDIDO, los duelos de la $v no acabaron: $(Estado $r) ($($r.Log))"
 	$candado.Close(); exit 2
 }

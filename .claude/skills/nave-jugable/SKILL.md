@@ -94,7 +94,8 @@ Con la rama subida, y **de uno en uno** (si otro hilo usa Venator, acuerda el tu
 
 - [`probador`](../../agents/probador.md): pruebas, y que carguen `titulo`, `editor` y `batalla_editor`.
 - `medir_modelos.tscn` y [`vigilante`](../../agents/vigilante.md): necesitan el PC libre, así que pídele a Mariano el rato.
-- [`balanceador`](../../agents/balanceador.md): los duelos contra su equivalente, en los dos sentidos.
+- [`balanceador`](../../agents/balanceador.md): los duelos contra su equivalente, en los dos sentidos. Dale los `-Casos`: hasta fusionar,
+  la nave nueva no está en su lista.
 - [`guardian-codigo`](../../agents/guardian-codigo.md), que va en la nube.
 
 ## 6. Entregar
