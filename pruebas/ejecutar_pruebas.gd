@@ -128,6 +128,15 @@ func _comprobar(condicion: bool, descripcion: String, raiz := "") -> void:
 			print("        raíz: ", raiz)
 
 
+## Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen: aquí
+## van las escenas que se prueban con el ratón.
+func _pantalla_de_prueba() -> SubViewport:
+	var pantalla := SubViewport.new()
+	pantalla.size = Vector2i(1920, 1080)
+	root.add_child(pantalla)
+	return pantalla
+
+
 func _avanzar(segundos: float) -> void:
 	for i in int(segundos * Engine.physics_ticks_per_second):
 		await physics_frame
@@ -1765,7 +1774,8 @@ func _prueba_editor() -> void:
 	var catalogo := AjustesEditor.catalogo()
 	_comprobar(catalogo.has("Forja") and catalogo["Forja"] == FlotaJugador.FABRICA, "el catálogo sale de los datos: Crisol, Martillo y Ascua de la Forja %s" % [catalogo.keys()])
 	var p: Node = load("res://escenas/editor.tscn").instantiate()
-	root.add_child(p)
+	var pantalla := _pantalla_de_prueba()
+	pantalla.add_child(p)
 	await process_frame
 	var mal: Array = AjustesEditor.naves.filter(func(n): return not p.puede_ponerse(n.diseno, n.posicion, n))
 	_comprobar(AjustesEditor.naves.size() == 6 and mal.is_empty() and not p.empezar.disabled, "abre con una nave de cada clase por bando, todas en sitio libre %s" % [mal.map(func(n): return n.posicion)])
@@ -1776,7 +1786,6 @@ func _prueba_editor() -> void:
 	_comprobar(not p.poner(FlotaJugador.ASCUA, 1, Vector3(99999, 0, 0), 1.0), "ni fuera del mapa")
 	_comprobar(p.poner(FlotaJugador.MARTILLO, 1, sitio + Vector3(0, 0, -120), 2.0) and not p.empezar.disabled, "con otra más ya se puede empezar")
 	# Con el ratón: poner arrastrando, mover y quitar.
-	p._camara.make_current()
 	var agua := func(lugar: Vector3) -> Vector2: return p._camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
 	var libre := sitio + Vector3(-250, 0, 0)
 	p.elegir_pincel(FlotaJugador.ASCUA, 0)
@@ -1793,7 +1802,7 @@ func _prueba_editor() -> void:
 	p._der_pantalla = agua.call(nueva.posicion)
 	p._soltar_derecho(p._der_pantalla)
 	_comprobar(not nueva in AjustesEditor.naves and AjustesEditor.naves.size() == 5, "y el clic derecho la quita")
-	p.queue_free()
+	pantalla.queue_free()
 	await process_frame
 
 	AjustesEditor.dificultad = 0
@@ -2752,10 +2761,7 @@ func _prueba_ia_flota() -> void:
 func _prueba_arrastre() -> void:
 	print("Frente al arrastrar")
 	var escena: Node = load("res://escenas/prueba_movimiento.tscn").instantiate()
-	# Sin ventana la pantalla mide 64×64 y las distancias en píxeles no valen.
-	var pantalla := SubViewport.new()
-	pantalla.size = Vector2i(1920, 1080)
-	root.add_child(pantalla)
+	var pantalla := _pantalla_de_prueba()
 	pantalla.add_child(escena)
 	await process_frame
 	escena.set_process(false)
