@@ -107,10 +107,7 @@ func _crear_mundo() -> void:
 
 ## Vuelve a la vista de siempre, con la flota en el centro.
 func encuadrar() -> void:
-	_pivote.rotation = Vector3.ZERO
-	_brazo.rotation.x = deg_to_rad(-55.0)
-	_camara.position.z = 220.0
-	MandoCamara.ir_a(_camara, grupo.destino)
+	MandoCamara.encuadrar(_camara, grupo.destino, 220.0, -55.0)
 
 
 # --- Flota ----------------------------------------------------------------------
@@ -244,6 +241,8 @@ func _gui_input(e: InputEvent) -> void:
 					_soltar_derecho(e.position)
 	elif e is InputEventKey and e.keycode == KEY_F and e.pressed:
 		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+	elif MandoCamara.doble_retroceso(e):
+		encuadrar()
 	# Sin esto, la rueda movería el texto de al lado y las flechas, el foco.
 	if e is InputEventMouseButton or (e is InputEventKey and (e.keycode == KEY_F or e.keycode in MandoCamara.TECLAS)):
 		accept_event()

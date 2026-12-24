@@ -10,6 +10,10 @@ const ZOOM := Vector2(80.0, 5000.0)
 const INCLINACION := Vector2(-88.0, -15.0)
 ## Las que atiende `teclas`.
 const TECLAS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
+## Entre las dos pulsaciones de un doble Retroceso.
+const DOBLE_MS := 400
+
+static var _ms_retroceso := -DOBLE_MS
 
 
 ## W A S D o flechas, a `velocidad` metros por segundo. Con `con_a` en false la
@@ -53,6 +57,25 @@ static func ambos_botones(e: InputEvent) -> bool:
 ## Lleva la cámara a `punto` sin cambiar el zoom ni el giro.
 static func ir_a(camara: Camera3D, punto: Vector3) -> void:
 	_pivote(camara).position = Vector3(punto.x, 0.0, punto.z)
+
+
+## Pone la cámara mirando a `punto` desde `distancia` metros, con esa inclinación
+## (grados) y sin giro.
+static func encuadrar(camara: Camera3D, punto: Vector3, distancia: float, inclinacion: float) -> void:
+	ir_a(camara, punto)
+	_pivote(camara).rotation = Vector3.ZERO
+	(camara.get_parent() as Node3D).rotation.x = deg_to_rad(inclinacion)
+	camara.position.z = distancia
+
+
+## ¿Es `e` la segunda pulsación seguida de Retroceso?
+static func doble_retroceso(e: InputEvent) -> bool:
+	if not (e is InputEventKey and e.keycode == KEY_BACKSPACE and e.pressed and not e.echo):
+		return false
+	var ahora := Time.get_ticks_msec()
+	var doble := ahora - _ms_retroceso < DOBLE_MS
+	_ms_retroceso = -DOBLE_MS if doble else ahora
+	return doble
 
 
 ## Mueve el mapa `pixeles` con el ratón, como si se agarrara por el centro de la
