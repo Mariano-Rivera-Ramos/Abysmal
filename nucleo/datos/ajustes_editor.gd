@@ -62,9 +62,13 @@ static func _ejemplo() -> Array[NaveColocada]:
 	var lista: Array[NaveColocada] = []
 	for bando in 2:
 		for i in FlotaJugador.FABRICA.size():
-			var pos := Vector3([-1500.0, -760.0][bando], 0.0, [0.0, 160.0, -140.0][i])
-			lista.append(NaveColocada.new(FlotaJugador.FABRICA[i], bando, pos, rumbo_inicial(bando)))
+			lista.append(NaveColocada.new(FlotaJugador.FABRICA[i], bando, sitio_inicial(bando, i), rumbo_inicial(bando)))
 	return lista
+
+
+## Tres sitios libres por bando, el del medio para el Arca.
+static func sitio_inicial(bando: int, i: int) -> Vector3:
+	return Vector3([-1500.0, -760.0][bando], 0.0, [0.0, 160.0, -140.0][i])
 
 
 ## Tus naves miran al este y las enemigas al oeste.

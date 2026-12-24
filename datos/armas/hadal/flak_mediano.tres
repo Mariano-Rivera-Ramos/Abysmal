@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ArmaDef" format=3]
+
+[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_rafaga_ligero.tres" id="1_ikxwa"]
+[ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_w5cc3"]
+
+[sub_resource type="Curve" id="Curve_ae5hi"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_vm03o"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_rdwt6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("2_w5cc3")
+municion = "Flak"
+arco_grados = 300.0
+alcance_max = 950.0
+cadencia = 20.0
+proyectil = ExtResource("1_ikxwa")
+segundos_entre_disparos = 0.22
+dispersion_grados = 0.23
+segundos_purga = 15.0
+caida_dano = SubResource("Curve_ae5hi")
+caida_radio_luz = SubResource("Curve_rdwt6")
+caida_duracion_luz = SubResource("Curve_vm03o")
+nombre = "Torreta mediana de flak"
+tipo = 6
+anclaje_compatible = 0
+energia = 20.0
+efecto = "La de serie. Un cañón a 950 m."
+lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."

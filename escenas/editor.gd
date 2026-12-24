@@ -406,4 +406,12 @@ func _capturar(carpeta: String) -> void:
 	vaciar(1)
 	await _esperar(0.5)
 	await _foto(carpeta, "03_sin_enemigas")
-	get_tree().quit()
+	vaciar(0)
+	var hadal: Array = AjustesEditor.catalogo()["Hadal"]
+	for bando in 2:
+		for i in hadal.size():
+			poner(hadal[i], bando, AjustesEditor.sitio_inicial(bando, i), AjustesEditor.rumbo_inicial(bando))
+	await _esperar(0.5)
+	await _foto(carpeta, "04_hadal")
+	# La batalla sigue con sus propias capturas, ahora con estas naves.
+	_ir(BATALLA)

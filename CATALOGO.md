@@ -212,6 +212,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `catalogo() -> Dictionary[String, Array]`: Los diseños que se pueden colocar: facción -> diseños, del más grande al más chico.
 - `colocar(diseno: DisenoNave, bando: int, posicion: Vector3, rumbo: float) -> NaveColocada`
 - `de_bando(bando: int) -> Array[NaveColocada]`
+- `sitio_inicial(bando: int, i: int) -> Vector3`: Tres sitios libres por bando, el del medio para el Arca.
 - `rumbo_inicial(bando: int) -> float`: Tus naves miran al este y las enemigas al oeste.
 
 **`AjustesEscaramuza`** · `nucleo/datos/ajustes_escaramuza.gd`

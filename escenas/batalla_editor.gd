@@ -96,6 +96,10 @@ func _capturar(carpeta: String) -> void:
 	_vista(_centro_flota().lerp(arca.nave.global_position, 0.5), 1400.0, -60.0)
 	await _esperar(1.0)
 	await _foto(carpeta, "01_al_empezar")
+	_vista(_centro_flota(), 450.0, -40.0)
+	await _esperar(1.0)
+	await _foto(carpeta, "01_de_cerca")
+	_vista(_centro_flota().lerp(arca.nave.global_position, 0.5), 1400.0, -60.0)
 	vision.activa = true
 	atacar(arca.nave, GrupoFlota.TODA)
 	_automatico = false

@@ -152,7 +152,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	var n: Node3D = diseno.casco.modelo.instantiate()
 	n.name = _nombre_nave(diseno)
 	add_child(n)
-	pos.y = PLANO + (10.0 if diseno.casco == CRISOL.casco else 0.0)
+	pos.y = PLANO + (10.0 if diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else 0.0)
 	n.position = pos
 	n.rotation.y = -PI * 0.5
 	var arm := ArmamentoNave.montar(n, diseno, 0)

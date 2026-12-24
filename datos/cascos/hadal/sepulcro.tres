@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="CascoDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_ghlu4"]
+[ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_ufexj"]
+[ext_resource type="PackedScene" path="res://modelos/hadal/sepulcro.glb" id="3_un8cf"]
+[ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_i4e8b"]
+
+[sub_resource type="Resource" id="Resource_ii1vr"]
+script = ExtResource("1_ghlu4")
+id = "anc_antiprox_01"
+tipo = 7
+posicion = Vector3(4.4548874, 4.285714, -1.1278191)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_48anm"]
+script = ExtResource("1_ghlu4")
+id = "anc_antiprox_02"
+tipo = 7
+posicion = Vector3(4.4548874, 4.4548874, 6.541354)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 240.0
+zona = "estribor"
+
+[sub_resource type="Resource" id="Resource_t50f0"]
+script = ExtResource("1_ghlu4")
+id = "anc_antiprox_03"
+tipo = 7
+posicion = Vector3(-4.4548874, 4.285714, -1.1278191)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_mi0ph"]
+script = ExtResource("1_ghlu4")
+id = "anc_antiprox_04"
+tipo = 7
+posicion = Vector3(-4.4548874, 4.4548874, 6.541354)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 240.0
+zona = "babor"
+
+[sub_resource type="Resource" id="Resource_y3swy"]
+script = ExtResource("1_ghlu4")
+id = "anc_motor_01"
+tipo = 2
+posicion = Vector3(0, -2.142857, 27.63158)
+rotacion = Vector3(1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_3ceeh"]
+script = ExtResource("1_ghlu4")
+id = "anc_nucleo_01"
+tipo = 5
+arco_grados = 0.0
+zona = "ciudadela"
+
+[sub_resource type="Resource" id="Resource_61vcc"]
+script = ExtResource("1_ghlu4")
+id = "anc_sensor_01"
+tipo = 3
+posicion = Vector3(0, 13.533834, 2.5939856)
+arco_grados = 360.0
+zona = "torre"
+
+[sub_resource type="Resource" id="Resource_e7qn0"]
+script = ExtResource("1_ghlu4")
+id = "anc_torreta_01"
+posicion = Vector3(0, 5.413534, -9.699247)
+arco_grados = 300.0
+tamano_maximo = 2
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_pou7x"]
+script = ExtResource("1_ghlu4")
+id = "anc_torreta_02"
+posicion = Vector3(0, 5.413534, 16.917294)
+rotacion = Vector3(0, -3.1415925, 0)
+arco_grados = 300.0
+tamano_maximo = 2
+zona = "popa"
+
+[sub_resource type="Resource" id="Resource_y44vv"]
+script = ExtResource("1_ghlu4")
+id = "anc_tubo_01"
+tipo = 1
+posicion = Vector3(5.244361, 2.8195488, -26.842102)
+rotacion = Vector3(-1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "proa"
+
+[sub_resource type="Resource" id="Resource_me7np"]
+script = ExtResource("1_ghlu4")
+id = "anc_tubo_02"
+tipo = 1
+posicion = Vector3(-5.244361, 2.8195488, -26.842102)
+rotacion = Vector3(-1.5707964, 0, 0)
+arco_grados = 0.0
+zona = "proa"
+
+[sub_resource type="Curve" id="Curve_oksu5"]
+_limits = [0.0, 40.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 40), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_s1im4"]
+script = ExtResource("2_ufexj")
+ruido_base = 14.0
+ruido_por_velocidad = SubResource("Curve_oksu5")
+luz_base = 8.0
+eco_base = 5.0
+huella = PackedStringArray("proa en cruz", "costados anchos", "torretas a proa y popa", "tonelaje medio")
+tamano_silueta = 60.0
+
+[resource]
+script = ExtResource("4_i4e8b")
+nombre = "Sepulcro"
+tonelaje = 1
+subclase = "línea"
+modelo = ExtResource("3_un8cf")
+masa_toneladas = 3200.0
+velocidad_max = 25.0
+giro_grados_s = 40.0
+anclajes = Array[ExtResource("1_ghlu4")]([SubResource("Resource_ii1vr"), SubResource("Resource_48anm"), SubResource("Resource_t50f0"), SubResource("Resource_mi0ph"), SubResource("Resource_y3swy"), SubResource("Resource_3ceeh"), SubResource("Resource_61vcc"), SubResource("Resource_e7qn0"), SubResource("Resource_pou7x"), SubResource("Resource_y44vv"), SubResource("Resource_me7np")])
+firma = SubResource("Resource_s1im4")
+potencia_nucleo = 400.0
+huecos_utilidad_trasera = 2
+lore = "Nave de línea del Coro de Hadal. Su proa en cruz es la lápida que cada tripulación talla para sí antes de zarpar."
