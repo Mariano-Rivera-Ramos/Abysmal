@@ -29,8 +29,8 @@ Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --cap
 
 Abre `escenas/prueba_explosiones.tscn` y pulsa **F6**. Un Martillo de blanco y cada receta de `datos/explosiones/` detonando
 contra su costado. Teclas: `1` golpe directo, `2` contacto, `3` proximidad, `4` mina, `5` secundaria, `6` derribo, `7` torpedo
-de la Forja y `8` láser (recetas sacadas del arma), `Espacio` o clic detonar, `R` repetir cada 3 s, `+`/`-` tamaño,
-`D` distancia al casco (0 / 8 / 25 / 60 m; lejos no salta metal), `F` distancia de tiro (solo `7` y `8`: la caída del arma),
+de la Forja, `8` láser y `9` flak de Hadal (recetas sacadas del arma), `Espacio` o clic detonar, `R` repetir cada 3 s, `+`/`-` tamaño,
+`D` distancia al casco (0 / 8 / 25 / 60 m; lejos no salta metal), `F` distancia de tiro (solo `7`, `8` y `9`: la caída del arma),
 `C` color del elemento, `E` capa de Effekseer sí / no (para comparar). Botón derecho gira la cámara.
 
 Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- --capturas=<carpeta>` (añade `--sin-effekseer` para las de antes).

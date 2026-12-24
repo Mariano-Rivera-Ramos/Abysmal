@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_flak"]
+
+[resource]
+script = ExtResource("1_flak")
+nombre = "Flak ligero"
+velocidad = 380.0
+arco_grados = 12.0
+ruido_en_vuelo = 6.0
+dano = 3.0
+radio_luz_impacto = 45.0
+duracion_luz_impacto = 0.8
+largo_trazo = 4.0
+grosor = 0.6
+burbujas_por_metro = 0.25
+radio_explosion = 20.0

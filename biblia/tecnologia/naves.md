@@ -149,6 +149,10 @@ Cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baj
 | Hielo | Propulsión lenta hasta quitar la escarcha; torretas que giran más lento; blindaje agrietado |
 | Electricidad | Sensores ciegos un rato; comunicaciones cortadas; gemas desafinadas; daño al núcleo *(pendiente: qué hace en dificultad baja y media se decide al diseñar la facción de la electricidad)* |
 
+### Escarcha
+
+**En espera (Mariano, 2026-12-24): por ahora no está en el juego.** Idea guardada para el [flak de Hadal](../facciones/hielo.md#flak): cubre de escarcha las zonas que alcanza y se quita sola en unos 33 s. En la popa frena la nave y en una torreta, su giro, hasta la mitad como mucho; el casco se pone blanco. El blindaje agrietado queda *(pendiente)*.
+
 Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
 
 ## El Arca

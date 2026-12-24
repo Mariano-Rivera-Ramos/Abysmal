@@ -28,6 +28,8 @@ enum Detonacion {
 	SECUNDARIA,
 	## Torpedo derribado a medio camino por la antiproximidad: un estallido pequeño.
 	DERRIBO,
+	## Flak de Hadal: la gema se rompe y se traga el calor: poca luz y sin brasas.
+	FLAK,
 }
 
 @export var nombre: String = "Explosión"
@@ -141,6 +143,16 @@ static func preset(tipo: Detonacion, radio_base: float = -1.0) -> ExplosionDef:
 			d.con_columna = false
 			d.luz_por_metro = 4.0
 			d.duracion_luz = 0.6
+		Detonacion.FLAK:
+			d.nombre = "Flak"
+			d.radio = 30.0
+			d.con_brasas = false
+			d.con_columna = false
+			d.escala_duracion = 0.6
+			d.escala_burbujas = 0.5
+			d.luz_por_metro = 1.8
+			d.duracion_luz = 0.8
+			d.tamano_destello = 0.4
 	if radio_base > 0.0:
 		d.radio = radio_base
 	return d

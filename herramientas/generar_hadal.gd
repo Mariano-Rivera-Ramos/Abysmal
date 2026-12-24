@@ -4,8 +4,7 @@
 ## Ejecutar después de importar los GLB y de generar_armas_forja y generar_cascos_forja:
 ##   godot --headless --path . -s res://herramientas/generar_hadal.gd
 ##
-## Provisional: las torretas disparan como las de la Forja, con el alcance del flak. La
-## explosión en área, la escarcha y la Apagavelas aún no existen en el código.
+## Faltan la escarcha y la Apagavelas, que aún no existen en el código.
 extends SceneTree
 
 const Comun := preload("res://herramientas/datos_comun.gd")
@@ -13,6 +12,7 @@ const FORJA := "res://datos/cascos/forja/"
 const ARMAS_FORJA := "res://datos/armas/forja/"
 const CASCOS := "res://datos/cascos/hadal/"
 const ARMAS := "res://datos/armas/hadal/"
+const PROYECTILES := "res://datos/proyectiles/hadal/"
 const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
 
@@ -37,12 +37,12 @@ const NAVES := {
 
 
 func _init() -> void:
-	for d: String in [CASCOS, ARMAS]:
+	for d: String in [CASCOS, ARMAS, PROYECTILES]:
 		DirAccess.make_dir_recursive_absolute(d)
-	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1)
-	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2)
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0, 4.0, 0.6))
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8))
 	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2)
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1))
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
 			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)
@@ -53,13 +53,30 @@ func _init() -> void:
 	quit()
 
 
-func _flak(id: String, nombre: String, copia: String, canones: int) -> void:
+## Pega y vuela como el láser de la Forja del mismo tamaño; cambia cómo estalla.
+func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float, trazo: float, grosor: float) -> ProyectilDef:
+	var p: ProyectilDef = load("res://datos/proyectiles/forja/%s.tres" % copia).duplicate()
+	p.nombre = nombre
+	p.radio_explosion = radio
+	p.radio_luz_impacto = luz
+	p.duracion_luz_impacto = 0.8
+	p.largo_trazo = trazo
+	p.grosor = grosor
+	p.burbujas_por_metro = 0.25
+	return Comun.guardar(p, PROYECTILES + id + ".tres")
+
+
+func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: ProyectilDef) -> void:
 	var a: ArmaDef = load(ARMAS_FORJA + copia + ".tres").duplicate()
 	a.nombre = nombre
 	a.municion = "Flak"
 	a.canones = canones
 	a.alcance_max = ALCANCE_FLAK
-	a.efecto = "La de serie. %s a %d m." % ["Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
+	a.proyectil = proyectil
+	a.dano_en_borde = 0.25
+	# También es la caída del radio de la explosión: de lejos llega medio llena.
+	a.caida_radio_luz = Comun.curva(1.0, 0.5)
+	a.efecto = "Estalla en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
 	a.lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
 	Comun.guardar(a, ARMAS + id + ".tres")
 

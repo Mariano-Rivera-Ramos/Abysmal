@@ -9,6 +9,8 @@
 ## 5, 10 y 20 encendidas a la vez, en tres vueltas, y resume cada caso con la mediana.
 ## --bengalas=maximo las junta con el escenario más cargado (explosiones y
 ## antiproximidad); --bengalas=grupo cambia el Arca enemiga por un Martillo y dos Ascuas.
+## Con --flak, la misma batalla con el láser de la Forja y con flak de Hadal en las mismas
+## torretas (mismos cañones y cadencia): la diferencia es lo que cuestan sus explosiones.
 ## --fotos=<carpeta> guarda una foto de cada caso, fuera del tiempo medido.
 ##
 ## Una línea por escenario, en ms:
@@ -56,6 +58,13 @@ const CON_BENGALAS := {
 	],
 }
 const VUELTAS := 3
+## Flak del mismo tamaño que cada torreta de la Forja (ArmaDef.tamano).
+const FLAK := {
+	1: preload("res://datos/armas/hadal/flak_mediano.tres"),
+	2: preload("res://datos/armas/hadal/flak_doble.tres"),
+	3: preload("res://datos/armas/hadal/flak_doble_pesado.tres"),
+}
+const INDIGO := preload("res://datos/afinaciones/indigo_hadal.tres")
 
 var _segundos := 8.0
 var _fogonazos := 0
@@ -94,6 +103,11 @@ func _ready() -> void:
 	await _espera(8.0)
 	if bengalas != null:
 		await _medir_bengalas(CON_BENGALAS[bengalas])
+		print("FIN")
+		get_tree().quit()
+		return
+	if "--flak" in OS.get_cmdline_user_args():
+		await _medir_flak()
 		print("FIN")
 		get_tree().quit()
 		return
@@ -188,14 +202,50 @@ func _medir_bengalas(casos: Array) -> void:
 			_e.bengalas.cancelar()
 			_quitar_bengalas()
 	for caso: Array in casos:
-		var ms := _percentil(medias[caso[0]], 0.5)
-		print("RESUMEN;%s;%.2f ms;%.0f FPS;vueltas %s" % [caso[0], ms, 1000.0 / ms, medias[caso[0]]])
+		_resumir(caso[0], medias[caso[0]])
 	# Para comprobar que los dos bandos han peleado de verdad.
 	var flota := 0
 	for m in _e.motores:
 		flota += ArmamentoNave.de(m.nave).disparos_hechos
 	var enemigas: Array = [_e.arca.disparos_hechos] + _otras.map(func(a): return a.disparos_hechos)
 	print("Disparos: flota %d, enemigas %s" % [flota, enemigas])
+
+
+## La batalla con láser y con flak, por turnos. Al máximo, con las explosiones y
+## torpedos del último ESCENARIO.
+func _medir_flak() -> void:
+	var torretas: Array[Dictionary] = []
+	for m in _e.motores:
+		torretas.append_array(ArmamentoNave.de(m.nave).torretas)
+	var laser := torretas.map(func(t): return t.arma)
+	var flak := laser.map(func(a: ArmaDef) -> ArmaDef:
+		var f: ArmaDef = FLAK[a.tamano].duplicate()
+		f.canones = a.canones
+		f.cadencia = a.cadencia
+		return f)
+	var fuego: Afinacion = ArmamentoNave.de(_e.motores[0].nave).afinacion
+	var medias := {}
+	for v in VUELTAS:
+		for maximo in [false, true]:
+			for con_flak in ([false, true] if v % 2 == 0 else [true, false]):
+				for i in torretas.size():
+					torretas[i].arma = flak[i] if con_flak else laser[i]
+				for m in _e.motores:
+					ArmamentoNave.de(m.nave).afinacion = INDIGO if con_flak else fuego
+				_poner(ESCENARIOS[-1] if maximo else ESCENARIOS[1])
+				await _espera(5.0)
+				var nombre := "%s con %s" % ["al máximo" if maximo else "batalla", "flak" if con_flak else "láser"]
+				medias.get_or_add(nombre, []).append(await _medir(nombre))
+				if v == 0 and _fotos != "":
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(_fotos.path_join(nombre.replace(" ", "_") + ".png"))
+	for nombre: String in medias:
+		_resumir(nombre, medias[nombre])
+
+
+func _resumir(nombre: String, vueltas: Array) -> void:
+	var ms := _percentil(vueltas, 0.5)
+	print("RESUMEN;%s;%.2f ms;%.0f FPS;vueltas %s" % [nombre, ms, 1000.0 / ms, vueltas])
 
 
 ## Repartidas por lo que ve la cámara, sin orden y siempre en los mismos sitios.

@@ -5,7 +5,7 @@
 | Tema de la biblia | En el código | Falta |
 | --- | --- | --- |
 | Gemas, estados, Ley de Resonancia (luz, eco) | `GemaDef`, `EstadoGemaDef`, shader de gema | Grado "gema fósil" |
-| Afinación y elemento | `Afinacion` (fuego, hielo) | Elemento electricidad; color del hielo |
+| Afinación y elemento | `Afinacion` (fuego, hielo) | Elemento electricidad |
 | Núcleo y gemas focales | Cada módulo saca la potencia de su propia gema; `CascoDef.potencia_nucleo` y `ModuloDef.energia` (presupuesto de energía en el astillero) | "NUCLEO" deja de ser grado exclusivo del Arca |
 | Plantillas y requisitos de módulos | `ModuloDef` (nivel, tonelaje mínimo, investigación, energía, efecto), `CatalogoModulos`, `Tipos.Hueco`; escena `escenas/astillero.tscn`; los módulos de cada clase del jugador en `FlotaJugador` y sus efectos en batalla con `DisenoNave.mejora` | Minas, señuelo, tubo de bengalas y gema-faro (`ModuloDef.pendiente`); plantillas pesada y capital; anclajes de utilidad trasera en los modelos; árbol de investigación real en lugar del nivel I-III |
 | Tonelaje | `Tipos.Tonelaje` | — |
@@ -17,4 +17,5 @@
 | Sonar | Barrido y contactos en `SistemaVision`; ping de los dos bandos en `PingSonar` (alcance en `CascoDef.alcance_ping`); la IA, en `OidosBando` | Eco distinto según las gemas; sonido |
 | Batallas: final e IA estándar | Victoria al hundir el Arca enemiga y derrota sin naves (`escenas/prueba_ui_batalla.gd`); `IaFlota` y `OidosBando`, con grupos que esperan hasta que los atacan | Otros objetivos de batalla; retirada, sigilo, Aliento, bengalas y decidir cuándo hacer ping en la IA; almirantes |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
+| Coro de Hadal | Vigilia, Sepulcro y Tenebrario; flak en área (`ArmaDef.dano_en_borde`) | Escarcha (en espera), blindaje agrietado, superarma, módulos |
 | Forja de Batis | Ascua, Martillo y Crisol con sus armas de serie | Calor, efectos sobre módulos |
