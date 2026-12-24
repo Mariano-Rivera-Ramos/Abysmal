@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-24 | Forja: la torreta de popa del Crisol pasa de doble a [**doble pesada**](facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance): los mismos cañones que la triple, pero dos. Daño por andanada de 8 a 10, alcance de 800 a 850 m, cada 4 s en vez de 3,5 y energía de 70 a 100. La doble del Martillo no cambia. |
 | 2026-12-23 | Batallas: el [glosario del juego](juego/batallas.md#glosario-del-juego) añade **Movimiento**, con los cinco controles de la cámara y su práctica. |
 | 2026-12-23 | Forja: la munición explosiva se cambia por la [**munición inteligente**](facciones/forja-de-batis.md#módulos): la mitad de dispersión y un 15 % menos de cadencia. La explosiva no encajaba con la Forja. |
 | 2026-12-23 | Sonar y visión: Couch General y Comandante [ya no aclaran el fondo](juego/sonar-y-vision.md#luz) dentro de lo que ven tus naves; llevan la misma luz general tenue que Abisal. Lo que ve cada nave no cambia. |

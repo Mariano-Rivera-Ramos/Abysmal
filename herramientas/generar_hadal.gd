@@ -41,8 +41,8 @@ func _init() -> void:
 		DirAccess.make_dir_recursive_absolute(d)
 	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1)
 	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2)
-	# Dos tubos, cada uno igual a uno de la triple del Crisol (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_triple", 2)
+	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2)
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
 			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)

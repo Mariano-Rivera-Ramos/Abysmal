@@ -348,7 +348,7 @@ func _forja(id: int) -> void:
 	var fichas := [
 		[ASCUA, "Ascua — escolta ligera (40 m/s). Explora con un ping reforzado de 1.300 m: la Forja no se esconde, así que delatarse le importa poco. Una torreta de bola mediana, dos tubos de torpedos y cuatro antiproximidad."],
 		[MARTILLO, "Martillo — nave de línea (25 m/s), el grueso de la flota. Dos torretas dobles en la línea central, dos tubos de torpedos y seis antiproximidad por todo el costado."],
-		[CRISOL, "Crisol — el Arca de la Forja (10 m/s). Proa ancha que acaba en la boca del Aliento de Batis, torreta triple delante de la torre y doble en la popa, diez antiproximidad. Sin torpedos."],
+		[CRISOL, "Crisol — el Arca de la Forja (10 m/s). Proa ancha que acaba en la boca del Aliento de Batis, torreta triple delante de la torre y doble pesada en la popa, diez antiproximidad. Sin torpedos."],
 	]
 	# De cerca, sin anillos, flechas ni recuadros: que se vea la nave.
 	seleccion.clear()

@@ -1253,8 +1253,8 @@ func _prueba_modelos_hadal() -> void:
 		_comprobar(errores.is_empty(), "%s: diseño válido (%s)" % [par[0], ", ".join(errores)])
 		_comprobar(d.casco.tonelaje == (load("res://datos/cascos/forja/%s.tres" % par[1]) as CascoDef).tonelaje, "%s: mismo tonelaje que %s" % [par[0], par[1]])
 		var montadas := {}
-		for a in d.asignaciones:
-			var tipo := d.casco.buscar_anclaje(a.anclaje_id).tipo
+		for asig in d.asignaciones:
+			var tipo := d.casco.buscar_anclaje(asig.anclaje_id).tipo
 			montadas[tipo] = montadas.get(tipo, 0) + 1
 		_comprobar(montadas.get(Tipos.TipoAnclaje.TORRETA, 0) == 2 and montadas.get(Tipos.TipoAnclaje.TUBO_PROA, 0) == par[3] and montadas.get(Tipos.TipoAnclaje.ANTIPROX, 0) == par[4], "%s: 2 torretas, %d tubos y %d antiproximidad" % [par[0], par[3], par[4]])
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
@@ -1279,7 +1279,7 @@ func _prueba_modelo_crisol() -> void:
 	var casco: CascoDef = load("res://datos/cascos/forja/crisol.tres")
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble en la popa)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble pesada en la popa)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 10, "10 antiproximidad (5 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) >= 4, "varias salidas de purga")
@@ -1908,7 +1908,7 @@ func _prueba_zonas_forja() -> void:
 	var m: CascoDef = load("res://datos/cascos/forja/martillo.tres")
 	_comprobar(m.buscar_anclaje("anc_torreta_01").zona == "proa" and m.buscar_anclaje("anc_torreta_02").zona == "popa", "martillo: una torreta en la zona de proa y otra en la de popa")
 	var c: CascoDef = load("res://datos/cascos/forja/crisol.tres")
-	_comprobar(c.buscar_anclaje("anc_torreta_01").zona == "proa" and c.buscar_anclaje("anc_torreta_02").zona == "popa", "crisol: torreta triple en la proa y doble en la popa")
+	_comprobar(c.buscar_anclaje("anc_torreta_01").zona == "proa" and c.buscar_anclaje("anc_torreta_02").zona == "popa", "crisol: torreta triple en la proa y doble pesada en la popa")
 	var chim := c.anclajes.filter(func(x): return x.id in ["anc_purga_09", "anc_purga_10"] and x.zona == "torre")
 	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
 
@@ -1967,6 +1967,14 @@ func _prueba_armas_forja() -> void:
 	_comprobar(is_equal_approx(mediana.dano_por_rafaga(), 3.0), "torreta mediana: 3 por ráfaga")
 	_comprobar(is_equal_approx(doble.dano_por_rafaga(), 8.0), "torreta doble: 8 por ráfaga")
 	_comprobar(is_equal_approx(triple.dano_por_rafaga(), 15.0), "torreta triple: 15 por ráfaga")
+	var pesada: ArmaDef = load(dir + "torreta_doble_pesada.tres")
+	_comprobar(is_equal_approx(pesada.dano_por_rafaga(), 10.0) and pesada.disparos_por_andanada() == 2, "torreta doble pesada: 10 por ráfaga en 2 disparos")
+	var iguales := ["proyectil", "alcance_max", "cadencia", "dispersion_grados", "segundos_entre_disparos", "arco_grados", "luz_fogonazo", "tamano"]
+	var distintos := iguales.filter(func(p: String) -> bool: return pesada.get(p) != triple.get(p))
+	_comprobar(distintos.is_empty(), "cada disparo de la doble pesada es igual al de la triple %s" % [distintos])
+	_comprobar(is_equal_approx(pesada.dano_a_distancia(850.0), triple.dano_a_distancia(850.0)), "y pierde lo mismo con la distancia")
+	var popa: Array = FlotaJugador.CRISOL.asignaciones.filter(func(a): return a.anclaje_id == "anc_torreta_02")
+	_comprobar(popa.size() == 1 and popa[0].modulo == pesada, "el Crisol la lleva en la popa")
 	_comprobar(is_equal_approx(doble.segundos_por_ciclo(), 3.5), "la doble dispara cada 3,5 s")
 	_comprobar([mediana.disparos_por_andanada(), doble.disparos_por_andanada(), triple.disparos_por_andanada()] == [1, 2, 3], "una andanada: un disparo por cañón (1 / 2 / 3)")
 	_comprobar(doble.segundos_entre_disparos * (doble.canones - 1) < 1.0 and triple.segundos_entre_disparos * (triple.canones - 1) < 1.0, "la andanada escalonada sale en menos de un segundo")
@@ -1996,7 +2004,7 @@ func _prueba_punteria() -> void:
 	print("Puntería a alcance máximo")
 	seed(20261223)
 	for caso: Array in [
-			["torreta_mediana", "ascua", 0.80], ["torreta_doble", "martillo", 0.75], ["torreta_triple", "martillo", 0.75],
+			["torreta_mediana", "ascua", 0.80], ["torreta_doble", "martillo", 0.75], ["torreta_triple", "martillo", 0.75], ["torreta_doble_pesada", "martillo", 0.75],
 			["torreta_mediana_inteligente", "ascua", 0.99], ["torreta_doble_inteligente", "martillo", 0.98], ["torreta_triple_inteligente", "martillo", 0.98],
 			["torreta_doble_inteligente", "ascua", 0.34]]:
 		var arma: ArmaDef = load("res://datos/armas/forja/%s.tres" % caso[0])
@@ -2899,7 +2907,7 @@ func _prueba_modulos_en_batalla() -> void:
 	var ping := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_reforzado"}), Vector3(4900, 0, 0), 0)
 	_comprobar(is_equal_approx(PingSonar.alcance_de(ping.nave), 1300.0) and is_equal_approx(PingSonar.alcance_de(base.nave), 1000.0), "el sonar reforzado hace ping a 1.300 m")
 	var armado := _montar_nave(_martillo_con({"anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)
-	for n: String in ["mediana", "doble", "triple"]:
+	for n: String in ["mediana", "doble", "doble_pesada", "triple"]:
 		var normal_: ArmaDef = load("res://datos/armas/forja/torreta_%s.tres" % n)
 		var inteligente: ArmaDef = load("res://datos/armas/forja/torreta_%s_inteligente.tres" % n)
 		_comprobar(is_equal_approx(inteligente.dispersion_grados, normal_.dispersion_grados * 0.5) and is_equal_approx(inteligente.cadencia, normal_.cadencia * 0.85)

@@ -34,6 +34,7 @@
 | --- | --- | --- | --- |
 | Mediana (la pequeña, a 750 m) | 80 % | Ascua | 0,23° |
 | Doble (800 m) | 75 % | Martillo | 0,93° |
+| Doble pesada (850 m) | 75 % | Martillo | 0,88° |
 | Triple (850 m) | 75 % | Martillo | 0,88° |
 
 - De cerca aciertan más: a 500 m, la mediana el 95 % a un Ascua y la doble el 93 % a un Martillo.
@@ -47,7 +48,7 @@ Los proyectiles (láser en ráfagas, flak) caen en parábola; los rayos y los to
 | Elemento | Arma | Alcance base (ajustable) |
 | --- | --- | --- |
 | Electricidad | Rayos | 750 m |
-| Fuego | Láser en ráfagas, con trazo de burbujas | 800 m (referencia: torreta doble; mediana 750, triple 850) |
+| Fuego | Láser en ráfagas, con trazo de burbujas | 800 m (referencia: torreta doble; mediana 750, triple y doble pesada 850) |
 | Hielo | Carga tipo flak que explota y congela; su área o su fuerza bajan con la distancia | 950 m |
 | Todas | Torpedos | 500 m |
 
