@@ -59,6 +59,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	await _prueba_punteria_bengalas()
+	await _prueba_controles_batalla()
 	_prueba_generador_explosiones()
 	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
@@ -342,6 +343,9 @@ func _prueba_glosario() -> void:
 	var gestos: Array = g.tema_abierto.fichas.map(func(f): return f.gesto)
 	_comprobar(g.tema_abierto.titulo == "Movimiento" and gestos == FichaCamara.Gesto.values(), "abre en Movimiento, con una ficha por cada control de la cámara (%s)" % [gestos])
 	_prueba_camara_glosario(g.practica)
+	var en_agua: PracticaFormaciones = g.practica
+	en_agua.encuadrar()
+	_prueba_recuadro("glosario", en_agua, en_agua._gui_input)
 	g.abrir_tema(load("res://datos/glosario/tema_formaciones.tres"))
 	var tipos: Array = g.tema_abierto.fichas.map(func(f): return f.formacion)
 	_comprobar(tipos == FormacionFlota.NOMBRES.keys(), "Formaciones lleva una ficha por cada formación del juego y en el orden de sus teclas (%s)" % [tipos])
@@ -354,12 +358,19 @@ func _prueba_glosario() -> void:
 	g.abrir_ficha(g.tema_abierto.fichas[1])
 	var marcados: Array = g.botones_ficha.map(func(b): return b.button_pressed)
 	_comprobar(marcados == [false, true, false, false, false], "solo queda marcado el dibujo abierto (%s)" % [marcados])
+	await process_frame
+	var pantallita := p.get_global_rect()
+	var encima: bool = g.botones_ficha.all(func(b):
+		var r: Rect2 = b.get_global_rect()
+		return r.position.x >= pantallita.position.x - 1.0 and r.end.x <= pantallita.end.x + 1.0 and r.end.y <= pantallita.position.y)
+	_comprobar(encima, "los dibujos están encima de la pantallita, sin salirse de su ancho")
 	p.grupo.set_physics_process(false)
 	for m in p.motores:
 		m.set_physics_process(false)
 	var navegar := func(segundos: float) -> void:
 		for k in int(segundos * 60.0):
-			p.grupo.paso(1.0 / 60.0)
+			for grupo in p.grupos:
+				grupo.paso(1.0 / 60.0)
 			for m in p.motores:
 				m.paso(1.0 / 60.0)
 	var destino := Vector3(100, 0, -50)
@@ -371,11 +382,49 @@ func _prueba_glosario() -> void:
 	p.ordenar(Vector3(-80, 0, 80), NAN, GrupoFlota.TODA)
 	navegar.call(20.0)
 	_comprobar(sola.falta() < 10.0 and p.grupo.motores.size() == 3 and p.grupo.desorden() < 15.0, "una sola va por su cuenta (le faltan %.0f m) y las demás no se mueven" % sola.falta())
+	var dos: Array[MotorNave] = p.motores.slice(2)
+	p.seleccion = dos
+	p.ordenar(Vector3(0, 0, 120), NAN, GrupoFlota.TODA)
+	navegar.call(30.0)
+	_comprobar(p.grupos.size() == 3 and p.grupos[2].motores.size() == 2 and p.grupos[2].desorden() < 15.0 \
+			and MotorNave.distancia_plana(MotorNave.centro_de(dos), p.grupos[2].centro) < 60.0 and p.grupo.motores == [p.motores[0]], "dos elegidas van juntas y aparte (desorden %.0f m)" % p.grupos[2].desorden())
 	g.botones_ficha[2].pressed.emit()
 	navegar.call(30.0)
-	_comprobar(p.grupo.motores.size() == 4 and p.seleccion.size() == 4 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las cuatro (desorden %.0f m)" % p.grupo.desorden())
+	_comprobar(p.grupos.size() == 1 and p.grupo.motores.size() == 4 and p.seleccion.size() == 4 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las cuatro (desorden %.0f m)" % p.grupo.desorden())
 	g.queue_free()
 	await process_frame
+
+
+## Elegir con el botón izquierdo en `escena` (batalla o pantallita): clic, recuadro y Mayús.
+func _prueba_recuadro(nombre: String, escena: Node, entrada: Callable) -> void:
+	var naves: Array[MotorNave] = escena.motores
+	var en_pantalla := func(m: MotorNave) -> Vector2: return escena._camara.unproject_position(m.nave.global_position)
+	var arrastrar := func(caja: Rect2, sumar: bool) -> void:
+		entrada.call(_evento_clic(caja.end, MOUSE_BUTTON_LEFT, false))
+		var mover := InputEventMouseMotion.new()
+		mover.position = caja.position
+		mover.button_mask = MOUSE_BUTTON_MASK_LEFT
+		entrada.call(mover)
+		_comprobar(escena._recuadro.visible and escena._recuadro.get_rect().is_equal_approx(caja), "%s: el recuadro se ve mientras se arrastra" % nombre)
+		var soltar := _evento_clic(caja.position, MOUSE_BUTTON_LEFT, false)
+		soltar.pressed = false
+		soltar.shift_pressed = sumar
+		entrada.call(soltar)
+	var a: Vector2 = en_pantalla.call(naves[0])
+	var b: Vector2 = en_pantalla.call(naves[1])
+	var dos := Rect2(a, Vector2.ZERO).expand(b).grow(10.0)
+	var dentro := naves.filter(func(m: MotorNave) -> bool: return dos.has_point(en_pantalla.call(m)))
+	arrastrar.call(dos, false)
+	_comprobar(escena.seleccion == dentro and dentro.size() >= 2 and not escena._recuadro.visible, "%s: el recuadro elige las naves de dentro (%d de %d)" % [nombre, escena.seleccion.size(), naves.size()])
+	escena.seleccion.assign([naves[0]])
+	arrastrar.call(Rect2(b, Vector2.ZERO).grow(10.0), true)
+	_comprobar(naves[0] in escena.seleccion and naves[1] in escena.seleccion, "%s: con Mayús se suman a las que había" % nombre)
+	entrada.call(_evento_clic(b, MOUSE_BUTTON_LEFT, false))
+	var fin := _evento_clic(b, MOUSE_BUTTON_LEFT, false)
+	fin.pressed = false
+	entrada.call(fin)
+	_comprobar(escena.seleccion == [naves[1]], "%s: un clic elige solo esa nave" % nombre)
+	escena.seleccion = naves.duplicate()
 
 
 ## Los controles de la cámara en la pantallita, y que moverla no dé órdenes.
@@ -1380,6 +1429,15 @@ func _prueba_bengala() -> void:
 	var def: ProyectilDef = load("res://datos/proyectiles/bengala.tres")
 	var bengala := Bengala.lanzar(raiz, Vector3(0, 60, 0), Vector3(0, 60, 0), def)
 	bengala._process(0.1)
+	var lejana := Bengala.lanzar(raiz, Vector3.ZERO, Vector3(900, 0, 0), def)
+	var vuelo := 0.0
+	while not lejana.encendida() and vuelo < 60.0:
+		lejana._process(0.05)
+		vuelo += 0.05
+	_comprobar(vuelo < 7.0, "vuela 900 m en menos de 7 s (%.1f s)" % vuelo)
+	lejana.free()
+	for b in raiz.get_children().filter(func(n): return n is BrasaBengala and n.global_position.x > 1.0):
+		b.free()
 	var brasas := raiz.get_children().filter(func(n): return n is BrasaBengala)
 	_comprobar(bengala.encendida() and brasas.size() == 1, "al encenderse suelta una brasa")
 	var brasa: BrasaBengala = brasas[0]
@@ -1464,6 +1522,66 @@ func _prueba_punteria_bengalas() -> void:
 	_comprobar(not b.activa and en_agua.call() == 8, "el derecho sin zonas sale sin disparar")
 	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Abisal")
 	e.queue_free()
+	await process_frame
+
+
+## Doble Retroceso, la F con y sin nave elegida y el panel de órdenes.
+func _prueba_controles_batalla() -> void:
+	print("Cámara y panel de órdenes")
+	var pantalla := _pantalla_de_prueba()
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	pantalla.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var pulsar := func(tecla: Key, eco := false) -> void:
+		var t := InputEventKey.new()
+		t.keycode = tecla
+		t.pressed = true
+		t.echo = eco
+		e._unhandled_input(t)
+	var lejos_de := func(p: Vector3) -> float: return MotorNave.distancia_plana(e._pivote.position, p)
+	var distancia: float = e._distancia
+	var inclinacion: float = e._brazo.rotation.x
+	var desordenar := func() -> void:
+		e._vista(Vector3(900, 0, 900), 300.0, -20.0)
+		e._pivote.rotation.y = 1.0
+	desordenar.call()
+	pulsar.call(KEY_BACKSPACE)
+	pulsar.call(KEY_BACKSPACE, true)
+	_comprobar(e._distancia == 300.0, "un solo Retroceso, aunque se mantenga pulsado, no toca la cámara")
+	pulsar.call(KEY_BACKSPACE)
+	_comprobar(is_equal_approx(e._distancia, distancia) and is_equal_approx(e._brazo.rotation.x, inclinacion) and e._pivote.rotation.y == 0.0
+			and lejos_de.call(MotorNave.centro_de(e.motores)) < 0.1, "dos seguidos vuelven a la vista del principio, sobre la flota")
+	desordenar.call()
+	pulsar.call(KEY_BACKSPACE)
+	await create_timer(MandoCamara.DOBLE_MS / 1000.0 + 0.1).timeout
+	pulsar.call(KEY_BACKSPACE)
+	_comprobar(e._distancia == 300.0, "dos Retrocesos separados no cuentan")
+	e.seleccion.assign([e.motores[-1]])
+	pulsar.call(KEY_F)
+	_comprobar(lejos_de.call(e.motores[-1].nave.global_position) < 0.1, "F va a la nave elegida")
+	e.seleccion.clear()
+	pulsar.call(KEY_F)
+	var crisol: MotorNave = e.motores.filter(func(m): return ArmamentoNave.de(m.nave).diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA)[0]
+	_comprobar(lejos_de.call(crisol.nave.global_position) < 0.1 and e.seleccion.is_empty(), "sin nada elegido, F va al Arca y no elige nada")
+	var hud: HudBatalla = e.hud
+	var panel := hud._ordenes
+	var abierto := panel.get_rect()
+	hud.plegar_ordenes()
+	_comprobar(panel.size.y < 80.0 and panel.get_rect().end.is_equal_approx(abierto.end), "plegado queda la cabecera en su esquina (%s)" % panel.get_rect())
+	hud.plegar_ordenes()
+	_comprobar(panel.get_rect().is_equal_approx(abierto), "al abrirlo vuelve a su sitio")
+	var arrastre := InputEventMouseMotion.new()
+	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT
+	arrastre.relative = Vector2(-300, -200)
+	hud._arrastrar_ordenes(arrastre)
+	_comprobar(panel.position.is_equal_approx(abierto.position + arrastre.relative), "se arrastra por la cabecera")
+	arrastre.relative = Vector2(-5000, -5000)
+	hud._arrastrar_ordenes(arrastre)
+	_comprobar(panel.position == Vector2.ZERO, "y no se sale de la pantalla")
+	hud.plegar_ordenes()
+	_comprobar(panel.position == Vector2.ZERO, "plegado arriba a la izquierda, se queda ahí")
+	pantalla.queue_free()
 	await process_frame
 
 
@@ -2932,6 +3050,8 @@ func _prueba_arrastre() -> void:
 		_comprobar(error < 3.0, "con los dos botones el mapa sigue al ratón (a %.1f px)" % error)
 		_comprobar(escena.seleccion.size() == escena.motores.size() and not escena._recuadro.visible \
 				and destinos == escena.motores.map(func(m: MotorNave) -> Vector3: return m.destino()), "y ni cambia la selección ni mueve la flota")
+	escena._vista(escena.SALIDA, 1400.0, -55.0)
+	_prueba_recuadro("batalla", escena, escena._unhandled_input)
 	pantalla.queue_free()
 	await process_frame
 

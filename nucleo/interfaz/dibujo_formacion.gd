@@ -11,6 +11,8 @@ const PUNTA := 7.0
 const GROSOR := 2.5
 ## Píxeles por unidad de separación, si caben.
 const ESCALA := 44.0
+## En un control más pequeño que este, el dibujo entero encoge.
+const COMPLETO := Vector2(140.0, 124.0)
 
 var ficha: FichaGlosario:
 	set(f):
@@ -31,10 +33,12 @@ func _draw() -> void:
 	for i in puestos.size():
 		caja = caja.expand(Vector2(puestos[i].x, puestos[i].z))
 		mayor = maxf(mayor, _punta(i))
-	var util := size - Vector2.ONE * mayor * 3.0
+	var zoom := minf(1.0, minf(size.x / COMPLETO.x, size.y / COMPLETO.y))
+	draw_set_transform(size * 0.5, 0.0, Vector2.ONE * zoom)
+	var util := size / zoom - Vector2.ONE * mayor * 3.0
 	var escala := minf(ESCALA, minf(util.x / maxf(caja.size.x, 0.01), util.y / maxf(caja.size.y, 0.01)))
 	for i in puestos.size():
-		var c := size * 0.5 + (Vector2(puestos[i].x, puestos[i].z) - caja.get_center()) * escala
+		var c := (Vector2(puestos[i].x, puestos[i].z) - caja.get_center()) * escala
 		var t := _punta(i)
 		draw_polyline(PackedVector2Array([c + Vector2(-t, t), c + Vector2(0, -t), c + Vector2(t, t)]), COLOR, GROSOR + ficha.naves[i].casco.tonelaje * 1.5, true)
 

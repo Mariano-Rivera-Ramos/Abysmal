@@ -218,7 +218,7 @@ func _modulos() -> Dictionary:
 	Comun.guardar(torpedo, "res://datos/proyectiles/torpedo.tres")
 	var bengala := ProyectilDef.new()
 	bengala.nombre = "Bengala"
-	bengala.velocidad = 30.0
+	bengala.velocidad = 150.0
 	bengala.dano = 0.0
 	bengala.es_bengala = true
 	bengala.radio_luz_impacto = 120.0

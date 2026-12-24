@@ -494,7 +494,7 @@ func _dibujar_objetivos() -> void:
 ## Saca la nave de su formación y la deja girando hacia el Arca (los tubos y
 ## el Aliento son fijos: hay que orientar la nave entera).
 func _apuntar(m: MotorNave) -> ArmamentoNave:
-	_sacar_de_grupos([m])
+	GrupoFlota.sacar([m], grupos)
 	m.parar()
 	var arm := ArmamentoNave.de(m.nave)
 	arm.objetivo = _objetivo_de(arm)

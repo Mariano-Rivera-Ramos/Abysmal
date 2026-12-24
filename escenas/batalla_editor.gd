@@ -54,7 +54,7 @@ func _disenos_flota(_n: int) -> Array[DisenoNave]:
 func crear_flota(n: int) -> void:
 	super(n)
 	# Sin grupo: con él, irían a su puesto de la formación.
-	_sacar_de_grupos(motores)
+	GrupoFlota.sacar(motores, grupos)
 	for i in motores.size():
 		var nave := motores[i].nave
 		nave.position = Vector3(_propias[i].posicion.x, nave.position.y, _propias[i].posicion.z)

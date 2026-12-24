@@ -75,8 +75,9 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 - **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
 - **Una tarjeta por nave**, abajo en el centro: casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.
-- **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo).
+- **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo). El panel se arrastra por su cabecera y se pliega para dejar ver el mapa.
 - **Ratón:** el izquierdo elige naves y, apuntando bengalas, pone cada zona; el derecho da órdenes y, apuntando, quita la última zona. Con los dos a la vez se arrastra el mapa, igual que con `WASD` o las flechas.
+- **Cámara:** `F` va a las naves elegidas y, sin ninguna elegida, a tu Arca (si no llevas, a tu nave más grande). `Retroceso` dos veces vuelve a la vista del principio, sobre tu flota.
 - La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 
 Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes de Oscuridad primero, al quedar delatado).
@@ -87,8 +88,8 @@ Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de 
 
 Una pantalla que explica cómo funciona el juego. Se entra desde el título.
 
-- **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto con dibujos que se pulsan; a la derecha, la ficha de lo pulsado y una **práctica** con naves de verdad.
-- **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, sacar una nave y cambiar de formación. No hay enemigos ni roca.
+- **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto; a la derecha, una **práctica** con naves de verdad, con los dibujos que se pulsan justo encima y la ficha de lo pulsado debajo. Así se ve moverse a las naves al elegir una formación.
+- **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, elegir una nave o varias con el recuadro, mandarlas aparte y cambiar de formación. No hay enemigos ni roca.
 - **La cámara se maneja igual que en batalla:** teclas, arrastrar con los dos botones, zoom, giro e ir a lo elegido.
 - La práctica lleva siempre **las mismas cuatro naves** (un Martillo y tres Ascuas). En Formaciones, para que al cambiar de formación se las vea moverse de un puesto a otro.
 - En los dibujos de Formaciones, cada nave es una punta de flecha, más grande cuanto mayor es su tonelaje.

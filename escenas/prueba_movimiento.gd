@@ -27,7 +27,10 @@
 ##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
 ##                        cubre cada arma principal, como en Total War; con
 ##                        varias elegidas, solo la zona que cubren)
-##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar, F = ir a la selección.
+##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar.
+##   F                    cámara a la selección; sin nada elegido, a tu Arca (o a
+##                        tu nave más grande si no llevas Arca)
+##   Retroceso dos veces  cámara predeterminada, sobre tu flota
 ##
 ## Las sombras de llegada y el camino de cada nave (con sus recodos y las
 ## órdenes en cola) solo se dibujan para las naves elegidas.
@@ -44,7 +47,7 @@ const SALIDA := Vector3(-1500, 0, 0)
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
 
-@onready var _recuadro: Panel = $Interfaz/Recuadro
+@onready var _recuadro: RecuadroSeleccion = $Interfaz/Recuadro
 
 var motores: Array[MotorNave] = []
 var grupos: Array[GrupoFlota] = []
@@ -55,7 +58,6 @@ var en_formacion := true
 ## Arcos de tiro de las naves elegidas (tecla Y).
 var arcos_visibles := true
 var _tamano := 5
-var _izq_desde: Variant = null
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
 ## El botón derecho se pulsó como segundo clic de un doble clic.
@@ -79,7 +81,6 @@ func _ready() -> void:
 	RutasMapa.de(_mapa.get_node("Relieve"))
 	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
-	_recuadro.visible = false
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 	_luz = _crear_luz_de_trabajo()
@@ -171,21 +172,11 @@ func _al_hundirse(_n: Node3D, m: MotorNave) -> void:
 	if _anillos.has(m):
 		_anillos[m].queue_free()
 		_anillos.erase(m)
-	_sacar_de_grupos([m])
-
-
-## Las naves dejan su grupo; los que se quedan vacíos se borran.
-func _sacar_de_grupos(lista: Array[MotorNave]) -> void:
-	for g in grupos.duplicate():
-		for m in lista:
-			g.quitar(m)
-		if g.motores.is_empty():
-			grupos.erase(g)
-			g.queue_free()
+	GrupoFlota.sacar([m], grupos)
 
 
 func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
-	_sacar_de_grupos(lista)
+	GrupoFlota.sacar(lista, grupos)
 	var g := GrupoFlota.new()
 	g.en_formacion = en_formacion
 	g.sin_ruta.connect(_avisar_sin_ruta)
@@ -196,10 +187,7 @@ func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
 
 ## El grupo que tiene exactamente las naves elegidas, si lo hay.
 func _grupo_exacto() -> GrupoFlota:
-	for g in grupos:
-		if g.motores.size() == seleccion.size() and seleccion.all(func(m): return m in g.motores):
-			return g
-	return null
+	return GrupoFlota.exacto(grupos, seleccion)
 
 
 ## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas.
@@ -391,7 +379,7 @@ func _actualizar_texto() -> void:
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
 		estado += " · " + texto_sobremarcha(g_sel)
-	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección%s" % [
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección (sin ella, a tu Arca) · Retroceso dos veces = cámara predeterminada%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
 		seleccion.size(), motores.size(), estado, desorden, aviso]
 
@@ -403,16 +391,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	_entrada_camara(e)
 	if MandoCamara.ambos_botones(e):
-		_izq_desde = null
+		_recuadro.cancelar()
 		_der_desde = null
-		_recuadro.visible = false
 	elif e is InputEventMouseButton:
 		match e.button_index:
 			MOUSE_BUTTON_LEFT:
 				if e.pressed:
-					_izq_desde = e.position
-				else:
-					_soltar_izquierdo(e.position, e.shift_pressed)
+					_recuadro.empezar(e.position)
+				elif _recuadro.activo():
+					seleccion = _recuadro.soltar(e.position, motores, _camara, seleccion, e.shift_pressed)
 			MOUSE_BUTTON_RIGHT:
 				if e.pressed:
 					_der_desde = _punto_bajo_raton(e.position)
@@ -421,11 +408,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				else:
 					_soltar_derecho(e.position, e.shift_pressed)
 	elif e is InputEventMouseMotion:
-		if _izq_desde != null:
-			var r := Rect2(_izq_desde, e.position - _izq_desde).abs()
-			_recuadro.visible = r.size.length() > 8.0
-			_recuadro.position = r.position
-			_recuadro.size = r.size
+		_recuadro.estirar(e.position)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -449,28 +432,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_H:
 				_texto.visible = not _texto.visible
 			KEY_F:
-				if not seleccion.is_empty():
-					MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+				ir_a_seleccion()
 
 
-func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
-	if _izq_desde == null:
-		return
-	var r := Rect2(_izq_desde, pos - _izq_desde).abs()
-	_izq_desde = null
-	_recuadro.visible = false
-	if not sumar:
-		seleccion.clear()
-	if r.size.length() > 8.0:
-		for m in motores:
-			var p := m.nave.global_position
-			if not _camara.is_position_behind(p) and r.has_point(_camara.unproject_position(p)) and not m in seleccion:
-				seleccion.append(m)
-		return
-	# Un clic: la nave más cercana en pantalla, si está cerca del cursor.
-	var cerca := MotorNave.mas_cercana_en_pantalla(motores, _camara, pos, 40.0)
-	if cerca and not cerca in seleccion:
-		seleccion.append(cerca)
+## Cámara a las naves elegidas; sin ninguna, al Arca, que es siempre la más grande.
+func ir_a_seleccion() -> void:
+	if not seleccion.is_empty():
+		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+	elif not motores.is_empty():
+		MandoCamara.ir_a(_camara, GrupoFlota.ordenar_por_tamano(motores)[0].nave.global_position)
+
+
+func _centro_predeterminado() -> Vector3:
+	return super() if motores.is_empty() else MotorNave.centro_de(motores)
 
 
 func _soltar_derecho(pos: Vector2, en_cola := false) -> void:

@@ -15,8 +15,9 @@ texto = "La cámara es tuya: va por donde quieras, sin seguir a la flota. Moverl
 
 Mira siempre a un punto del mapa. Puedes llevar ese punto a otro sitio, acercarte a él o girar a su alrededor.
 
-Pulsa un dibujo para ver cada control y probarlo en la pantallita, con el ratón encima de ella:"
-fichas = Array[ExtResource("2_fic")]([ExtResource("f_mover"), ExtResource("f_arrastrar"), ExtResource("f_acercar"), ExtResource("f_girar"), ExtResource("f_ir_a_la_nave")])
-texto_final = "[color=#ff8c40]Para no perderte.[/color] En el minimapa, el recuadro blanco es lo que estás viendo. Haz clic en otro punto y la cámara va allí.
+Pulsa un dibujo encima de la pantallita, a la derecha, para ver cada control, y pruébalo con el ratón encima de ella.
+
+[color=#ff8c40]Para no perderte.[/color] En el minimapa, el recuadro blanco es lo que estás viendo. Haz clic en otro punto y la cámara va allí.
 
 [color=#ff8c40]Ver no es descubrir.[/color] Llevar la cámara a una zona oscura no quita la niebla: eso lo hacen tus naves, el sonar y las bengalas."
+fichas = Array[ExtResource("2_fic")]([ExtResource("f_mover"), ExtResource("f_arrastrar"), ExtResource("f_acercar"), ExtResource("f_girar"), ExtResource("f_ir_a_la_nave")])

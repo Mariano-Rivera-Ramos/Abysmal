@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_dweo1")
 nombre = "Bengala"
-velocidad = 30.0
+velocidad = 150.0
 dano = 0.0
 radio_luz_impacto = 120.0
 duracion_luz_impacto = 12.0
