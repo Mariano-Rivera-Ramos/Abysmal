@@ -235,8 +235,10 @@ python3 herramientas/guardian/catalogo.py
 godot --headless --path . -s res://herramientas/generar_modelo_provisional.gd
 godot --headless --path . --import
 godot --headless --path . -s res://herramientas/generar_datos_ejemplo.gd
-# Rehacer una nave de Hadal para el juego (tenebrario o sepulcro)
+# Rehacer una nave de Hadal para el juego (tenebrario, sepulcro o vigilia)
 blender --background --factory-startup --python herramientas/blender/hadal_juego.py -- tenebrario
+# Rehacer los cascos, torretas y diseños de Hadal (tras importar los modelos)
+godot --headless --path . -s res://herramientas/generar_hadal.gd
 # Cuánto cuesta dibujar las naves de Hadal frente a las de la Forja (unos 2 minutos, sin tocar el PC)
 godot --path . res://herramientas/medir_modelos.tscn
 # Regenerar las armas y los cascos de la Forja (en este orden)

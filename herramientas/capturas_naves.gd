@@ -15,6 +15,7 @@ const NAVES := {
 	"crisol": "res://modelos/forja/crisol.glb",
 	"tenebrario": "res://modelos/hadal/tenebrario.glb",
 	"sepulcro": "res://modelos/hadal/sepulcro.glb",
+	"vigilia": "res://modelos/hadal/vigilia.glb",
 }
 
 var _salida := ""

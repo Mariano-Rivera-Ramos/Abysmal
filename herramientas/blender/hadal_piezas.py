@@ -1,6 +1,6 @@
 """Piezas comunes de las naves de Hadal copiadas de su arte conceptual: materiales, formas, faroles, torretas, efectos y render.
 
-Lo importan hadal_tenebrario.py y hadal_sepulcro.py. Ejes: proa +Y, estribor +X, Z arriba.
+Lo importan hadal_tenebrario.py, hadal_sepulcro.py y hadal_vigilia.py. Ejes: proa +Y, estribor +X, Z arriba.
 """
 import math
 import os
@@ -138,12 +138,13 @@ def _halo(nombre, color, fuerza):
     return m
 
 
-def materiales():
-    Mat.CASCO = _metal("casco", (0.12, 0.128, 0.126), (0.034, 0.038, 0.04), 0.7, 0.9, 6.5)
+def materiales(limpio=False):
+    """limpio: casco casi sin óxido y sin chapas pintadas, para naves que las llevan modeladas."""
+    Mat.CASCO = _metal("casco", (0.12, 0.128, 0.126), (0.034, 0.038, 0.04), *((0.12, 0.38) if limpio else (0.7, 0.9, 6.5)))
     Mat.PIEDRA = _metal("contrafuerte", (0.25, 0.262, 0.255), (0.08, 0.086, 0.086), 0.2, 0.55)
     Mat.MURO = _metal("muro", (0.085, 0.09, 0.088), (0.025, 0.028, 0.029), 0.5, 0.5, 3.6)
     Mat.TERRAZA = _metal("terraza", (0.21, 0.125, 0.088), (0.075, 0.055, 0.045), 0.9, 0.45)
-    Mat.BLINDAJE = _metal("faldon", (0.18, 0.15, 0.132), (0.05, 0.048, 0.047), 1.0, 0.9, 5.5)
+    Mat.BLINDAJE = _metal("faldon", (0.18, 0.15, 0.132), (0.05, 0.048, 0.047), *((0.45, 0.5) if limpio else (1.0, 0.9, 5.5)))
     Mat.NEGRO = K._material("negro", (0.006, 0.007, 0.008), 0.3, 0.6)
     Mat.HIERRO = K._material("jaula", (0.05, 0.065, 0.062), 0.7, 0.45)
     Mat.HIELO = K._material("hielo", (0.4, 0.53, 0.55), 0.0, 0.22)
@@ -345,12 +346,25 @@ def ojo(p, lado, r):
 
 # ---------------------------------------------------------------- armas
 
-def movil(tipo, pivote, sentido, antes):
-    """Marca como pieza que gira lo creado desde `antes` y pone su anclaje. tipo: "torreta" o "antiprox"."""
+def movil(tipo, pivote, sentido, antes, giro=None):
+    """Marca como pieza que gira lo creado desde `antes` y pone su anclaje. tipo: "torreta" o "antiprox". giro: rumbo en radianes, si no es a proa o a popa."""
     nn = f"{sum(o.name.startswith(f'anc_{tipo}_') for o in antes) + 1:02d}"
     for o in set(K._COL.objects) - antes:
         o["gira"] = f"{tipo}_{nn}"
-    K.vacio(f"anc_{tipo}_{nn}", pivote, rot=(0, 0, 0 if sentido > 0 else math.pi))
+    K.vacio(f"anc_{tipo}_{nn}", pivote, rot=(0, 0, giro if giro is not None else 0 if sentido > 0 else math.pi))
+
+
+def antiproximidad(p, frente, r):
+    """Rótula con dos cañones cortos que mira hacia `frente` (vector horizontal)."""
+    p, d = Vector(p), Vector(frente).normalized()
+    lado = Vector((-d.y, d.x, 0))
+    antes = set(K._COL.objects)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=r)
+    K.objeto("rotula", bm, Mat.PIEDRA, liso=True, pos=p)
+    for s in (1, -1):
+        cil(r * 0.2, p + lado * s * r * 0.35, p + lado * s * r * 0.35 + d * r * 2.4, Mat.PIEDRA, 6)
+    movil("antiprox", p, 1, antes, math.atan2(-d.x, d.y))
 
 
 def torreta(y, z, sentido, escala, elevacion, largo, alto=1.0):

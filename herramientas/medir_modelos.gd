@@ -16,6 +16,8 @@ const CASOS := [
 	["8 Tenebrario", "res://modelos/hadal/tenebrario.glb", HADAL, 8, 190.0],
 	["24 Martillo", "res://modelos/forja/martillo.glb", FORJA, 24, 75.0],
 	["24 Sepulcro", "res://modelos/hadal/sepulcro.glb", HADAL, 24, 75.0],
+	["40 Ascua", "res://modelos/forja/ascua.glb", FORJA, 40, 30.0],
+	["40 Vigilia", "res://modelos/hadal/vigilia.glb", HADAL, 40, 30.0],
 ]
 
 var _copias: Array[Node3D] = []

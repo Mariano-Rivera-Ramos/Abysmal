@@ -1,0 +1,102 @@
+## Genera los cascos, las torretas y los diseños de fábrica del Coro de Hadal a partir de
+## los modelos de res://modelos/hadal/. Parte de los datos de la Forja: cada nave copia a su
+## equivalente (Ascua, Martillo, Crisol) y aquí solo se escribe lo que cambia.
+## Ejecutar después de importar los GLB y de generar_armas_forja y generar_cascos_forja:
+##   godot --headless --path . -s res://herramientas/generar_hadal.gd
+##
+## Provisional: las torretas disparan como las de la Forja, con el alcance del flak. La
+## explosión en área, la escarcha y la Apagavelas aún no existen en el código.
+extends SceneTree
+
+const Comun := preload("res://herramientas/datos_comun.gd")
+const FORJA := "res://datos/cascos/forja/"
+const ARMAS_FORJA := "res://datos/armas/forja/"
+const CASCOS := "res://datos/cascos/hadal/"
+const ARMAS := "res://datos/armas/hadal/"
+const GEMAS := "res://datos/gemas/"
+const ALCANCE_FLAK := 950.0  # biblia, armas.md
+
+## torretas: arma de cada una, de proa a popa. gema: la del motor.
+const NAVES := {
+	"vigilia": {
+		"nombre": "Vigilia", "copia": "ascua", "torretas": ["flak_mediano", "flak_mediano"], "tubos": 2, "antiprox": 4, "gema": "gema_fumarola",
+		"huella": ["casco redondo", "dos barriles a los costados", "deriva alta", "tonelaje ligero"],
+		"lore": "Casco ligero del Coro de Hadal. Va por delante de la flota con un farol a proa, y es lo último que se ve antes de que el agua se quede a oscuras.",
+	},
+	"sepulcro": {
+		"nombre": "Sepulcro", "copia": "martillo", "torretas": ["flak_doble", "flak_doble"], "tubos": 2, "antiprox": 4, "gema": "gema_fumarola",
+		"huella": ["proa en cruz", "costados anchos", "torretas a proa y popa", "tonelaje medio"],
+		"lore": "Nave de línea del Coro de Hadal. Su proa en cruz es la lápida que cada tripulación talla para sí antes de zarpar.",
+	},
+	"tenebrario": {
+		"nombre": "Tenebrario", "copia": "crisol", "torretas": ["flak_doble_pesado", "flak_doble_pesado"], "tubos": 0, "antiprox": 10, "gema": "gema_titan",
+		"huella": ["casco colosal", "basílica con torres", "faroles en alto", "tonelaje insignia"],
+		"lore": "Arca del Coro de Hadal, una basílica con casco. Sus faroles se apagan uno a uno durante el oficio, como las velas del candelabro que le da el nombre.",
+	},
+}
+
+
+func _init() -> void:
+	for d: String in [CASCOS, ARMAS]:
+		DirAccess.make_dir_recursive_absolute(d)
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1)
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2)
+	# Dos tubos, cada uno igual a uno de la triple del Crisol (Mariano, 2026-12-24).
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_triple", 2)
+	for id: String in NAVES:
+		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
+			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)
+			quit(1)
+			return
+		_nave(id, NAVES[id])
+	print("Naves de Hadal generadas.")
+	quit()
+
+
+func _flak(id: String, nombre: String, copia: String, canones: int) -> void:
+	var a: ArmaDef = load(ARMAS_FORJA + copia + ".tres").duplicate()
+	a.nombre = nombre
+	a.municion = "Flak"
+	a.canones = canones
+	a.alcance_max = ALCANCE_FLAK
+	a.efecto = "La de serie. %s a %d m." % ["Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
+	a.lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
+	Comun.guardar(a, ARMAS + id + ".tres")
+
+
+func _nave(id: String, n: Dictionary) -> void:
+	var c: CascoDef = load(FORJA + n.copia + ".tres").duplicate()
+	var tamano := c.buscar_anclaje("anc_torreta_01").tamano_maximo
+	var arcos := {}
+	for a in c.anclajes:
+		arcos[a.tipo] = a.arco_grados
+	c.nombre = n.nombre
+	c.lore = n.lore
+	c.modelo = load("res://modelos/hadal/%s.glb" % id)
+	c.anclajes = []
+	c.actualizar_anclajes_desde_modelo()
+	for a in c.anclajes:
+		a.arco_grados = arcos.get(a.tipo, 0.0)
+		if a.tipo == Tipos.TipoAnclaje.TORRETA:
+			a.tamano_maximo = tamano
+		elif a.tipo == Tipos.TipoAnclaje.ALIENTO:
+			a.tamano_maximo = 5
+	c.firma = c.firma.duplicate()
+	c.firma.huella = PackedStringArray(n.huella)
+	Comun.guardar(c, CASCOS + id + ".tres")
+
+	var d := DisenoNave.new()
+	d.nombre = "%s de Hadal" % n.nombre
+	d.casco = c
+	d.afinacion = load("res://datos/afinaciones/indigo_hadal.tres")
+	var gema: GemaDef = load(GEMAS + "gema_fumarola.tres")
+	var esquirla: GemaDef = load(GEMAS + "esquirla_fumarola.tres")
+	var lista: Array[AsignacionModulo] = [Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + n.gema + ".tres"))]
+	for i in n.torretas.size():
+		lista.append(Comun.asignacion("anc_torreta_%02d" % (i + 1), load(ARMAS + n.torretas[i] + ".tres"), gema))
+	for i in n.tubos:
+		lista.append(Comun.asignacion("anc_tubo_%02d" % (i + 1), load(ARMAS_FORJA + "tubo_torpedos.tres"), esquirla))
+	for i in n.antiprox:
+		lista.append(Comun.asignacion("anc_antiprox_%02d" % (i + 1), load(ARMAS_FORJA + "antiproximidad.tres"), esquirla))
+	d.asignaciones = lista
+	Comun.guardar(d, CASCOS + "diseno_%s.tres" % id)
