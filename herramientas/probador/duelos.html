@@ -135,7 +135,7 @@ function pintar(){
   $('rivales').innerHTML=facciones.filter(f=>f!==n.faccion).map(f=>grupo('Contra '+mayus(f),orden.filter(o=>o.faccion===f))).join('')
     +grupo('Contra su propia facción',orden.filter(o=>o.faccion===n.faccion));
 
-  $('detalle').innerHTML=`<thead><tr><th>${esc(yo)} contra</th>${Object.entries(ALCANCES).map(([k,t])=>`<th>${t}, ${n.distancias[k]} m</th>`).join('')}<th>Más corto a más largo</th><th>Torretas que tiran</th><th>Aciertos</th><th>Daño por segundo</th></tr></thead><tbody>`
+  $('detalle').innerHTML=`<thead><tr><th>${esc(yo)} contra</th>${Object.entries(ALCANCES).map(([k,t])=>`<th>${t}, ${n.distancias[k]} m</th>`).join('')}<th>Del más rápido al más lento</th><th>Torretas que tiran</th><th>Aciertos</th><th>Daño por segundo</th></tr></thead><tbody>`
     +orden.map(o=>{
       const r=ttk(actual,n.id,o.id),d=r.d;
       const rango=d&&d.hundidos?`${seg(d.min)} a ${seg(d.max)} s`+(d.hundidos<d.duelos?`, ${d.duelos-d.hundidos} sin hundir`:''):'—';
@@ -158,7 +158,7 @@ $('filtros').addEventListener('click',ev=>{
   pintar();
   $(b.id).focus();
 });
-$('metodo').textContent=`Cada pareja pelea ${Math.min(...[...actual.duelos.values()].map(d=>d.duelos))} veces y el tiempo es la media. De frente, proa contra proa, solo tira la torreta de proa. De lado, costado contra costado, tiran todas. La distancia sale del alcance de la nave elegida: por eso, a larga distancia, la otra puede no llegar a responder. ${D.blindaje?'El blindaje por zonas está puesto, como en Comandante y Abisal: el golpe de proa y el de costado no hacen el mismo daño.':'Sin blindaje por zonas, como en Couch General.'} El signo ≈ marca un cálculo por el daño por segundo, porque algún blanco aguantó 10 minutos.`;
+$('metodo').textContent=`Cada pareja pelea ${Math.min(...[...actual.duelos.values()].map(d=>d.duelos))} veces y el tiempo es la media. De frente, proa contra proa, solo tira la torreta de proa. De lado, costado contra costado, tiran todas. A corto hay 100 m de agua entre los cascos. A medio y a largo, la distancia sale del alcance de la nave elegida (la mitad y el 95 %): por eso la otra puede no llegar a responder. ${D.blindaje?'El blindaje por zonas está puesto, como en Comandante y Abisal: el golpe de proa y el de costado no hacen el mismo daño.':'Sin blindaje por zonas, como en Couch General.'} El signo ≈ marca un cálculo por el daño por segundo, porque algún blanco aguantó 10 minutos.`;
 $('origen').textContent=`Medido el ${D.fecha}: ${versiones.map(v=>`${v.nombre} (${v.sha})`).join(', comparado con ')}.`;
 if(orden.length)pintar();else $('ficha').textContent='No hay duelos medidos.';
 }

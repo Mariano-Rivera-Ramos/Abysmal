@@ -1,7 +1,8 @@
 ## Duelos uno contra uno, solo de torretas y con las naves quietas, de todas las naves de
 ## fábrica entre sí. De frente (proa contra proa, solo tira la torreta de proa) y de lado
-## (costado contra costado, tiran todas), y a corto, medio y largo alcance de cada nave. Lo lanza herramientas/probador/duelos.ps1, con la
-## ruta completa de este archivo, desde la copia de la versión que se mide:
+## (costado contra costado, tiran todas), a corto, medio y largo alcance de cada nave. Lo lanza
+## herramientas/probador/duelos.ps1, con la ruta completa de este archivo, desde la copia de la
+## versión que se mide:
 ##   godot --headless --fixed-fps 60 --path . -s res://herramientas/medir_duelos.gd
 ##   ... -- --blindaje=no --naves=vigilia,ascua --hechos=C:/ruta/duelos.txt
 ## Saca una línea {"tipo":"nave"} por nave, una {"tipo":"duelo"} por atacante, blanco, postura y
