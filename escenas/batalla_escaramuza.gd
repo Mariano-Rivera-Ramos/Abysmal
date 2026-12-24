@@ -13,12 +13,16 @@
 ## Capturas: godot --path . res://escenas/batalla_escaramuza.tscn -- --capturas=<carpeta>
 extends "res://escenas/batalla_defensa.gd"
 
-const PANTALLA := "res://escenas/escaramuza.tscn"
 const TECLAS_DE_PRUEBA: Array[Key] = [KEY_J, KEY_L, KEY_N, KEY_R, KEY_T, KEY_V, KEY_X, KEY_Z]
 
 var mapa: MapaEscaramuza
 ## Los torpedos o el Aliento han mordido la roca: ya no es igual para los dos.
 var _roca_mordida := false
+
+
+func _init() -> void:
+	pantalla_previa = "res://escenas/escaramuza.tscn"
+	texto_previa = "Cambiar mapa o flotas"
 
 
 ## El mapa generado ocupa el sitio del de prueba antes de que este se prepare.
@@ -49,13 +53,6 @@ func reiniciar_con_dificultad(i: int) -> void:
 		mapa.relieve.relieve_mordido.emit(Rect2(-mapa.relieve.tamano * 0.5, mapa.relieve.tamano))
 		_roca_mordida = false
 	super(i)
-
-
-## Vuelve a la pantalla de escaramuza, con lo elegido tal como estaba.
-func cambiar_escaramuza() -> void:
-	get_tree().paused = false
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
-	get_tree().change_scene_to_file(PANTALLA)
 
 
 func _avisar_ataque() -> void:

@@ -16,7 +16,7 @@
 ##
 ## Es una prueba de interfaz: no tiene reglas propias. Lee el estado de la
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
-## cualquier escena que tenga lo mismo que `prueba_ataque_arca.gd` la puede usar.
+## cualquier escena que tenga lo mismo que `prueba_ui_batalla.gd` la puede usar.
 ##
 ## Casco = un tercio de la potencia del núcleo (biblia:
 ## facciones/forja-de-batis.md#vida-y-daño-base); al acabarse, la nave se hunde
@@ -42,7 +42,7 @@ const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
 const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 
-## La escena de batalla (prueba_ataque_arca.gd o una que la extienda).
+## La escena de batalla (prueba_ui_batalla.gd o una que la extienda).
 var escena: Node
 
 var _t_batalla := 0.0
@@ -229,8 +229,8 @@ func mostrar_final(victoria: bool, detalle: String) -> void:
 	v.add_child(h)
 	h.add_child(_boton("Repetir", "Empezar la batalla otra vez, con la misma dificultad", func(): escena.repetir_batalla(), 150))
 	h.add_child(_boton("Seguir mirando", "Cerrar este panel y quedarse en el mapa", _cerrar_final, 150))
-	if escena.has_method(&"cambiar_escaramuza"):
-		h.add_child(_boton("Cambiar mapa", "Elegir otro mapa u otras flotas", func(): escena.cambiar_escaramuza(), 150))
+	if escena.pantalla_previa != "":
+		h.add_child(_boton(escena.texto_previa, "Volver a preparar la batalla", func(): escena.volver_a_preparar(), 150))
 	h.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 150))
 	_colocar(_final, Control.PRESET_CENTER)
 	_final.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -266,8 +266,8 @@ func pausar() -> void:
 	v.add_child(_boton("Repetir la batalla", "Empezarla otra vez, con la misma dificultad", func():
 		reanudar()
 		escena.repetir_batalla(), 260))
-	if escena.has_method(&"cambiar_escaramuza"):
-		v.add_child(_boton("Cambiar mapa o flotas", "Volver a la pantalla de escaramuza", func(): escena.cambiar_escaramuza(), 260))
+	if escena.pantalla_previa != "":
+		v.add_child(_boton(escena.texto_previa, "Volver a preparar la batalla", func(): escena.volver_a_preparar(), 260))
 	v.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 260))
 	_colocar(_pausa, Control.PRESET_CENTER)
 	_pausa.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -502,13 +502,19 @@ static func vida(arm: ArmamentoNave) -> float:
 
 
 func _actualizar_arca() -> void:
-	var arm: ArmamentoNave = escena.arca
-	_arca_casco.value = vida(arm)
-	var visto: bool = escena.vision.visibilidad_de(arm.nave) > 0.5 or not escena.vision.activa
-	if arm.esta_hundida:
-		_arca_estado.text = "Arca enemiga · hundida"
-		return
-	_arca_estado.text = "Arca enemiga · %s · daño %.0f" % ["a la vista" if visto else "oculta", arm.dano_recibido]
+	var total := 0.0
+	var dano := 0.0
+	var visto: bool = not escena.vision.activa
+	var hundida := true
+	for arm: ArmamentoNave in escena.objetivos():
+		total += arm.casco_max()
+		dano += minf(arm.dano_recibido, arm.casco_max())
+		if not arm.esta_hundida:
+			hundida = false
+			visto = visto or escena.vision.visibilidad_de(arm.nave) > 0.5
+	_arca_casco.value = 1.0 - dano / maxf(total, 1.0)
+	_arca_estado.text = "%s · %s" % [escena.nombre_objetivo, "hundida" if hundida
+			else "%s · daño %.0f" % ["a la vista" if visto else "oculta", dano]]
 
 
 func _actualizar_tarjetas() -> void:

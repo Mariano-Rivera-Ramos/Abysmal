@@ -57,8 +57,6 @@ var bengalas: PunteriaBengalas
 var _registro: Array[String] = []
 ## tirador -> impactos en el Arca (para las capturas).
 var _impactos := {}
-## Píxeles mínimos alrededor de un enemigo para que el clic derecho lo ataque.
-const RADIO_CLIC := 30.0
 ## Distancia a la que se acerca el grupo para atacar, en fracción del alcance.
 const ACERCARSE := 0.7
 ## Cada cuánto se revisan las persecuciones y el disparo automático (s).
@@ -105,20 +103,26 @@ func pos_arca() -> Vector3:
 
 
 func _crear_arca() -> void:
-	var n: Node3D = CRISOL.casco.modelo.instantiate()
-	n.name = "Arca enemiga"
-	add_child(n)
-	n.position = pos_arca()
 	# Mirando a la flota, algo de costado para que se vean los impactos en el flanco.
-	n.rotation.y = PI * 0.5 + 0.5
-	arca = ArmamentoNave.montar(n, CRISOL, 1, ZAFIRO)
-	arca.giro_grados_s = 0.0
-	arca.impacto.connect(_al_impacto.bind(n.name))
-	arca.hundida.connect(_al_hundirse_enemiga)
+	arca = _crear_quieta(CRISOL, "Arca enemiga", pos_arca(), PI * 0.5 + 0.5)
+
+
+## Una nave enemiga que no se mueve ni dispara por su cuenta.
+func _crear_quieta(diseno: DisenoNave, nombre: String, pos: Vector3, rumbo: float) -> ArmamentoNave:
+	var n: Node3D = diseno.casco.modelo.instantiate()
+	n.name = nombre
+	add_child(n)
+	n.position = pos
+	n.rotation.y = rumbo
+	var arm := ArmamentoNave.montar(n, diseno, 1, ZAFIRO)
+	arm.giro_grados_s = 0.0
+	arm.impacto.connect(_al_impacto.bind(n.name))
+	arm.hundida.connect(_al_hundirse_enemiga)
 	# Un motor quieto (sin proceso) solo para que la flota la rodee y no la atraviese.
-	var m := MotorNave.montar(n, CRISOL.casco)
+	var m := MotorNave.montar(n, diseno.casco)
 	m.parar()
 	m.process_mode = Node.PROCESS_MODE_DISABLED
+	return arm
 
 
 ## Una nave enemiga se hunde. Las que la atacaban buscan otro blanco solas
@@ -275,13 +279,8 @@ func enemigo_bajo_raton(pos: Vector2) -> Node3D:
 	var mejor: Node3D = null
 	var mejor_d := INF
 	for n in donde:
-		var p: Vector3 = donde[n]
-		if _camara.is_position_behind(p):
-			continue
-		var s := _camara.unproject_position(p)
-		var borde := _camara.unproject_position(p + _camara.global_basis.x * ArmamentoNave.de(n).radio_en_planta())
-		var d := s.distance_to(pos)
-		if d < maxf(s.distance_to(borde), RADIO_CLIC) and d < mejor_d:
+		var d := _distancia_clic(pos, donde[n], ArmamentoNave.de(n).radio_en_planta())
+		if d < mejor_d:
 			mejor_d = d
 			mejor = n
 	return mejor
