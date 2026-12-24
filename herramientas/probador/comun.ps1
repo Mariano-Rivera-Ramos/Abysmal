@@ -1,4 +1,4 @@
-# Lo comun de probar.ps1 y medir.ps1, que lo cargan justo despues de sus parametros:
+# Lo comun de probar.ps1, medir.ps1 y duelos.ps1, que lo cargan justo despues de sus parametros:
 # copias de trabajo en %TEMP%\abysmal_probador, lanzar Godot con tope, leer errores y el candado
 # que impide que dos agentes usen el PC a la vez. Necesita $Clon, $Godot y $TopeTotal.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.

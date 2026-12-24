@@ -39,15 +39,17 @@
    más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
 4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`.
 
-## Equilibrio: usa el agente balanceador
+## Equilibrio: mide los duelos
 
-1. **Si un cambio toca daño, vida, blindaje, cadencia, alcance, puntería, munición o la dotación de una nave**, encárgaselo antes de
-   fusionar al agente [`balanceador`](.claude/agents/balanceador.md) (modelo barato): compara cuánto tarda cada nave en hundir a otra
-   en la rama y en su base.
-2. Se lanza igual que el probador, cambiando `probador.md` por `balanceador.md`. Encargo: rama `<rama>`, qué cambia y, si hace falta,
-   qué duelos. No ocupa la pantalla y puede medir con Mariano usando el PC, pero no a la vez que otra prueba.
-3. Da el antes y el después, no un veredicto: solo cuenta torretas, uno contra uno. Un duelo desigual puede ser lo que toca; lo decide
-   Mariano.
+1. **Si un cambio toca daño, vida, blindaje, cadencia, alcance, puntería, munición o la dotación de una nave**, mide antes de fusionar
+   con `herramientas/probador/duelos.ps1 -Ref <rama> -Comparar`, en Venator. Enfrenta uno contra uno a todas las naves, de frente
+   (solo tira la torreta de proa) y de lado (tiran todas), y deja un dashboard, `duelos.html`: se elige una nave y se ve cuánto tarda
+   en hundir a cada otra y en caer, junto a lo que tardaba antes. Una nave nueva entra sola por su `diseno_*.tres`.
+2. Desde la nube, por Remote Control como el probador, pero pidiendo esa orden y nada más. Se ejecuta con los scripts sacados de la
+   rama (`git archive origin/<rama> herramientas`) a una carpeta de `%TEMP%`. Si acaba en `PENDIENTE`, se repite igual. No ocupa la
+   pantalla, pero no va a la vez que otra prueba.
+3. Dale a Mariano el dashboard, no un veredicto: solo cuenta torretas y naves quietas. Un duelo desigual puede ser lo que toca; lo
+   decide él.
 
 ## Código limpio y versiones: usa el agente guardián
 

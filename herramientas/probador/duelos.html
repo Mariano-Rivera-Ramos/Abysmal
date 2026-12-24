@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Duelos de naves</title>
+<meta name="claude:search" content="Dashboard de duelos uno contra uno entre las naves de Abysmal. Se elige una nave y se ve cuánto tarda en hundir a cada otra y cuánto tardan en hundirla a ella (TTK), de frente o de lado, con su facción y con la enemiga. Fondo oscuro de mar profundo con barras naranjas y azules.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a1a1c;--panel:#122729;--linea:#2a4447;--ink:#eaf1ee;--suave:#a3b8b6;--da:#e0633a;--recibe:#4f8fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:28px max(4vw,16px) 56px}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px;margin-top:44px}h3{font-size:20px;color:var(--suave);font-weight:500;margin:24px 0 4px}
+p{margin:6px 0;max-width:70ch}.suave{color:var(--suave);font-size:14px}
+.filtros{display:flex;flex-wrap:wrap;gap:14px 28px;margin:22px 0}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;color:var(--suave);font-size:14px;margin-bottom:6px}
+.grupo{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px Saira,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--linea);border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--da);outline-offset:2px}
+.clave{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px}.clave i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px}
+.da{background:var(--da)}.recibe{background:var(--recibe)}
+.fila{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 20px;padding:14px 0;border-top:1px solid var(--linea)}
+.fila b{font:700 20px "Saira Condensed",Saira,sans-serif;display:block}
+.barra{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;min-height:26px;font-size:14px}
+.barra i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.barra i.corta{border-radius:0;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+.barra strong{font-size:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--linea);white-space:nowrap}
+th{font-weight:600;color:var(--suave);font-size:14px}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.matriz td:not(:first-child){border:2px solid var(--bg);text-align:center}
+@media(max-width:640px){.fila{grid-template-columns:minmax(0,1fr)}.barra{grid-template-columns:minmax(0,1fr) 150px}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Duelos de naves</h1>
+<p id="ficha" class="suave"></p>
+<div class="filtros" id="filtros"></div>
+<div class="clave"><span><i class="da"></i><span id="clave-da"></span></span><span><i class="recibe"></i><span id="clave-recibe"></span></span></div>
+<div id="rivales"></div>
+<h2>Detalle</h2>
+<div class="scroll" tabindex="0"><table id="detalle"></table></div>
+<h2>Todas contra todas</h2>
+<p class="suave" id="nota-matriz"></p>
+<div class="scroll" tabindex="0"><table id="matriz" class="matriz"></table></div>
+<h2>Qué se mide</h2>
+<p id="metodo"></p>
+<p>Las naves están quietas y solo usan las torretas, láser o flak. No cuenta torpedos, Aliento, bengalas, módulos cambiados, maniobra, formaciones ni el área del flak sobre varias naves.</p>
+<p id="origen" class="suave"></p>
+</main>
+<script type="application/json" id="datos">__DATOS__</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('datos').textContent);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TONELAJE=['Ligera','Media','Pesada','Capital','Insignia'];
+const POSTURAS={frente:'De frente',lado:'De lado'};
+const mayus=t=>t[0].toUpperCase()+t.slice(1);
+const seg=x=>x<10?x.toFixed(1):Math.round(x);
+const pct=(a,b)=>b?Math.round(100*a/b)+' %':'—';
+
+const clave=(p,d,a,b)=>[p,d,a,b].join(';');
+const versiones=D.versiones.map(v=>{
+  const naves=new Map,duelos=new Map;
+  for(const l of v.lineas){
+    if(l.tipo==='nave')naves.set(l.id,l);
+    else duelos.set(clave(l.postura,l.distancia,l.atacante,l.blanco),l);
+  }
+  return{...v,naves,duelos};
+});
+const [actual,base]=versiones;
+const orden=[...actual.naves.values()].sort((a,b)=>a.faccion.localeCompare(b.faccion)||a.tonelaje-b.tonelaje||a.casco-b.casco);
+const distancias=[...new Set([...actual.duelos.values()].map(d=>d.distancia))].sort((a,b)=>a-b);
+const facciones=[...new Set(orden.map(n=>n.faccion))];
+const e={nave:orden[0]?.id,postura:'frente',distancia:distancias.includes(600)?600:distancias[0]};
+
+// Si algún blanco aguantó hasta el tope, la media de los que cayeron engaña: se estima con el daño por segundo.
+function ttk(v,a,b,postura=e.postura){
+  const d=v?.duelos.get(clave(postura,e.distancia,a,b));
+  if(!d)return{texto:'Sin medir'};
+  if(!d.disparos)return{d,texto:'No llega'};
+  if(d.hundidos===d.duelos)return{d,s:d.ttk,texto:seg(d.ttk)+' s'};
+  if(!d.dps)return{d,texto:'No le hace daño'};
+  const s=v.naves.get(b).casco/d.dps;
+  return{d,s,estimado:true,texto:'≈ '+seg(s)+' s'};
+}
+function cambio(a,b){
+  const x=ttk(base,a,b).s,y=ttk(actual,a,b).s;
+  if(!x||!y)return'';
+  const p=Math.round(100*(y-x)/x);
+  return p?`, antes ${seg(x)} s (${p>0?'+':''}${p}\u00a0%)`:', igual que antes';
+}
+function resultado(a,b){
+  const x=ttk(actual,a,b),y=ttk(actual,b,a);
+  if(!x.d||!y.d)return'';
+  if(a===b)return'Contra otra igual';
+  if(!x.s&&!y.s)return'Ninguna llega';
+  if(!x.d.gana&&!y.d.gana)return'Ninguna cae en 10 minutos';
+  const [g,quien,nave]=x.d.gana>=y.d.gana?[x.d,'Gana',a]:[y.d,'Pierde',b];
+  if(x.d.gana===y.d.gana)return`Empate, ${g.gana} de ${g.duelos} cada una`;
+  return`${quien} ${g.gana} de ${g.duelos}${g.casco_final!=null?`, a ${mayus(nave)} le queda el ${Math.round(100*g.casco_final)} % del casco`:''}`;
+}
+function barra(clase,r,max,extra){
+  const largo=r.s?Math.min(100,100*r.s/max):0;
+  const mas=r.d?`${r.d.torretas} torreta${r.d.torretas===1?'':'s'}, acierta ${pct(r.d.aciertos,r.d.disparos)}, ${r.d.dps} de daño por segundo`:'';
+  return`<div class="barra" title="${esc(mas)}"><div>${largo?`<i class="${clase}${r.s>max?' corta':''}" style="width:${largo}%"></i>`:''}</div><span><strong>${esc(r.texto)}</strong>${esc(extra)}</span></div>`;
+}
+function botones(nombre,opciones,campo){
+  return`<fieldset><legend>${esc(nombre)}</legend><div class="grupo">${opciones.map(([v,t])=>`<button type="button" id="${campo}-${esc(v)}" data-campo="${campo}" data-valor="${esc(v)}" aria-pressed="${String(e[campo])===String(v)}">${esc(t)}</button>`).join('')}</div></fieldset>`;
+}
+function pintar(){
+  const n=actual.naves.get(e.nave),yo=mayus(n.id);
+  $('titulo').textContent=`${yo} en duelo ${POSTURAS[e.postura].toLowerCase()}`;
+  $('ficha').textContent=`${mayus(n.faccion)}, ${TONELAJE[n.tonelaje].toLowerCase()}, casco ${Math.round(n.casco)}. ${n.torretas.map(t=>`${t.arma} (${Math.round(t.alcance)} m)`).join(' y ')}.`;
+  $('filtros').innerHTML=facciones.map(f=>botones(mayus(f),orden.filter(x=>x.faccion===f).map(x=>[x.id,mayus(x.id)]),'nave')).join('')
+    +botones('Postura',Object.entries(POSTURAS),'postura')
+    +(distancias.length>1?botones('Distancia',distancias.map(d=>[d,d+' m']),'distancia'):'');
+  $('clave-da').textContent=`Lo que tarda ${yo} en hundirla`;
+  $('clave-recibe').textContent=`Lo que tarda la otra en hundir a ${yo}`;
+
+  const tiempos=orden.flatMap(o=>[ttk(actual,n.id,o.id).s,ttk(actual,o.id,n.id).s]).filter(Boolean).sort((a,b)=>a-b);
+  // Un duelo larguísimo aplastaría a los demás: su barra se corta y se desvanece.
+  const max=Math.min(tiempos.at(-1)??1,4*(tiempos[Math.floor(tiempos.length/2)]??1));
+  const grupo=(titulo,lista)=>lista.length?`<h3>${esc(titulo)}</h3>`+lista.map(o=>`<div class="fila"><div><b>${esc(mayus(o.id))}</b><span class="suave">${esc(resultado(n.id,o.id))}</span></div><div>${barra('da',ttk(actual,n.id,o.id),max,cambio(n.id,o.id))}${n.id===o.id?'':barra('recibe',ttk(actual,o.id,n.id),max,cambio(o.id,n.id))}</div></div>`).join(''):'';
+  $('rivales').innerHTML=facciones.filter(f=>f!==n.faccion).map(f=>grupo('Contra '+mayus(f),orden.filter(o=>o.faccion===f))).join('')
+    +grupo('Contra su propia facción',orden.filter(o=>o.faccion===n.faccion));
+
+  $('detalle').innerHTML=`<thead><tr><th>${esc(yo)} contra</th><th>De frente</th><th>De lado</th><th>Más corto a más largo</th><th>Torretas que tiran</th><th>Aciertos</th><th>Daño por segundo</th></tr></thead><tbody>`
+    +orden.map(o=>{
+      const r=ttk(actual,n.id,o.id),d=r.d;
+      const rango=d&&d.hundidos?`${seg(d.min)} a ${seg(d.max)} s`+(d.hundidos<d.duelos?`, ${d.duelos-d.hundidos} sin hundir`:''):'—';
+      return`<tr><td>${esc(mayus(o.id))}</td><td>${esc(ttk(actual,n.id,o.id,'frente').texto)}</td><td>${esc(ttk(actual,n.id,o.id,'lado').texto)}</td><td>${esc(rango)}</td><td>${d?.torretas??'—'}</td><td>${d?pct(d.aciertos,d.disparos):'—'}</td><td>${d?.dps??'—'}</td></tr>`;
+    }).join('')+'</tbody>';
+
+  const todos=orden.flatMap(a=>orden.map(b=>ttk(actual,a.id,b.id).s)).filter(Boolean);
+  const lo=Math.log(Math.min(...todos)),hi=Math.log(Math.max(...todos));
+  $('nota-matriz').textContent=`Segundos que tarda la nave de la izquierda en hundir a la de arriba, ${POSTURAS[e.postura].toLowerCase()} a ${e.distancia} m. Más naranja, más rápido.`;
+  $('matriz').innerHTML=`<thead><tr><th>Atacante</th>${orden.map(b=>`<th>${esc(mayus(b.id))}</th>`).join('')}</tr></thead><tbody>`
+    +orden.map(a=>`<tr><td>${esc(mayus(a.id))}</td>${orden.map(b=>{
+      const r=ttk(actual,a.id,b.id),f=r.s?(hi>lo?(hi-Math.log(r.s))/(hi-lo):1):0;
+      return`<td style="background:color-mix(in oklab,var(--da) ${Math.round(8+52*f)}%,var(--bg))">${esc(r.texto)}</td>`;
+    }).join('')}</tr>`).join('')+'</tbody>';
+}
+$('filtros').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');
+  if(!b)return;
+  e[b.dataset.campo]=b.dataset.campo==='distancia'?+b.dataset.valor:b.dataset.valor;
+  pintar();
+  $(b.id).focus();
+});
+$('metodo').textContent=`Cada pareja pelea 8 veces y el tiempo es la media. De frente, proa contra proa, solo tira la torreta de proa. De lado, costado contra costado, tiran todas. ${D.blindaje?'El blindaje por zonas está puesto, como en Comandante y Abisal: el golpe de proa y el de costado no hacen el mismo daño.':'Sin blindaje por zonas, como en Couch General.'} El signo ≈ marca un cálculo por el daño por segundo, porque algún blanco aguantó 10 minutos.`;
+$('origen').textContent=`Medido el ${D.fecha}: ${versiones.map(v=>`${v.nombre} (${v.sha})`).join(', comparado con ')}.`;
+if(orden.length)pintar();else $('ficha').textContent='No hay duelos medidos.';
+}
+</script>
+</body>
+</html>

@@ -1,115 +1,90 @@
-# Compara cuanto tarda cada nave en hundir a otra en una rama y en su base, en un PC con Windows,
-# y da el antes y el despues. No juzga: que una nave gane a otra puede ser su papel.
-# Lo usa el agente .claude/agents/balanceador.md.
+# Duelos uno contra uno de todas las naves de fabrica entre si, de frente y de lado, en un PC con
+# Windows. Deja un dashboard (duelos.html) donde se elige una nave y se ve cuanto tarda en hundir a
+# cada otra y cuanto tardan en hundirla. No juzga: que una nave gane a otra puede ser su papel.
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File duelos.ps1 -Ref mi-rama
-#   ... -Ref main -Casos vigilia:ascua:600,ascua:vigilia:600     (sin rama: solo como esta ahora)
+#   powershell -NoProfile -ExecutionPolicy Bypass -File duelos.ps1 -Ref main
+#   ... -Ref mi-rama -Comparar                    (tambien mide el punto de main del que sale la rama)
+#   ... -Ref main -Distancias 300,600,900 -Naves vigilia,ascua
 #
 # Usa herramientas/medir_duelos.gd sin ventana: no ocupa la pantalla y da igual que alguien use el PC.
 # Guarda cada duelo en %TEMP%\abysmal_probador\duelos: repetir la misma orden sigue donde iba.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
-	[string]$Base = "",        # por defecto, el punto de main del que sale la rama
-	[string]$Casos = "",       # tirador:blanco:metros,... (por defecto, los de medir_duelos.gd)
+	[switch]$Comparar,
+	[string]$Base = "",        # con -Comparar; por defecto, el punto de main del que sale la rama
+	[string]$Distancias = "600",
+	[string]$Naves = "",       # por defecto, todos los diseno_*.tres de datos/cascos/<faccion>
 	[switch]$SinBlindaje,      # como en Couch General; de serie, con blindaje
 	[string]$Clon = "C:\Users\maria\Godot\Abysmal",
 	[string]$Godot = "",
 	[int]$TopeTotal = 540
 )
 . (Join-Path $PSScriptRoot "comun.ps1")
-[System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
-
-$sha = Resolver $Ref
-if ($Base) { $shaBase = Resolver $Base } else { $shaBase = "$(& git -C $Clon merge-base origin/main $sha 2>$null)" }
-if (-not $shaBase) { Parar "no encuentro la base de $Ref; indicala con -Base" }
-$versiones = [ordered]@{ rama = $sha }
-if ($shaBase -ne $sha) { $versiones["base"] = $shaBase }
-Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))$(if ($versiones.Contains('base')) { "  Base: $($shaBase.Substring(0, 8))" } else { '  (es la propia base: no hay con que comparar)' })"
 
 $medidor = Join-Path (Split-Path $PSScriptRoot) "medir_duelos.gd"
-if (-not (Test-Path $medidor)) { Parar "falta $medidor" }
-$huella = (Get-FileHash $medidor).Hash.Substring(0, 6)
+$plantilla = Join-Path $PSScriptRoot "duelos.html"
+foreach ($f in $medidor, $plantilla) { if (-not (Test-Path $f)) { Parar "falta $f" } }
+if ($Distancias -notmatch "^\d+(,\d+)*$" -or $Naves -notmatch "^(\w+(,\w+)*)?$") { Parar "-Distancias y -Naves van separadas por comas y sin espacios" }
+
+$sha = Resolver $Ref
+$versiones = [ordered]@{ rama = @{ Nombre = $Ref; Sha = $sha } }
+if ($Comparar -or $Base) {
+	if ($Base) { $shaBase = Resolver $Base } else { $shaBase = "$(& git -C $Clon merge-base origin/main $sha 2>$null)" }
+	if (-not $shaBase) { Parar "no encuentro la base de $Ref; indicala con -Base" }
+	if ($shaBase -ne $sha) { $versiones["base"] = @{ Nombre = $(if ($Base) { $Base } else { "main" }); Sha = $shaBase } }
+}
+
 $dirDuelos = Join-Path $Raiz "duelos"
 New-Item -ItemType Directory -Force $dirDuelos | Out-Null
+$huella = (Get-FileHash $medidor).Hash.Substring(0, 6)
 $blindaje = $(if ($SinBlindaje) { "no" } else { "si" })
-if ($Casos) { $lista = @(Lista $Casos) } else {
-	$lista = @([regex]::Matches((Get-Content $medidor -Raw -Encoding UTF8), '\["(\w+)", "(\w+)", (\d+)\.0\]') | ForEach-Object { "$($_.Groups[1].Value):$($_.Groups[2].Value):$($_.Groups[3].Value)" })
-}
-if (-not $lista.Count) { Parar "no hay duelos que medir" }
-foreach ($c in $lista) { if ($c -notmatch "^\w+:\w+:\d+$") { Parar "duelo mal escrito: '$c' (tirador:blanco:metros)" } }
-
-# Caso -> campos de su linea DUELO, de lo ya guardado.
-function Guardados([string]$archivo) {
-	$res = @{}
-	foreach ($l in @(Get-Content $archivo -ErrorAction SilentlyContinue)) {
-		$p = $l.Split(";")
-		if ($p[0] -eq "DUELO" -and $p[4] -eq $blindaje) { $res["$($p[1]):$($p[2]):$($p[3])"] = $p }
-	}
-	$res
-}
+$opciones = "--distancias=$Distancias --blindaje=$blindaje$(if ($Naves) { " --naves=$Naves" })"
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+function Leer([string]$archivo) { if (Test-Path $archivo) { [System.IO.File]::ReadAllLines($archivo, $utf8) } }
 
 # --- Medir ---
-$datos = @{}
 $pendiente = $false
 foreach ($v in $versiones.Keys) {
-	$archivo = Join-Path $dirDuelos "$($versiones[$v].Substring(0, 8))_$huella.txt"
-	$datos[$v] = Guardados $archivo
-	$faltan = @($lista | Where-Object { -not $datos[$v].ContainsKey($_) })
-	if (-not $faltan.Count) { continue }
+	$archivo = Join-Path $dirDuelos "$($versiones[$v].Sha.Substring(0, 8))_${huella}_$blindaje.txt"
+	$versiones[$v].Archivo = $archivo
+	if (@(Leer $archivo) -contains "FIN $opciones") { continue }
 	# Importar puede tardar minutos: si no queda sitio, se deja para la llamada siguiente.
 	if ((Queda) -lt 180) { $pendiente = $true; continue }
-	Preparar $v $versiones[$v]
+	Preparar $v $versiones[$v].Sha
 	$queda = Queda
 	if ($queda -lt 60) { $pendiente = $true; continue }
-	$r = Lanzar $v "duelos_$v.txt" "--headless --fixed-fps 60 -s `"$medidor`" -- --casos=$($faltan -join ',') --blindaje=$blindaje" ($queda - 15)
-	$nuevas = @($r.Lineas | Where-Object { $_ -match "^DUELO;" })
+	$r = Lanzar $v "duelos_$v.txt" "--headless --fixed-fps 60 -s `"$medidor`" -- $opciones `"--hechos=$archivo`"" ($queda - 15)
 	if ((Errores $r.Lineas).Graves.Count) {
 		Write-Output "Errores en la ${v}:"
 		Escribir-Errores $r $null
 		Write-Output "NO MEDIDO: con errores del juego los duelos no valen y no se guardan ($($r.Log))"
 		$candado.Close(); exit 2
 	}
-	if ($nuevas.Count) { Add-Content $archivo $nuevas -Encoding ASCII }
-	$datos[$v] = Guardados $archivo
-	$quedan = @($lista | Where-Object { -not $datos[$v].ContainsKey($_) })
-	if (-not $quedan.Count) { continue }
+	# Al cortar por tiempo, la ultima linea puede quedar a medias.
+	$nuevas = @($r.Lineas | Where-Object { $_ -match '^\{"' -and $_ -match '\}$' })
+	$fin = $r.Lineas -contains "FIN"
+	if ($fin) { $nuevas += "FIN $opciones" }
+	if ($nuevas.Count) { [System.IO.File]::AppendAllLines($archivo, [string[]]$nuevas, $utf8) }
+	if ($fin) { continue }
 	# Sin ningun duelo nuevo en una llamada casi entera, repetir no serviria.
-	if ($r.Tope -and ($nuevas.Count -or $queda -lt $TopeTotal * 0.75)) { $pendiente = $true; continue }
+	$avanza = @($nuevas | Where-Object { $_ -match '"tipo":"duelo"' }).Count
+	if ($r.Tope -and ($avanza -or $queda -lt $TopeTotal * 0.75)) { $pendiente = $true; continue }
 	Write-Output "NO MEDIDO, los duelos de la $v no acabaron: $(Estado $r) ($($r.Log))"
 	$candado.Close(); exit 2
 }
 
-# --- Resumen ---
-function Media($p) { if ($p -and $p[5] -ne "FALTA") { [double]$p[5] } }
-function Texto($p) {
-	if (-not $p) { return "sin medir" }
-	if ($p[5] -eq "FALTA") { return "no existe" }
-	"{0:0} s ({1:0} a {2:0}{3})" -f [double]$p[5], [double]$p[6], [double]$p[7], $(if ([int]$p[8]) { ", $($p[8]) de 8 sin hundir" })
+# --- Dashboard ---
+$partes = foreach ($v in $versiones.Values) {
+	$lineas = @(Leer $v.Archivo | Where-Object { $_.StartsWith("{") } | Select-Object -Unique)
+	'{{"nombre":"{0}","sha":"{1}","lineas":[{2}]}}' -f $v.Nombre, $v.Sha.Substring(0, 8), ($lineas -join ",`n")
 }
-Write-Output "NO CUENTA: torpedos, Aliento, area sobre varias naves, modulos, formaciones ni maniobra. No dice si el juego esta equilibrado."
-Write-Output "Segundos en hundir al blanco, media de 8 duelos (del mas corto al mas largo), $(if ($SinBlindaje) { 'sin' } else { 'con' }) blindaje:"
-foreach ($c in $lista) {
-	$t, $b, $m = $c.Split(":")
-	$ahora = $datos["rama"][$c]
-	if (-not $versiones.Contains("base")) { Write-Output "  $t contra $b a $m m: $(Texto $ahora)"; continue }
-	$antes = $datos["base"][$c]
-	$nota = ""
-	$x = Media $antes; $y = Media $ahora
-	if ($x -and $y) {
-		$nota = "  {0:+0;-0;0} %" -f (100 * ($y - $x) / $x)
-		# Si los 8 duelos de una version y de otra se mezclan, la diferencia puede ser azar.
-		if ([double]$ahora[6] -gt [double]$antes[7] -or [double]$ahora[7] -lt [double]$antes[6]) { $nota += ", CLARO" }
-	}
-	Write-Output "  $t contra $b a $m m: $(Texto $antes) -> $(Texto $ahora)$nota"
-}
-foreach ($c in $lista) {
-	$t, $b, $m = $c.Split(":")
-	if ($t -ge $b -or $lista -notcontains "${b}:${t}:$m") { continue }  # cada pareja, una vez
-	$suyo = Media $datos["rama"][$c]; $otro = Media $datos["rama"]["${b}:${t}:$m"]
-	if ($suyo -and $otro) { Write-Output ("  PAREJA a {0} m: {1} hunde a {2} en {3:0} s; {2} hunde a {1} en {4:0} s" -f $m, $t, $b, $suyo, $otro) }
-}
-Write-Output "Datos: $dirDuelos ($([int]$reloj.Elapsed.TotalSeconds) s)"
+$json = '{{"fecha":"{0}","blindaje":{1},"versiones":[{2}]}}' -f (Get-Date -Format "dd/MM/yyyy"), $(if ($SinBlindaje) { "false" } else { "true" }), ($partes -join ",`n")
+$panel = Join-Path $dirDuelos "duelos.html"
+[System.IO.File]::WriteAllText($panel, [System.IO.File]::ReadAllText($plantilla, $utf8).Replace("__DATOS__", $json.Replace("<", "\u003c")), $utf8)
+$total = @(Leer $versiones["rama"].Archivo | Where-Object { $_ -match '"tipo":"duelo"' }).Count
+Write-Output "Rama: $Ref ($($sha.Substring(0, 8))), $total combinaciones medidas ($([int]$reloj.Elapsed.TotalSeconds) s)"
+Write-Output "Dashboard: $panel"
 Write-Output $(if ($pendiente) { "PENDIENTE (no cabia en esta llamada): repite la misma orden y sigue donde iba." } else { "MEDIDO" })
 $candado.Close()
 exit $(if ($pendiente) { 3 } else { 0 })

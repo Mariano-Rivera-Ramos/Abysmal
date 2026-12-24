@@ -69,7 +69,7 @@ grep -rnE 'vigilia|diseno_ascua' --include=*.gd --include=*.py --include=*.md .
 | Editor (`AjustesEditor.catalogo`) | Sale sola de la carpeta; comprobar que aparece |
 | `herramientas/capturas_naves.gd` (`NAVES`) | Añadirla, y su afinación si la facción es nueva |
 | `herramientas/medir_modelos.gd` (`CASOS`) | Añadirla junto a su equivalente, con las mismas copias |
-| `herramientas/medir_duelos.gd` (`CASOS`) | Los dos sentidos contra su equivalente |
+| Duelos (`herramientas/medir_duelos.gd`) | Entra sola por su `diseno_*.tres`; comprobar que sale en el dashboard |
 | `pruebas/ejecutar_pruebas.gd` | Peso, gemas, zonas, dotación y tonelaje, como `_prueba_modelos_hadal` |
 | Astillero, escaramuza, Atacar y Defender | **Solo si Mariano lo pide.** Hoy son de la Forja |
 | Biblia: facción, `naves.md`, `armas.md`, `datos-y-codigo.md`, registro | Lo decidido, y «en prueba» lo que son números de partida |
@@ -94,12 +94,11 @@ Con la rama subida, y **de uno en uno** (si otro hilo usa Venator, acuerda el tu
 
 - [`probador`](../../agents/probador.md): pruebas, y que carguen `titulo`, `editor` y `batalla_editor`.
 - `medir_modelos.tscn` y [`vigilante`](../../agents/vigilante.md): necesitan el PC libre, así que pídele a Mariano el rato.
-- [`balanceador`](../../agents/balanceador.md): los duelos contra su equivalente, en los dos sentidos. Dale los `-Casos`: hasta fusionar,
-  la nave nueva no está en su lista.
+- `herramientas/probador/duelos.ps1 -Ref <rama>`: el dashboard de duelos de frente y de lado contra todas (`CLAUDE.md`, «Equilibrio»).
 - [`guardian-codigo`](../../agents/guardian-codigo.md), que va en la nube.
 
 ## 6. Entregar
 
-Capturas, y una tabla con dotación, triángulos y mallas frente a su equivalente, FPS y duelos. Después: qué se añadió que no estaba
+Capturas, y una tabla con dotación, triángulos y mallas frente a su equivalente, FPS y el dashboard de duelos. Después: qué se añadió que no estaba
 en el dibujo, qué es provisional y qué falta. Da los duelos con lo que no cuentan; no cambies números sin él.
 Cuando se fusione, ofrécele poner su copia al día con la skill `actualizar-mi-pc`.
