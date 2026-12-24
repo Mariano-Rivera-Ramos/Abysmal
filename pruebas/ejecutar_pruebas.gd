@@ -270,10 +270,15 @@ func _prueba_titulo() -> void:
 		"la versión se cierra a la vez en project.godot y en VERSIONES.md")
 	t.cambiar_nave(-1)
 	await create_timer(0.7).timeout
-	_comprobar(t._fondo._diseno().casco.nombre == "Ascua" and t._nombre_nave.text == "ASCUA", "la flecha izquierda pasa del Crisol a la Ascua")
+	_comprobar(t._fondo._diseno().casco.nombre == "Vigilia" and t._nombre_nave.text == "VIGILIA", "la flecha izquierda pasa del Crisol a la última, la Vigilia")
 	t.cambiar_nave(1)
 	await create_timer(0.7).timeout
 	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
+	for nombre in ["Martillo", "Ascua", "Tenebrario", "Sepulcro", "Vigilia"]:
+		t.cambiar_nave(1)
+		await create_timer(0.7).timeout
+		var en_dique: String = t._fondo._diseno().casco.nombre
+		_comprobar(en_dique == nombre and t._nombre_nave.text == nombre.to_upper(), "la derecha enseña %s (en el dique, %s)" % [nombre, en_dique])
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
 	await process_frame

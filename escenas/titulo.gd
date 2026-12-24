@@ -9,9 +9,9 @@
 ##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
-## flechas (o izquierda y derecha) enseñan las demás del catálogo: es solo para
-## mirarlas, no cambia la flota. Desde todas las
-## escenas se vuelve aquí con Esc.
+## flechas (o izquierda y derecha) enseñan las demás de la Forja y las de Hadal: es
+## solo para mirarlas, no cambia la flota. Desde todas las escenas se vuelve aquí
+## con Esc.
 ##
 ## Capturas: godot --path . res://escenas/titulo.tscn -- --capturas=<carpeta>
 extends Node
@@ -36,6 +36,9 @@ const NAVES: Array[DisenoNave] = [
 	preload("res://datos/cascos/forja/diseno_crisol.tres"),
 	preload("res://datos/cascos/forja/diseno_martillo.tres"),
 	preload("res://datos/cascos/forja/diseno_ascua.tres"),
+	preload("res://datos/cascos/hadal/diseno_tenebrario.tres"),
+	preload("res://datos/cascos/hadal/diseno_sepulcro.tres"),
+	preload("res://datos/cascos/hadal/diseno_vigilia.tres"),
 ]
 const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
@@ -299,5 +302,5 @@ func _capturar(carpeta: String) -> void:
 		cambiar_nave(1)
 		await get_tree().create_timer(2.0).timeout
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(carpeta.path_join("0%d_nave_%s.png" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]))
+		get_viewport().get_texture().get_image().save_png(carpeta.path_join("%02d_nave_%s.png" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]))
 	get_tree().quit()
