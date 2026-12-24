@@ -45,8 +45,6 @@ var _izq_pantalla: Variant = null
 var _izq_agua := Vector3.ZERO
 var _der_pantalla: Variant = null
 var _moviendo := false
-## Lo mismo para el botón de una nave de la lista (null = suelto).
-var _lista_pantalla: Variant = null
 ## Se está arrastrando una nave desde la lista.
 var _sacando := false
 ## Los paneles que tapan el mapa.
@@ -207,20 +205,19 @@ func _seguir_cursor() -> void:
 ## El arrastre de una nave de la lista al mapa. El botón pulsado se queda con el
 ## ratón hasta que se suelta, así que nada de esto llega a _unhandled_input.
 func _entrada_boton(e: InputEvent, boton: Button, diseno: DisenoNave, bando: int) -> void:
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed:
-			_lista_pantalla = e.global_position
-		else:
-			# Soltar en el mismo botón es un clic: lo atiende `pressed`.
-			if _sacando and not boton.get_global_rect().has_point(e.global_position):
-				_soltar_de_lista(e.global_position)
-			_lista_pantalla = null
-			_sacando = false
-	elif e is InputEventMouseMotion and _lista_pantalla != null and not _sacando:
-		if e.global_position.distance_to(_lista_pantalla) >= ARRASTRE:
+	if not e is InputEventMouse:
+		return
+	var fuera := not boton.get_global_rect().has_point(e.global_position)
+	if e is InputEventMouseMotion:
+		if fuera and not _sacando and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_sacando = true
 			if _pincel != diseno or _bando != bando:
 				elegir_pincel(diseno, bando)
+	elif e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+		# Soltar en el mismo botón es un clic: lo atiende `pressed`.
+		if _sacando and fuera:
+			_soltar_de_lista(e.global_position)
+		_sacando = false
 
 
 ## Pone la nave arrastrada y la deja seleccionada, para girarla o moverla.

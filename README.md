@@ -113,12 +113,13 @@ Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --captur
 
 ## Editor de naves
 
-Entra desde el título con **Editor** (`escenas/editor.tscn`). El mapa de prueba, con luz y sin niebla, para colocar hasta 20 naves
-por bando: a la izquierda las tuyas, a la derecha las enemigas. Arrástralas de la lista al mapa, o elige una y haz
-clic en el agua para poner varias; si arrastras desde ahí, mira hacia el cursor. Sin ninguna elegida, arrastra una nave para moverla, `Q` y `E` la giran, y el clic derecho o `Supr` la quitan.
-**Empezar** abre `escenas/batalla_editor.tscn` con cada nave en su sitio. El enemigo se queda quieto y no ataca; solo
-su antiproximidad tira a los torpedos. `Esc` en la batalla deja volver al editor, con todo como estaba. Tus naves llevan
-los módulos del astillero. Lo colocado dura mientras el juego está abierto.
+Entra desde el título con **Editor** (`escenas/editor.tscn`). El mapa de prueba, con luz y sin niebla, para colocar hasta 20
+naves por bando: a la izquierda las tuyas, a la derecha las enemigas. Arrástralas de la lista al mapa, o elige una y haz clic
+en el agua para poner varias; si arrastras desde ahí, mira hacia el cursor. Sin ninguna elegida, arrastra una nave para
+moverla, `Q` y `E` la giran, y el clic derecho o `Supr` la quitan. **Empezar** abre `escenas/batalla_editor.tscn` con cada
+nave en su sitio. El enemigo se queda quieto y no ataca; solo su antiproximidad tira a los torpedos. `Esc` en la batalla deja
+volver al editor, con todo como estaba. Tus naves llevan los módulos del astillero. Lo colocado dura mientras el juego está
+abierto.
 
 La lista sale de `datos/cascos/<facción>/diseno_*.tres`: una facción nueva aparece sola.
 

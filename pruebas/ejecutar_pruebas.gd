@@ -1874,8 +1874,8 @@ func _prueba_editor() -> void:
 	p.quitar(sacada)
 	_arrastrar_en(pantalla, en_boton, p.empezar.get_global_rect().get_center())
 	_comprobar(AjustesEditor.naves.size() == 5 and p._pincel == null, "soltarla sobre un panel no pone nada (%d naves)" % AjustesEditor.naves.size())
-	_arrastrar_en(pantalla, en_boton, en_boton)
-	_comprobar(AjustesEditor.naves.size() == 5 and p._pincel == FlotaJugador.ASCUA, "y un clic en el botón la sigue eligiendo para colocar")
+	_arrastrar_en(pantalla, en_boton, en_boton + Vector2(20, 0))
+	_comprobar(AjustesEditor.naves.size() == 5 and p._pincel == FlotaJugador.ASCUA, "y un clic en el botón, aunque tiemble 20 px, la elige para colocar (%d naves, elegida %s)" % [AjustesEditor.naves.size(), p._pincel])
 	pantalla.queue_free()
 	await process_frame
 
