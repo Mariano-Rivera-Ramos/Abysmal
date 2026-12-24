@@ -120,7 +120,8 @@ func formar(lista: Array[MotorNave], tipo_: FormacionFlota.Tipo, separacion_: fl
 ## Cambia de formación sobre la marcha o, si está quieto, alrededor de la nave más
 ## grande.
 func cambiar(tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
-	if not motores.is_empty() and is_instance_valid(motores[0]) and not ocupado():
+	_quitar_hundidas()
+	if not motores.is_empty() and not ocupado():
 		_centrar_en_la_mayor()
 	tipo = tipo_
 	separacion = separacion_

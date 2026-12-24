@@ -31,6 +31,14 @@ const MARGEN_RODEO := 10.0
 const AVISO_PASO := 12.0
 ## ...y miran si se cruza en estos metros de camino.
 const MIRA_RODEO := 250.0
+## Los rodeos apuntan un poco más afuera de ese margen y dan el paso por libre un
+## poco más adentro, para no entrar y salir del rodeo en cada fotograma.
+const RODEO_FUERA := 1.05
+const RODEO_DENTRO := 0.97
+## Metros de rodeo que se perdonan por seguir hacia donde ya mira la proa (si no,
+## dudaría entre dos lados iguales) y los que cuenta de más un lado con roca.
+const PREMIO_RUMBO := 20.0
+const CASTIGO_ROCA := 1000.0
 ## Sobremarcha: la nave va a esta fracción de su velocidad máxima (toda
 ## máquina + 30 %), pero solo aguanta CALOR_MAX segundos; luego se recalienta y
 ## no se puede volver a pedir hasta que el motor se enfría del todo.
@@ -180,6 +188,7 @@ func seguir(punto: Vector3, vel: Vector3, rumbo := NAN) -> void:
 
 func parar() -> void:
 	_activo = false
+	_vel_destino = Vector3.ZERO
 	_ruta = PackedVector3Array()
 
 
@@ -280,6 +289,9 @@ func paso(delta: float) -> void:
 		querida = querida.limit_length(tope)
 	var otras := _otras()
 	querida = _rodear(querida, punto if _activo else pos, otras)
+	if not _activo and querida != Vector3.ZERO:
+		# Parada y sin órdenes: se aparta y luego vuelve a donde estaba.
+		ir_a(pos, nave.rotation.y)
 	querida += _apartarse(otras)
 	querida = _esquivar_roca(querida)
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
@@ -450,9 +462,9 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 			var lado := marcha_m.cross(Vector3.UP)
 			if ((pos if del_eje < 0.5 else hasta) - centro_m).dot(lado) < 0.0:
 				lado = -lado
-			meta_m = hasta + lado * (r * 1.05 - absf((hasta - centro_m).dot(lado)))
+			meta_m = hasta + lado * (r * RODEO_FUERA - absf((hasta - centro_m).dot(lado)))
 		var camino := Geometry3D.get_closest_points_between_segments(pos, pos + (meta_m - pos).limit_length(MIRA_RODEO), a, b)
-		var estorba := distancia_plana(camino[0], camino[1]) < r * 0.97
+		var estorba := distancia_plana(camino[0], camino[1]) < r * RODEO_DENTRO
 		if not estorba and del_eje >= r:
 			continue
 		var d := distancia_plana(pos, Geometry3D.get_closest_point_to_segment(pos, a, b))
@@ -469,32 +481,36 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 	var fuera := pos - Geometry3D.get_closest_point_to_segment(pos, popa_m, proa_m)
 	if not tapa or (cerca < radio_m and fuera.dot(meta - pos) > 0.0):
 		return (_vel_destino + (meta - pos) * GANANCIA).limit_length(tope)
-	# Las dos tangentes al casco: por la izquierda y por la derecha.
+	var rumbo_rodeo := _tangente(pos, meta, popa_m, proa_m, radio_m * RODEO_FUERA, fuera)
+	if cerca < radio_m and cerca > 0.01:
+		rumbo_rodeo += fuera / cerca * (1.0 - cerca / radio_m)
+	return rumbo_rodeo.normalized() * tope
+
+
+## Dirección desde `pos` que roza el casco de popa a proa, a `r` metros de su eje, por
+## el lado que deja más corto el camino a `meta`. `fuera` va del eje a `pos`.
+func _tangente(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r: float, fuera: Vector3) -> Vector3:
 	var base := atan2(-fuera.z, -fuera.x)
-	var r_tangente := radio_m * 1.05
 	var mejor := INF
-	var rumbo_rodeo := Vector3.ZERO
+	var elegida := Vector3.ZERO
 	for s: float in [1.0, -1.0]:
 		var angulo := -INF
 		var tramo := 0.0
 		for punta: Vector3 in [popa_m, proa_m]:
 			var w := punta - pos
 			var l := w.length()
-			var ang := s * wrapf(atan2(w.z, w.x) - base, -PI, PI) + asin(minf(1.0, r_tangente / maxf(l, 1.0)))
+			var ang := s * wrapf(atan2(w.z, w.x) - base, -PI, PI) + asin(minf(1.0, r / maxf(l, 1.0)))
 			if ang > angulo:
 				angulo = ang
-				tramo = sqrt(maxf(l * l - r_tangente * r_tangente, 0.0))
+				tramo = sqrt(maxf(l * l - r * r, 0.0))
 		var dir := Vector3(cos(base + s * angulo), 0.0, sin(base + s * angulo))
-		# A igualdad de rodeo sigue por donde ya va; un lado con roca, el último.
-		var coste := tramo + distancia_plana(pos + dir * tramo, meta) - 20.0 * dir.dot(proa())
+		var coste := tramo + distancia_plana(pos + dir * tramo, meta) - PREMIO_RUMBO * dir.dot(proa())
 		if mapa and _rayo_libre(pos, dir, tramo) < tramo:
-			coste += 1000.0
+			coste += CASTIGO_ROCA
 		if coste < mejor:
 			mejor = coste
-			rumbo_rodeo = dir
-	if cerca < radio_m and cerca > 0.01:
-		rumbo_rodeo += fuera / cerca * (1.0 - cerca / radio_m)
-	return rumbo_rodeo.normalized() * tope
+			elegida = dir
+	return elegida
 
 
 ## Empuje para no acercarse demasiado a las naves cercanas (de cualquier bando).

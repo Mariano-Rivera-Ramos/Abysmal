@@ -2,9 +2,10 @@
 ## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
 extends SceneTree
 
-## Sale al final si algo falla: quien lo lea debe buscar la causa, no callar la prueba.
 ## Ancho y largo de los modelos de la Forja (m), para las pruebas sin modelo.
 const MEDIDAS_NAVES := {"crisol": Vector2(41, 196), "martillo": Vector2(18.5, 67), "ascua": Vector2(5, 16)}
+
+## Sale al final si algo falla: quien lo lea debe buscar la causa, no callar la prueba.
 const ARREGLAR_LA_RAIZ := """
 CÓMO ARREGLARLO: busca la causa, no la tapes.
   1. Explica por qué falla antes de cambiar nada: qué valor sale, cuál se esperaba y quién lo calcula.
@@ -2523,11 +2524,11 @@ func _prueba_crisol_con_chicas() -> void:
 		for t in FormacionFlota.NOMBRES:
 			g.cambiar(t, 50.0)
 			var s := _simular_grupo(g, 90.0, func(): return g.desorden() < 15.0 and lista.all(func(m): return absf(m.velocidad) < 0.5))
-			_comprobar(s < 90.0, "%s (semilla %d): se forma en %.0f s" % [FormacionFlota.NOMBRES[t], semilla, s])
-		_comprobar(MotorNave.distancia_plana(sitio, crisol.nave.global_position) < 5.0, "y el Crisol no se ha movido de su sitio (%.1f m)" % MotorNave.distancia_plana(sitio, crisol.nave.global_position))
+			_comprobar(s < 90.0, "%s (semilla %d): se forma antes de 90 s (%.0f s)" % [FormacionFlota.NOMBRES[t], semilla, s])
+		_comprobar(MotorNave.distancia_plana(sitio, crisol.nave.global_position) < 5.0, "y el Crisol no se ha movido 5 m de su sitio (%.1f m)" % MotorNave.distancia_plana(sitio, crisol.nave.global_position))
 		g.mover_a(g.centro + Vector3(-700, 0, 200))
 		var tarda := _simular_grupo(g, 250.0, func(): return not g.ocupado() and g.desorden() < 15.0)
-		_comprobar(tarda < 200.0, "media vuelta y 730 m en formación en %.0f s" % tarda)
+		_comprobar(tarda < 200.0, "media vuelta y 730 m en formación antes de 200 s (%.0f s)" % tarda)
 		for m in lista:
 			m.nave.free()
 		g.free()
@@ -2536,6 +2537,8 @@ func _prueba_crisol_con_chicas() -> void:
 	var paradas: Array[MotorNave] = []
 	for i in 5:
 		paradas.append(_nave_de_medidas("martillo" if i % 2 else "ascua", Vector3(250 + 90 * i, 0, (i % 3 - 1) * 25)))
+	# Una sin órdenes, como las recién puestas en el editor de naves.
+	paradas[2].parar()
 	var sitios := paradas.map(func(m): return m.nave.global_position)
 	solo.ir_a(Vector3(900, 0, 0))
 	var t := 0.0
@@ -2548,7 +2551,7 @@ func _prueba_crisol_con_chicas() -> void:
 			hueco = minf(hueco, solo.holgura_con(m).holgura)
 		desvio = maxf(desvio, absf(solo.nave.global_position.z))
 		t += 1.0 / 30.0
-	_comprobar(t < 105.0 and desvio < 1.0, "el Crisol cruza entre naves suyas sin frenar ni desviarse (%.0f s, %.1f m de desvío)" % [t, desvio])
+	_comprobar(t < 105.0 and desvio < 1.0, "el Crisol cruza entre naves suyas en menos de 105 s y sin desviarse 1 m (%.0f s, %.1f m)" % [t, desvio])
 	_comprobar(hueco > 0.0, "ellas se apartan antes de que las toque (%.1f m)" % hueco)
 	for k in 30 * 30:
 		for m in paradas:
@@ -2557,7 +2560,7 @@ func _prueba_crisol_con_chicas() -> void:
 	for i in paradas.size():
 		lejos = maxf(lejos, MotorNave.distancia_plana(sitios[i], paradas[i].nave.global_position))
 		paradas[i].nave.free()
-	_comprobar(lejos < 10.0, "y vuelven a su sitio cuando ha pasado (a %.1f m)" % lejos)
+	_comprobar(lejos < 10.0, "y vuelven a su sitio cuando ha pasado, a menos de 10 m (%.1f m)" % lejos)
 	solo.nave.free()
 
 
