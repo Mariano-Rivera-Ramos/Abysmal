@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ArmaDef" format=3]
 
-[ext_resource type="Resource" path="res://datos/proyectiles/forja/laser_rafaga_pesado.tres" id="1_d3uwb"]
+[ext_resource type="Resource" path="res://datos/proyectiles/hadal/flak_pesado.tres" id="1_d3uwb"]
 [ext_resource type="Script" path="res://nucleo/datos/arma_def.gd" id="2_afdyr"]
 
 [sub_resource type="Curve" id="Curve_20pp2"]
@@ -12,7 +12,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Curve" id="Curve_x4f46"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [resource]
@@ -28,6 +28,8 @@ canones = 2
 segundos_entre_disparos = 0.22
 dispersion_grados = 0.88
 segundos_purga = 15.0
+dano_en_borde = 0.25
+escarcha = 0.12
 caida_dano = SubResource("Curve_20pp2")
 caida_radio_luz = SubResource("Curve_x4f46")
 caida_duracion_luz = SubResource("Curve_afnsm")
@@ -37,5 +39,5 @@ anclaje_compatible = 0
 tamano = 3
 tonelaje_minimo = 2
 energia = 100.0
-efecto = "La de serie. Dos cañones a 950 m."
+efecto = "Estalla en un radio de 40 m y deja escarcha que frena. De lejos, la mitad de radio. Dos cañones a 950 m."
 lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."

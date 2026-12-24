@@ -64,6 +64,7 @@ func _initialize() -> void:
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
 	_prueba_modulos_en_batalla()
+	_prueba_flak()
 	_prueba_torpedos_de_modulo()
 	await _prueba_flota_jugador()
 	await _prueba_alto_el_fuego()
@@ -2916,6 +2917,55 @@ func _prueba_modulos_en_batalla() -> void:
 	var concentrado: AlientoDef = load("res://datos/modulos/forja/aliento_concentrado.tres")
 	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1600.0, "el Aliento concentrado carga en 10 s y llega a 1.600 m")
 	for arm in [base, rapido, fino, ping, armado]:
+		arm.nave.free()
+
+
+## El flak de Hadal: pega como el láser de su tamaño, alcanza a la nave de al lado y
+## deja escarcha que frena hasta que se quita.
+func _prueba_flak() -> void:
+	print("Flak de Hadal")
+	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
+		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
+		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
+		_comprobar(f.proyectil.dano == l.proyectil.dano and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max)), "%s: cada golpe directo pega como el del láser, de cerca y de lejos (%.1f)" % [par[0], f.proyectil.dano])
+		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
+		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0 and f.escarcha_explosion(f.alcance_max, 0.0) < f.escarcha, "%s: nada fuera del radio y menos escarcha de lejos" % par[0])
+	var arma: ArmaDef = load("res://datos/armas/hadal/flak_doble.tres")
+	var tirador := _montar_nave(load("res://datos/cascos/hadal/diseno_sepulcro.tres"), Vector3(7000, 0, 0), 0)
+	var blanco := _montar_nave(_martillo_con({}), Vector3(7400, 0, 0), 1)
+	var vecina := _montar_nave(_martillo_con({}), Vector3(7400 + blanco.caja.size.x + 5.0, 0, 0), 1)
+	RejillaEspacial.refrescar_ya()
+	var con_zonas := ArmamentoNave.blindaje_por_zonas
+	ArmamentoNave.blindaje_por_zonas = false
+	var c := blanco.caja
+	var costado := blanco.nave.global_transform * Vector3(c.end.x, c.get_center().y, c.get_center().z)
+	tirador._al_impactar(blanco.nave, costado, 0.0, arma)
+	_comprobar(is_equal_approx(blanco.dano_recibido, arma.proyectil.dano), "el golpe directo cuenta una vez (%.1f)" % blanco.dano_recibido)
+	_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano, "a la de al lado le llega una parte (%.1f)" % vecina.dano_recibido)
+	_comprobar(is_equal_approx(blanco.escarcha(), arma.escarcha) and vecina.escarcha() > 0.0 and vecina.escarcha() < blanco.escarcha(), "escarcha en las dos, menos en la de al lado (%.3f y %.3f)" % [blanco.escarcha(), vecina.escarcha()])
+	blanco.dano_recibido = 0.0
+	var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
+	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
+	_comprobar(blanco.dano_recibido > 0.0, "si estalla en la roca de al lado también le llega (%.1f)" % blanco.dano_recibido)
+	d.free()
+	for i in 30:
+		tirador._al_impactar(blanco.nave, costado, 0.0, arma)
+	var motor := MotorNave.de(blanco.nave)
+	motor.paso(0.016)
+	_comprobar(is_equal_approx(blanco.escarcha(), 1.0) and is_equal_approx(motor.factor(), 1.0 - ArmamentoNave.FRENO_ESCARCHA), "helada del todo, va a la mitad y no baja de ahí (%.2f)" % motor.factor())
+	_comprobar(is_equal_approx(blanco.agilidad("proa"), motor.agilidad), "sin zonas se hiela la nave entera")
+	for i in int(1.0 / ArmamentoNave.DESHIELO) + 1:
+		blanco._deshelar(1.0)
+	motor.paso(0.016)
+	_comprobar(blanco.escarcha() == 0.0 and motor.factor() == 1.0, "la escarcha se quita sola y recupera la velocidad")
+	ArmamentoNave.blindaje_por_zonas = true
+	var en := func(z: float) -> Vector3: return blanco.nave.global_transform * Vector3(c.get_center().x, c.get_center().y, z)
+	tirador._al_impactar(blanco.nave, en.call(c.position.z), arma.alcance_max, arma)
+	_comprobar(blanco.agilidad("popa") == 1.0 and blanco.agilidad("proa") < 1.0, "con zonas, en la proa de un Martillo no frena el motor")
+	tirador._al_impactar(blanco.nave, en.call(c.end.z), arma.alcance_max, arma)
+	_comprobar(blanco.agilidad("popa") < 1.0, "y en la popa sí")
+	ArmamentoNave.blindaje_por_zonas = con_zonas
+	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
 
 

@@ -99,6 +99,7 @@ func _ready() -> void:
 		e.radio_luz = radio_luz
 		e.duracion_luz = duracion_luz
 		e.con_brasas = receta.con_brasas
+		e.con_escarcha = receta.con_escarcha
 		e.con_onda = receta.con_onda
 		e.escala_onda = receta.escala_onda
 		e.escala_duracion = receta.escala_duracion

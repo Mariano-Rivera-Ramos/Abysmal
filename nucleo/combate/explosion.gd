@@ -27,6 +27,7 @@ var color_nucleo := Color(1.0, 0.45, 0.2)
 var radio_luz := 30.0
 var duracion_luz := 1.0
 var con_brasas := true
+var con_escarcha := false
 ## Ajustes de GeneradorExplosiones (1 = como siempre).
 var con_onda := true
 var escala_onda := 1.0
@@ -154,6 +155,8 @@ func _soltar_particulas() -> void:
 	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
 	if con_brasas:
 		RafagasParticulas.soltar(self, EfectosArmas.chispas(clampi(int(_radio_base * 6.0), 10, 200), 0.6, radio * 4.0, clampf(radio * 0.05, 0.08, 2.5), color_nucleo))
+	if con_escarcha:
+		RafagasParticulas.soltar(self, EfectosArmas.copos(clampi(int(_radio_base * 2.0), 15, 80), radio, color_nucleo), EfectosArmas.CAIDA_COPOS)
 
 
 ## Bola de espuma de shader (sin atlas).

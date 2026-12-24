@@ -7,6 +7,7 @@
 ##   pulso         la burbuja de gas que crece y se deshace al comprimirse (atlas de Blender)
 ##   onda          la cáscara de presión que se abre muy rápido
 ##   metal         chispazo, vapor y gotas de metal fundido contra un casco
+##   escarcha      copos pálidos que caen despacio (hielo)
 ##   columna       burbujas que suben hasta perderse (delata dónde estalló)
 ##   cadena        explosiones secundarias que siguen a la primera
 @tool
@@ -28,6 +29,8 @@ enum Detonacion {
 	SECUNDARIA,
 	## Torpedo derribado a medio camino por la antiproximidad: un estallido pequeño.
 	DERRIBO,
+	## Flak de Hadal: la gema se rompe, se traga el calor y deja copos de escarcha.
+	FLAK,
 }
 
 @export var nombre: String = "Explosión"
@@ -44,6 +47,7 @@ enum Detonacion {
 ## Chispazo, vapor y metal fundido: solo si estalla contra un casco.
 @export var con_metal: bool = false
 @export var con_brasas: bool = true
+@export var con_escarcha: bool = false
 ## Columna de burbujas que sube (en espera: el generador de burbujas
 ## ascendentes está aparcado y por ahora no sale nada).
 @export var con_columna: bool = true
@@ -141,6 +145,17 @@ static func preset(tipo: Detonacion, radio_base: float = -1.0) -> ExplosionDef:
 			d.con_columna = false
 			d.luz_por_metro = 4.0
 			d.duracion_luz = 0.6
+		Detonacion.FLAK:
+			d.nombre = "Flak"
+			d.radio = 30.0
+			d.con_brasas = false
+			d.con_escarcha = true
+			d.con_columna = false
+			d.escala_duracion = 0.6
+			d.escala_burbujas = 0.5
+			d.luz_por_metro = 1.8
+			d.duracion_luz = 0.8
+			d.tamano_destello = 0.4
 	if radio_base > 0.0:
 		d.radio = radio_base
 	return d

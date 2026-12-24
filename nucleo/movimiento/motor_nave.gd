@@ -56,6 +56,8 @@ var sobremarcha := false
 var calor := 0.0
 ## Se pasó de CALOR_MAX: no admite sobremarcha hasta enfriarse del todo.
 var recalentado := false
+## Lo que le deja la escarcha en la popa (ArmamentoNave.agilidad): 1 = sin escarcha.
+var agilidad := 1.0
 
 var _destino := Vector3.ZERO
 var _vel_destino := Vector3.ZERO
@@ -97,9 +99,10 @@ static func montar(nave_: Node3D, casco: CascoDef) -> MotorNave:
 	return m
 
 
-## Fracción de la velocidad máxima a la que va ahora (marcha o sobremarcha).
+## Fracción de la velocidad máxima a la que va ahora (marcha o sobremarcha, con
+## lo que frene la escarcha).
 func factor() -> float:
-	return SOBREMARCHA if sobremarcha else marcha
+	return (SOBREMARCHA if sobremarcha else marcha) * agilidad
 
 
 ## Enciende o apaga la sobremarcha. Devuelve false si está recalentado.
@@ -244,6 +247,8 @@ func _physics_process(delta: float) -> void:
 ## Un paso de simulación (las pruebas lo llaman a mano).
 func paso(delta: float) -> void:
 	_calentar(delta)
+	var arm := ArmamentoNave.de(nave)
+	agilidad = arm.agilidad("popa") if arm else 1.0
 	var pos := nave.global_position
 	# Con ruta: apunta al siguiente punto y pasa al otro al acercarse.
 	var punto := _destino
@@ -303,7 +308,7 @@ func paso(delta: float) -> void:
 		if not is_nan(quieta):
 			_en_reversa = false
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
-	var max_giro := deg_to_rad(giro_grados_s) * delta
+	var max_giro := deg_to_rad(giro_grados_s) * agilidad * delta
 	var giro_paso := clampf(giro, -max_giro, max_giro)
 	# No gira si con el giro la proa o la popa entran en la roca.
 	if mapa and giro_paso != 0.0:
@@ -314,7 +319,7 @@ func paso(delta: float) -> void:
 			giro_paso = 0.0
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
-	var acel := aceleracion * (FRENO if frena else 1.0)
+	var acel := aceleracion * (FRENO if frena else agilidad)
 	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max * maxf(factor(), 1.0)), acel * delta)
 	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta

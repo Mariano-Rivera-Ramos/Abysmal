@@ -3,10 +3,10 @@
 ##
 ## Teclas:
 ##   1 golpe directo · 2 contacto · 3 proximidad · 4 mina · 5 secundaria · 6 derribo
-##   7 torpedo de la Forja (receta del arma) · 8 láser de ráfaga (receta del arma)
+##   7 torpedo de la Forja · 8 láser de ráfaga · 9 flak pesado de Hadal (recetas del arma)
 ##   Espacio / clic izquierdo  detonar      R  repetir cada 3 s
 ##   + / -   tamaño (escala)                 D  distancia al casco
-##   F       distancia de tiro (solo 7 y 8: la caída del arma)
+##   F       distancia de tiro (solo 7, 8 y 9: la caída del arma)
 ##   C       color del elemento              Ratón: botón derecho gira, rueda acerca
 ##
 ## Con "--capturas=<carpeta>" detona cada receta y guarda capturas PNG.
@@ -23,6 +23,7 @@ const RECETAS := [
 const ARMAS := [
 	[preload("res://datos/armas/forja/tubo_torpedos.tres"), ExplosionDef.Detonacion.CONTACTO],
 	[preload("res://datos/armas/forja/torreta_mediana.tres"), ExplosionDef.Detonacion.IMPACTO],
+	[preload("res://datos/armas/hadal/flak_doble_pesado.tres"), ExplosionDef.Detonacion.FLAK],
 ]
 const BLANCO := preload("res://datos/cascos/forja/diseno_martillo.tres")
 const DISTANCIAS_CASCO := [0.0, 8.0, 25.0, 60.0]
@@ -30,6 +31,7 @@ const DISTANCIAS_TIRO := [0.0, 250.0, 500.0, 750.0]
 const COLORES := [
 	["fuego", Color(1.0, 0.45, 0.2)],
 	["hielo", Color(0.45, 0.75, 1.0)],
+	["índigo de Hadal", Color(0.2, 0.13, 1.0)],
 	["electricidad", Color(1.0, 0.75, 0.25)],
 	["gema carmesí", Color(0.95, 0.15, 0.12)],
 ]
@@ -118,7 +120,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_detonar()
 	elif evento is InputEventKey and evento.pressed and not evento.echo:
 		var k: int = evento.keycode
-		if k >= KEY_1 and k <= KEY_8:
+		if k >= KEY_1 and k <= KEY_9:
 			_i = k - KEY_1
 			_detonar()
 		match k:
@@ -156,7 +158,7 @@ func _process(delta: float) -> void:
 	if _i >= RECETAS.size():
 		lineas.append("Distancia de tiro: %.0f m (caída del arma)" % DISTANCIAS_TIRO[_i_tiro])
 	lineas.append("Effekseer: %s" % ("sí" if EfectosEffekseer.disponible() else ("apagado" if not EfectosEffekseer.activo else "sin plugin")))
-	lineas.append("1-6 recetas · 7 torpedo · 8 láser · Espacio detonar · R repetir · +/- tamaño · D casco · F tiro · C color · E Effekseer")
+	lineas.append("1-6 recetas · 7 torpedo · 8 láser · 9 flak · Espacio detonar · R repetir · +/- tamaño · D casco · F tiro · C color · E Effekseer")
 	_texto.text = "\n".join(lineas)
 
 
@@ -185,18 +187,20 @@ func _capturas(carpeta: String) -> void:
 	for r in RECETAS:
 		GeneradorExplosiones.detonar(self, Vector3(0.0, -3000.0, 0.0), r)
 	await _esperar(8.0)
-	var nombres := ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo", "torpedo", "laser"]
-	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2]
-	var distancias := [0, 0, 2, 3, 0, 3, 0, 0]
+	var nombres := ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo", "torpedo", "laser", "flak"]
+	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2, 0.5]
+	var distancias := [0, 0, 2, 3, 0, 3, 0, 0, 0]
 	for i in nombres.size():
 		_i = i
 		_i_casco = distancias[i]
+		_i_color = 2 if nombres[i] == "flak" else 0
 		_dist_cam = clampf(_receta().radio * 7.0, 60.0, 400.0)
 		_camara_orbita()
 		_detonar()
 		await _esperar(momentos[i])
 		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
 		await _esperar(9.0)
+	_i_color = 0
 	# Tamaños: la misma mina a 0,5 y a 2.
 	_i = 3
 	_i_casco = 3
@@ -225,4 +229,12 @@ func _capturas(carpeta: String) -> void:
 	await _esperar(0.2)
 	await _captura(carpeta, "11_contra_roca")
 	await _esperar(3.0)
+	# El Martillo helado del todo por el flak.
+	for i in 12:
+		_blanco.helar(foco, 0.0, ARMAS[2][0])
+	_dist_cam = 90.0
+	_camara_orbita()
+	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
+	await _esperar(0.1)
+	await _captura(carpeta, "12_helado")
 	get_tree().quit()

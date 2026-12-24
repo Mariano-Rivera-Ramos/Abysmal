@@ -34,6 +34,7 @@ const C_NARANJA := Color(1.0, 0.54, 0.16)
 const C_ROJO := Color(1.0, 0.23, 0.23)
 const C_AMBAR := Color(0.94, 0.63, 0.23)
 const C_CASCO := Color(0.6, 0.65, 0.68)
+const C_HIELO := Color(0.8, 0.92, 1.0)
 const C_SELECCION := Color(1.0, 0.45, 0.2)
 const NIVELES_SONAR := ["Oculta", "En el sonar", "Delatada"]
 const COLORES_SONAR := [Color(0.18, 0.44, 0.47), Color(0.82, 0.6, 0.23), Color(1.0, 0.35, 0.23)]
@@ -623,6 +624,8 @@ class Tarjeta extends Control:
 		var elegida: bool = motor in hud.escena.seleccion
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, Color(0.06, 0.10, 0.12) if not elegida else Color(0.10, 0.12, 0.12))
+		if arm.escarcha() > 0.0:
+			draw_rect(r, Color(HudBatalla.C_HIELO, arm.escarcha() * 0.45))
 		if _golpe > 0.0:
 			draw_rect(r, Color(HudBatalla.C_ROJO, _golpe * 0.4))
 		draw_rect(r, HudBatalla.C_SELECCION if elegida else HudBatalla.C_BORDE, false, 2.0 if elegida else 1.0)

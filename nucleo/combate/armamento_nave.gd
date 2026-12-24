@@ -28,6 +28,10 @@ const GIRO_ANTIPROX := 400.0
 ## torreta, y grados entre un rumbo que se prueba y el siguiente.
 const MARGEN_ARCO := 6.0
 const PASO_RUMBO := 5.0
+## Escarcha del flak: parte de la velocidad y del giro que pierde lo que está helado
+## del todo, y escarcha que se quita sola cada segundo (biblia: naves.md#escarcha).
+const FRENO_ESCARCHA := 0.5
+const DESHIELO := 0.03
 ## Segundos entre un torpedo de la salva y el siguiente.
 const ENTRE_TORPEDOS := 0.35
 
@@ -42,8 +46,8 @@ static var anticipar := true
 ## Las naves se hunden al agotar el casco. Se apaga donde los blancos
 ## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
 static var naves_hundibles := true
-## Cada zona del casco quita su parte del daño (Comandante y Abisal). Lo pone la
-## escena según PerfilDificultad.blindaje_por_zonas.
+## Cada zona del casco quita su parte del daño y se hiela por su cuenta
+## (Comandante y Abisal). Lo pone la escena según PerfilDificultad.blindaje_por_zonas.
 static var blindaje_por_zonas := false
 
 var nave: Node3D
@@ -78,6 +82,10 @@ var dano_recibido := 0.0
 ## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
 var mult_casco := 1.0
 var mult_escucha := 1.0
+## Escarcha (0 a 1) de cada zona; "" es la nave entera, cuando no hay zonas.
+var _escarcha := {}
+var _escarcha_pintada := 0.0
+var _mallas_casco: Array[MeshInstance3D] = []
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
@@ -258,7 +266,7 @@ func _preparar() -> void:
 		var arco := def_anc.arco_grados if def_anc else arma.arco_grados
 		var pieza := nave.find_child(asig.anclaje_id.replace("anc_", "mov_"), true, false) as Node3D
 		var m := {"arma": arma, "anc": anc, "pieza": pieza, "arco": arco, "espera": 0.0,
-			"reposo": pieza.transform.basis if pieza else Basis(), "id": asig.anclaje_id}
+			"reposo": pieza.transform.basis if pieza else Basis(), "id": asig.anclaje_id, "zona": def_anc.zona if def_anc else ""}
 		if arma is AlientoDef:
 			_aliento = m
 			estado_aliento = EstadoAliento.LISTO
@@ -348,11 +356,13 @@ func _physics_process(delta: float) -> void:
 	for a in antiprox:
 		_antiprox(a, delta)
 	_proceso_aliento(delta)
+	if not _escarcha.is_empty():
+		_deshelar(delta)
 
 
 func _girar_nave(delta: float) -> void:
 	var ang := angulo_a_objetivo()
-	var paso := giro_grados_s * delta
+	var paso := giro_grados_s * agilidad("popa") * delta
 	nave.rotate_y(deg_to_rad(clampf(ang, -paso, paso)))
 
 
@@ -458,13 +468,14 @@ func _punto_proa() -> Vector3:
 func _torreta(t: Dictionary, delta: float) -> void:
 	var arma: ArmaDef = t.arma
 	var pieza: Node3D = t.pieza
+	var giro := GIRO_TORRETA * agilidad(t.zona)
 	t.espera = maxf(t.espera - delta, 0.0)
 	t.brillo = maxf(t.brillo - delta * 3.0, 0.0)
 	for g in t.gemas:
 		g.set_instance_shader_parameter("intensidad", 2.0 + t.brillo * 6.0)
 	if t.purga > 0.0:
 		t.purga -= delta
-		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
+		_apuntar_pieza(pieza, null, t.reposo, giro, delta)
 		return
 	var en_tiro := false
 	if objetivo and fuego_libre and not _sin_energia() and pieza:
@@ -480,7 +491,7 @@ func _torreta(t: Dictionary, delta: float) -> void:
 			en_tiro = _sin_aliados_torreta(t, pieza.global_position, c, delta)
 	if not en_tiro:
 		t.pendientes = 0
-		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
+		_apuntar_pieza(pieza, null, t.reposo, giro, delta)
 		return
 	# El punto del casco se elige al empezar cada andanada y se guarda en
 	# coordenadas del blanco: así sigue al blanco si se mueve o gira.
@@ -494,7 +505,7 @@ func _torreta(t: Dictionary, delta: float) -> void:
 	var adelantado := arma.punto_adelantado(pieza.global_position, t.punto, t.vel_blanco)
 	# En parábola el cañón se eleva: apunta por encima del blanco.
 	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, adelantado) * pieza.global_position.distance_to(adelantado)
-	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
+	var alineada := _apuntar_pieza(pieza, mira, t.reposo, giro, delta) < 2.0
 	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
 		t.pendientes = arma.disparos_por_andanada()
 		t.espera = arma.segundos_por_ciclo()
@@ -618,6 +629,8 @@ func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> 
 	d.global_position = boca
 	if not solo_visual:
 		d.impacto.connect(_al_impactar.bind(arma))
+		if arma.dano_en_borde > 0.0:
+			d.contra_roca.connect(_danar_area.bind(arma))
 	return d
 
 
@@ -625,6 +638,28 @@ func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDe
 	# A un blanco a tiro se le puede dar en la punta lejana, unos metros más allá
 	# del alcance: cuenta como el alcance máximo, no como cero.
 	_herir(blanco, arma.dano_a_distancia(minf(distancia, arma.alcance_max)), distancia, arma.nombre, punto)
+	if arma.dano_en_borde > 0.0:
+		_danar_area(punto, distancia, arma, blanco)
+
+
+## Una explosión en `punto`, a `distancia` metros de la boca, daña y hiela a las naves
+## que alcanza. A `ya_herida`, la que se llevó el golpe directo, solo la hiela.
+func _danar_area(punto: Vector3, distancia: float, arma: ArmaDef, ya_herida: Node3D = null) -> void:
+	var d_tiro := minf(distancia, arma.alcance_max)
+	for n in RejillaEspacial.cerca(punto, arma.radio_explosion_a(d_tiro), RejillaEspacial.Capa.NAVE):
+		var arm := de(n)
+		if arm == null or (arm.bando == bando and not fuego_amigo):
+			continue
+		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
+		var cercano := local.clamp(arm.caja.position, arm.caja.end)
+		# La roca entre la explosión y la nave la protege.
+		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
+			continue
+		var dano := arma.dano_explosion(d_tiro, local.distance_to(cercano))
+		if dano > 0.0 and n != ya_herida:
+			_herir(n, dano, distancia, arma.nombre, punto, true)
+		if arma.escarcha > 0.0:
+			arm.helar(punto, d_tiro, arma)
 
 
 ## `punto` (en el mundo) es donde pega; con `area`, el centro de la explosión.
@@ -679,6 +714,53 @@ func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	# Con margen: las sumas dejan restos de redondeo.
 	if naves_hundibles and dano_recibido >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
+
+
+# --- Escarcha -----------------------------------------------------------------
+
+## Una explosión de `arma` en `punto`, a `distancia` de la boca, hiela las zonas del casco
+## a las que llega; sin zonas (Couch General), la nave entera.
+func helar(punto: Vector3, distancia: float, arma: ArmaDef) -> void:
+	if esta_hundida:
+		return
+	var local := nave.global_transform.affine_inverse() * punto
+	var zonas := _zonas() if blindaje_por_zonas else {"": [caja]}
+	for zona: String in zonas:
+		var d := INF
+		for c: AABB in zonas[zona]:
+			d = minf(d, local.distance_to(local.clamp(c.position, c.end)))
+		var suma := arma.escarcha_explosion(distancia, d)
+		if suma > 0.0:
+			_escarcha[zona] = minf(_escarcha.get(zona, 0.0) + suma, 1.0)
+
+
+## Parte de la velocidad y del giro que conserva lo que va en `zona` (1 = sin escarcha).
+func agilidad(zona: String) -> float:
+	if _escarcha.is_empty():
+		return 1.0
+	return 1.0 - FRENO_ESCARCHA * maxf(_escarcha.get("", 0.0), _escarcha.get(zona, 0.0))
+
+
+## La zona más helada, de 0 a 1.
+func escarcha() -> float:
+	return 0.0 if _escarcha.is_empty() else _escarcha.values().max()
+
+
+func _deshelar(delta: float) -> void:
+	for zona: String in _escarcha.keys():
+		_escarcha[zona] -= DESHIELO * delta
+		if _escarcha[zona] <= 0.0:
+			_escarcha.erase(zona)
+	var e := escarcha()
+	if absf(e - _escarcha_pintada) < 0.02 and e > 0.0:
+		return
+	_escarcha_pintada = e
+	if _mallas_casco.is_empty():
+		for n in CascoDef._todos_los_nodos(nave):
+			if n is MeshInstance3D and not n.has_meta(Tipos.META_ZONA) and not n in _gemas:
+				_mallas_casco.append(n)
+	for m in _mallas_casco:
+		m.set_instance_shader_parameter(&"escarcha", e)
 
 
 ## Calla las armas para siempre y quita la forma del casco (Hundimiento).
@@ -980,18 +1062,7 @@ func _disparar_aliento(def: AlientoDef) -> void:
 func _explosion_aliento(punto: Vector3, distancia: float, def: AlientoDef) -> void:
 	# Si estalla contra la pared, se lleva un buen bocado de roca.
 	RocaBatalla.morder(punto, def)
-	for n in RejillaEspacial.cerca(punto, def.radio_explosion_a(distancia), RejillaEspacial.Capa.NAVE):
-		var arm := de(n)
-		if arm == null or (arm.bando == bando and not fuego_amigo):
-			continue
-		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
-		var cercano := local.clamp(arm.caja.position, arm.caja.end)
-		# La roca entre la explosión y la nave la protege.
-		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
-			continue
-		var dano := def.dano_explosion(distancia, local.distance_to(cercano))
-		if dano > 0.0:
-			_herir(n, dano, distancia, def.nombre, punto, true)
+	_danar_area(punto, distancia, def)
 
 
 ## `fundido`: al disparar, la luz de la boca se apaga poco a poco (el rayo se

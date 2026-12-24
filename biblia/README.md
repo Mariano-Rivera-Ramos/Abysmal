@@ -41,7 +41,7 @@ Todo elemento nuevo (nave, criatura, arma, edificio) responde cuatro preguntas a
 **Facciones**
 - [Resumen de facciones](facciones/README.md)
 - [La Forja de Batis](facciones/forja-de-batis.md) (fuego, carmesí)
-- [Facción del hielo](facciones/hielo.md) (en discusión)
+- [El Coro de Hadal](facciones/hielo.md) (en discusión)
 - [Facción de la electricidad](facciones/electricidad.md) (en discusión)
 - [La Orden del Titán](facciones/orden-del-titan.md) (no jugable)
 

@@ -221,6 +221,24 @@ static func chispas(cantidad: int, vida: float, velocidad: float, tamano: float,
 	return p
 
 
+## Cómo caen los copos (la `subida` de RafagasParticulas.soltar, hacia abajo).
+const CAIDA_COPOS := Vector3(-1.5, -0.5, 2.0)
+
+
+## Copos de escarcha que un estallido de `radio` metros deja en el agua.
+static func copos(cantidad: int, radio: float, color: Color) -> CPUParticles3D:
+	var p := chispas(cantidad, 4.0, radio * 0.8, clampf(radio * 0.025, 0.15, 1.0), color)
+	p.material_override = material_aditivo(color.lerp(Color(0.75, 0.85, 1.0), 0.7), 0.8)
+	p.gravity = Vector3.ZERO
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = radio * 0.6
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color.WHITE)
+	rampa.set_color(1, Color(0.2, 0.2, 0.5, 0.0))
+	p.color_ramp = rampa
+	return p
+
+
 ## Una explosión submarina en `pos`. `elemento_color` tiñe el núcleo.
 static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: Color, radio_luz: float, duracion_luz: float, con_brasas: bool = true) -> ExplosionSubmarina:
 	var e := ExplosionSubmarina.new()
