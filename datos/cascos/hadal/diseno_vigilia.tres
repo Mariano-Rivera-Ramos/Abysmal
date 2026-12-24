@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="DisenoNave" format=3]
+
+[ext_resource type="Resource" path="res://datos/afinaciones/indigo_hadal.tres" id="1_7dv5d"]
+[ext_resource type="Script" path="res://nucleo/datos/asignacion_modulo.gd" id="2_pgakx"]
+[ext_resource type="Resource" path="res://datos/gemas/gema_fumarola.tres" id="3_3tey0"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="4_symnm"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/flak_mediano.tres" id="5_l0mgi"]
+[ext_resource type="Resource" path="res://datos/gemas/esquirla_fumarola.tres" id="6_wox3c"]
+[ext_resource type="Resource" path="res://datos/armas/forja/tubo_torpedos.tres" id="7_4il7d"]
+[ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="8_x0en8"]
+[ext_resource type="Resource" path="res://datos/cascos/hadal/vigilia.tres" id="9_owfn2"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="10_swr55"]
+
+[sub_resource type="Resource" id="Resource_bche0"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_motor_01"
+modulo = ExtResource("4_symnm")
+gema = ExtResource("3_3tey0")
+
+[sub_resource type="Resource" id="Resource_txica"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_torreta_01"
+modulo = ExtResource("5_l0mgi")
+gema = ExtResource("3_3tey0")
+
+[sub_resource type="Resource" id="Resource_c802j"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_torreta_02"
+modulo = ExtResource("5_l0mgi")
+gema = ExtResource("3_3tey0")
+
+[sub_resource type="Resource" id="Resource_udy1n"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_tubo_01"
+modulo = ExtResource("7_4il7d")
+gema = ExtResource("6_wox3c")
+
+[sub_resource type="Resource" id="Resource_bxeid"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_tubo_02"
+modulo = ExtResource("7_4il7d")
+gema = ExtResource("6_wox3c")
+
+[sub_resource type="Resource" id="Resource_hpll5"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_antiprox_01"
+modulo = ExtResource("8_x0en8")
+gema = ExtResource("6_wox3c")
+
+[sub_resource type="Resource" id="Resource_qrem4"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_antiprox_02"
+modulo = ExtResource("8_x0en8")
+gema = ExtResource("6_wox3c")
+
+[sub_resource type="Resource" id="Resource_uelqd"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_antiprox_03"
+modulo = ExtResource("8_x0en8")
+gema = ExtResource("6_wox3c")
+
+[sub_resource type="Resource" id="Resource_rs2y8"]
+script = ExtResource("2_pgakx")
+anclaje_id = "anc_antiprox_04"
+modulo = ExtResource("8_x0en8")
+gema = ExtResource("6_wox3c")
+
+[resource]
+script = ExtResource("10_swr55")
+nombre = "Vigilia de Hadal"
+casco = ExtResource("9_owfn2")
+afinacion = ExtResource("1_7dv5d")
+asignaciones = Array[ExtResource("2_pgakx")]([SubResource("Resource_bche0"), SubResource("Resource_txica"), SubResource("Resource_c802j"), SubResource("Resource_udy1n"), SubResource("Resource_bxeid"), SubResource("Resource_hpll5"), SubResource("Resource_qrem4"), SubResource("Resource_uelqd"), SubResource("Resource_rs2y8")])
