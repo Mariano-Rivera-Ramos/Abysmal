@@ -4,7 +4,10 @@
 ## debajo la ficha del pulsado. Los textos están en datos/glosario/ (TemaGlosario,
 ## FichaGlosario).
 ##
-## Teclas: 1-9 la ficha de ese número, como en batalla; Esc vuelve al título.
+## Se abre desde el título o, con la batalla en pausa detrás, con su botón de ayuda
+## (HudBatalla.abrir_glosario).
+##
+## Teclas: 1-9 la ficha de ese número, como en batalla; Esc vuelve a donde se abrió.
 ##
 ## Capturas: godot --path . res://escenas/glosario.tscn -- --capturas=<carpeta>
 extends Control
@@ -15,6 +18,8 @@ const INDICE := preload("res://datos/glosario/glosario.tres")
 const C_TEXTO := Color(0.72, 0.82, 0.85)
 const AYUDA := "Naves   ·   Clic: elegir una   ·   Arrastrar: elegir varias (Mayús suma)   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina   ·   Arrastrar con el derecho: trazar el frente\nCámara   ·   WASD o flechas: mover   ·   Izquierdo y derecho a la vez: arrastrar el mapa   ·   Rueda: acercar   ·   Botón central: girar   ·   F: ir a lo elegido"
 
+## Lo que cierra el glosario abierto sobre una batalla. Vacío: se vuelve al título.
+var volver_a_batalla := Callable()
 var tema_abierto: TemaGlosario
 var ficha_abierta: FichaGlosario
 var practica: PracticaFormaciones
@@ -33,6 +38,8 @@ func _ready() -> void:
 	theme = TEMA
 	_construir()
 	abrir_tema(INDICE.primero_con_texto())
+	if volver_a_batalla.is_valid():
+		return  # la ventana y las capturas son cosa de la batalla
 	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
@@ -43,11 +50,18 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		volver_al_titulo()
+		volver()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var i: int = e.keycode - KEY_1
 		if i >= 0 and i < mini(botones_ficha.size(), 9):
 			abrir_ficha(tema_abierto.fichas[i])
+
+
+func volver() -> void:
+	if volver_a_batalla.is_valid():
+		volver_a_batalla.call()
+	else:
+		volver_al_titulo()
 
 
 func volver_al_titulo() -> void:
@@ -94,7 +108,6 @@ func _construir() -> void:
 	var fondo := ColorRect.new()
 	fondo.color = Color(0.0, 0.012, 0.018)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fondo)
 	var fila := HBoxContainer.new()
 	fila.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
@@ -109,12 +122,13 @@ func _construir() -> void:
 func _crear_indice() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 8)
-	var volver := Button.new()
-	volver.text = "‹  Título"
-	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
-	volver.custom_minimum_size = Vector2(0, 40)
-	volver.pressed.connect(volver_al_titulo)
-	v.add_child(volver)
+	var en_batalla := volver_a_batalla.is_valid()
+	var salir := Button.new()
+	salir.text = "‹  Batalla" if en_batalla else "‹  Título"
+	salir.tooltip_text = "Seguir la batalla donde estaba (Esc)" if en_batalla else "Volver a la pantalla de título (Esc)"
+	salir.custom_minimum_size = Vector2(0, 40)
+	salir.pressed.connect(volver)
+	v.add_child(salir)
 	v.add_child(_etiqueta(INDICE.titulo.to_upper(), &"Titulo"))
 	v.add_child(HSeparator.new())
 	var solo_uno := ButtonGroup.new()

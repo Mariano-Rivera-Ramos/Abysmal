@@ -76,6 +76,7 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 
 - **Medidor de sonar de la flota**, arriba a la izquierda, con lo que el enemigo puede captar de ella y qué nave la delata. Tres escalones: **Oculta** (quieta o en sigilo), **En el sonar** (toda máquina o sobremarcha) y **Delatada** (disparó en el último barrido, lanzó torpedos, hizo ping hace menos de 10 s o carga el Aliento). Solo resume lo que el sonar y la vista enemigos pueden captar de tu flota según las reglas de [Sonar y visión](sonar-y-vision.md). No añade reglas ni cambia quién detecta a quién.
 - **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
+- **Ayuda**, un botón pequeño arriba a la derecha: pausa la batalla y abre el [glosario](#glosario-del-juego). Al cerrarlo, la batalla sigue donde estaba.
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
 - **Una tarjeta por nave**, abajo en el centro: casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.
 - **Órdenes**, abajo a la derecha: formaciones, marchas (sigilo, toda máquina, sobremarcha) y armas (fuego, torpedos, Aliento, purga, bengala) y [ping](sonar-y-vision.md#pasivo-y-activo). El panel se arrastra por su cabecera y se pliega para dejar ver el mapa.
@@ -89,7 +90,7 @@ Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de 
 
 **Estado: En prueba** (escena `escenas/glosario.tscn`)
 
-Una pantalla que explica cómo funciona el juego. Se entra desde el título.
+Una pantalla que explica cómo funciona el juego. Se entra desde el título o, en plena batalla, con el botón **Ayuda**, que la pausa.
 
 - **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto; a la derecha, una **práctica** con naves de verdad, con los dibujos que se pulsan justo encima y la ficha de lo pulsado debajo. Así se ve moverse a las naves al elegir una formación.
 - **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, elegir una nave o varias con el recuadro, mandarlas aparte y cambiar de formación. No hay enemigos ni roca.

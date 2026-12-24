@@ -159,12 +159,12 @@ Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=a
 
 ## Glosario
 
-`escenas/glosario.tscn`, desde el título o con **F6**. A la izquierda, los temas; en el centro, el texto; a la derecha, una
+`escenas/glosario.tscn`, desde el título, con **F6** o, en una batalla, con el botón **Ayuda** de arriba a la derecha, que la pausa. A la izquierda, los temas; en el centro, el texto; a la derecha, una
 práctica con naves de verdad, con los dibujos que se pulsan justo encima (o teclas `1`-`5`) y la ficha de lo pulsado debajo.
 Clic elige una nave, arrastrar elige las del recuadro (Mayús suma), clic derecho mueve en sigilo, doble clic derecho a toda
 máquina y arrastrar el derecho traza el frente. La cámara va como en batalla, `F` incluida; las teclas valen mientras la
 práctica tiene el foco, que coge al pasar el ratón por encima. **Elegir todas** devuelve el mando de la flota entera. `Esc`
-vuelve al título.
+vuelve al título o a la batalla.
 
 Los textos se cambian en `datos/glosario/`, sin tocar código. Para añadir un tema: crea un `TemaGlosario` (`.tres`) y añádelo a los
 `subtemas` de su padre (`glosario.tres` es el índice). Un tema sin texto sale como «pronto».

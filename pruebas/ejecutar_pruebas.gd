@@ -82,6 +82,7 @@ func _initialize() -> void:
 	await _prueba_editor()
 	await _prueba_editor_hadal()
 	await _prueba_glosario()
+	await _prueba_ayuda_en_batalla()
 	await _prueba_titulo()
 	_borrar_flota_de_prueba()
 	if _fallos > 0:
@@ -396,6 +397,50 @@ func _prueba_glosario() -> void:
 	navegar.call(30.0)
 	_comprobar(p.grupos.size() == 1 and p.grupo.motores.size() == 4 and p.seleccion.size() == 4 and p.grupo.tipo == FormacionFlota.Tipo.LINEA and p.grupo.desorden() < 15.0, "al elegir Línea vuelven a formar las cuatro (desorden %.0f m)" % p.grupo.desorden())
 	g.queue_free()
+	await process_frame
+
+
+## El botón de ayuda para la batalla, abre el glosario encima y, al cerrarlo, la deja como estaba.
+func _prueba_ayuda_en_batalla() -> void:
+	print("Ayuda en batalla")
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	root.add_child(e)
+	await _avanzar(0.2)
+	var hud: HudBatalla = e.hud
+	# Una nave de la batalla justo donde sale la flota de la práctica, que tiene su propio mundo.
+	var estorbo: Node3D = e.motores[0].nave
+	estorbo.global_position = Vector3(0, e.PLANO, 0)
+	hud._botones["ayuda"].pressed.emit()
+	await process_frame
+	var g: Node = hud._glosario.get_child(0)
+	var p: PracticaFormaciones = g.practica
+	_comprobar(paused and p.can_process() and not e.can_process() and root.disable_3d, "el botón para la batalla y abre el glosario, que sigue vivo")
+	var otras: Array = p.motores[0]._otras()
+	_comprobar(otras.size() == p.motores.size() - 1 and otras.all(func(m): return m in p.motores), "las naves de la práctica no esquivan a las de la batalla (ven %d)" % otras.size())
+	_comprobar(p.motores.all(func(m): return not ArmamentoNave.de(m.nave).is_physics_processing()), "ni disparan a sus torpedos")
+	var antes: Array = [hud._t_batalla, e.motores.map(func(m): return m.nave.global_transform)]
+	var nave_practica := p.motores[0].nave
+	var salida := nave_practica.global_position
+	p.ordenar(Vector3(200, 0, 0), NAN, GrupoFlota.TODA)
+	await _avanzar(2.0)
+	_comprobar(MotorNave.distancia_plana(nave_practica.global_position, salida) > 1.0, "con la batalla en pausa, la práctica obedece")
+	_comprobar([hud._t_batalla, e.motores.map(func(m): return m.nave.global_transform)] == antes, "y la batalla no se mueve")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	root.push_input(esc)
+	_comprobar(paused, "hasta que se van las naves de la práctica, la batalla no sigue")
+	for i in 3:
+		await process_frame
+	_comprobar(not paused and not root.disable_3d and not is_instance_valid(hud._glosario) and hud._pausa == null, "Esc cierra el glosario y la batalla sigue, sin el panel de pausa")
+	_comprobar(not is_instance_valid(nave_practica) and get_nodes_in_group(MotorNave.GRUPO).all(func(n): return e.is_ancestor_of(n)), "sin naves de la práctica en ella")
+	hud.abrir_glosario()
+	await process_frame
+	_comprobar(paused and is_instance_valid(hud._glosario), "y se puede volver a abrir")
+	hud.cerrar_glosario()
+	for i in 3:
+		await process_frame
+	e.queue_free()
 	await process_frame
 
 

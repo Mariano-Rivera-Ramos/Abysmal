@@ -20,7 +20,8 @@
 ##     pestañas por grupo
 ##   - botones de formación, marcha y armas (con la tecla de cada uno en la
 ##     ayuda).
-##   Esc pausa (seguir, repetir o volver al título). H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
+##   Esc pausa (seguir, repetir o volver al título). El botón Ayuda, arriba a la
+##   derecha, pausa y abre el glosario; al cerrarlo sigue la batalla. H oculta la interfaz. Bengala: el botón (o B) deja poner varias zonas y
 ##   luego dispararlas todas (ver nucleo/interfaz/punteria_bengalas.gd).
 ##
 ## Tus naves llevan los módulos que elegiste en el astillero (FlotaJugador); las
@@ -42,6 +43,7 @@
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
 ## Añade --solo-bengalas para hacer solo la puntería de bengalas en cada nivel.
+## Añade --solo-ayuda para hacer solo el glosario abierto sobre la batalla.
 ## Añade --solo-ping para hacer solo un ping tuyo y otro del enemigo.
 ## Puntería contra el Martillo de la avanzada, que en esta medición patrulla en
 ## círculo, sin y con tiro adelantado (añade --punteria):
@@ -458,6 +460,10 @@ func _capturar(carpeta: String) -> void:
 		await _capturar_bengalas(carpeta)
 		get_tree().quit()
 		return
+	if "--solo-ayuda" in OS.get_cmdline_user_args():
+		await _capturar_ayuda(carpeta)
+		get_tree().quit()
+		return
 	if "--solo-ping" in OS.get_cmdline_user_args():
 		await _capturar_ping(carpeta)
 		get_tree().quit()
@@ -529,6 +535,20 @@ func _capturar(carpeta: String) -> void:
 		await _esperar(1.5)
 		await _foto(carpeta, v[0])
 	get_tree().quit()
+
+
+## La batalla con su botón de ayuda, el glosario abierto encima y la vuelta.
+func _capturar_ayuda(carpeta: String) -> void:
+	crear_flota(tamano_inicial)
+	_vista(_centro_flota(), 900.0, -60.0)
+	await _esperar(2.0)
+	await _foto(carpeta, "01_boton_ayuda")
+	hud.abrir_glosario()
+	await _esperar(3.0)
+	await _foto(carpeta, "02_glosario_sobre_la_batalla")
+	hud.cerrar_glosario()
+	await _esperar(0.5)
+	await _foto(carpeta, "03_de_vuelta")
 
 
 ## Un ping tuyo, con lo que marca, y otro enemigo, que delata a quien lo lanza.
