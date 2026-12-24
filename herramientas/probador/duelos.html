@@ -88,7 +88,7 @@ function ttk(v,a,b,de=a,alcance=e.alcance){
   if(d.hundidos===d.duelos)return{d,s:d.ttk,texto:seg(d.ttk)+' s'};
   if(!d.dps)return{d,texto:'No le hace daño'};
   const s=v.naves.get(b).casco/d.dps;
-  return{d,s,estimado:true,texto:'≈ '+seg(s)+' s'};
+  return{d,s,estimado:true,texto:`≈ ${+s.toPrecision(2)} s`};
 }
 function cambio(a,b){
   const antes=ttk(base,a,b,e.nave),x=antes.s,y=ttk(actual,a,b,e.nave).s;
@@ -135,7 +135,7 @@ function pintar(){
   $('rivales').innerHTML=facciones.filter(f=>f!==n.faccion).map(f=>grupo('Contra '+mayus(f),orden.filter(o=>o.faccion===f))).join('')
     +grupo('Contra su propia facción',orden.filter(o=>o.faccion===n.faccion));
 
-  $('detalle').innerHTML=`<thead><tr><th>${esc(yo)} contra</th>${Object.entries(ALCANCES).map(([k,t])=>`<th>${t}, ${n.distancias[k]} m</th>`).join('')}<th>Del más rápido al más lento</th><th>Torretas que tiran</th><th>Aciertos</th><th>Daño por segundo</th></tr></thead><tbody>`
+  $('detalle').innerHTML=`<thead><tr><th>${esc(yo)} contra</th>${Object.entries(ALCANCES).map(([k,t])=>`<th>${t}, ${n.distancias[k]} m</th>`).join('')}<th>Mín. a máx.</th><th>Torretas que tiran</th><th>Aciertos</th><th>Daño por segundo</th></tr></thead><tbody>`
     +orden.map(o=>{
       const r=ttk(actual,n.id,o.id),d=r.d;
       const rango=d&&d.hundidos?`${seg(d.min)} a ${seg(d.max)} s`+(d.hundidos<d.duelos?`, ${d.duelos-d.hundidos} sin hundir`:''):'—';
