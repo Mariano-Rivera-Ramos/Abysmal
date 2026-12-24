@@ -87,8 +87,8 @@ Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de 
 
 Una pantalla que explica cómo funciona el juego. Se entra desde el título.
 
-- **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto con dibujos que se pulsan; a la derecha, la ficha de lo pulsado y una **práctica** con naves de verdad.
-- **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, sacar una nave y cambiar de formación. No hay enemigos ni roca.
+- **Tres partes:** a la izquierda, los temas y subtemas; en el centro, el texto; a la derecha, una **práctica** con naves de verdad, con los dibujos que se pulsan justo encima y la ficha de lo pulsado debajo. Así se ve moverse a las naves al elegir una formación.
+- **En la práctica mandas tú**, con los mismos controles que en batalla: mover en sigilo o a toda máquina, trazar el frente, elegir una nave o varias con el recuadro, mandarlas aparte y cambiar de formación. No hay enemigos ni roca.
 - **La cámara se maneja igual que en batalla:** teclas, arrastrar con los dos botones, zoom, giro e ir a lo elegido.
 - La práctica lleva siempre **las mismas cuatro naves** (un Martillo y tres Ascuas). En Formaciones, para que al cambiar de formación se las vea moverse de un puesto a otro.
 - En los dibujos de Formaciones, cada nave es una punta de flecha, más grande cuanto mayor es su tonelaje.

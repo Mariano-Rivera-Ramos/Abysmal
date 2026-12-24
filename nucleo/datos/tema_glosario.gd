@@ -7,10 +7,9 @@ class_name TemaGlosario
 extends Resource
 
 @export var titulo: String = ""
-## Con BBCode. Va antes de los dibujos de las fichas; `texto_final`, después.
+## Con BBCode.
 @export_multiline var texto: String = ""
 @export var fichas: Array[FichaGlosario] = []
-@export_multiline var texto_final: String = ""
 @export var subtemas: Array[TemaGlosario] = []
 
 

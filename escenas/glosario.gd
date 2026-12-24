@@ -1,7 +1,8 @@
-## Glosario del juego: a la izquierda, los temas; en el centro, el texto del tema
-## con sus dibujos, que se pulsan; a la derecha, la ficha de lo pulsado y una
-## pantallita para practicarlo (PracticaFormaciones). Los textos están en
-## datos/glosario/ (TemaGlosario, FichaGlosario).
+## Glosario del juego: a la izquierda, los temas; en el centro, el texto del tema;
+## a la derecha, una pantallita para practicarlo (PracticaFormaciones) con los
+## dibujos que se pulsan justo encima, para ver moverse las naves al pulsarlos, y
+## debajo la ficha del pulsado. Los textos están en datos/glosario/ (TemaGlosario,
+## FichaGlosario).
 ##
 ## Teclas: 1-9 la ficha de ese número, como en batalla; Esc vuelve al título.
 ##
@@ -12,7 +13,7 @@ const TITULO := "res://escenas/titulo.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
 const INDICE := preload("res://datos/glosario/glosario.tres")
 const C_TEXTO := Color(0.72, 0.82, 0.85)
-const AYUDA := "Naves   ·   Clic: elegir una   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina   ·   Arrastrar con el derecho: trazar el frente\nCámara   ·   WASD o flechas: mover   ·   Izquierdo y derecho a la vez: arrastrar el mapa   ·   Rueda: acercar   ·   Botón central: girar   ·   F: ir a lo elegido"
+const AYUDA := "Naves   ·   Clic: elegir una   ·   Arrastrar: elegir varias (Mayús suma)   ·   Clic derecho: mover en sigilo   ·   Doble clic derecho: a toda máquina   ·   Arrastrar con el derecho: trazar el frente\nCámara   ·   WASD o flechas: mover   ·   Izquierdo y derecho a la vez: arrastrar el mapa   ·   Rueda: acercar   ·   Botón central: girar   ·   F: ir a lo elegido"
 
 var tema_abierto: TemaGlosario
 var ficha_abierta: FichaGlosario
@@ -22,11 +23,9 @@ var botones_ficha: Array[Button] = []
 var _botones_tema := {}
 var _titulo: Label
 var _texto: RichTextLabel
-var _dibujos: HFlowContainer
-var _texto_final: RichTextLabel
+var _dibujos: HBoxContainer
 var _derecha: Control
 var _ficha_titulo: Label
-var _ficha_dibujo: Control
 var _ficha_texto: RichTextLabel
 
 
@@ -64,7 +63,6 @@ func abrir_tema(t: TemaGlosario) -> void:
 		_botones_tema[otro].set_pressed_no_signal(otro == t)
 	_titulo.text = t.titulo
 	_texto.text = t.texto
-	_texto_final.text = t.texto_final
 	for b in botones_ficha:
 		b.queue_free()
 	botones_ficha.clear()
@@ -85,9 +83,6 @@ func abrir_ficha(f: FichaGlosario) -> void:
 	for i in botones_ficha.size():
 		botones_ficha[i].set_pressed_no_signal(tema_abierto.fichas[i] == f)
 	_ficha_titulo.text = f.titulo
-	for viejo in _ficha_dibujo.get_children():
-		viejo.queue_free()
-	_ficha_dibujo.add_child(_dibujo(f))
 	_ficha_texto.text = f.texto
 	practica.practicar(f)
 	practica.grab_focus()
@@ -166,12 +161,6 @@ func _crear_centro() -> Control:
 	v.add_child(_titulo)
 	_texto = _parrafos(18)
 	v.add_child(_texto)
-	_dibujos = HFlowContainer.new()
-	_dibujos.add_theme_constant_override(&"h_separation", 10)
-	_dibujos.add_theme_constant_override(&"v_separation", 10)
-	v.add_child(_dibujos)
-	_texto_final = _parrafos(18)
-	v.add_child(_texto_final)
 	var p := _panel(_con_barra(v), 360.0)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return p
@@ -181,21 +170,8 @@ func _crear_derecha() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 16)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var ficha := VBoxContainer.new()
-	ficha.add_theme_constant_override(&"separation", 10)
-	_ficha_titulo = _etiqueta("", &"Titulo")
-	_ficha_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ficha.add_child(_ficha_titulo)
-	_ficha_dibujo = Control.new()
-	_ficha_dibujo.custom_minimum_size = Vector2(0, 140)
-	ficha.add_child(_ficha_dibujo)
-	_ficha_texto = _parrafos(16)
-	ficha.add_child(_ficha_texto)
-	var arriba := _panel(_con_barra(ficha), 420.0)
-	arriba.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(arriba)
-
-	var abajo := VBoxContainer.new()
+	v.size_flags_stretch_ratio = 1.5
+	var arriba := VBoxContainer.new()
 	var cabecera := HBoxContainer.new()
 	var rotulo := _etiqueta("PRACTICA", &"Subtitulo")
 	rotulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -204,19 +180,32 @@ func _crear_derecha() -> Control:
 	todas.text = "Elegir todas"
 	todas.tooltip_text = "Las órdenes vuelven a ser para la flota entera"
 	cabecera.add_child(todas)
-	abajo.add_child(cabecera)
+	arriba.add_child(cabecera)
+	_dibujos = HBoxContainer.new()
+	_dibujos.add_theme_constant_override(&"separation", 6)
+	arriba.add_child(_dibujos)
 	practica = PracticaFormaciones.new()
 	practica.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	todas.pressed.connect(practica.elegir_todas)
-	abajo.add_child(practica)
+	arriba.add_child(practica)
 	var ayuda := _etiqueta(AYUDA, &"Subtitulo")
 	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ayuda.custom_minimum_size = Vector2(400, 0)
-	abajo.add_child(ayuda)
-	var marco := _panel(abajo, 420.0)
+	arriba.add_child(ayuda)
+	var marco := _panel(arriba, 420.0)
 	marco.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	marco.size_flags_stretch_ratio = 1.3
+	marco.size_flags_stretch_ratio = 3.0
 	v.add_child(marco)
+
+	var ficha := VBoxContainer.new()
+	ficha.add_theme_constant_override(&"separation", 10)
+	_ficha_titulo = _etiqueta("", &"Titulo")
+	ficha.add_child(_ficha_titulo)
+	_ficha_texto = _parrafos(16)
+	ficha.add_child(_ficha_texto)
+	var abajo := _panel(_con_barra(ficha), 420.0)
+	abajo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(abajo)
 	return v
 
 
@@ -224,7 +213,8 @@ func _boton_ficha(f: FichaGlosario) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Recuadro"
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(140, 150)
+	b.custom_minimum_size = Vector2(0, 116)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.tooltip_text = "%s (tecla %d)" % [f.titulo, tema_abierto.fichas.find(f) + 1]
 	b.pressed.connect(abrir_ficha.bind(f))
 	var dibujo := _dibujo(f)
@@ -234,6 +224,7 @@ func _boton_ficha(f: FichaGlosario) -> Button:
 	nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nombre.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	nombre.offset_top = -30
+	nombre.add_theme_font_size_override(&"font_size", 14)
 	b.add_child(nombre)
 	return b
 
@@ -292,7 +283,7 @@ func _parrafos(tamano: int) -> RichTextLabel:
 # --- Capturas -------------------------------------------------------------------
 
 ## Cada control de la cámara, ya usado; cada formación recién elegida y ya formada;
-## la flota en marcha, el frente que se traza, una nave por su cuenta y la pantalla
+## la flota en marcha, el frente que se traza, el recuadro de elegir, dos naves aparte y la pantalla
 ## en una ventana pequeña.
 func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
@@ -329,11 +320,15 @@ func _capturar(carpeta: String) -> void:
 	practica._raton = medio + Vector2(130, 20)
 	await _foto(carpeta, "07_trazando_el_frente", 0.5)
 	practica._gui_input(_clic(practica._raton, false))
-	practica.seleccion.assign([practica.motores[1]])
+	practica._gui_input(_clic(medio - Vector2(150, 110), true, MOUSE_BUTTON_LEFT))
+	practica._recuadro.estirar(medio + Vector2(150, 110))
+	await _foto(carpeta, "08_recuadro", 0.5)
+	practica._recuadro.cancelar()
+	practica.seleccion.assign(practica.motores.slice(2))
 	practica.ordenar(Vector3(-90, 0, 60), NAN, GrupoFlota.TODA)
-	await _foto(carpeta, "08_una_sola", 3.0)
+	await _foto(carpeta, "09_dos_aparte", 3.0)
 	get_window().size = Vector2i(1152, 648)
-	await _foto(carpeta, "09_ventana_pequena", 0.5)
+	await _foto(carpeta, "10_ventana_pequena", 0.5)
 	get_tree().quit()
 
 

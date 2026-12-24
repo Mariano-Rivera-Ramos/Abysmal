@@ -44,7 +44,7 @@ const SALIDA := Vector3(-1500, 0, 0)
 const SEPARACION_MIN := 40.0
 const SEPARACION_MAX := 600.0
 
-@onready var _recuadro: Panel = $Interfaz/Recuadro
+@onready var _recuadro: RecuadroSeleccion = $Interfaz/Recuadro
 
 var motores: Array[MotorNave] = []
 var grupos: Array[GrupoFlota] = []
@@ -55,7 +55,6 @@ var en_formacion := true
 ## Arcos de tiro de las naves elegidas (tecla Y).
 var arcos_visibles := true
 var _tamano := 5
-var _izq_desde: Variant = null
 var _der_desde: Variant = null
 var _der_pantalla := Vector2.ZERO
 ## El botón derecho se pulsó como segundo clic de un doble clic.
@@ -79,7 +78,6 @@ func _ready() -> void:
 	RutasMapa.de(_mapa.get_node("Relieve"))
 	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
-	_recuadro.visible = false
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 	_luz = _crear_luz_de_trabajo()
@@ -403,16 +401,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	_entrada_camara(e)
 	if MandoCamara.ambos_botones(e):
-		_izq_desde = null
+		_recuadro.cancelar()
 		_der_desde = null
-		_recuadro.visible = false
 	elif e is InputEventMouseButton:
 		match e.button_index:
 			MOUSE_BUTTON_LEFT:
 				if e.pressed:
-					_izq_desde = e.position
-				else:
-					_soltar_izquierdo(e.position, e.shift_pressed)
+					_recuadro.empezar(e.position)
+				elif _recuadro.activo():
+					seleccion = _recuadro.soltar(e.position, motores, _camara, seleccion, e.shift_pressed)
 			MOUSE_BUTTON_RIGHT:
 				if e.pressed:
 					_der_desde = _punto_bajo_raton(e.position)
@@ -421,11 +418,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				else:
 					_soltar_derecho(e.position, e.shift_pressed)
 	elif e is InputEventMouseMotion:
-		if _izq_desde != null:
-			var r := Rect2(_izq_desde, e.position - _izq_desde).abs()
-			_recuadro.visible = r.size.length() > 8.0
-			_recuadro.position = r.position
-			_recuadro.size = r.size
+		_recuadro.estirar(e.position)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -451,26 +444,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_F:
 				if not seleccion.is_empty():
 					MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
-
-
-func _soltar_izquierdo(pos: Vector2, sumar: bool) -> void:
-	if _izq_desde == null:
-		return
-	var r := Rect2(_izq_desde, pos - _izq_desde).abs()
-	_izq_desde = null
-	_recuadro.visible = false
-	if not sumar:
-		seleccion.clear()
-	if r.size.length() > 8.0:
-		for m in motores:
-			var p := m.nave.global_position
-			if not _camara.is_position_behind(p) and r.has_point(_camara.unproject_position(p)) and not m in seleccion:
-				seleccion.append(m)
-		return
-	# Un clic: la nave más cercana en pantalla, si está cerca del cursor.
-	var cerca := MotorNave.mas_cercana_en_pantalla(motores, _camara, pos, 40.0)
-	if cerca and not cerca in seleccion:
-		seleccion.append(cerca)
 
 
 func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
