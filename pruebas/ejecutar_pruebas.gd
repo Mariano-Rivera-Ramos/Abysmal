@@ -1471,6 +1471,21 @@ func _evento_clic(pos: Vector2, boton: MouseButton, doble: bool) -> InputEventMo
 	return c
 
 
+## Pulsa el izquierdo en `desde`, lleva el ratón a `hasta` y lo suelta, por donde entra el ratón de verdad.
+func _arrastrar_en(pantalla: Viewport, desde: Vector2, hasta: Vector2) -> void:
+	var c := _evento_clic(desde, MOUSE_BUTTON_LEFT, false)
+	c.button_mask = MOUSE_BUTTON_MASK_LEFT
+	pantalla.push_input(c, true)
+	var m := InputEventMouseMotion.new()
+	m.position = hasta
+	m.relative = hasta - desde
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	pantalla.push_input(m, true)
+	c = _evento_clic(hasta, MOUSE_BUTTON_LEFT, false)
+	c.pressed = false
+	pantalla.push_input(c, true)
+
+
 func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
 	var c := _evento_clic(pos, boton, doble)
 	b.entrada(c)
@@ -1850,6 +1865,17 @@ func _prueba_editor() -> void:
 	p._der_pantalla = agua.call(nueva.posicion)
 	p._soltar_derecho(p._der_pantalla)
 	_comprobar(not nueva in AjustesEditor.naves and AjustesEditor.naves.size() == 5, "y el clic derecho la quita")
+	# De la lista al mapa, con eventos de verdad: el botón pulsado se queda con el ratón.
+	var boton: Button = p._ui.find_children("*", "Button", true, false).filter(func(b): return b.text.begins_with(FlotaJugador.ASCUA.casco.nombre))[0]
+	var en_boton := boton.get_global_rect().get_center()
+	_arrastrar_en(pantalla, en_boton, agua.call(libre))
+	var sacada: AjustesEditor.NaveColocada = AjustesEditor.naves[-1]
+	_comprobar(AjustesEditor.naves.size() == 6 and sacada.bando == 0 and sacada.diseno == FlotaJugador.ASCUA and sacada.posicion.distance_to(libre) < 2.0 and p._elegida == sacada and p._pincel == null, "arrastrar de la lista al mapa pone la nave donde se suelta y la deja seleccionada (%d naves, %s)" % [AjustesEditor.naves.size(), sacada.posicion])
+	p.quitar(sacada)
+	_arrastrar_en(pantalla, en_boton, p.empezar.get_global_rect().get_center())
+	_comprobar(AjustesEditor.naves.size() == 5 and p._pincel == null, "soltarla sobre un panel no pone nada (%d naves)" % AjustesEditor.naves.size())
+	_arrastrar_en(pantalla, en_boton, en_boton)
+	_comprobar(AjustesEditor.naves.size() == 5 and p._pincel == FlotaJugador.ASCUA, "y un clic en el botón la sigue eligiendo para colocar")
 	pantalla.queue_free()
 	await process_frame
 
