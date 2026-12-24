@@ -1,5 +1,5 @@
-## Una ficha del glosario: una formación que se dibuja en el texto de su tema, se
-## explica al pulsarla y se practica con naves de verdad. FichaCamara cambia el
+## Una ficha del glosario: una formación que se dibuja en un botón junto a la
+## práctica, se explica al pulsarla y se practica con naves de verdad. FichaCamara cambia el
 ## dibujo por el de un control de la cámara.
 @tool
 class_name FichaGlosario
