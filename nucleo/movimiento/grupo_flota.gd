@@ -2,8 +2,8 @@
 ##
 ## La formación tiene un centro que avanza a la velocidad de la nave más lenta
 ## (un poco menos, para que todas puedan seguirla) y gira como un todo. Cada
-## nave sigue su puesto. Si alguna se ha quedado lejos de su puesto, el centro
-## espera: primero se forma y después se marcha.
+## nave sigue su puesto. El centro espera a las que se quedan lejos del suyo, salvo
+## a las rápidas, que lo alcanzan en marcha.
 ##
 ## Uso:
 ##   var g := GrupoFlota.new()
@@ -26,6 +26,8 @@ const GRUPO := &"grupos_flota"
 const MARCHA := 0.85
 ## Fracción del giro que se permite al centro, para que las de fuera lleguen.
 const HOLGURA_GIRO := 0.7
+## Las que corren al menos esto más que la formación la alcanzan sin que espere.
+const ALCANZA := 1.5
 ## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
 ## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
 const SIGILO := 0.5
@@ -35,6 +37,7 @@ const NOMBRES_MARCHA := {SIGILO: "sigilo", TODA: "toda máquina"}
 ## Naves del grupo, de la más grande a la más chica (puesto 1, 2, 3…).
 var motores: Array[MotorNave] = []
 var tipo := FormacionFlota.Tipo.ESCOLTA
+## Al formar sube, si hace falta, a la que piden las naves por su tamaño.
 var separacion := 160.0
 ## true: marchan juntas en formación. false: cada una va a su puesto final por
 ## su cuenta y a su velocidad (las rápidas llegan antes).
@@ -112,7 +115,8 @@ static func sacar(naves: Array[MotorNave], grupos: Array[GrupoFlota], fijo: Grup
 			g.queue_free()
 
 
-## Forma las naves donde están, mirando hacia donde mira la más grande.
+## Forma las naves alrededor de la más grande, que no se mueve, mirando hacia
+## donde mira ella.
 func formar(lista: Array[MotorNave], tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
 	motores = ordenar_por_tamano(lista)
 	tipo = tipo_
@@ -122,19 +126,21 @@ func formar(lista: Array[MotorNave], tipo_: FormacionFlota.Tipo, separacion_: fl
 	if not sobremarcha:
 		for m in motores:
 			m.sobremarcha = false
-	_recalcular()
-	if motores.is_empty():
-		return
-	rumbo = motores[0].nave.rotation.y
-	centro = _centro_que_encaja(rumbo)
-	destino = centro
-	rumbo_final = rumbo
+	if not motores.is_empty():
+		rumbo = motores[0].nave.rotation.y
+		rumbo_final = rumbo
+		_centrar_en_la_mayor()
 	velocidad = 0.0
 	moviendo = false
+	_recalcular()
 
 
-## Cambia de formación sin moverse del sitio.
+## Cambia de formación sobre la marcha o, si está quieto, alrededor de la nave más
+## grande.
 func cambiar(tipo_: FormacionFlota.Tipo, separacion_: float) -> void:
+	_quitar_hundidas()
+	if not motores.is_empty() and not ocupado():
+		_centrar_en_la_mayor()
 	tipo = tipo_
 	separacion = separacion_
 	_recalcular()
@@ -434,6 +440,8 @@ static func _buscar_hueco(rutas: RutasMapa, mapa: MapaAbismo, desde: Vector3, pr
 	var angulos: Array[float] = []
 	for k in [0, 1, 15, 2, 14, 3, 13, 4, 12, 5, 11, 6, 10, 7, 9, 8]:
 		angulos.append(base + TAU * k / 16.0)
+	var a_formacion := Basis(Vector3.UP, -rumbo_)
+	var medidas := FormacionFlota.medidas_de(naves)
 	var r := 10.0
 	while r <= radio:
 		for ang in angulos:
@@ -445,7 +453,7 @@ static func _buscar_hueco(rutas: RutasMapa, mapa: MapaAbismo, desde: Vector3, pr
 				continue
 			var choca := false
 			for j in ocupados:
-				if c.distance_to(lista[j]) < (naves[i].largo + naves[j].largo) * 0.35 + 10.0:
+				if FormacionFlota.hueco(a_formacion * (c - lista[j]), medidas[i], medidas[j]) < FormacionFlota.hueco_minimo(medidas[i], medidas[j]):
 					choca = true
 					break
 			if not choca:
@@ -513,6 +521,18 @@ func _vigilar_rezagadas() -> void:
 			_progreso.erase(m)
 
 
+## Cuánto le falta para su puesto a la más retrasada de las que no podrían
+## alcanzar a la formación en marcha (m).
+func _retraso() -> float:
+	var peor := 0.0
+	if _ultimos.size() == motores.size():
+		for i in motores.size():
+			var m := motores[i]
+			if m.velocidad_max * m.factor() < _vel_max * ALCANZA:
+				peor = maxf(peor, MotorNave.distancia_plana(m.nave.global_position, _ultimos[i]))
+	return peor
+
+
 ## Cuánto se ha alejado de su puesto la nave más desordenada (m).
 func desorden(puestos: Array[Vector3] = []) -> float:
 	var peor := 0.0
@@ -578,8 +598,10 @@ func _recalcular() -> void:
 	_ultimos.clear()
 	_correcciones.clear()
 	_clave_finales = []
-	var largos := motores.map(func(m: MotorNave) -> float: return m.largo)
-	_locales = FormacionFlota.puestos(tipo, motores.size(), separacion, largos)
+	var medidas := FormacionFlota.medidas_de(motores)
+	separacion = maxf(separacion, FormacionFlota.separacion_minima(tipo, medidas))
+	_locales = FormacionFlota.puestos(tipo, motores.size(), separacion, medidas)
+	_repartir()
 	_limites()
 	_planes.clear()
 	for m in _rezagadas.keys():
@@ -592,6 +614,25 @@ func _recalcular() -> void:
 		_preparar_orden(orden, desde, antes)
 		desde = orden.destino
 		antes = orden.puestos
+
+
+## Entre naves iguales, cada una toma el puesto que le queda más a mano, para que
+## no se crucen al formar. El puesto 1 no se cambia.
+func _repartir() -> void:
+	var puestos := _crudos(centro, rumbo)
+	var coste := func(m: MotorNave, i: int) -> float:
+		return Vector2(m.nave.global_position.x - puestos[i].x, m.nave.global_position.z - puestos[i].z).length_squared()
+	var cambio := true
+	while cambio:
+		cambio = false
+		for i in range(1, motores.size()):
+			for j in range(1, i):
+				var a := motores[i]
+				var b := motores[j]
+				if a.tamano == b.tamano and coste.call(a, j) + coste.call(b, i) < coste.call(a, i) + coste.call(b, j) - 1.0:
+					motores[i] = b
+					motores[j] = a
+					cambio = true
 
 
 ## Cambia la marcha (SIGILO o TODA) sin tocar el destino ni las rutas.
@@ -647,15 +688,10 @@ func _limites() -> void:
 		_vel_max = 0.0
 
 
-## El centro que deja a cada nave lo más cerca posible de su puesto.
-func _centro_que_encaja(rumbo_: float) -> Vector3:
-	var b := Basis(Vector3.UP, rumbo_)
-	var suma := Vector3.ZERO
-	for i in motores.size():
-		suma += motores[i].nave.global_position - b * _locales[i]
-	suma /= maxf(motores.size(), 1)
-	suma.y = 0.0
-	return suma
+func _centrar_en_la_mayor() -> void:
+	centro = motores[0].nave.global_position
+	centro.y = 0.0
+	destino = centro
 
 
 func _mandar_libres(rutas_naves := {}) -> void:
@@ -747,7 +783,7 @@ func paso(delta: float) -> void:
 	# y no avanzar de lado mientras la formación gira hacia la marcha.
 	var objetivo := 0.0
 	if moviendo:
-		var espera := clampf(1.0 - (desorden(_ultimos) - separacion * 0.3) / separacion, 0.0, 1.0)
+		var espera := clampf(1.0 - (_retraso() - separacion * 0.3) / separacion, 0.0, 1.0)
 		# Si una no puede llegar (roca en medio), a los 6 s se marcha sin ella.
 		_esperando = _esperando + delta if espera < 0.3 else 0.0
 		if _esperando > 6.0:
