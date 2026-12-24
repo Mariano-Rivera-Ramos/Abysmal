@@ -58,8 +58,6 @@ var _locales: Array[Vector3] = []
 var _vel_max := 10.0
 var _acel := 1.0
 var _giro_max := 0.5
-## Agilidad de la nave más helada con la que se calcularon los tres.
-var _agilidad := 1.0
 var _giro_actual := 0.0
 ## Segundos esperando a naves que no llegan a su puesto (por ejemplo, tapado por roca).
 var _esperando := 0.0
@@ -621,8 +619,8 @@ func _limites() -> void:
 		m.marcha = marcha
 		var v := m.velocidad_max * m.factor()
 		_vel_max = minf(_vel_max, v * MARCHA)
-		_acel = minf(_acel, m.aceleracion * m.agilidad)
-		_giro_max = minf(_giro_max, deg_to_rad(m.giro_grados_s) * m.agilidad * HOLGURA_GIRO)
+		_acel = minf(_acel, m.aceleracion)
+		_giro_max = minf(_giro_max, deg_to_rad(m.giro_grados_s) * HOLGURA_GIRO)
 		var r := Vector2(_locales[i].x, _locales[i].z).length() if i < _locales.size() else 0.0
 		if r > 1.0:
 			# Al girar la formación, las de fuera recorren más: que les alcance.
@@ -663,7 +661,6 @@ func _mandar_libres(rutas_naves := {}) -> void:
 
 func _physics_process(delta: float) -> void:
 	_vigilar_sobremarcha()
-	_vigilar_escarcha()
 	paso(delta)
 	atender_cola(delta)
 
@@ -676,17 +673,6 @@ func _vigilar_sobremarcha() -> void:
 		for m in motores:
 			if is_instance_valid(m):
 				m.sobremarcha = false
-		_limites()
-
-
-## La formación espera a su nave más helada, y se recupera cuando se le va la escarcha.
-func _vigilar_escarcha() -> void:
-	var a := 1.0
-	for m in motores:
-		if is_instance_valid(m):
-			a = minf(a, m.agilidad)
-	if a != _agilidad:
-		_agilidad = a
 		_limites()
 
 

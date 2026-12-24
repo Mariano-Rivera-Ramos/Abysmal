@@ -229,12 +229,4 @@ func _capturas(carpeta: String) -> void:
 	await _esperar(0.2)
 	await _captura(carpeta, "11_contra_roca")
 	await _esperar(3.0)
-	# El Martillo helado del todo por el flak.
-	for i in 12:
-		_blanco.helar(foco, 0.0, ARMAS[2][0])
-	_dist_cam = 90.0
-	_camara_orbita()
-	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
-	await _esperar(0.1)
-	await _captura(carpeta, "12_helado")
 	get_tree().quit()

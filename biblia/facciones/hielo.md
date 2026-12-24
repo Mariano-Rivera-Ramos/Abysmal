@@ -32,14 +32,14 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 **En prueba, números propuestos y ajustables.** La torreta lanza una gema vaciada que se rompe al chocar y se traga el calor de una zona. De lejos llega medio llena: estalla en la mitad de radio y pega un 60 % menos.
 
-| Torreta | Golpe directo, por disparo | Radio de cerca / a 950 m | Cadencia | Escarcha por disparo, de cerca |
-| --- | --- | --- | --- | --- |
-| Mediana | 3 | 20 / 10 m | cada 3 s | 8 % |
-| Doble | 4 | 30 / 15 m | cada 3,5 s | 10 % |
-| Doble pesada | 5 | 40 / 20 m | cada 4 s | 12 % |
+| Torreta | Golpe directo, por disparo | Radio de cerca / a 950 m | Cadencia |
+| --- | --- | --- | --- |
+| Mediana | 3 | 20 / 10 m | cada 3 s |
+| Doble | 4 | 30 / 15 m | cada 3,5 s |
+| Doble pesada | 5 | 40 / 20 m | cada 4 s |
 
 - El golpe directo pega **lo mismo que el láser de la Forja del mismo tamaño**. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
-- Con fuego amigo (desde Comandante), también daña y hiela a las naves propias.
-- El estallido es índigo, con poca luz, y deja copos que caen despacio.
-- Qué hace la escarcha: ver [Naves](../tecnologia/naves.md#escarcha).
+- Con fuego amigo (desde Comandante), también daña a las naves propias.
+- El estallido es índigo y con poca luz.
+- La [escarcha](../tecnologia/naves.md#escarcha) está **en espera**: por ahora el flak no congela.

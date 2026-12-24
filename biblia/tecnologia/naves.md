@@ -151,15 +151,7 @@ Cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baj
 
 ### Escarcha
 
-**En prueba.** El [flak de Hadal](../facciones/hielo.md#flak) va cubriendo de escarcha lo que alcanza, de 0 a 100 %:
-
-- En la **popa** quita velocidad, aceleración y giro; en la zona de una **torreta**, velocidad de giro de esa torreta. Con el 100 %, la mitad; con menos, en proporción. Nunca para la nave del todo.
-- Se quita sola, un 3 % por segundo: unos 33 s desde el 100 %.
-- Cada explosión hiela **todas las zonas a las que llega**, así que a una nave pequeña la cubre entera y a un Crisol, solo por donde le dan. En Couch General, sin zonas, se hiela la nave entera.
-- La formación espera a su nave más helada.
-- Se ve en el casco, que se va poniendo blanco, y en la tarjeta de la nave.
-
-El blindaje agrietado queda *(pendiente)*.
+**En espera (Mariano, 2026-12-24): por ahora no está en el juego.** Idea guardada para el [flak de Hadal](../facciones/hielo.md#flak): cubre de escarcha las zonas que alcanza y se quita sola en unos 33 s. En la popa frena la nave y en una torreta, su giro, hasta la mitad como mucho; el casco se pone blanco. El blindaje agrietado queda *(pendiente)*.
 
 Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
 

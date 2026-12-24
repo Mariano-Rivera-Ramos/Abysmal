@@ -17,5 +17,5 @@
 | Sonar | Barrido y contactos en `SistemaVision`; ping de los dos bandos en `PingSonar` (alcance en `CascoDef.alcance_ping`); la IA, en `OidosBando` | Eco distinto según las gemas; sonido |
 | Batallas: final e IA estándar | Victoria al hundir el Arca enemiga y derrota sin naves (`escenas/prueba_ui_batalla.gd`); `IaFlota` y `OidosBando`, con grupos que esperan hasta que los atacan | Otros objetivos de batalla; retirada, sigilo, Aliento, bengalas y decidir cuándo hacer ping en la IA; almirantes |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
-| Coro de Hadal | Vigilia, Sepulcro y Tenebrario; flak en área (`ArmaDef.dano_en_borde`) y escarcha (`ArmamentoNave.helar`) | Blindaje agrietado, superarma, módulos |
+| Coro de Hadal | Vigilia, Sepulcro y Tenebrario; flak en área (`ArmaDef.dano_en_borde`) | Escarcha (en espera), blindaje agrietado, superarma, módulos |
 | Forja de Batis | Ascua, Martillo y Crisol con sus armas de serie | Calor, efectos sobre módulos |

@@ -45,7 +45,6 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `burbujas_estallido(cantidad: int, vida: float, tamano: float, calor: Color, explosividad: float, radio: float, radio_emision: float, empuje: Vector2, freno: Vector2) -> CPUParticles3D`: Burbujas que un estallido de `radio` metros lanza en todas direcciones de una vez.
 - `subida_burbujas(tamano: float) -> Vector3`: Cómo suben, una vez frenado el empujón, las burbujas de un estallido (RafagasParticulas.soltar): aceleración mínima y máxima, y segundos que aceleran antes de seguir a velocidad constante.
 - `chispas(cantidad: int, vida: float, velocidad: float, tamano: float, color: Color) -> CPUParticles3D`: Chispas o brasas que salen disparadas y se apagan enseguida.
-- `copos(cantidad: int, radio: float, color: Color) -> CPUParticles3D`: Copos de escarcha que un estallido de `radio` metros deja en el agua.
 - `explosion(padre: Node, pos: Vector3, radio: float, elemento_color: Color, radio_luz: float, duracion_luz: float, con_brasas: bool = true) -> ExplosionSubmarina`: Una explosión submarina en `pos`.
 - `impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio_luz: float, duracion_luz: float, normal: Vector3 = Vector3.UP, contra_roca: bool = false) -> Node3D`: Un disparo que da en un casco: chispazo, vapor y metal fundido.
 - `destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0, luz_corta := false) -> Destello`: Un destello corto: fogonazo de cañón, chispazo, brillo de carga.

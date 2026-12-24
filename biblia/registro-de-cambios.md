@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-24 | Hielo: la facción se llama [**el Coro de Hadal**](facciones/hielo.md), su color es el índigo y sus naves son Vigilia, Sepulcro y Tenebrario. El [**flak**](facciones/hielo.md#flak) entra en prueba: estalla en área (20, 30 o 40 m), pega como el láser de su tamaño y deja [**escarcha**](tecnologia/naves.md#escarcha), que frena hasta la mitad y se quita sola en unos 33 s. |
+| 2026-12-24 | Hielo: la facción se llama [**el Coro de Hadal**](facciones/hielo.md), su color es el índigo y sus naves son Vigilia, Sepulcro y Tenebrario. El [**flak**](facciones/hielo.md#flak) entra en prueba: estalla en área (20, 30 o 40 m) y pega como el láser de su tamaño. La [**escarcha**](tecnologia/naves.md#escarcha) queda en espera. |
 | 2026-12-24 | Forja: la torreta de popa del Crisol pasa de doble a [**doble pesada**](facciones/forja-de-batis.md#vida-y-daño-base-ajustables-para-el-balance): los mismos cañones que la triple, pero dos. Daño por andanada de 8 a 10, alcance de 800 a 850 m, cada 4 s en vez de 3,5 y energía de 70 a 100. La doble del Martillo no cambia. |
 | 2026-12-23 | Batallas: el [glosario del juego](juego/batallas.md#glosario-del-juego) añade **Movimiento**, con los cinco controles de la cámara y su práctica. |
 | 2026-12-23 | Forja: la munición explosiva se cambia por la [**munición inteligente**](facciones/forja-de-batis.md#módulos): la mitad de dispersión y un 15 % menos de cadencia. La explosiva no encajaba con la Forja. |

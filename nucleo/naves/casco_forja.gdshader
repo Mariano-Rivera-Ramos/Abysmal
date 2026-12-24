@@ -46,8 +46,6 @@ group_uniforms nieve;
 // Nieve y escarcha en lo que mira hacia arriba (0 = sin nieve).
 uniform float nieve : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 color_nieve : source_color = vec3(0.62, 0.72, 0.8);
-// Escarcha del flak en esta nave (ArmamentoNave): de manchas sueltas a cubrirla casi entera.
-instance uniform float escarcha : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms horneado;
 uniform bool usar_horneado = false;
@@ -196,11 +194,8 @@ void fragment() {
 	float rug = rugosidad_pintura + (manchas - 0.5) * 0.25;
 	rug = mix(rug, rugosidad_metal, metal);
 	rug = mix(rug, 0.9, max(sucio * 0.6, pat * 0.7));
-	if (nieve > 0.0 || escarcha > 0.0) {
-		float copos = fbm(p.xz * 0.45 + p.y * 0.2);
-		float capa = smoothstep(0.58, 0.72, normalize(n_obj).y * 0.22 + copos) * nieve;
-		float umbral = 0.75 - 0.45 * escarcha;
-		capa = max(capa, smoothstep(umbral, umbral + 0.15, copos) * min(escarcha * 3.0, 0.9));
+	if (nieve > 0.0) {
+		float capa = smoothstep(0.58, 0.72, normalize(n_obj).y * 0.22 + fbm(p.xz * 0.45 + p.y * 0.2)) * nieve;
 		ALBEDO = mix(ALBEDO, color_nieve * mix(1.0, ao_h, 0.6), capa);
 		METALLIC *= 1.0 - capa;
 		rug = mix(rug, 0.8, capa);
