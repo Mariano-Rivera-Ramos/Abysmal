@@ -448,6 +448,9 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 		# La grande, estirada por delante con lo que avanzará respecto a `hasta`.
 		var marcha_m := m.proa() * (1.0 if m.velocidad >= 0.0 else -1.0)
 		var avance := maxf(absf(m.velocidad) - _vel_destino.dot(marcha_m), 0.0) * AVISO_PASO
+		# Junto a una grande quieta, la que no tiene órdenes se queda donde la pusieron.
+		if not _activo and avance <= 0.0:
+			continue
 		var r := m.grueso() + largo * 0.5 + MARGEN_RODEO
 		if distancia_plana(pos, m.nave.global_position) > r + m.largo * 0.5 + avance + MIRA_RODEO:
 			continue
