@@ -2681,6 +2681,19 @@ func _prueba_crisol_con_chicas() -> void:
 		for m in lista:
 			m.nave.free()
 		g.free()
+	# Al otro lado del Crisol (proa a +X): junto a la popa y delante de la proa, donde
+	# los dos rodeos se parecen o cambian de golpe.
+	for caso: Array in [["la popa", Vector3(-79.6, 0, -61.9), Vector3(-92, 0, 92)], ["la proa", Vector3(140, 0, 0.3), Vector3(-92, 0, 92)]]:
+		var quieto := _nave_de_medidas("crisol", Vector3.ZERO)
+		var rodea := _nave_de_medidas("martillo", caso[1])
+		rodea.ir_a(caso[2], rodea.nave.rotation.y)
+		var pasa := 0.0
+		while pasa < 60.0 and rodea.falta() > MotorNave.LLEGADA:
+			rodea.paso(1.0 / 30.0)
+			pasa += 1.0 / 30.0
+		_comprobar(pasa < 40.0, "desde %s, un Martillo rodea al Crisol antes de 40 s (%.0f s)" % [caso[0], pasa], "si duda entre los dos lados: MotorNave._contorno")
+		quieto.nave.free()
+		rodea.nave.free()
 	# El Crisol solo, con naves suyas paradas en su camino.
 	var solo := _nave_de_medidas("crisol", Vector3.ZERO)
 	var paradas: Array[MotorNave] = []

@@ -484,36 +484,67 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 	var fuera := pos - Geometry3D.get_closest_point_to_segment(pos, popa_m, proa_m)
 	if not tapa or (cerca < radio_m and fuera.dot(meta - pos) > 0.0):
 		return (_vel_destino + (meta - pos) * GANANCIA).limit_length(tope)
-	var rumbo_rodeo := _tangente(pos, meta, popa_m, proa_m, radio_m * RODEO_FUERA, fuera)
+	var rumbo_rodeo := _contorno(pos, meta, popa_m, proa_m, radio_m * RODEO_FUERA)
 	if cerca < radio_m and cerca > 0.01:
 		rumbo_rodeo += fuera / cerca * (1.0 - cerca / radio_m)
 	return rumbo_rodeo.normalized() * tope
 
 
-## Dirección desde `pos` que roza el casco de popa a proa, a `r` metros de su eje, por
-## el lado que deja más corto el camino a `meta`. `fuera` va del eje a `pos`.
-func _tangente(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r: float, fuera: Vector3) -> Vector3:
-	var base := atan2(-fuera.z, -fuera.x)
+## Hacia dónde sale el camino más corto de `pos` a `meta` que rodea el casco de popa a
+## proa a `r` metros de su eje. Mide entero el rodeo por cada lado: con una medida
+## aproximada los dos lados se turnan como el más corto y la nave no avanza.
+func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r: float) -> Vector3:
+	var eje := (proa_m - popa_m).normalized() if proa_m.distance_to(popa_m) > 0.01 else Vector3.FORWARD
+	# El casco con los extremos redondos, en puntos.
+	var puntos := PackedVector3Array()
+	for i in 5:
+		var arco := eje.rotated(Vector3.UP, PI * (0.5 + 0.25 * i)) * r
+		puntos.append(popa_m + arco)
+		puntos.append(proa_m - arco)
+	var inicio := _fuera_del_casco(pos, popa_m, proa_m, r)
+	var fin := _fuera_del_casco(meta, popa_m, proa_m, r)
+	puntos.append(fin)
+	var delante := proa() * (-1.0 if _en_reversa else 1.0)
 	var mejor := INF
 	var elegida := Vector3.ZERO
 	for s: float in [1.0, -1.0]:
-		var angulo := -INF
+		# Un hilo tenso por ese lado: de cada punto, al que deja a los demás dentro.
+		var p := inicio
+		var largo_rodeo := 0.0
+		var salida := Vector3.ZERO
 		var tramo := 0.0
-		for punta: Vector3 in [popa_m, proa_m]:
-			var w := punta - pos
-			var l := w.length()
-			var ang := s * wrapf(atan2(w.z, w.x) - base, -PI, PI) + asin(minf(1.0, r / maxf(l, 1.0)))
-			if ang > angulo:
-				angulo = ang
-				tramo = sqrt(maxf(l * l - r * r, 0.0))
-		var dir := Vector3(cos(base + s * angulo), 0.0, sin(base + s * angulo))
-		var coste := tramo + distancia_plana(pos + dir * tramo, meta) - PREMIO_RUMBO * dir.dot(proa())
-		if mapa and _rayo_libre(pos, dir, tramo) < tramo:
+		for paso_hilo in puntos.size():
+			var sig := p
+			for q in puntos:
+				if q.distance_to(p) < 0.5:
+					continue
+				if sig == p or (sig - p).cross(q - p).y * s > 0.0:
+					sig = q
+			if paso_hilo == 0:
+				tramo = sig.distance_to(p)
+				salida = (sig - p).normalized()
+			largo_rodeo += sig.distance_to(p)
+			p = sig
+			if sig == fin:
+				break
+		var coste := largo_rodeo - PREMIO_RUMBO * salida.dot(delante)
+		if mapa and _rayo_libre(pos, salida, tramo) < tramo:
 			coste += CASTIGO_ROCA
 		if coste < mejor:
 			mejor = coste
-			elegida = dir
+			elegida = salida
 	return elegida
+
+
+## `p`, o si está a menos de `r` metros del eje del casco, el borde más cercano.
+static func _fuera_del_casco(p: Vector3, popa_m: Vector3, proa_m: Vector3, r: float) -> Vector3:
+	var en_eje := Geometry3D.get_closest_point_to_segment(p, popa_m, proa_m)
+	var d := p - en_eje
+	if d.length() >= r:
+		return p
+	if d.length() < 0.01:
+		d = (proa_m - popa_m).cross(Vector3.UP) if proa_m.distance_to(popa_m) > 0.01 else Vector3.RIGHT
+	return en_eje + d.normalized() * (r + 0.01)
 
 
 ## Empuje para no acercarse demasiado a las naves cercanas (de cualquier bando).
