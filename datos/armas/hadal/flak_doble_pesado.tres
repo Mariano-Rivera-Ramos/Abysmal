@@ -36,6 +36,6 @@ tipo = 6
 anclaje_compatible = 0
 tamano = 3
 tonelaje_minimo = 2
-energia = 160.0
+energia = 100.0
 efecto = "La de serie. Dos cañones a 950 m."
 lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
