@@ -207,7 +207,7 @@ func _seguir_cursor() -> void:
 func _entrada_boton(e: InputEvent, boton: Button, diseno: DisenoNave, bando: int) -> void:
 	if not e is InputEventMouse:
 		return
-	# No `global_position`: es la de la ventana, sin la escala de la interfaz.
+	# No `global_position`: la pone la ventana, y un evento que no viene de ella no la trae.
 	var cursor: Vector2 = boton.get_global_transform_with_canvas() * e.position
 	var fuera := not boton.get_global_rect().has_point(cursor)
 	if e is InputEventMouseMotion:
