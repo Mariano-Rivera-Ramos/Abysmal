@@ -2,7 +2,8 @@
 ## que se quieran en los dos bandos y luego probarlas (batalla_editor.tscn). A la
 ## izquierda tus naves, a la derecha las enemigas; salen de AjustesEditor.catalogo.
 ##
-##   Botón de una nave    elegirla para colocarla; otra vez, dejar de colocar
+##   Botón de una nave    arrastrarlo al mapa pone una ahí; un clic la elige para
+##                        colocar varias, y otro deja de colocar
 ##   Clic izquierdo       con una nave elegida, ponerla (arrastrar = hacia dónde
 ##                        mira); sin ninguna, seleccionar la de debajo y arrastrarla
 ##   Clic derecho         quitar la nave de debajo; en el agua, dejar de colocar
@@ -21,7 +22,7 @@ const ZAFIRO := preload("res://datos/afinaciones/zafiro_hielo.tres")
 const FUNCIONANDO := preload("res://datos/estados_gema/funcionando.tres")
 const BANDOS := ["Tu flota", "Flota enemiga"]
 const C_BANDOS := [HudBatalla.C_CIAN, HudBatalla.C_NARANJA]
-const AYUDA := "Elige una nave y haz clic en el agua para ponerla; arrastra para orientarla.\nSin nave elegida: arrastra una para moverla · Q y E la giran · clic derecho la quita."
+const AYUDA := "Arrastra una nave de la lista al mapa, o elígela y haz clic en el agua para poner varias.\nSin nave elegida: arrastra una del mapa para moverla · Q y E la giran · clic derecho la quita."
 const GIRO := PI / 12.0
 ## Píxeles a partir de los que un clic es un arrastre.
 const ARRASTRE := 12.0
@@ -44,6 +45,10 @@ var _izq_pantalla: Variant = null
 var _izq_agua := Vector3.ZERO
 var _der_pantalla: Variant = null
 var _moviendo := false
+## Se está arrastrando una nave desde la lista.
+var _sacando := false
+## Los paneles que tapan el mapa.
+var _paneles: Array[Control] = []
 var _lineas: DibujoOrdenes
 var _mat_mal := DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 var _mat_elegida := DibujoOrdenes.material(Color.WHITE)
@@ -189,11 +194,48 @@ func elegir_pincel(diseno: DisenoNave, bando: int) -> void:
 func _seguir_cursor() -> void:
 	if _fantasma == null:
 		return
-	var punto: Variant = _izq_agua if _izq_pantalla != null else _punto_bajo_raton(get_viewport().get_mouse_position())
-	_fantasma.visible = punto != null and (_izq_pantalla != null or get_viewport().gui_get_hovered_control() == null)
+	var cursor := get_viewport().get_mouse_position()
+	var punto: Variant = _izq_agua if _izq_pantalla != null else _punto_bajo_raton(cursor)
+	_fantasma.visible = punto != null and (_izq_pantalla != null or not _sobre_panel(cursor))
 	if punto != null:
 		_fantasma.position = Vector3(punto.x, PLANO, punto.z)
 		_fantasma.rotation.y = _rumbos[_bando]
+
+
+## El arrastre de una nave de la lista al mapa. El botón pulsado se queda con el
+## ratón hasta que se suelta, así que nada de esto llega a _unhandled_input.
+func _entrada_boton(e: InputEvent, boton: Button, diseno: DisenoNave, bando: int) -> void:
+	if not e is InputEventMouse:
+		return
+	# No `global_position`: la pone la ventana, y un evento que no viene de ella no la trae.
+	var cursor: Vector2 = boton.get_global_transform_with_canvas() * e.position
+	var fuera := not boton.get_global_rect().has_point(cursor)
+	if e is InputEventMouseMotion:
+		if fuera and not _sacando and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_sacando = true
+			if _pincel != diseno or _bando != bando:
+				elegir_pincel(diseno, bando)
+	elif e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+		# Soltar en el mismo botón es un clic: lo atiende `pressed`.
+		if _sacando and fuera:
+			_soltar_de_lista(cursor)
+		_sacando = false
+
+
+## Pone la nave arrastrada y la deja seleccionada, para girarla o moverla.
+func _soltar_de_lista(cursor: Vector2) -> void:
+	# Esc a medio arrastre ya la soltó.
+	if _pincel == null:
+		return
+	var punto: Variant = null if _sobre_panel(cursor) else _punto_bajo_raton(cursor)
+	var puesta: bool = punto != null and poner(_pincel, _bando, punto, _rumbos[_bando])
+	elegir_pincel(null, _bando)
+	if puesta:
+		_elegida = AjustesEditor.naves[-1]
+
+
+func _sobre_panel(cursor: Vector2) -> bool:
+	return _paneles.any(func(p: Control) -> bool: return p.get_global_rect().has_point(cursor))
 
 
 func _pulsar_izquierdo(cursor: Vector2) -> void:
@@ -311,10 +353,11 @@ func _construir() -> void:
 	_ayuda.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_ayuda.add_theme_constant_override(&"outline_size", 5)
 	var catalogo := AjustesEditor.catalogo()
-	fila.add_child(_panel_bando(0, catalogo))
+	_paneles = [_panel_bando(0, catalogo), _panel_bando(1, catalogo), _pie()]
+	fila.add_child(_paneles[0])
 	fila.add_child(_ayuda)
-	fila.add_child(_panel_bando(1, catalogo))
-	col.add_child(_pie())
+	fila.add_child(_paneles[1])
+	col.add_child(_paneles[2])
 	# Sin foco: las flechas y el espacio son del mapa, no de los botones.
 	for b: Button in _ui.find_children("*", "Button", true, false):
 		b.focus_mode = Control.FOCUS_NONE
@@ -338,6 +381,7 @@ func _panel_bando(bando: int, catalogo: Dictionary[String, Array]) -> Control:
 		for diseno: DisenoNave in catalogo[faccion]:
 			var b := PiezasMenu.boton("", elegir_pincel.bind(diseno, bando))
 			b.toggle_mode = true
+			b.gui_input.connect(_entrada_boton.bind(b, diseno, bando))
 			v.add_child(b)
 			_refrescos.append(func():
 				var cuantas := AjustesEditor.de_bando(bando).filter(func(n): return n.diseno == diseno).size()
