@@ -410,6 +410,9 @@ func _prueba_ayuda_en_batalla() -> void:
 	# Una nave de la batalla justo donde sale la flota de la práctica, que tiene su propio mundo.
 	var estorbo: Node3D = e.motores[0].nave
 	estorbo.global_position = Vector3(0, e.PLANO, 0)
+	# Con una salva a medias: el resto no puede salir durante la pausa.
+	var en_salva := ArmamentoNave.de(e.motores[-1].nave)
+	var tubos := en_salva.lanzar_torpedos()
 	hud._botones["ayuda"].pressed.emit()
 	await process_frame
 	var g: Node = hud._glosario.get_child(0)
@@ -424,6 +427,8 @@ func _prueba_ayuda_en_batalla() -> void:
 	p.ordenar(Vector3(200, 0, 0), NAN, GrupoFlota.TODA)
 	await _avanzar(2.0)
 	_comprobar(MotorNave.distancia_plana(nave_practica.global_position, salida) > 1.0, "con la batalla en pausa, la práctica obedece")
+	var en_agua := get_nodes_in_group(Torpedo.GRUPO).size()
+	_comprobar(tubos > 1 and en_agua < tubos, "ni salen los torpedos que faltaban de una salva (%d de %d en el agua)" % [en_agua, tubos])
 	_comprobar([hud._t_batalla, e.motores.map(func(m): return m.nave.global_transform)] == antes, "y la batalla no se mueve")
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE

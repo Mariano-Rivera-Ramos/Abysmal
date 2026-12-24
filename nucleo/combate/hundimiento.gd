@@ -355,4 +355,4 @@ func _polvo(fuerza: float) -> void:
 	p.global_position = Vector3(c.x, _suelo(c) + 2.0, c.z)
 	p.global_rotation.y = _q_inicio.get_euler().y
 	p.emitting = true
-	p.get_tree().create_timer(p.lifetime + 0.5).timeout.connect(p.queue_free)
+	p.get_tree().create_timer(p.lifetime + 0.5, false).timeout.connect(p.queue_free)

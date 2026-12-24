@@ -3,8 +3,7 @@
 ##                          sonar · Delatada)
 ##   arriba en el centro    reloj de la batalla y estado del Arca enemiga
 ##   arriba a la derecha    ayuda: pausa y abre el glosario (`abrir_glosario`);
-##                          debajo, la dificultad (solo si la escena tiene
-##                          `reiniciar_con_dificultad`): cada botón reinicia el
+##                          debajo, la dificultad: cada botón reinicia el
 ##                          escenario con ese nivel
 ##   abajo a la izquierda   minimapa con el barrido del sonar (clic izq. lleva
 ##                          la cámara, clic der. manda a las elegidas en sigilo)
@@ -204,18 +203,16 @@ func _crear_ayuda_y_dificultad() -> void:
 	var ayuda := _boton("?  Ayuda", "Pausa la batalla y abre el glosario", abrir_glosario)
 	ayuda.custom_minimum_size.y = 28
 	_botones["ayuda"] = ayuda
-	var con_dificultad := escena != null and escena.has_method(&"reiniciar_con_dificultad")
 	var cabecera := HBoxContainer.new()
 	v.add_child(cabecera)
-	if con_dificultad:
-		var titulo := _etiqueta("Dificultad (reinicia el escenario)", 12, C_DIM)
-		titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cabecera.add_child(titulo)
+	var titulo := _etiqueta("Dificultad (reinicia el escenario)", 12, C_DIM)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(titulo)
 	cabecera.add_child(ayuda)
 	var f := HBoxContainer.new()
 	f.add_theme_constant_override(&"separation", 5)
 	v.add_child(f)
-	for i in BOTONES_DIFICULTAD.size() if con_dificultad else 0:
+	for i in BOTONES_DIFICULTAD.size():
 		var perfil: PerfilDificultad = escena.perfil_de(i)
 		var b := _boton(BOTONES_DIFICULTAD[i], "Reiniciar en %s: %s" % [BOTONES_DIFICULTAD[i], perfil.descripcion],
 				func(): escena.reiniciar_con_dificultad(i), 120)
