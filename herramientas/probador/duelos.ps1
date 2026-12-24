@@ -1,20 +1,18 @@
-# Duelos uno contra uno de todas las naves de fabrica entre si, de frente y de lado, en un PC con
-# Windows. Deja un dashboard (duelos.html) donde se elige una nave y se ve cuanto tarda en hundir a
+# Duelos uno contra uno de todas las naves de fabrica entre si, de frente y de lado, a corto,
+# medio y largo alcance, en un PC con Windows. Deja un dashboard (duelos.html) donde se elige una nave y se ve cuanto tarda en hundir a
 # cada otra y cuanto tardan en hundirla. No juzga: que una nave gane a otra puede ser su papel.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File duelos.ps1 -Ref main
 #   ... -Ref mi-rama -Comparar                    (tambien mide el punto de main del que sale la rama)
-#   ... -Ref main -Distancias 300,600,900 -Naves vigilia,ascua
+#   ... -Ref main -Naves vigilia,ascua
 #
 # Usa herramientas/medir_duelos.gd sin ventana: no ocupa la pantalla y da igual que alguien use el PC.
-# Guarda cada duelo en %TEMP%\abysmal_probador\duelos: repetir la misma orden sigue donde iba, y el
-# dashboard ensena todo lo medido de esa version, tambien con otras distancias.
+# Guarda cada duelo en %TEMP%\abysmal_probador\duelos: repetir la misma orden sigue donde iba.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[switch]$Comparar,
 	[string]$Base = "",        # con -Comparar; por defecto, el punto de main del que sale la rama
-	[string]$Distancias = "600",
 	[string]$Naves = "",       # por defecto, todos los diseno_*.tres de datos/cascos/<faccion>
 	[switch]$SinBlindaje,      # como en Couch General; de serie, con blindaje
 	[string]$Clon = "C:\Users\maria\Godot\Abysmal",
@@ -26,7 +24,7 @@ param(
 $medidor = Join-Path (Split-Path $PSScriptRoot) "medir_duelos.gd"
 $plantilla = Join-Path $PSScriptRoot "duelos.html"
 foreach ($f in $medidor, $plantilla) { if (-not (Test-Path $f)) { Parar "falta $f" } }
-if ($Distancias -notmatch "^\d+(,\d+)*$" -or $Naves -notmatch "^(\w+(,\w+)*)?$") { Parar "-Distancias y -Naves van separadas por comas y sin espacios" }
+if ($Naves -notmatch "^(\w+(,\w+)*)?$") { Parar "las -Naves van separadas por comas y sin espacios" }
 
 $sha = Resolver $Ref
 $versiones = [ordered]@{ rama = @{ Nombre = $Ref; Sha = $sha } }
@@ -40,7 +38,7 @@ $dirDuelos = Join-Path $Raiz "duelos"
 New-Item -ItemType Directory -Force $dirDuelos | Out-Null
 $huella = (Get-FileHash $medidor).Hash.Substring(0, 6)
 $blindaje = $(if ($SinBlindaje) { "no" } else { "si" })
-$opciones = "--distancias=$Distancias --blindaje=$blindaje$(if ($Naves) { " --naves=$Naves" })"
+$opciones = "--blindaje=$blindaje$(if ($Naves) { " --naves=$Naves" })"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Leer([string]$archivo) { if (Test-Path $archivo) { [System.IO.File]::ReadAllLines($archivo, $utf8) } }
 

@@ -43,7 +43,7 @@
 
 1. **Si un cambio toca daño, vida, blindaje, cadencia, alcance, puntería, munición o la dotación de una nave**, mide antes de fusionar
    con `herramientas/probador/duelos.ps1 -Ref <rama> -Comparar`, en Venator. Enfrenta uno contra uno a todas las naves, de frente
-   (solo tira la torreta de proa) y de lado (tiran todas), y deja un dashboard, `duelos.html`: se elige una nave y se ve cuánto tarda
+   (solo tira la torreta de proa) y de lado (tiran todas), a 100 m, a medio alcance y casi al límite, y deja un dashboard, `duelos.html`: se elige una nave y se ve cuánto tarda
    en hundir a cada otra y en caer, junto a lo que tardaba antes. Una nave nueva entra sola por su `diseno_*.tres`.
 2. Desde la nube, por Remote Control como el probador, pero pidiendo esa orden y nada más. Se ejecuta con los scripts sacados de la
    rama (`git archive origin/<rama> herramientas`) a una carpeta de `%TEMP%`. Si acaba en `PENDIENTE`, se repite igual. No ocupa la
