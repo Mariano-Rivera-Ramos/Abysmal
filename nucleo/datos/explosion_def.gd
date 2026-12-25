@@ -56,7 +56,8 @@ enum Detonacion {
 @export_range(0.0, 100.0, 0.5) var radio_min_columna: float = 10.0
 
 @export_group("Aspecto")
-## Tamaño con el que se dibuja respecto a `radio`. No cambia la luz.
+## Tamaño con el que se dibuja respecto a `radio`. Su luz pierde fuerza con él, pero
+## llega igual de lejos y abre la misma niebla.
 @export_range(0.05, 3.0, 0.05) var escala_visual: float = 1.0
 ## Multiplica lo que se abre la onda de presión.
 @export_range(0.0, 5.0, 0.05) var escala_onda: float = 1.0

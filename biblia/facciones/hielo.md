@@ -41,5 +41,5 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 - El golpe directo pega **lo mismo que el láser de la Forja del mismo tamaño**. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
 - Con fuego amigo (desde Comandante), también daña a las naves propias.
-- El estallido es **humo**, no fuego: una nube índigo con poca luz que se deshace. Se dibuja a un tercio del radio que daña, para que no tape las naves.
+- El estallido es **humo**, no fuego: una nube índigo con poca luz que se deshace. Se dibuja a la mitad del radio que daña, para que no tape las naves.
 - La [escarcha](../tecnologia/naves.md#escarcha) está **en espera**: por ahora el flak no congela.

@@ -3395,8 +3395,10 @@ func _prueba_flak() -> void:
 	root.add_child(mundo)
 	GeneradorExplosiones.detonar(mundo, Vector3.ZERO, receta)
 	var nubes := mundo.get_children().filter(func(n: Node) -> bool: return n is ExplosionSubmarina)
-	_comprobar(nubes.size() == 1 and nubes[0].de_humo and nubes[0].radio < arma.proyectil.radio_explosion * 0.5, "estalla en humo, más pequeño que el área que daña")
-	_comprobar(is_equal_approx(nubes[0]._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz abre la misma niebla que antes")
+	_comprobar(nubes.size() == 1, "un estallido por disparo (%d)" % nubes.size())
+	for nube: ExplosionSubmarina in nubes:
+		_comprobar(nube.de_humo and nube.radio < arma.proyectil.radio_explosion * 0.5, "estalla en humo (%s), más pequeño que el área que daña (%.1f m de %.0f)" % [nube.de_humo, nube.radio, arma.proyectil.radio_explosion])
+		_comprobar(is_equal_approx(nube._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % nube._luz.omni_range)
 	mundo.free()
 	ArmamentoNave.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:
