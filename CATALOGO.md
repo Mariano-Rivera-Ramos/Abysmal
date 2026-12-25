@@ -194,10 +194,12 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 **`FlotaJugador`** · `nucleo/naves/flota_jugador.gd`
 
-- `naves() -> Array[DisenoNave]`
+- `fabrica(id: StringName) -> Array[DisenoNave]`: Diseños de serie de una facción, del más grande al más chico.
+- `naves() -> Array[DisenoNave]`: Las naves del jugador en la facción elegida, del más grande al más chico.
 - `equipar(disenos: Array[DisenoNave], de_fabrica := false) -> Array[DisenoNave]`: Cambia cada diseño de fábrica por el del jugador para esa clase, o lo deja con los módulos de serie con `de_fabrica`.
 - `restaurar(d: DisenoNave)`: Devuelve una nave del jugador a sus módulos de serie y guarda.
 - `guardar()`
+- `faccion_de(casco: CascoDef) -> FaccionDef`: La facción que tiene ese casco entre sus naves de serie, o null.
 - `cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool`: En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño y con los cañones del de serie.
 
 **`LucesNave`** · `nucleo/naves/luces_nave.gd`
@@ -227,7 +229,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `total(cuenta: Array[int]) -> int`
 - `cambiar(cuenta: Array[int], i: int, cuantas: int) -> bool`: Suma o quita naves de un tipo sin pasar del tope.
-- `escoltas(cuenta: Array[int]) -> Array[DisenoNave]`: Las escoltas de una flota, en orden de tamaño.
+- `arca(faccion: StringName) -> DisenoNave`
+- `escoltas(faccion: StringName, cuenta: Array[int]) -> Array[DisenoNave]`: Las escoltas de una flota, en orden de tamaño.
 - `crear_mapa() -> MapaEscaramuza`
 
 **`CascoDef`** · `nucleo/datos/casco_def.gd`

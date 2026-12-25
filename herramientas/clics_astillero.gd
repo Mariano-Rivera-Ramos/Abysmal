@@ -123,6 +123,10 @@ func _un_paso(e: Node) -> void:
 		var i: int = _azar.randi() % e._flota.size()
 		_apuntar("nave %d" % i)
 		await _clic(e.botones_nave[i])
+	elif suerte < 0.92:
+		var id: StringName = e.botones_faccion.keys()[_azar.randi() % e.botones_faccion.size()]
+		_apuntar("facción %s" % id)
+		await _clic(e.botones_faccion[id])
 	elif suerte < 0.93:
 		_apuntar("Tab")
 		await _tecla(KEY_TAB)
