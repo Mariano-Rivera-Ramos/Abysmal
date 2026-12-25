@@ -54,7 +54,7 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 | --- | --- | --- | --- | --- | --- |
 | 15 s | 60 s | 1.800 m | 600 m/s | 20 / 120 m | 5 / 2,5 s |
 
-- **Sin energía**, una nave no dispara, no lanza torpedos, no hace ping, no se defiende de torpedos y no gobierna: sigue por inercia y se va parando. Si estaba cargando su propia superarma, pierde la carga. Después sus gemas parpadean y vuelven.
+- **Sin energía**, una nave no dispara, no lanza torpedos, no lanza bengalas, no hace ping, no se defiende de torpedos y no gobierna: sigue por inercia y se va parando. Si estaba cargando su propia superarma, pierde la carga. Después sus gemas parpadean y vuelven.
 - Atraviesa todas las naves; solo la **roca** la para, y protege a quien está detrás. Los torpedos que cruza se pierden sin estallar.
 - Con fuego amigo (desde Comandante) también apaga a las naves propias.
 - El Tenebrario **no se queda a oscuras** al disparar, al contrario que el Crisol: bebe la energía de los demás en vez de gastar la suya.

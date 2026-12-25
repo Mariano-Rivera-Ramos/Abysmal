@@ -604,7 +604,8 @@ func _avisar(texto: String, segundos: float) -> void:
 ## Una bengala desde la nave más cercana al punto, sin mirar su recarga (para
 ## la demostración y las capturas).
 func lanzar_bengala(p: Vector3) -> Bengala:
-	return null if motores.is_empty() else _lanzar_bengala_de(_mas_cercana(motores, p), p)
+	var con_energia := motores.filter(func(m): return not ArmamentoNave.de(m.nave).sin_energia())
+	return null if con_energia.is_empty() else _lanzar_bengala_de(_mas_cercana(con_energia, p), p)
 
 
 ## Una bengala a cada zona, cada una desde la nave elegida más cercana que la
@@ -629,14 +630,19 @@ func _lanzar_bengala_de(m: MotorNave, p: Vector3) -> Bengala:
 
 ## Las elegidas (todas, si no hay ninguna) con su bengala cargada.
 func naves_con_bengala() -> Array[MotorNave]:
-	return _elegidas().filter(func(m): return ArmamentoNave.de(m.nave).espera_bengala <= 0.0)
+	return _elegidas().filter(func(m): return _espera_bengala_de(m) <= 0.0)
+
+
+func _espera_bengala_de(m: MotorNave) -> float:
+	var arm := ArmamentoNave.de(m.nave)
+	return maxf(arm.espera_bengala, arm.segundos_sin_energia())
 
 
 ## Segundos hasta que la primera de las elegidas tenga su bengala.
 func espera_bengalas() -> float:
 	var s := INF
 	for m in _elegidas():
-		s = minf(s, ArmamentoNave.de(m.nave).espera_bengala)
+		s = minf(s, _espera_bengala_de(m))
 	return s if s < INF else 0.0
 
 

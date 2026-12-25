@@ -659,19 +659,21 @@ func _actualizar_botones() -> void:
 	var listos := 0
 	var tubos := 0
 	var aliento := ""
+	var a_oscuras := false
 	for m: MotorNave in escena.motores:
 		var arm := ArmamentoNave.de(m.nave)
 		if m in lista:
 			listos += arm.torpedos_listos()
 			tubos += arm.tubos.size()
 		if arm.estado_aliento != ArmamentoNave.EstadoAliento.SIN_ALIENTO:
-			aliento = ["", arm._aliento.arma.nombre_corto, "Cargando", "Apagón", "Espera"][arm.estado_aliento]
+			aliento = ["", arm.nombre_superarma(), "Cargando", "Apagón", "Espera"][arm.estado_aliento]
 			if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
 				aliento += " %.0f" % arm.segundos_aliento()
+			a_oscuras = arm.sin_energia()
 	_botones["torpedos"].text = "Torp. %d/%d" % [listos, tubos]
 	_botones["torpedos"].disabled = listos == 0
 	_botones["aliento"].text = aliento if aliento != "" else "Aliento"
-	_botones["aliento"].disabled = aliento == ""
+	_botones["aliento"].disabled = aliento == "" or a_oscuras
 
 
 # --- Tarjeta de una nave -----------------------------------------------------------------

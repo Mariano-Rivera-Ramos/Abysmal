@@ -2563,12 +2563,16 @@ func _prueba_apagavelas() -> void:
 	await _pulso_apagavelas(arca, def)
 	_comprobar(crisol.sin_energia() and lejana.sin_energia(), "atraviesa la primera nave y apaga también la de detrás")
 	_comprobar(lejana.segundos_sin_energia() < crisol.segundos_sin_energia(), "de lejos el apagón dura menos (%.1f y %.1f s)" % [crisol.segundos_sin_energia(), lejana.segundos_sin_energia()])
-	_comprobar(not apartada.sin_energia() and not arca.sin_energia(), "ni la que está a un lado ni quien dispara se apagan")
+	_comprobar(not apartada.sin_energia(), "la que está a un lado no se apaga")
 	_comprobar(not aliada.sin_energia(), "sin fuego amigo pasa de largo a la aliada")
 	_comprobar(todas.all(func(a): return a.dano_recibido == 0.0), "no hace daño")
 	_comprobar(crisol.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and not crisol.cargar_aliento(o), "el Crisol pierde la carga del Aliento y a oscuras no empieza otra")
 	_comprobar(not is_instance_valid(tor) or tor.is_queued_for_deletion(), "el torpedo se pierde")
 	_comprobar(lejana.lanzar_torpedos() == 0 and not PingSonar.puede(lejana.nave), "a oscuras ni torpedos ni ping")
+	apartada.tubos[0].espera = 9.0
+	apartada.apagar(1.0)
+	apartada._lanzar_torpedo(apartada.tubos[0])
+	_comprobar(apartada.tubos[0].espera == 0.0, "el apagón corta la salva y el torpedo sigue en su tubo")
 	var m := MotorNave.de(lejana.nave)
 	m.velocidad = m.velocidad_max
 	m.ir_a(lejana.nave.global_position + Vector3(500, 0, 0))
@@ -2592,7 +2596,7 @@ func _pulso_apagavelas(arca: ArmamentoNave, def: ApagavelasDef) -> void:
 	for i in 2:
 		await physics_frame
 	arca._disparar_aliento(def)
-	arca.estado_aliento = ArmamentoNave.EstadoAliento.LISTO
+	_comprobar(arca.estado_aliento == ArmamentoNave.EstadoAliento.ESPERA and not arca.sin_energia(), "quien dispara no se queda a oscuras")
 	var pulso: PulsoApagavelas = null
 	for h in arca.nave.get_parent().get_children():
 		if h is PulsoApagavelas and not h.is_queued_for_deletion():

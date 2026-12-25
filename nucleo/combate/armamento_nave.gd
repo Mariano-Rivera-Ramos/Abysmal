@@ -841,6 +841,10 @@ func cancelar_torpedos_al_apuntar() -> void:
 func _lanzar_torpedo(t: Dictionary) -> void:
 	if esta_hundida:
 		return
+	if sin_energia():
+		# La salva se corta: este sigue en su tubo.
+		t.espera = 0.0
+		return
 	if viva(objetivo):
 		dispara.emit(objetivo)
 	var tor := Torpedo.new()
@@ -933,7 +937,12 @@ func _torpedo_cercano(a: Dictionary) -> Torpedo:
 	return mejor
 
 
-# --- Superarma de proa: Aliento de Batis o Apagavelas ----------------------------------------------------------
+# --- Superarma de proa: Aliento de Batis o Apagavelas ---------------------------
+
+## El nombre de su superarma para los botones ("" si no lleva).
+func nombre_superarma() -> String:
+	return "" if _aliento.is_empty() else _aliento.arma.nombre_corto
+
 
 ## Empieza a cargar contra `punto`. El disparo irá recto por la proa hasta topar con
 ## algo, esté antes o después de `punto`.
@@ -1061,10 +1070,14 @@ func _disparar_aliento(def: AlientoDef) -> void:
 		_lanzar_pulso(def)
 	else:
 		_lanzar_rayo(def)
-	estado_aliento = EstadoAliento.APAGON
 	_t_aliento = 0.0
 	_dejar_de_apuntar_proa()
-	_apagar_todo()
+	if def.segundos_apagon > 0.0:
+		estado_aliento = EstadoAliento.APAGON
+		_apagar_todo()
+	else:
+		estado_aliento = EstadoAliento.ESPERA
+		_luces_normales()
 
 
 func _lanzar_pulso(def: ApagavelasDef) -> void:
