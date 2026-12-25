@@ -39,6 +39,7 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 | Doble pesada | 5 | 40 / 20 m | cada 4 s |
 
 - El golpe directo pega **lo mismo que el láser de la Forja del mismo tamaño**. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
+- En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
 - Con fuego amigo (desde Comandante), también daña a las naves propias.
 - El estallido es una **implosión**: un núcleo negro, como un agujero negro índigo, se traga el calor y la luz de alrededor; al llenarse revienta en una explosión pequeña que deja copos. Se ve **hasta donde daña** (la tabla de arriba).

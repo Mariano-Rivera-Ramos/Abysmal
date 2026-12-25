@@ -5,7 +5,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 | Fecha | Cambio |
 | --- | --- |
 | 2026-12-25 | Forja: los impactos de láser se ven un 50 % más grandes y las explosiones de torpedo un 40 % (también las de Hadal, que usa el mismo torpedo). Solo cambia el dibujo: ni el daño ni la niebla que abren. |
-| 2026-12-25 | Hielo: el [flak](facciones/hielo.md#flak) ya no hace una bola de fuego azul, sino una **implosión**: un núcleo negro que se traga el calor y la luz y al final revienta en pequeño, con copos. Los cascos alcanzados se ven [escarchados](tecnologia/naves.md#escarcha), sin frenar. El daño y el área no cambian. |
+| 2026-12-25 | Hielo: el [flak](facciones/hielo.md#flak) ya no hace una bola de fuego azul, sino una **implosión**: un núcleo negro que se traga el calor y la luz y al final revienta en pequeño, con copos. Los cascos alcanzados se ven [escarchados](tecnologia/naves.md#escarcha), sin frenar. En vuelo, el proyectil se ve como el láser de la Forja, en índigo. El daño y el área no cambian. |
 | 2026-12-24 | Batallas: botón [**Ayuda**](juego/batallas.md#interfaz-de-batalla) arriba a la derecha, que pausa la batalla y abre el glosario; al cerrarlo sigue donde estaba. |
 | 2026-12-24 | Batallas: las [formaciones](juego/batallas.md#movimiento-y-formaciones) se arman alrededor de la nave más grande, que no se mueve, y dejan espacio según el tamaño de cada nave. El Crisol ya no espera ni esquiva a sus naves pequeñas: ellas lo rodean y le dejan paso. |
 | 2026-12-24 | Batallas: en el [glosario del juego](juego/batallas.md#glosario-del-juego), los dibujos que se pulsan pasan a estar encima de la práctica, y en ella ya se eligen varias naves con el recuadro y se mandan aparte, como en batalla. |

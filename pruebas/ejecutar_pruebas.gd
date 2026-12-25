@@ -3371,6 +3371,7 @@ func _prueba_flak() -> void:
 		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
 		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
 		_comprobar(f.proyectil.dano == l.proyectil.dano and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max)), "%s: cada golpe directo pega como el del láser, de cerca y de lejos (%.1f)" % [par[0], f.proyectil.dano])
+		_comprobar(f.proyectil.largo_trazo == l.proyectil.largo_trazo and f.proyectil.grosor == l.proyectil.grosor and f.proyectil.burbujas_por_metro == l.proyectil.burbujas_por_metro, "%s: en vuelo se ve como el láser (trazo de %.0f m)" % [par[0], f.proyectil.largo_trazo])
 		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
 		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0, "%s: nada fuera del radio" % par[0])
 	var arma: ArmaDef = load("res://datos/armas/hadal/flak_doble.tres")

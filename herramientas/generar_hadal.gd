@@ -39,10 +39,10 @@ const NAVES := {
 func _init() -> void:
 	for d: String in [CASCOS, ARMAS, PROYECTILES]:
 		DirAccess.make_dir_recursive_absolute(d)
-	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0, 4.0, 0.6), 0.08)
-	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8), 0.10)
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0), 0.08)
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0), 0.10)
 	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1), 0.12)
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0), 0.12)
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
 			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)
@@ -53,16 +53,14 @@ func _init() -> void:
 	quit()
 
 
-## Pega y vuela como el láser de la Forja del mismo tamaño; cambia cómo estalla.
-func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float, trazo: float, grosor: float) -> ProyectilDef:
+## Pega, vuela y se ve en vuelo como el láser de la Forja del mismo tamaño (el color lo pone
+## la nave); cambia cómo estalla.
+func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float) -> ProyectilDef:
 	var p: ProyectilDef = load("res://datos/proyectiles/forja/%s.tres" % copia).duplicate()
 	p.nombre = nombre
 	p.radio_explosion = radio
 	p.radio_luz_impacto = luz
 	p.duracion_luz_impacto = 0.8
-	p.largo_trazo = trazo
-	p.grosor = grosor
-	p.burbujas_por_metro = 0.25
 	return Comun.guardar(p, PROYECTILES + id + ".tres")
 
 
