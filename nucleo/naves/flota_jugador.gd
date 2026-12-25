@@ -98,12 +98,17 @@ static func guardar() -> void:
 	f.store_string(JSON.stringify({"faccion": _faccion, "naves": lista}, "\t"))
 
 
-static func _de_serie(casco: CascoDef) -> DisenoNave:
+## La facción que tiene ese casco entre sus naves de serie, o null.
+static func faccion_de(casco: CascoDef) -> FaccionDef:
 	for id in FACCIONES:
-		var d := _de_clase(fabrica(id), casco)
-		if d:
-			return d
+		if _de_clase(fabrica(id), casco):
+			return FACCIONES[id]
 	return null
+
+
+static func _de_serie(casco: CascoDef) -> DisenoNave:
+	var f := faccion_de(casco)
+	return _de_clase(f.disenos, casco) if f else null
 
 
 static func _de_clase(lista: Array[DisenoNave], casco: CascoDef) -> DisenoNave:

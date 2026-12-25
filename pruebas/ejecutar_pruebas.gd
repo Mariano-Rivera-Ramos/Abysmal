@@ -2012,7 +2012,9 @@ func _prueba_escaramuza() -> void:
 func _prueba_editor() -> void:
 	print("Editor de naves")
 	var catalogo := AjustesEditor.catalogo()
-	_comprobar(catalogo.has("Forja") and catalogo["Forja"] == FlotaJugador.fabrica(&"forja"), "el catálogo sale de los datos: Crisol, Martillo y Ascua de la Forja %s" % [catalogo.keys()])
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		_comprobar(catalogo.get(f.nombre) == f.disenos, "el catálogo sale de los datos: las naves de %s son las de su facción %s" % [f.nombre, catalogo.keys()])
 	var p: Node = load("res://escenas/editor.tscn").instantiate()
 	var pantalla := _pantalla_de_prueba()
 	pantalla.add_child(p)
