@@ -27,7 +27,7 @@ const ARMAS := [
 ]
 const BLANCO := preload("res://datos/cascos/forja/diseno_martillo.tres")
 const DISTANCIAS_CASCO := [0.0, 8.0, 25.0, 60.0]
-const DISTANCIAS_TIRO := [0.0, 250.0, 500.0, 750.0]
+const DISTANCIAS_TIRO := [0.0, 250.0, 475.0, 902.0]
 const COLORES := [
 	["fuego", Color(1.0, 0.45, 0.2)],
 	["hielo", Color(0.45, 0.75, 1.0)],
@@ -187,6 +187,40 @@ func _capturas_implosion(carpeta: String) -> void:
 		await _esperar(pasos[letra])
 		await _captura(carpeta, "09_flak_%s_%.1fs" % [letra, pasos[letra]])
 		await _esperar(5.0)
+	# Lo que encoge con la distancia de tiro, tragando y reventado.
+	for i in [0, 2, 3]:
+		_i_tiro = i
+		for t: float in [0.2, 1.0]:
+			_detonar()
+			await _esperar(t)
+			await _captura(carpeta, "09_flak_tiro_%03dm_%.1fs" % [DISTANCIAS_TIRO[i], t])
+			await _esperar(5.0)
+	_i_tiro = 0
+
+
+## El láser de la Forja (arriba) y el flak de Hadal (abajo) en vuelo, de lado.
+func _capturas_proyectiles(carpeta: String) -> void:
+	set_process(false)
+	var centro := Vector3(0.0, 400.0, 0.0)
+	_camara.global_position = centro + Vector3(0.0, 0.0, 70.0)
+	_camara.look_at(centro, Vector3.UP)
+	var pareja := [
+		[preload("res://datos/armas/forja/torreta_doble.tres"), COLORES[0][1], 10.0],
+		[preload("res://datos/armas/hadal/flak_doble.tres"), COLORES[2][1], -10.0],
+	]
+	# La primera salva calienta los sombreadores; la foto es de la segunda.
+	for salva in 2:
+		for p: Array in pareja:
+			var d := DisparoArma.new()
+			d.arma = p[0]
+			d.color = p[1]
+			d.direccion = Vector3.RIGHT
+			add_child(d)
+			d.global_position = centro + Vector3(-60.0, p[2], 0.0)
+		await _esperar(0.22)
+		if salva == 1:
+			await _captura(carpeta, "13_proyectiles")
+		await _esperar(6.0)
 
 
 ## Cada receta a su momento más vistoso; luego la mina de lejos.
@@ -252,4 +286,5 @@ func _capturas(carpeta: String) -> void:
 	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
 	await _esperar(0.1)
 	await _captura(carpeta, "12_escarcha")
+	await _capturas_proyectiles(carpeta)
 	get_tree().quit()

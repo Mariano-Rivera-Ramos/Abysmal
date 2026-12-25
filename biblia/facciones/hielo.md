@@ -32,14 +32,15 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 **En prueba, números propuestos y ajustables.** La torreta lanza una gema vaciada que se rompe al chocar y se traga el calor de una zona. De lejos llega medio llena: estalla en la mitad de radio y pega un 60 % menos.
 
-| Torreta | Golpe directo, por disparo | Radio de cerca / a 950 m | Cadencia |
+| Torreta | Golpe directo, por disparo | Radio de cerca / a 475 m / a 950 m | Cadencia |
 | --- | --- | --- | --- |
-| Mediana | 3 | 20 / 10 m | cada 3 s |
-| Doble | 4 | 30 / 15 m | cada 3,5 s |
-| Doble pesada | 5 | 40 / 20 m | cada 4 s |
+| Mediana | 3 | 12 / 9 / 6 m | cada 3 s |
+| Doble | 4 | 18 / 13,5 / 9 m | cada 3,5 s |
+| Doble pesada | 5 | 24 / 18 / 12 m | cada 4 s |
 
 - El golpe directo pega **lo mismo que el láser de la Forja del mismo tamaño**. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
+- La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
 - Con fuego amigo (desde Comandante), también daña a las naves propias.
 - El estallido es una **implosión**: un núcleo negro, como un agujero negro índigo, se traga el calor y la luz de alrededor; al llenarse revienta en una explosión pequeña que deja copos. Se ve **hasta donde daña** (la tabla de arriba).

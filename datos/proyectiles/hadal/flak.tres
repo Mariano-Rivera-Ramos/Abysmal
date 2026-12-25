@@ -14,4 +14,4 @@ duracion_luz_impacto = 0.8
 largo_trazo = 14.0
 grosor = 0.5
 burbujas_por_metro = 0.35
-radio_explosion = 30.0
+radio_explosion = 18.0

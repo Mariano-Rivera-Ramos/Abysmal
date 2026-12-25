@@ -34,5 +34,5 @@ nombre = "Torreta mediana de flak"
 tipo = 6
 anclaje_compatible = 0
 energia = 20.0
-efecto = "Estalla en un radio de 20 m. De lejos, la mitad de radio. Un cañón a 950 m."
+efecto = "Estalla en un radio de 12 m. De lejos, la mitad de radio. Un cañón a 950 m."
 lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
