@@ -3363,14 +3363,14 @@ func _prueba_modulos_en_batalla() -> void:
 		arm.nave.free()
 
 
-## El flak de Hadal: pega como el láser de su tamaño, alcanza a la nave de al lado
+## El flak de Hadal: pega un 10 % más que el láser de su tamaño, alcanza a la nave de al lado
 ## y las deja blancas de escarcha un rato.
 func _prueba_flak() -> void:
 	print("Flak de Hadal")
 	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
 		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
 		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
-		_comprobar(f.proyectil.dano == l.proyectil.dano and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max)), "%s: cada golpe directo pega como el del láser, de cerca y de lejos (%.1f)" % [par[0], f.proyectil.dano])
+		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * 1.1) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * 1.1), "%s: cada golpe directo pega un 10 %% más que el del láser, de cerca y de lejos (%.1f y %.1f)" % [par[0], f.proyectil.dano, l.proyectil.dano])
 		_comprobar(f.proyectil.largo_trazo == l.proyectil.largo_trazo and f.proyectil.grosor == l.proyectil.grosor and f.proyectil.burbujas_por_metro == l.proyectil.burbujas_por_metro, "%s: en vuelo se ve como el láser (trazo de %.0f m)" % [par[0], f.proyectil.largo_trazo])
 		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
 		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0, "%s: nada fuera del radio" % par[0])
@@ -3402,7 +3402,7 @@ func _prueba_flak() -> void:
 	var implosiones := mundo.get_children().filter(func(n: Node) -> bool: return n is ImplosionHelada)
 	_comprobar(implosiones.size() == 1 and mundo.get_child_count() == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % mundo.get_child_count())
 	for im: ImplosionHelada in implosiones:
-		_comprobar(is_equal_approx(im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)), "se dibuja del tamaño del área que daña (%.1f m de %.0f)" % [im.radio, arma.proyectil.radio_explosion])
+		_comprobar(is_equal_approx(im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)), "se dibuja del tamaño del área que daña (%.1f m de %.1f)" % [im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)])
 		_comprobar(is_equal_approx(im._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % im._luz.omni_range)
 		im._process(im._vida * ImplosionHelada.REVENTON * 0.9)
 		var tragando := im._luz.light_energy

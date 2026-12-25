@@ -15,6 +15,9 @@ const ARMAS := "res://datos/armas/hadal/"
 const PROYECTILES := "res://datos/proyectiles/hadal/"
 const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
+## Daño del flak frente al láser de su tamaño: compensa lo que deja de repartir a las
+## naves de al lado con su radio corto.
+const DANO_FLAK := 1.1
 
 ## torretas: arma de cada una, de proa a popa. gema: la del motor.
 const NAVES := {
@@ -53,11 +56,12 @@ func _init() -> void:
 	quit()
 
 
-## Pega, vuela y se ve en vuelo como el láser de la Forja del mismo tamaño (el color lo pone
-## la nave); cambia cómo estalla.
+## Vuela y se ve en vuelo como el láser de la Forja del mismo tamaño (el color lo pone
+## la nave); cambia cómo estalla y pega DANO_FLAK veces lo suyo.
 func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float) -> ProyectilDef:
 	var p: ProyectilDef = load("res://datos/proyectiles/forja/%s.tres" % copia).duplicate()
 	p.nombre = nombre
+	p.dano = snappedf(p.dano * DANO_FLAK, 0.01)
 	p.radio_explosion = radio
 	p.radio_luz_impacto = luz
 	p.duracion_luz_impacto = 0.8
