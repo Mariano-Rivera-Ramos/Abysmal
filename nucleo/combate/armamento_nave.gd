@@ -378,10 +378,12 @@ func _physics_process(delta: float) -> void:
 		_t_salva -= delta
 		if _t_salva <= 0.0 and _soltar_proa:
 			_dejar_de_apuntar_proa()
-	if orientar and objetivo and not sin_energia():
+	# Una vez por nave y no en cada torreta.
+	var a_oscuras := sin_energia()
+	if orientar and objetivo and not a_oscuras:
 		_girar_nave(delta)
 	for t in torretas:
-		_torreta(t, delta)
+		_torreta(t, delta, a_oscuras)
 	for t in tubos:
 		t.espera = maxf(t.espera - delta, 0.0)
 	espera_bengala = maxf(espera_bengala - delta, 0.0)
@@ -389,7 +391,7 @@ func _physics_process(delta: float) -> void:
 		_torpedos_al_apuntar = false
 		_soltar_proa = lanzar_torpedos() > 0
 	for a in antiprox:
-		_antiprox(a, delta)
+		_antiprox(a, delta, a_oscuras)
 	_proceso_aliento(delta)
 	_proceso_apagada(delta)
 
@@ -499,12 +501,12 @@ func _punto_proa() -> Vector3:
 
 # --- Torretas: una andanada escalonada por ciclo --------------------------------
 
-func _torreta(t: Dictionary, delta: float) -> void:
+func _torreta(t: Dictionary, delta: float, a_oscuras: bool) -> void:
 	var arma: ArmaDef = t.arma
 	var pieza: Node3D = t.pieza
 	t.espera = maxf(t.espera - delta, 0.0)
 	t.brillo = maxf(t.brillo - delta * 3.0, 0.0)
-	if sin_energia():
+	if a_oscuras:
 		# Se queda como estaba, con sus gemas apagadas.
 		t.purga = maxf(t.purga - delta, 0.0)
 		t.pendientes = 0
@@ -875,10 +877,10 @@ func torpedos_listos() -> int:
 
 # --- Antiproximidad -----------------------------------------------------------
 
-func _antiprox(a: Dictionary, delta: float) -> void:
+func _antiprox(a: Dictionary, delta: float, a_oscuras: bool) -> void:
 	var arma: ArmaDef = a.arma
 	a.espera = maxf(a.espera - delta, 0.0)
-	var blanco: Torpedo = null if sin_energia() else _torpedo_cercano(a)
+	var blanco: Torpedo = null if a_oscuras else _torpedo_cercano(a)
 	if blanco == null:
 		_apuntar_pieza(a.pieza, null, a.reposo, GIRO_ANTIPROX, delta, a.anc)
 		return
