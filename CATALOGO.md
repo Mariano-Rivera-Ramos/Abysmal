@@ -38,6 +38,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `color_bando(bando: int) -> Color`
 - `material_aditivo(color: Color, energia: float) -> StandardMaterial3D`: Material que solo suma luz: trazos, destellos y chispas.
 - `malla_atlas(ruta: String, columnas: int, filas: int, color: Color, energia_calor: float, suavizado: float, adelanto: float) -> MeshInstance3D`: Cuadro de un estallido animado con un atlas de Blender (efecto_atlas.gdshader).
+- `malla_humo(color: Color, suavizado: float, adelanto: float) -> MeshInstance3D`: Nube de humo de cara a la cámara (humo.gdshader), con una forma al azar.
 - `malla_sin_sombra(malla: Mesh, material: Material) -> MeshInstance3D`: Malla que solo se ve: no da sombra.
 - `nucleo_brillante(color: Color, energia: float) -> MeshInstance3D`: Bolita que brilla: el magnesio de la bengala y su brasa.
 - `luz(color: Color, alcance: float, energia: float, atenuacion := 1.0) -> OmniLight3D`: Luz de un arma o un estallido, sin sombra: abre la niebla de guerra (SistemaVision.luz_reveladora).
@@ -311,9 +312,14 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Sombreadores comunes
 
+**`borde_suave.gdshaderinc`** · `nucleo/combate/borde_suave.gdshaderinc`
+
+- `borde_suave(vec2 en_pantalla, mat4 inv_proyeccion, float z_vista, float metros)`
+
 **`cara_a_camara.gdshaderinc`** · `nucleo/combate/cara_a_camara.gdshaderinc`
 
 - `cara_a_camara(mat4 modelo, mat4 vista, mat4 inv_vista)`: MODELVIEW_MATRIX de un cuadro que mira siempre a la cámara y conserva su escala.
+- `adelantar(mat4 modelo_vista, float metros)`: Acerca el cuadro `metros` hacia la cámara y lo encoge lo mismo: en pantalla mide igual, pero tapa el casco que atraviesa.
 
 **`chorro_aliento.gdshaderinc`** · `nucleo/combate/chorro_aliento.gdshaderinc`
 

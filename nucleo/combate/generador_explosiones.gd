@@ -85,8 +85,9 @@ func _ready() -> void:
 	if color == Color.BLACK:
 		color = receta.color
 	_rng.randomize()
-	var r := receta.radio * escala
-	var radio_luz := r * receta.luz_por_metro
+	# La luz abre la niebla: sale del radio de la receta, no del que se dibuja.
+	var radio_luz := receta.radio * escala * receta.luz_por_metro
+	var r := receta.radio * escala * receta.escala_visual
 	var duracion_luz := receta.duracion_luz * clampf(sqrt(escala), 0.4, 2.0)
 	var pos := punto
 	var mundo := get_parent()
@@ -100,6 +101,7 @@ func _ready() -> void:
 		e.duracion_luz = duracion_luz
 		e.con_brasas = receta.con_brasas
 		e.con_onda = receta.con_onda
+		e.de_humo = receta.de_humo
 		e.escala_onda = receta.escala_onda
 		e.escala_duracion = receta.escala_duracion
 		e.escala_burbujas = receta.escala_burbujas

@@ -21,6 +21,8 @@ static var bando_jugador := 0
 ## respecto al radio de sus datos. Solo cambia el dibujo: ni el daño, ni la luz,
 ## ni la niebla que abren, ni cuántas partículas sueltan.
 const ESCALA_ESTALLIDOS := 1.3
+const SHADER_HUMO := preload("res://nucleo/combate/humo.gdshader")
+const RUTA_RUIDO_HUMO := "res://datos/efectos/ruido_humo.tres"
 
 static var _mat_burbuja: ShaderMaterial
 static var _mats_burbuja_tinte := {}
@@ -28,6 +30,7 @@ static var _malla_burbuja: QuadMesh
 static var _malla_chispa: SphereMesh
 static var _mats_aditivos := {}
 static var _mats_atlas := {}
+static var _mats_humo := {}
 static var _malla_atlas: QuadMesh
 
 
@@ -79,10 +82,29 @@ static func malla_atlas(ruta: String, columnas: int, filas: int, color: Color, e
 		mat.set_shader_parameter("filas", filas)
 		mat.set_shader_parameter("color_nucleo", color)
 		_mats_atlas[clave] = mat
+	var m := _cuadro_a_camara(_mats_atlas[clave], suavizado, adelanto)
+	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
+	return m
+
+
+## Nube de humo de cara a la cámara (humo.gdshader), con una forma al azar. Se anima
+## con el parámetro de instancia `progreso`.
+static func malla_humo(color: Color, suavizado: float, adelanto: float) -> MeshInstance3D:
+	if not _mats_humo.has(color):
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER_HUMO
+		mat.set_shader_parameter("ruido", textura(RUTA_RUIDO_HUMO))
+		mat.set_shader_parameter("color_nucleo", color)
+		_mats_humo[color] = mat
+	var m := _cuadro_a_camara(_mats_humo[color], suavizado, adelanto)
+	m.set_instance_shader_parameter(&"semilla", randf())
+	return m
+
+
+static func _cuadro_a_camara(material: Material, suavizado: float, adelanto: float) -> MeshInstance3D:
 	if _malla_atlas == null:
 		_malla_atlas = QuadMesh.new()
-	var m := malla_sin_sombra(_malla_atlas, _mats_atlas[clave])
-	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
+	var m := malla_sin_sombra(_malla_atlas, material)
 	m.set_instance_shader_parameter(&"suavizado", suavizado)
 	m.set_instance_shader_parameter(&"adelanto", adelanto)
 	return m
@@ -326,7 +348,7 @@ static func textura(ruta: String) -> Texture2D:
 static func preparar() -> void:
 	if not _texturas.is_empty():
 		return
-	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS]:
+	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS, RUTA_RUIDO_HUMO]:
 		if ResourceLoader.exists(ruta):
 			textura(ruta)
 

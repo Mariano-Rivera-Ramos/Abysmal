@@ -2,6 +2,7 @@
 ## de gas que crece y se deshace al comprimirse (atlas renderizado en Blender,
 ## herramientas/blender/efectos_armas.py), y burbujas sueltas que se quedan
 ## subiendo como las de las estelas. Sin el atlas, usa la bola de espuma de shader.
+## Con `de_humo`, en vez de la burbuja sale una nube de humo que se deshace.
 class_name ExplosionSubmarina
 extends Node3D
 
@@ -29,6 +30,7 @@ var duracion_luz := 1.0
 var con_brasas := true
 ## Ajustes de GeneradorExplosiones (1 = como siempre).
 var con_onda := true
+var de_humo := false
 var escala_onda := 1.0
 var escala_duracion := 1.0
 var escala_burbujas := 1.0
@@ -60,8 +62,12 @@ func _ready() -> void:
 	# Las grandes duran más: una burbuja de 80 m tarda en deshacerse.
 	_vida_bola = clampf(0.7 + sqrt(_radio_base) * 0.35, 0.8, 6.0) * escala_duracion
 	_vida_burbujas = _vida_bola * 3.0
-	_atlas = ResourceLoader.exists(RUTA_ATLAS)
-	if _atlas:
+	_atlas = not de_humo and ResourceLoader.exists(RUTA_ATLAS)
+	if de_humo:
+		_bola = EfectosArmas.malla_humo(color_nucleo, maxf(radio * 0.6, 0.5), radio * 0.6)
+		_bola.scale = Vector3.ONE * radio * LADO_ATLAS
+		_bola.extra_cull_margin = radio * 2.0
+	elif _atlas:
 		# El atlas entero dura algo más que la bola vieja; aquí, solo hasta FIN_BOLA.
 		_vida_bola *= 1.8 * DURACION_BOLA
 		_bola = EfectosArmas.malla_atlas(RUTA_ATLAS, 8, 8, color_nucleo, 2.4 + minf(radio, 40.0) * 0.02, maxf(radio * 0.6, 0.5), radio * 0.6)
@@ -109,7 +115,8 @@ func _process(delta: float) -> void:
 		# Aquí y no en _ready, que corre antes de que se le dé su posición.
 		_lanzado = true
 		_soltar_particulas()
-		EfectosEffekseer.lanzar(get_parent(), "explosion", global_position, radio, color_nucleo, Vector3.ZERO, Vector3.ZERO, 1.0 / maxf(escala_duracion, 0.2))
+		if not de_humo:
+			EfectosEffekseer.lanzar(get_parent(), "explosion", global_position, radio, color_nucleo, Vector3.ZERO, Vector3.ZERO, 1.0 / maxf(escala_duracion, 0.2))
 	_t += delta
 	var k := clampf(_t / _vida_bola, 0.0, 1.0)
 	if _onda:
@@ -117,7 +124,11 @@ func _process(delta: float) -> void:
 		_onda.visible = ko < 1.0
 		_onda.scale = Vector3.ONE * radio * (0.3 + 3.2 * escala_onda * (1.0 - pow(1.0 - ko, 2.0)))
 		_mat_onda.set_shader_parameter("intensidad", 0.5 * pow(1.0 - ko, 1.5))
-	if _atlas:
+	if de_humo:
+		_bola.set_instance_shader_parameter(&"progreso", k)
+		_bola.position.y = radio * 0.6 * k
+		_bola.visible = k < 1.0
+	elif _atlas:
 		# El atlas ya trae el crecimiento y el colapso; aquí solo sube y se borra.
 		var p := k * DURACION_BOLA
 		if p > INICIO_CONTRACCION:

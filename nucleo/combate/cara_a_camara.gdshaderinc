@@ -8,3 +8,12 @@ mat4 cara_a_camara(mat4 modelo, mat4 vista, mat4 inv_vista) {
 		modelo[3]);
 	return vista * mundo;
 }
+
+// Acerca el cuadro `metros` hacia la cámara y lo encoge lo mismo: en pantalla mide
+// igual, pero tapa el casco que atraviesa.
+mat4 adelantar(mat4 modelo_vista, float metros) {
+	vec3 centro = modelo_vista[3].xyz;
+	float lejos = max(length(centro), 0.001);
+	float k = 1.0 - min(metros, lejos * 0.5) / lejos;
+	return mat4(modelo_vista[0] * k, modelo_vista[1] * k, modelo_vista[2], vec4(centro * k, 1.0));
+}

@@ -199,6 +199,9 @@ func _capturas(carpeta: String) -> void:
 		_detonar()
 		await _esperar(momentos[i])
 		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
+		if nombres[i] == "flak":
+			await _esperar(0.8)
+			await _captura(carpeta, "09_flak_humo")
 		await _esperar(9.0)
 	_i_color = 0
 	# Tamaños: la misma mina a 0,5 y a 2.

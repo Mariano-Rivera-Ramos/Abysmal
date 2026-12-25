@@ -3390,6 +3390,14 @@ func _prueba_flak() -> void:
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
 	_comprobar(blanco.dano_recibido > 0.0, "si estalla en la roca de al lado también le llega (%.1f)" % blanco.dano_recibido)
 	d.free()
+	var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.FLAK)
+	var mundo := Node3D.new()
+	root.add_child(mundo)
+	GeneradorExplosiones.detonar(mundo, Vector3.ZERO, receta)
+	var nubes := mundo.get_children().filter(func(n: Node) -> bool: return n is ExplosionSubmarina)
+	_comprobar(nubes.size() == 1 and nubes[0].de_humo and nubes[0].radio < arma.proyectil.radio_explosion * 0.5, "estalla en humo, más pequeño que el área que daña")
+	_comprobar(is_equal_approx(nubes[0]._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz abre la misma niebla que antes")
+	mundo.free()
 	ArmamentoNave.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
