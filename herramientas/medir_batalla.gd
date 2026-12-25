@@ -10,7 +10,7 @@
 ## --bengalas=maximo las junta con el escenario más cargado (explosiones y
 ## antiproximidad); --bengalas=grupo cambia el Arca enemiga por una nave de línea y dos ligeras.
 ## Con --flak, las naves de la Forja con su láser y con flak de Hadal en las mismas torretas
-## (mismos cañones y cadencia): la diferencia es lo que cuestan sus explosiones. Sin --faccion.
+## (mismos cañones y cadencia): la diferencia es lo que cuestan sus explosiones. Solo con la Forja.
 ## --fotos=<carpeta> guarda una foto de cada caso, fuera del tiempo medido.
 ##
 ## Una línea por escenario, en ms:
@@ -107,6 +107,10 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if "--flak" in OS.get_cmdline_user_args():
+		if _torreta.dano_en_borde > 0.0:
+			push_error("--flak compara con el láser de la Forja: quita --faccion")
+			get_tree().quit(1)
+			return
 		await _medir_flak()
 		print("FIN")
 		get_tree().quit()

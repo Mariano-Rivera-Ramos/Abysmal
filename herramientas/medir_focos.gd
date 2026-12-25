@@ -7,7 +7,7 @@ extends "res://herramientas/medidor_batalla.gd"
 
 const PASADAS := 3
 const SEGUNDOS := 2.0
-## [nombre, torpedos, impactos, aliento, batalla]
+## [nombre, torpedos, impactos, aliento, batalla]. El Aliento es siempre el de la Forja.
 const CASOS := [
 	["tranquilo", 0, 0, false, false],
 	["20 a la vez", 10, 10, false, false],
