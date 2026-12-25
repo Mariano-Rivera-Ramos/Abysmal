@@ -103,15 +103,15 @@ Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --c
 
 ## Escaramuza (mapas simétricos)
 
-Entra desde el título: primero el astillero, donde eliges los módulos, y después (`escenas/escaramuza.tscn`) las dos flotas, la
-dificultad y el mapa. Cada flota lleva un Crisol y hasta seis Martillos o Ascuas; el tope es `MAX_ESCOLTAS` en
+Entra desde el título: primero el astillero, donde eliges tu facción y los módulos, y después (`escenas/escaramuza.tscn`) las dos flotas, la
+facción enemiga, la dificultad y el mapa. Cada flota lleva el Arca de su facción y hasta seis naves más; el tope es `MAX_ESCOLTAS` en
 `nucleo/datos/ajustes_escaramuza.gd`. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
 número da siempre el mismo mapa. **Astillero** (o `Esc`) vuelve al astillero, y lo elegido sigue como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
-hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
+hundir el Arca enemiga. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
 parar a la IA, reponer naves…) no hacen nada aquí.
 
-Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera).
+Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera; con `--propia=hadal` y `--enemiga=hadal` se eligen las facciones).
 
 ## Editor de naves
 
@@ -175,17 +175,20 @@ Capturas automáticas: `godot --path . res://escenas/glosario.tscn -- --capturas
 
 Entra desde el título con **Escaramuza**, o abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
 (torretas, utilidad delantera y sensor a la izquierda; defensa, motor y utilidad trasera a la derecha) y una línea a su
-sitio en el casco. Abajo, las tres clases (Crisol, Martillo y Ascua): pulsa una para verla.
+sitio en el casco. Arriba a la izquierda, la
+facción (**Forja** o **Hadal**): cambia las naves y sus módulos, y se conserva para la escaramuza y la próxima vez que abras el
+juego. Abajo, sus tres clases: pulsa una para verla.
 **Siguiente**, abajo a la derecha, pasa a elegir las flotas y el mapa. Pulsa un recuadro y se abre la ficha con los módulos que
 caben: los que pide más tecnología, más tonelaje o más energía de la que queda salen bloqueados con el motivo. Arriba, la
 energía del núcleo y el nivel de tecnología (I, II, III) que hace de investigación por ahora.
 
 Teclas: `Tab` siguiente clase, `1`-`3` nivel de tecnología, `Esc` cierra la ficha o, si no hay ninguna, vuelve al título. Arrastra para girar la cámara y usa la
-rueda para acercarla. Los módulos están en `datos/astillero/catalogo_forja.tres`.
+rueda para acercarla. Los módulos están en `datos/astillero/`, un catálogo por
+facción.
 
 Los módulos de una clase los llevan todas tus naves de esa clase, también en **Atacar** y **Defender**. Cada cambio se
-guarda en `user://flota.json`; **De fábrica** devuelve la clase a los de serie. En las torretas se elige la munición: normal, o
-inteligente (la mitad de dispersión, pero dispara un 15 % más despacio). En batalla, deja el ratón sobre la tarjeta de una
+guarda en `user://flota.json`; **De fábrica** devuelve la clase a los de serie. En las torretas de la Forja se elige la munición:
+normal, o inteligente (la mitad de dispersión, pero dispara un 15 % más despacio); las de Hadal solo llevan flak por ahora. En batalla, deja el ratón sobre la tarjeta de una
 nave para ver qué lleva montado. Las naves enemigas van siempre de fábrica.
 
 La interfaz usa dos complementos MIT: **ThemeGen** (`addons/theme_gen/`), que genera el tema desde código

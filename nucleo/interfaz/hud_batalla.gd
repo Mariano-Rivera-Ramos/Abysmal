@@ -444,7 +444,7 @@ func _crear_ordenes() -> void:
 		a.add_child(b)
 		_botones[d[0]] = b
 	var s := _fila(v, "Sonar")
-	var ping := _boton("Ping", "Sonar activo (K): marca e identifica a los enemigos a 1.000 m (1.300 el Ascua) sin roca por medio.\nLo lanza una de las elegidas, la de más alcance, y el enemigo la oye a 2.200 m.\nCada nave espera %.0f s entre pings." % PingSonar.ESPERA, func(): escena.ping(), 128)
+	var ping := _boton("Ping", "Sonar activo (K): marca e identifica a los enemigos a 1.000 m (1.300 el Ascua y la Vigilia) sin roca por medio.\nLo lanza una de las elegidas, la de más alcance, y el enemigo la oye a 2.200 m.\nCada nave espera %.0f s entre pings." % PingSonar.ESPERA, func(): escena.ping(), 128)
 	s.add_child(ping)
 	_botones["ping"] = ping
 	v.add_child(_etiqueta("Clic der. mover en sigilo · doble clic toda máquina\nClic der. sobre un enemigo: atacar · H ocultar la interfaz", 12, C_DIM))

@@ -30,6 +30,8 @@ En discusión: su mitología y el resto de su economía.
 
 Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del Tenebrario se compara con uno del Crisol; el Crisol lleva más tubos (cinco frente a cuatro) y por eso tiene más ataque.
 
+**Módulos en el astillero** *(propuesta)*: de momento Hadal solo monta los que no son propios de la Forja: torpedos guiados y perforantes, antiproximidad de doble cañón, motores, refuerzo de motor, refuerzo de casco y un sonar de serie. Son los mismos, con los mismos [números](forja-de-batis.md#módulos). Suya, de momento, solo es la [Apagavelas](#apagavelas), en el Tenebrario.
+
 ## Flak
 
 **En prueba, números propuestos y ajustables.** La torreta lanza una gema vaciada que se rompe al chocar y se traga el calor de una zona. De lejos llega medio llena: estalla en la mitad de radio y pega un 60 % menos.

@@ -1931,6 +1931,8 @@ func _prueba_escaramuza() -> void:
 	print("Escaramuza")
 	AjustesEscaramuza.propias.assign([2, 4])
 	AjustesEscaramuza.enemigas.assign([2, 4])
+	FlotaJugador.faccion = &"forja"
+	AjustesEscaramuza.faccion_enemiga = &"forja"
 	AjustesEscaramuza.semilla = 3
 	AjustesEscaramuza.lado = 3600.0
 	var p: Control = load("res://escenas/escaramuza.tscn").instantiate()
@@ -1946,6 +1948,12 @@ func _prueba_escaramuza() -> void:
 	_comprobar(azar > 0 and azar <= AjustesEscaramuza.MAX_ESCOLTAS, "la flota enemiga al azar respeta el tope (%d)" % azar)
 	p.igualar_enemiga()
 	_comprobar(AjustesEscaramuza.enemigas == [3, 3], "la enemiga se puede igualar a la tuya")
+	var hadal: Button = p.find_children("*", "Button", true, false).filter(func(b): return b.text == FlotaJugador.FACCIONES[&"hadal"].nombre)[0]
+	hadal.pressed.emit()
+	_comprobar(AjustesEscaramuza.faccion_enemiga == &"hadal" and hadal.button_pressed and FlotaJugador.faccion == &"forja", "la facción enemiga se cambia sin tocar la tuya")
+	_comprobar(_textos(p).contains("Tenebrario") and _textos(p).contains("Crisol") and AjustesEscaramuza.enemigas == [3, 3], "y salen los nombres de sus naves, con los mismos tamaños")
+	p.elegir_faccion_enemiga(&"forja")
+	_comprobar(not _textos(p).contains("Tenebrario"), "y se puede volver a la Forja")
 	var antes: int = p.mapa.boceto.abierto.hex_encode().hash()
 	p._numero.value = 4
 	_comprobar(AjustesEscaramuza.semilla == 4 and p.mapa.boceto.abierto.hex_encode().hash() != antes, "cambiar el número genera otro mapa")
@@ -2008,13 +2016,64 @@ func _prueba_escaramuza() -> void:
 	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria"), "hundir el Crisol enemigo es victoria")
 	e.queue_free()
 	await process_frame
+	for bandos: Array in [[&"forja", &"hadal"], [&"hadal", &"forja"], [&"hadal", &"hadal"]]:
+		await _prueba_escaramuza_facciones(bandos[0], bandos[1])
+	FlotaJugador.faccion = &"forja"
+	AjustesEscaramuza.faccion_enemiga = &"forja"
+
+
+## Una escaramuza entre dos facciones: cada bando con sus naves y su color, y la IA
+## mueve y dispara a las suyas.
+func _prueba_escaramuza_facciones(propia: StringName, enemiga: StringName) -> void:
+	FlotaJugador.faccion = propia
+	AjustesEscaramuza.faccion_enemiga = enemiga
+	AjustesEscaramuza.propias.assign([1, 2])
+	AjustesEscaramuza.enemigas.assign([1, 2])
+	var e: Node = load("res://escenas/batalla_escaramuza.tscn").instantiate()
+	root.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var cascos := func(naves: Array) -> Array: return naves.map(func(n): return ArmamentoNave.de(n).diseno.casco)
+	var de := func(faccion: StringName) -> Array: return FlotaJugador.fabrica(faccion).map(func(d): return d.casco)
+	var mias: Array = e.motores.map(func(m): return m.nave)
+	var suyas: Array = e.enemigos()
+	var bien: bool = cascos.call(mias).all(func(c): return c in de.call(propia)) and cascos.call(suyas).all(func(c): return c in de.call(enemiga))
+	var titulo := "%s contra %s: " % [propia, enemiga]
+	_comprobar(bien and suyas.size() == 4 and e.arca.diseno.casco == de.call(enemiga)[0], titulo + "cada bando lleva sus naves, con su Arca (%s contra %s)" % [mias.map(func(n): return n.name), suyas.map(func(n): return ArmamentoNave.de(n).diseno.casco.nombre)])
+	var mio: Afinacion = ArmamentoNave.de(mias[0]).afinacion
+	_comprobar(suyas.all(func(n): return ArmamentoNave.de(n).afinacion != mio), titulo + "y se distinguen por el color de las gemas")
+	# Una de las tuyas, a tiro de la armada y sin roca por medio.
+	var ia: IaFlota = e.ias[0]
+	var cebo: Node3D = mias[-1]
+	for i in 16:
+		var sitio := ia.centro() + Vector3(-450, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)
+		if not RocaBatalla.es_roca(sitio) and RocaBatalla.libre(sitio, ia.centro(), 0.0, 20.0, 10.0):
+			cebo.global_position = sitio
+			break
+	var disparos := 0
+	for i in 600:
+		await physics_frame
+		ArmamentoNave.de(cebo).dano_recibido = 0.0
+		disparos = 0
+		for n in e.enemigos():
+			disparos += ArmamentoNave.de(n).disparos_hechos
+		if disparos > 0:
+			break
+	_comprobar(ia.estado == IaFlota.Estado.ATACA and disparos > 0, titulo + "la IA ataca con su flota (%s, %d disparos)" % [IaFlota.NOMBRES[ia.estado], disparos])
+	e.arca.recibir_dano(10000.0)
+	e._revisar_final()
+	_comprobar(e.terminada and _textos(e.hud._final).contains("%s enemigo destruido" % e.arca.diseno.casco.nombre), titulo + "se gana al hundir su Arca")
+	e.queue_free()
+	await process_frame
 
 
 ## Editor: se ponen naves en los dos bandos y la batalla sale igual, con el enemigo quieto.
 func _prueba_editor() -> void:
 	print("Editor de naves")
 	var catalogo := AjustesEditor.catalogo()
-	_comprobar(catalogo.has("Forja") and catalogo["Forja"] == FlotaJugador.FABRICA, "el catálogo sale de los datos: Crisol, Martillo y Ascua de la Forja %s" % [catalogo.keys()])
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		_comprobar(catalogo.get(f.nombre) == f.disenos, "el catálogo sale de los datos: las naves de %s son las de su facción %s" % [f.nombre, catalogo.keys()])
 	var p: Node = load("res://escenas/editor.tscn").instantiate()
 	var pantalla := _pantalla_de_prueba()
 	pantalla.add_child(p)
@@ -3339,6 +3398,15 @@ func _prueba_astillero() -> void:
 			usada += a.modulo.energia_en(d.casco.potencia_nucleo)
 		_comprobar(usada <= d.casco.potencia_nucleo, "el %s de serie cabe en su núcleo (%d / %d)" % [n, usada, d.casco.potencia_nucleo])
 	var triple: ModuloDef = load("res://datos/armas/forja/torreta_triple.tres")
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		var fuera: Array[String] = []
+		for x in f.disenos:
+			for a in x.asignaciones:
+				if a.modulo not in f.catalogo.modulos:
+					fuera.append("%s · %s" % [x.nombre, a.modulo.nombre])
+		_comprobar(f.disenos.size() == 3 and fuera.is_empty(), "%s: sus tres naves salen con módulos de su catálogo %s" % [f.nombre, fuera])
+		_comprobar(f.catalogo.modulos.any(func(m): return m.hueco() == Tipos.Hueco.SENSOR and m.nivel == 1), "%s: tiene un sonar de serie" % f.nombre)
 	_comprobar(triple.motivo_bloqueo(Tipos.Tonelaje.MEDIA, 3) != "", "la torreta triple no cabe en una media")
 	var transmision: ModuloDef = load("res://datos/modulos/forja/transmision_mejorada.tres")
 	_comprobar(transmision.nivel == 2 and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 1) != "" and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 2) == "", "la transmisión mejorada pide tecnología II")
@@ -3381,6 +3449,19 @@ func _prueba_astillero() -> void:
 						cortadas.append("%s · %s" % [escena._diseno().nombre, h.titulo])
 				escena._cerrar_ficha()
 	_comprobar(abiertas > 0 and cortadas.is_empty(), "las %d fichas se abren y sus textos caben enteros %s" % [abiertas, cortadas])
+	escena._mostrar_nave(1)
+	escena.botones_faccion[&"hadal"].pressed.emit()
+	await process_frame
+	_comprobar(FlotaJugador.faccion == &"hadal" and escena._diseno().casco.nombre == "Sepulcro", "el botón de Hadal cambia la facción y enseña la misma clase (%s)" % escena._diseno().casco.nombre)
+	_comprobar(escena.botones_faccion[&"hadal"].button_pressed and not escena.botones_faccion[&"forja"].button_pressed, "solo el botón de la facción elegida queda marcado")
+	_comprobar(escena._clases.get_child_count() == 3 and escena.botones_nave[1].button_pressed, "abajo salen sus tres clases, con la suya marcada")
+	for i in escena._flota.size():
+		escena._mostrar_nave(i)
+		var torretas: Array = escena._huecos.filter(func(h): return h.tipo == Tipos.Hueco.TORRETA)
+		_comprobar(torretas.all(func(h): return escena._opciones(h).map(func(m): return escena._nombre(m)) == ["Flak"]), "%s lleva flak y no láser" % escena._diseno().nombre)
+		_comprobar(escena._energia_usada(escena._diseno()) <= escena._diseno().casco.potencia_nucleo, "%s de serie cabe en su núcleo" % escena._diseno().nombre)
+	escena.botones_faccion[&"forja"].pressed.emit()
+	_comprobar(FlotaJugador.faccion == &"forja" and escena._diseno().casco.nombre == "Ascua", "y se puede volver a la Forja")
 	escena.queue_free()
 
 
@@ -3560,6 +3641,20 @@ func _prueba_flota_jugador() -> void:
 	for a in FlotaJugador.naves()[1].asignaciones:
 		leidos[a.anclaje_id] = a.modulo.nombre
 	_comprobar(leidos == {"anc_motor_01": transmision.nombre, "anc_torreta_01": "Torreta doble de ráfagas", "anc_torreta_02": "Torreta doble de ráfagas"}, "de una flota guardada antes vale la primera de cada clase, con sus cañones de serie %s" % leidos)
+	_comprobar(FlotaJugador.faccion == &"forja", "una flota de antes de haber facciones es de la Forja")
+	# Cada facción conserva sus módulos, y la elegida sigue al volver a abrir.
+	FlotaJugador.faccion = &"hadal"
+	var sepulcro := FlotaJugador.naves()[1]
+	for a in sepulcro.asignaciones:
+		if a.anclaje_id == "anc_motor_01":
+			a.modulo = transmision
+	FlotaJugador.guardar()
+	FlotaJugador.ruta = FlotaJugador.ruta
+	_comprobar(FlotaJugador.faccion == &"hadal" and FlotaJugador.naves().map(func(x): return x.nombre) == ["Tenebrario", "Sepulcro", "Vigilia"], "al volver a abrir sigue Hadal, con sus tres clases")
+	var los_dos: Array[DisenoNave] = [FlotaJugador.MARTILLO, FlotaJugador.fabrica(&"hadal")[1]]
+	_comprobar(FlotaJugador.equipar(los_dos).all(func(x): return x.asignaciones.any(func(a): return a.modulo == transmision)), "los módulos se encuentran sea cual sea la facción elegida")
+	FlotaJugador.faccion = &"no_existe"
+	_comprobar(FlotaJugador.faccion == &"hadal", "una facción que no existe no se guarda")
 	# Un archivo estropeado no rompe nada.
 	var f := FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
 	f.store_string("[{\"casco\": \"res://datos/cascos/forja/crisol.tres\", \"modulos\": {\"anc_torreta_01\": \"res://no_existe.tres\"}}, 3]")

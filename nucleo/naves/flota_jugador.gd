@@ -1,19 +1,23 @@
-## Las naves del jugador: un diseño por clase, con los módulos que eligió en el
-## astillero. Lo llevan todas las naves de esa clase en las batallas, y se guarda en
-## `ruta` al cambiarlo.
+## La facción del jugador y sus naves: un diseño por clase, con los módulos que eligió
+## en el astillero. Lo llevan todas las naves de esa clase en las batallas. Todo se
+## guarda en `ruta` al cambiarlo; cada facción conserva los suyos.
 ##
-##   FlotaJugador.naves()            # el Crisol, el Martillo y la Ascua del astillero
+##   FlotaJugador.faccion            # &"forja" o &"hadal"; al cambiarla se guarda
+##   FlotaJugador.fabrica(&"hadal")  # sus tres diseños de serie, el Arca primero
+##   FlotaJugador.naves()            # las tres de su facción, con sus módulos
 ##   FlotaJugador.guardar()          # después de cambiar un módulo
 ##   FlotaJugador.equipar(disenos)   # diseños de fábrica -> los suyos, para una batalla
 class_name FlotaJugador
 extends RefCounted
 
-const CATALOGO: CatalogoModulos = preload("res://datos/astillero/catalogo_forja.tres")
+const FACCIONES: Dictionary[StringName, FaccionDef] = {
+	&"forja": preload("res://datos/facciones/forja.tres"),
+	&"hadal": preload("res://datos/facciones/hadal.tres"),
+}
 const GEMA: GemaDef = preload("res://datos/gemas/gema_fumarola.tres")
 const CRISOL: DisenoNave = preload("res://datos/cascos/forja/diseno_crisol.tres")
 const MARTILLO: DisenoNave = preload("res://datos/cascos/forja/diseno_martillo.tres")
 const ASCUA: DisenoNave = preload("res://datos/cascos/forja/diseno_ascua.tres")
-const FABRICA: Array[DisenoNave] = [CRISOL, MARTILLO, ASCUA]
 const ROMANOS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
 ## Módulos que han cambiado de archivo, para las flotas ya guardadas.
@@ -24,29 +28,45 @@ static var ruta := "user://flota.json":
 	set(v):
 		ruta = v
 		_naves = []
+## La que eligió en el astillero: una clave de FACCIONES.
+static var faccion: StringName:
+	get:
+		_cargar()
+		return _faccion
+	set(v):
+		_cargar()
+		if v == _faccion or not FACCIONES.has(v):
+			return
+		_faccion = v
+		guardar()
+static var _faccion := &"forja"
+## Las de todas las facciones, en el orden de FACCIONES.
 static var _naves: Array[DisenoNave] = []
 
 
+## Diseños de serie de una facción, del más grande al más chico.
+static func fabrica(id: StringName) -> Array[DisenoNave]:
+	return FACCIONES[id].disenos
+
+
+## Las naves del jugador en la facción elegida, del más grande al más chico.
 static func naves() -> Array[DisenoNave]:
-	if _naves.is_empty():
-		for d in FABRICA:
-			var c := d.copiar()
-			c.nombre = d.casco.nombre
-			_naves.append(c)
-		_leer()
-	return _naves
+	_cargar()
+	var cascos := fabrica(_faccion).map(func(d: DisenoNave) -> CascoDef: return d.casco)
+	return _naves.filter(func(d: DisenoNave) -> bool: return d.casco in cascos)
 
 
 ## Cambia cada diseño de fábrica por el del jugador para esa clase, o lo deja con
 ## los módulos de serie con `de_fabrica`. Las de una misma clase salen numeradas:
 ## Martillo I, Martillo II...
 static func equipar(disenos: Array[DisenoNave], de_fabrica := false) -> Array[DisenoNave]:
+	_cargar()
 	var lista: Array[DisenoNave] = []
 	var vistas := {}
 	for d in disenos:
 		var i: int = vistas.get(d.casco, 0)
 		vistas[d.casco] = i + 1
-		var suya: DisenoNave = null if de_fabrica else _de_clase(naves(), d.casco)
+		var suya: DisenoNave = null if de_fabrica else _de_clase(_naves, d.casco)
 		var c := (suya if suya else d).copiar()
 		c.nombre = d.casco.nombre
 		# El Arca es una por flota: no lleva número.
@@ -63,22 +83,32 @@ static func restaurar(d: DisenoNave) -> void:
 
 
 static func guardar() -> void:
-	var datos := []
-	for d in naves():
+	_cargar()
+	var lista := []
+	for d in _naves:
 		var modulos := {}
 		for a in d.asignaciones:
 			if a.modulo:
 				modulos[a.anclaje_id] = a.modulo.resource_path
-		datos.append({"casco": d.casco.resource_path, "modulos": modulos})
+		lista.append({"casco": d.casco.resource_path, "modulos": modulos})
 	var f := FileAccess.open(ruta, FileAccess.WRITE)
 	if f == null:
 		push_warning("No se pudo guardar la flota en %s (%s)" % [ruta, error_string(FileAccess.get_open_error())])
 		return
-	f.store_string(JSON.stringify(datos, "\t"))
+	f.store_string(JSON.stringify({"faccion": _faccion, "naves": lista}, "\t"))
+
+
+## La facción que tiene ese casco entre sus naves de serie, o null.
+static func faccion_de(casco: CascoDef) -> FaccionDef:
+	for id in FACCIONES:
+		if _de_clase(fabrica(id), casco):
+			return FACCIONES[id]
+	return null
 
 
 static func _de_serie(casco: CascoDef) -> DisenoNave:
-	return _de_clase(FABRICA, casco)
+	var f := faccion_de(casco)
+	return _de_clase(f.disenos, casco) if f else null
 
 
 static func _de_clase(lista: Array[DisenoNave], casco: CascoDef) -> DisenoNave:
@@ -97,44 +127,67 @@ static func cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool:
 	return serie.asignaciones.any(func(a: AsignacionModulo) -> bool: return a.anclaje_id == id and (a.modulo.tamano != m.tamano or a.modulo.get("canones") != m.get("canones")))
 
 
-## Monta lo guardado sobre las naves de fábrica. Un hueco que no esté guardado
-## queda vacío; un módulo que ya no exista o no quepa se cambia por el de serie.
-static func _leer() -> void:
+static func _cargar() -> void:
+	if not _naves.is_empty():
+		return
+	_faccion = &"forja"
+	var guardadas := _leer()
+	for id in FACCIONES:
+		for d in fabrica(id):
+			var c := d.copiar()
+			c.nombre = d.casco.nombre
+			_montar_guardado(c, guardadas, FACCIONES[id].catalogo)
+			_naves.append(c)
+
+
+## Lee el archivo: fija la facción y devuelve las naves guardadas, sin comprobar.
+static func _leer() -> Array:
 	if not FileAccess.file_exists(ruta):
-		return
+		return []
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(ruta)) != OK or not json.data is Array:
-		push_warning("La flota guardada en %s no se puede leer: sale la de fábrica" % ruta)
+	var leido := json.parse(FileAccess.get_file_as_string(ruta)) == OK
+	# Las flotas guardadas antes de haber facciones son solo la lista de naves.
+	if leido and json.data is Array:
+		return json.data
+	if leido and json.data is Dictionary and json.data.get("naves") is Array:
+		var id := StringName(str(json.data.get("faccion")))
+		if FACCIONES.has(id):
+			_faccion = id
+		return json.data.naves
+	push_warning("La flota guardada en %s no se puede leer: sale la de fábrica" % ruta)
+	return []
+
+
+## Monta lo guardado sobre una nave de fábrica. Un hueco que no esté guardado
+## queda vacío; un módulo que ya no exista o no quepa se cambia por el de serie.
+static func _montar_guardado(d: DisenoNave, guardadas: Array, catalogo: CatalogoModulos) -> void:
+	# Las flotas guardadas antes traen varias naves por clase: vale la primera.
+	var suyas := guardadas.filter(func(x: Variant) -> bool:
+		return x is Dictionary and x.get("casco") == d.casco.resource_path and x.get("modulos") is Dictionary)
+	if suyas.is_empty():
 		return
-	var catalogo := {}
-	for m in CATALOGO.modulos:
-		catalogo[m.resource_path] = m
-	var datos: Array = json.data
-	for d in _naves:
-		# Las flotas guardadas antes traen varias naves por clase: vale la primera.
-		var suyos := datos.filter(func(x: Variant) -> bool:
-			return x is Dictionary and x.get("casco") == d.casco.resource_path and x.get("modulos") is Dictionary)
-		if suyos.is_empty():
+	var por_ruta := {}
+	for m in catalogo.modulos:
+		por_ruta[m.resource_path] = m
+	var de_serie := {}
+	for a in d.asignaciones:
+		de_serie[a.anclaje_id] = a
+	var nuevas: Array[AsignacionModulo] = []
+	var guardados: Dictionary = suyas[0].modulos
+	for id: String in guardados:
+		var m: ModuloDef = por_ruta.get(RENOMBRADOS.get(guardados[id], guardados[id]))
+		if m == null or not _cabe(d.casco, id, m):
+			if de_serie.has(id):
+				nuevas.append(de_serie[id])
 			continue
-		var de_serie := {}
-		for a in d.asignaciones:
-			de_serie[a.anclaje_id] = a
-		var nuevas: Array[AsignacionModulo] = []
-		var guardados: Dictionary = suyos[0].modulos
-		for id: String in guardados:
-			var m: ModuloDef = catalogo.get(RENOMBRADOS.get(guardados[id], guardados[id]))
-			if m == null or not _cabe(d.casco, id, m):
-				if de_serie.has(id):
-					nuevas.append(de_serie[id])
-				continue
-			var a: AsignacionModulo = de_serie.get(id)
-			if a == null:
-				a = AsignacionModulo.new()
-				a.anclaje_id = id
-				a.gema = GEMA
-			a.modulo = m
-			nuevas.append(a)
-		d.asignaciones = nuevas
+		var a: AsignacionModulo = de_serie.get(id)
+		if a == null:
+			a = AsignacionModulo.new()
+			a.anclaje_id = id
+			a.gema = GEMA
+		a.modulo = m
+		nuevas.append(a)
+	d.asignaciones = nuevas
 
 
 static func _cabe(casco: CascoDef, id: String, m: ModuloDef) -> bool:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FaccionDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/faccion_def.gd" id="1_fac"]
+[ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="2_dis"]
+[ext_resource type="Resource" path="res://datos/astillero/catalogo_hadal.tres" id="3_cat"]
+[ext_resource type="Resource" path="res://datos/cascos/hadal/diseno_tenebrario.tres" id="d0"]
+[ext_resource type="Resource" path="res://datos/cascos/hadal/diseno_sepulcro.tres" id="d1"]
+[ext_resource type="Resource" path="res://datos/cascos/hadal/diseno_vigilia.tres" id="d2"]
+
+[resource]
+script = ExtResource("1_fac")
+nombre = "Hadal"
+disenos = Array[ExtResource("2_dis")]([ExtResource("d0"), ExtResource("d1"), ExtResource("d2")])
+catalogo = ExtResource("3_cat")

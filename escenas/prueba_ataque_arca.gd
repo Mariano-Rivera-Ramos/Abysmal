@@ -107,7 +107,16 @@ func pos_arca() -> Vector3:
 
 func _crear_arca() -> void:
 	# Mirando a la flota, algo de costado para que se vean los impactos en el flanco.
-	arca = _crear_quieta(CRISOL, "Arca enemiga", pos_arca(), PI * 0.5 + 0.5)
+	arca = _crear_quieta(_diseno_arca(), "Arca enemiga", pos_arca(), PI * 0.5 + 0.5)
+
+
+func _diseno_arca() -> DisenoNave:
+	return CRISOL
+
+
+## El color de las gemas enemigas: otro que el tuyo, aunque lleven las mismas naves.
+func _afinacion_enemiga() -> Afinacion:
+	return ZAFIRO
 
 
 ## Una nave enemiga que no se mueve ni dispara por su cuenta.
@@ -117,7 +126,7 @@ func _crear_quieta(diseno: DisenoNave, nombre: String, pos: Vector3, rumbo: floa
 	add_child(n)
 	n.position = pos
 	n.rotation.y = rumbo
-	var arm := ArmamentoNave.montar(n, diseno, 1, ZAFIRO)
+	var arm := ArmamentoNave.montar(n, diseno, 1, _afinacion_enemiga())
 	arm.giro_grados_s = 0.0
 	arm.impacto.connect(_al_impacto.bind(n.name))
 	arm.hundida.connect(_al_hundirse_enemiga)

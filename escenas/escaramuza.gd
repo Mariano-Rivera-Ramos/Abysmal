@@ -1,7 +1,8 @@
 ## Pantalla de escaramuza: a la izquierda tu flota, a la derecha la enemiga y en
 ## medio el mapa, como se verá en la batalla (tú al oeste). Los módulos de tus naves
-## se eligen antes, en el astillero. Cada flota lleva un Crisol y hasta
-## AjustesEscaramuza.MAX_ESCOLTAS naves más. El mapa se genera al momento a partir de
+## y tu facción se eligen antes, en el astillero; la facción enemiga, aquí. Cada
+## flota lleva el Arca de su facción y hasta AjustesEscaramuza.MAX_ESCOLTAS naves
+## más. El mapa se genera al momento a partir de
 ## su número: el mismo número da siempre el mismo mapa.
 ## Al empezar se abre batalla_escaramuza.tscn; Esc vuelve al astillero.
 ##
@@ -110,7 +111,12 @@ func igualar_enemiga() -> void:
 func enemiga_al_azar() -> void:
 	AjustesEscaramuza.enemigas.fill(0)
 	for k in randi_range(AjustesEscaramuza.MAX_ESCOLTAS / 2, AjustesEscaramuza.MAX_ESCOLTAS):
-		AjustesEscaramuza.enemigas[randi() % AjustesEscaramuza.ESCOLTAS.size()] += 1
+		AjustesEscaramuza.enemigas[randi() % AjustesEscaramuza.enemigas.size()] += 1
+	_refrescar()
+
+
+func elegir_faccion_enemiga(f: StringName) -> void:
+	AjustesEscaramuza.faccion_enemiga = f
 	_refrescar()
 
 
@@ -154,15 +160,17 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	v.add_theme_constant_override(&"separation", 14)
 	p.add_child(v)
 	v.add_child(PiezasMenu.texto(nombre, 26, color))
+	v.add_child(_facciones_enemigas() if enemiga else _faccion_propia())
 	v.add_child(HSeparator.new())
-	v.add_child(_fila_nave(AjustesEscaramuza.CRISOL, PiezasMenu.texto("1", 24, C_LOGO)))
-	for i in AjustesEscaramuza.ESCOLTAS.size():
+	var faccion := func() -> StringName: return AjustesEscaramuza.faccion_enemiga if enemiga else FlotaJugador.faccion
+	v.add_child(_fila_nave(faccion, 0, PiezasMenu.texto("1", 24, C_LOGO)))
+	for i in cuenta.size():
 		var menos := PiezasMenu.boton("−", func(): _cambiar_nave(cuenta, i, -1), 44)
 		var mas := PiezasMenu.boton("+", func(): _cambiar_nave(cuenta, i, 1), 44)
 		var n := PiezasMenu.texto("", 24, C_LOGO)
 		n.custom_minimum_size = Vector2(36, 0)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var fila := _fila_nave(AjustesEscaramuza.ESCOLTAS[i], menos)
+		var fila := _fila_nave(faccion, i + 1, menos)
 		fila.add_child(n)
 		fila.add_child(mas)
 		v.add_child(fila)
@@ -174,15 +182,38 @@ func _panel_flota(nombre: String, color: Color, cuenta: Array[int], enemiga: boo
 	v.add_child(total)
 	_refrescos.append(func(): total.text = "Escoltas: %d de %d" % [AjustesEscaramuza.total(cuenta), AjustesEscaramuza.MAX_ESCOLTAS])
 	if enemiga:
-		v.add_child(PiezasMenu.boton("Igual que la mía", igualar_enemiga))
+		var igual := PiezasMenu.boton("Igual que la mía", igualar_enemiga)
+		igual.tooltip_text = "Tantas naves de cada tamaño como tú, sin cambiar su facción"
+		v.add_child(igual)
 		v.add_child(PiezasMenu.boton("Al azar", enemiga_al_azar))
 	return p
 
 
-func _fila_nave(diseno: DisenoNave, derecha: Control) -> HBoxContainer:
+## La tuya solo se enseña: se cambia en el astillero, con sus módulos.
+func _faccion_propia() -> Control:
+	var l := PiezasMenu.texto("", 17, C_TEXTO)
+	# Tan alta como los botones del enemigo, para que las dos listas queden a la par.
+	l.custom_minimum_size = Vector2(0, 44)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_STOP
+	l.tooltip_text = "Tu facción se cambia en el astillero"
+	_refrescos.append(func(): l.text = "Facción: %s" % FlotaJugador.FACCIONES[FlotaJugador.faccion].nombre)
+	return l
+
+
+func _facciones_enemigas() -> Control:
+	var valores := {}
+	for f: StringName in FlotaJugador.FACCIONES:
+		valores[f] = [FlotaJugador.FACCIONES[f].nombre, "Contra qué facción peleas"]
+	return PiezasMenu.opciones(valores, func(): return AjustesEscaramuza.faccion_enemiga, elegir_faccion_enemiga, _refrescos)
+
+
+## La nave de tamaño `i` (0, el Arca) de la facción que devuelve `faccion`.
+func _fila_nave(faccion: Callable, i: int, derecha: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override(&"separation", 8)
-	var nombre := PiezasMenu.texto(diseno.casco.nombre, 20, C_LOGO)
+	var nombre := PiezasMenu.texto("", 20, C_LOGO)
+	_refrescos.append(func(): nombre.text = FlotaJugador.fabrica(faccion.call())[i].casco.nombre)
 	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(nombre)
 	h.add_child(derecha)
@@ -269,10 +300,15 @@ class VistaMapa extends Control:
 
 # --- Capturas -------------------------------------------------------------------
 
-## Varios mapas de cada simetría y tamaño.
+## Varios mapas de cada simetría y tamaño, y las dos facciones enemigas.
 func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
+	for f: StringName in FlotaJugador.FACCIONES:
+		elegir_faccion_enemiga(f)
+		await get_tree().create_timer(0.3).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(carpeta.path_join("00_contra_%s.png" % f))
 	var i := 0
 	for s: MapaAbismo.Simetria in SIMETRIAS:
 		_elegir_simetria(s)
