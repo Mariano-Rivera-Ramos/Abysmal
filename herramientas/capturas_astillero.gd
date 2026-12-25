@@ -1,6 +1,6 @@
 ## Capturas del astillero para revisar la interfaz sin tocar el ratón:
 ##   godot --script res://herramientas/capturas_astillero.gd -- [carpeta]
-## Guarda PNG de cada nave, con y sin la ficha de opciones abierta.
+## Guarda PNG de cada nave de cada facción, con y sin la ficha de opciones abierta.
 extends SceneTree
 
 var _carpeta := "user://capturas_astillero"
@@ -36,20 +36,23 @@ func _foto(nombre: String) -> void:
 
 func _recorrer(e: Node) -> void:
 	await _esperar(1.5)
-	for i in e._flota.size():
-		e._mostrar_nave(i)
-		await _esperar(1.2)
-		var nombre: String = e._diseno().casco.nombre.to_lower()
-		await _foto("%d_%s" % [i, nombre])
-		e._fijar_tecnologia(2)
-		for h in e._huecos:
-			if h.tipo == Tipos.Hueco.TORRETA:
-				e._abrir_ficha(h)
-				break
-		await _esperar(1.0)
-		await _foto("%d_%s_ficha_torreta" % [i, nombre])
-		e._cerrar_ficha()
-		e._fijar_tecnologia(1)
+	# La Forja al final: la última captura es de su Martillo.
+	for faccion: StringName in [&"hadal", &"forja"]:
+		e._elegir_faccion(faccion)
+		for i in e._flota.size():
+			e._mostrar_nave(i)
+			await _esperar(1.2)
+			var nombre: String = "%s_%d_%s" % [faccion, i, e._diseno().casco.nombre.to_lower()]
+			await _foto(nombre)
+			e._fijar_tecnologia(2)
+			for h in e._huecos:
+				if h.tipo == Tipos.Hueco.TORRETA:
+					e._abrir_ficha(h)
+					break
+			await _esperar(1.0)
+			await _foto(nombre + "_ficha_torreta")
+			e._cerrar_ficha()
+			e._fijar_tecnologia(1)
 	# Ficha de defensa con tecnología III en el Martillo.
 	e._mostrar_nave(1)
 	e._fijar_tecnologia(3)

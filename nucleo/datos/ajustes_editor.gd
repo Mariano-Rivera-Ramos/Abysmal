@@ -61,8 +61,9 @@ static func de_bando(bando: int) -> Array[NaveColocada]:
 static func _ejemplo() -> Array[NaveColocada]:
 	var lista: Array[NaveColocada] = []
 	for bando in 2:
-		for i in FlotaJugador.FABRICA.size():
-			lista.append(NaveColocada.new(FlotaJugador.FABRICA[i], bando, sitio_inicial(bando, i), rumbo_inicial(bando)))
+		var disenos := FlotaJugador.fabrica(&"forja")
+		for i in disenos.size():
+			lista.append(NaveColocada.new(disenos[i], bando, sitio_inicial(bando, i), rumbo_inicial(bando)))
 	return lista
 
 
