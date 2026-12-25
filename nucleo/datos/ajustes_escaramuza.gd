@@ -1,20 +1,18 @@
-## Lo elegido para la escaramuza: las dos flotas, el mapa y la dificultad. Lo
+## Lo elegido para la escaramuza: las dos flotas, la facción enemiga, el mapa y la
+## dificultad. Tu facción se elige en el astillero (FlotaJugador.faccion). Lo
 ## escribe la pantalla de escaramuza y lo lee la batalla. Dura mientras el juego
 ## está abierto: al volver a la pantalla sigue lo último que se eligió.
 class_name AjustesEscaramuza
 extends RefCounted
 
-## Cada flota lleva un Crisol y, como mucho, estas otras naves.
+## Cada flota lleva el Arca de su facción y, como mucho, estas otras naves.
 const MAX_ESCOLTAS := 6
-const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
-## Naves que se pueden elegir de escolta, de la más grande a la más chica.
-const ESCOLTAS: Array[DisenoNave] = [
-	preload("res://datos/cascos/forja/diseno_martillo.tres"),
-	preload("res://datos/cascos/forja/diseno_ascua.tres"),
-]
 const SEMILLA_MAX := 9999
 
-## Cuántas naves de cada una de ESCOLTAS.
+## La facción del enemigo, una de FlotaJugador.FACCIONES.
+static var faccion_enemiga := &"forja"
+## Cuántas escoltas de cada clase, de la más grande a la más chica. Valen para
+## cualquier facción: al cambiarla, la flota conserva sus tamaños.
 static var propias: Array[int] = [2, 4]
 static var enemigas: Array[int] = [2, 4]
 static var semilla := 1
@@ -39,12 +37,17 @@ static func cambiar(cuenta: Array[int], i: int, cuantas: int) -> bool:
 	return true
 
 
-## Las escoltas de una flota, en orden de tamaño. El Crisol va aparte.
-static func escoltas(cuenta: Array[int]) -> Array[DisenoNave]:
+static func arca(faccion: StringName) -> DisenoNave:
+	return FlotaJugador.fabrica(faccion)[0]
+
+
+## Las escoltas de una flota, en orden de tamaño. El Arca va aparte.
+static func escoltas(faccion: StringName, cuenta: Array[int]) -> Array[DisenoNave]:
+	var clases := FlotaJugador.fabrica(faccion).slice(1)
 	var lista: Array[DisenoNave] = []
-	for i in ESCOLTAS.size():
+	for i in clases.size():
 		for k in cuenta[i]:
-			lista.append(ESCOLTAS[i])
+			lista.append(clases[i])
 	return lista
 
 

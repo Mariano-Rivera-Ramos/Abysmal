@@ -227,7 +227,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `total(cuenta: Array[int]) -> int`
 - `cambiar(cuenta: Array[int], i: int, cuantas: int) -> bool`: Suma o quita naves de un tipo sin pasar del tope.
-- `escoltas(cuenta: Array[int]) -> Array[DisenoNave]`: Las escoltas de una flota, en orden de tamaño.
+- `arca(faccion: StringName) -> DisenoNave`
+- `escoltas(faccion: StringName, cuenta: Array[int]) -> Array[DisenoNave]`: Las escoltas de una flota, en orden de tamaño.
 - `crear_mapa() -> MapaEscaramuza`
 
 **`CascoDef`** · `nucleo/datos/casco_def.gd`

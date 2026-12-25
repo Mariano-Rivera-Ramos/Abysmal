@@ -262,7 +262,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 		add_child(n)
 		n.global_position = Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z)
 		n.rotation.y = PI * 0.5
-		var arm := ArmamentoNave.montar(n, d, 1, ZAFIRO)
+		var arm := ArmamentoNave.montar(n, d, 1, _afinacion_enemiga())
 		arm.impacto.connect(_al_impacto.bind(n.name))
 		var m := MotorNave.montar(n, d.casco)
 		m.mapa = _mapa.get_node("Relieve")
