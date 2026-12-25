@@ -21,10 +21,11 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 **Estado: En prueba** (escenas `escenas/escaramuza.tscn` y `escenas/batalla_escaramuza.tscn`)
 
-- Batallas rápidas contra la IA, fuera de la campaña: se eligen **tu flota, la enemiga, el mapa y la dificultad**.
-- Por ahora, cada bando lleva **1 Crisol y hasta 6 naves más** (Martillos y Ascuas). Primero se pasa por el [astillero](../tecnologia/naves.md#núcleo-módulos-y-huecos) a elegir los módulos de tus naves, y después se eligen las flotas y el mapa. Por ahora los módulos se eligen **por clase**: los de los Martillos valen para todos tus Martillos. Las naves del enemigo llevan los de serie *(propuesta)*.
+- Batallas rápidas contra la IA, fuera de la campaña: se eligen **tu flota, la enemiga, el mapa y la dificultad**. Cada bando puede ser de la [Forja](../facciones/forja-de-batis.md) o del [Coro de Hadal](../facciones/hielo.md), también los dos del mismo.
+- Por ahora, cada bando lleva **el Arca de su facción y hasta 6 naves más** (medias y ligeras). Primero se pasa por el [astillero](../tecnologia/naves.md#núcleo-módulos-y-huecos) a elegir tu facción y los módulos de tus naves, y después se eligen las flotas, la facción enemiga y el mapa. Por ahora los módulos se eligen **por clase**: los de los Martillos valen para todos tus Martillos. Las naves del enemigo llevan los de serie *(propuesta)*.
 - El mapa se genera al azar y es **igual para los dos bandos**, como en StarCraft, para que el terreno no dé ventaja: girado media vuelta o en espejo. Cada mapa tiene un número y se puede repetir.
 - Todos tienen una salida protegida por crestas para cada bando, **dos rutas o más** por las que cabe un Crisol y una fumarola por bando. Las fumarolas son decorado: en las batallas no se extraen recursos.
+- **Color:** cada facción lleva el suyo en las gemas. Si los dos bandos son de la misma, el enemigo lleva el del elemento contrario (zafiro contra la Forja, carmesí contra Hadal), para distinguir las flotas *(propuesta)*.
 - El enemigo sale a por ti con la [IA estándar](#ia-estándar). Se gana y se pierde como en las demás batallas.
 
 ## Plano de batalla
@@ -66,7 +67,7 @@ Es la IA con la que pelean las **guarniciones** y las **flotas sin almirante**. 
 - Cada nave dispara al blanco del grupo y, si no llega, al más cercano. Lanza torpedos si tiene la proa hacia el blanco y no hay una nave suya por medio; las que disparan [en ángulo](../tecnologia/armas.md#reglas-comunes) se ponen de proa un momento para soltarlos.
 - **Grupos que esperan** (escena `escenas/prueba_ui_batalla.tscn`): un grupo puede empezar quieto y sin disparar. En cuanto disparan a una de sus naves, aunque fallen, **pelea el grupo entero**; los demás siguen esperando.
 - **Flota que ataca** (escena `escenas/batalla_defensa.tscn`): sabe qué posición defiendes y va hacia ella en formación, con su Crisol dentro. A tus naves solo las persigue si las oye o las ve; si no encuentra a nadie, patrulla alrededor.
-- **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar el Aliento ni las bengalas, ni decidir cuándo hacer ping (si una nave suya lo hace, o si oye uno tuyo, sí lo aprovecha).
+- **Todavía no hace:** retirarse por daño (las naves ya se hunden, pero pelean hasta el final), ir en sigilo, usar la superarma de su Arca (Aliento o Apagavelas) ni las bengalas, ni decidir cuándo hacer ping (si una nave suya lo hace, o si oye uno tuyo, sí lo aprovecha).
 
 ## Interfaz de batalla
 

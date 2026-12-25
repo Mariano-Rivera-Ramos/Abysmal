@@ -103,15 +103,15 @@ Capturas automáticas: `godot --path . res://escenas/batalla_defensa.tscn -- --c
 
 ## Escaramuza (mapas simétricos)
 
-Entra desde el título: primero el astillero, donde eliges los módulos, y después (`escenas/escaramuza.tscn`) las dos flotas, la
-dificultad y el mapa. Cada flota lleva un Crisol y hasta seis Martillos o Ascuas; el tope es `MAX_ESCOLTAS` en
+Entra desde el título: primero el astillero, donde eliges tu facción y los módulos, y después (`escenas/escaramuza.tscn`) las dos flotas, la
+facción enemiga, la dificultad y el mapa. Cada flota lleva el Arca de su facción y hasta seis naves más; el tope es `MAX_ESCOLTAS` en
 `nucleo/datos/ajustes_escaramuza.gd`. El mapa se genera
 a partir de su número, igual para los dos bandos: girado media vuelta o en espejo, en tres tamaños (3,6, 4,6 y 5,6 km). El mismo
 número da siempre el mismo mapa. **Astillero** (o `Esc`) vuelve al astillero, y lo elegido sigue como lo dejaste. **Empezar** abre `escenas/batalla_escaramuza.tscn`: tú sales al oeste, y la IA sale del este a por ti. Se gana al
-hundir el Crisol enemigo. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
+hundir el Arca enemiga. `Esc` deja repetir la batalla o volver a elegir mapa y flotas. Las teclas de prueba (quitar la niebla,
 parar a la IA, reponer naves…) no hacen nada aquí.
 
-Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera).
+Capturas automáticas: `godot --path . res://escenas/escaramuza.tscn -- --capturas=<carpeta>` (18 mapas) y lo mismo con `batalla_escaramuza` (una batalla entera; con `--propia=hadal` y `--enemiga=hadal` se eligen las facciones).
 
 ## Editor de naves
 
