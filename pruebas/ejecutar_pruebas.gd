@@ -2012,7 +2012,9 @@ func _prueba_escaramuza() -> void:
 func _prueba_editor() -> void:
 	print("Editor de naves")
 	var catalogo := AjustesEditor.catalogo()
-	_comprobar(catalogo.has("Forja") and catalogo["Forja"] == FlotaJugador.FABRICA, "el catálogo sale de los datos: Crisol, Martillo y Ascua de la Forja %s" % [catalogo.keys()])
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		_comprobar(catalogo.get(f.nombre) == f.disenos, "el catálogo sale de los datos: las naves de %s son las de su facción %s" % [f.nombre, catalogo.keys()])
 	var p: Node = load("res://escenas/editor.tscn").instantiate()
 	var pantalla := _pantalla_de_prueba()
 	pantalla.add_child(p)
@@ -3261,6 +3263,15 @@ func _prueba_astillero() -> void:
 			usada += a.modulo.energia_en(d.casco.potencia_nucleo)
 		_comprobar(usada <= d.casco.potencia_nucleo, "el %s de serie cabe en su núcleo (%d / %d)" % [n, usada, d.casco.potencia_nucleo])
 	var triple: ModuloDef = load("res://datos/armas/forja/torreta_triple.tres")
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		var fuera: Array[String] = []
+		for x in f.disenos:
+			for a in x.asignaciones:
+				if a.modulo not in f.catalogo.modulos:
+					fuera.append("%s · %s" % [x.nombre, a.modulo.nombre])
+		_comprobar(f.disenos.size() == 3 and fuera.is_empty(), "%s: sus tres naves salen con módulos de su catálogo %s" % [f.nombre, fuera])
+		_comprobar(f.catalogo.modulos.any(func(m): return m.hueco() == Tipos.Hueco.SENSOR and m.nivel == 1), "%s: tiene un sonar de serie" % f.nombre)
 	_comprobar(triple.motivo_bloqueo(Tipos.Tonelaje.MEDIA, 3) != "", "la torreta triple no cabe en una media")
 	var transmision: ModuloDef = load("res://datos/modulos/forja/transmision_mejorada.tres")
 	_comprobar(transmision.nivel == 2 and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 1) != "" and transmision.motivo_bloqueo(Tipos.Tonelaje.LIGERA, 2) == "", "la transmisión mejorada pide tecnología II")
@@ -3303,6 +3314,19 @@ func _prueba_astillero() -> void:
 						cortadas.append("%s · %s" % [escena._diseno().nombre, h.titulo])
 				escena._cerrar_ficha()
 	_comprobar(abiertas > 0 and cortadas.is_empty(), "las %d fichas se abren y sus textos caben enteros %s" % [abiertas, cortadas])
+	escena._mostrar_nave(1)
+	escena.botones_faccion[&"hadal"].pressed.emit()
+	await process_frame
+	_comprobar(FlotaJugador.faccion == &"hadal" and escena._diseno().casco.nombre == "Sepulcro", "el botón de Hadal cambia la facción y enseña la misma clase (%s)" % escena._diseno().casco.nombre)
+	_comprobar(escena.botones_faccion[&"hadal"].button_pressed and not escena.botones_faccion[&"forja"].button_pressed, "solo el botón de la facción elegida queda marcado")
+	_comprobar(escena._clases.get_child_count() == 3 and escena.botones_nave[1].button_pressed, "abajo salen sus tres clases, con la suya marcada")
+	for i in escena._flota.size():
+		escena._mostrar_nave(i)
+		var torretas: Array = escena._huecos.filter(func(h): return h.tipo == Tipos.Hueco.TORRETA)
+		_comprobar(torretas.all(func(h): return escena._opciones(h).map(func(m): return escena._nombre(m)) == ["Flak"]), "%s lleva flak y no láser" % escena._diseno().nombre)
+		_comprobar(escena._energia_usada(escena._diseno()) <= escena._diseno().casco.potencia_nucleo, "%s de serie cabe en su núcleo" % escena._diseno().nombre)
+	escena.botones_faccion[&"forja"].pressed.emit()
+	_comprobar(FlotaJugador.faccion == &"forja" and escena._diseno().casco.nombre == "Ascua", "y se puede volver a la Forja")
 	escena.queue_free()
 
 
@@ -3482,6 +3506,20 @@ func _prueba_flota_jugador() -> void:
 	for a in FlotaJugador.naves()[1].asignaciones:
 		leidos[a.anclaje_id] = a.modulo.nombre
 	_comprobar(leidos == {"anc_motor_01": transmision.nombre, "anc_torreta_01": "Torreta doble de ráfagas", "anc_torreta_02": "Torreta doble de ráfagas"}, "de una flota guardada antes vale la primera de cada clase, con sus cañones de serie %s" % leidos)
+	_comprobar(FlotaJugador.faccion == &"forja", "una flota de antes de haber facciones es de la Forja")
+	# Cada facción conserva sus módulos, y la elegida sigue al volver a abrir.
+	FlotaJugador.faccion = &"hadal"
+	var sepulcro := FlotaJugador.naves()[1]
+	for a in sepulcro.asignaciones:
+		if a.anclaje_id == "anc_motor_01":
+			a.modulo = transmision
+	FlotaJugador.guardar()
+	FlotaJugador.ruta = FlotaJugador.ruta
+	_comprobar(FlotaJugador.faccion == &"hadal" and FlotaJugador.naves().map(func(x): return x.nombre) == ["Tenebrario", "Sepulcro", "Vigilia"], "al volver a abrir sigue Hadal, con sus tres clases")
+	var los_dos: Array[DisenoNave] = [FlotaJugador.MARTILLO, FlotaJugador.fabrica(&"hadal")[1]]
+	_comprobar(FlotaJugador.equipar(los_dos).all(func(x): return x.asignaciones.any(func(a): return a.modulo == transmision)), "los módulos se encuentran sea cual sea la facción elegida")
+	FlotaJugador.faccion = &"no_existe"
+	_comprobar(FlotaJugador.faccion == &"hadal", "una facción que no existe no se guarda")
 	# Un archivo estropeado no rompe nada.
 	var f := FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
 	f.store_string("[{\"casco\": \"res://datos/cascos/forja/crisol.tres\", \"modulos\": {\"anc_torreta_01\": \"res://no_existe.tres\"}}, 3]")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CatalogoModulos" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/catalogo_modulos.gd" id="1_cat"]
+[ext_resource type="Script" path="res://nucleo/datos/modulo_def.gd" id="2_mod"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/flak_mediano.tres" id="m0"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/flak_doble.tres" id="m1"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/flak_doble_pesado.tres" id="m2"]
+[ext_resource type="Resource" path="res://datos/armas/forja/tubo_torpedos.tres" id="m3"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_guiado.tres" id="m4"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/torpedo_perforante.tres" id="m5"]
+[ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="m6"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/antiprox_doble.tres" id="m7"]
+[ext_resource type="Resource" path="res://datos/modulos/motor_gema.tres" id="m8"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/motor_ligero.tres" id="m9"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/transmision_mejorada.tres" id="m10"]
+[ext_resource type="Resource" path="res://datos/modulos/hadal/sonar_hadal.tres" id="m11"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/refuerzo_motor.tres" id="m12"]
+[ext_resource type="Resource" path="res://datos/modulos/forja/refuerzo_casco.tres" id="m13"]
+
+[resource]
+script = ExtResource("1_cat")
+faccion = "El Coro de Hadal"
+modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13")])
