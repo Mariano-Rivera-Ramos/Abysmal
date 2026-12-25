@@ -207,7 +207,7 @@ func _capturas(carpeta: String) -> void:
 		_i_color = 2 if nombres[i] == "flak" else 0
 		_dist_cam = clampf(_receta().radio * 7.0, 60.0, 400.0)
 		if nombres[i] == "flak":
-			_dist_cam = 100.0
+			_dist_cam = 170.0
 		_camara_orbita()
 		if nombres[i] == "flak":
 			await _capturas_implosion(carpeta)

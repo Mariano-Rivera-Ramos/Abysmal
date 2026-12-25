@@ -41,6 +41,6 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 - El golpe directo pega **lo mismo que el láser de la Forja del mismo tamaño**. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
 - Con fuego amigo (desde Comandante), también daña a las naves propias.
-- El estallido es una **implosión**: un núcleo negro, como un agujero negro índigo, se traga el calor y la luz de alrededor; al llenarse revienta en una explosión pequeña que deja copos. Se dibuja a la mitad del radio que daña, para que no tape las naves.
+- El estallido es una **implosión**: un núcleo negro, como un agujero negro índigo, se traga el calor y la luz de alrededor; al llenarse revienta en una explosión pequeña que deja copos. Se ve **hasta donde daña** (la tabla de arriba).
 - Las naves alcanzadas se cubren de escarcha blanca, que se quita sola en unos 33 s.
 - La [escarcha](../tecnologia/naves.md#escarcha) que frena está **en espera**: por ahora solo se ve.

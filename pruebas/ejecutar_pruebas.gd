@@ -3401,7 +3401,7 @@ func _prueba_flak() -> void:
 	var implosiones := mundo.get_children().filter(func(n: Node) -> bool: return n is ImplosionHelada)
 	_comprobar(implosiones.size() == 1 and mundo.get_child_count() == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % mundo.get_child_count())
 	for im: ImplosionHelada in implosiones:
-		_comprobar(im.radio < arma.proyectil.radio_explosion * 0.5, "se dibuja más pequeña que el área que daña (%.1f m de %.0f)" % [im.radio, arma.proyectil.radio_explosion])
+		_comprobar(is_equal_approx(im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)), "se dibuja del tamaño del área que daña (%.1f m de %.0f)" % [im.radio, arma.proyectil.radio_explosion])
 		_comprobar(is_equal_approx(im._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % im._luz.omni_range)
 		im._process(im._vida * ImplosionHelada.REVENTON * 0.9)
 		var tragando := im._luz.light_energy

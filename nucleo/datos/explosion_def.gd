@@ -55,8 +55,6 @@ enum Detonacion {
 @export_range(0.0, 100.0, 0.5) var radio_min_columna: float = 10.0
 
 @export_group("Aspecto")
-## Tamaño con el que se dibuja respecto a `radio`. Lo que abre la niebla no cambia.
-@export_range(0.05, 3.0, 0.05) var escala_visual: float = 1.0
 ## Multiplica lo que se abre la onda de presión.
 @export_range(0.0, 5.0, 0.05) var escala_onda: float = 1.0
 ## Multiplica la duración del pulso: las minas son lentas, los derribos secos.
@@ -153,9 +151,6 @@ static func preset(tipo: Detonacion, radio_base: float = -1.0) -> ExplosionDef:
 			d.con_destello = false
 			d.con_pulso = false
 			d.con_implosion = true
-			# El área que daña es mucho mayor que un impacto de láser: dibujada
-			# entera tapaba las naves.
-			d.escala_visual = 0.35
 			d.con_brasas = false
 			d.con_columna = false
 			d.escala_burbujas = 0.5
