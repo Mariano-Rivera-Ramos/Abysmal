@@ -102,7 +102,7 @@ func _apagavelas() -> void:
 	a.cadencia = 1.0
 	a.proyectil = p
 	a.ruido_disparo = 150.0
-	a.luz_fogonazo = 90.0
+	a.luz_fogonazo = 40.0
 	a.dispersion_grados = 0.0
 	a.caida_dano = Comun.curva(1.0, 0.5)
 	a.efecto = "Superarma del Arca. Pulso que se ensancha hasta %d m de radio y deja sin energía a las naves que atraviesa: %.0f s de cerca, la mitad a %d m. Sin daño. Lo para la roca." % [int(a.radio_final), a.segundos_apagado, int(a.alcance_max)]

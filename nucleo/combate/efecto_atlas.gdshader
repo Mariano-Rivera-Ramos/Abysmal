@@ -13,7 +13,6 @@ shader_type spatial;
 render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform sampler2D atlas : hint_default_transparent, filter_linear_mipmap, repeat_disable;
-uniform sampler2D profundidad : hint_depth_texture, filter_nearest;
 uniform int columnas = 8;
 uniform int filas = 8;
 // 0..1 a lo largo de la animación. Mezcla dos fotogramas para que no salte.
@@ -33,6 +32,7 @@ instance uniform float suavizado = 2.0;
 instance uniform float adelanto = 0.0;
 
 #include "res://nucleo/combate/cara_a_camara.gdshaderinc"
+#include "res://nucleo/combate/borde_suave.gdshaderinc"
 
 void vertex() {
 	MODELVIEW_MATRIX = cara_a_camara(MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX);
@@ -60,12 +60,7 @@ void fragment() {
 	float f = clamp(progreso, 0.0, 1.0) * n;
 	int i = int(floor(f));
 	vec4 c = mix(celda(i, UV), celda(i + 1, UV), fract(f));
-	// Fundido suave contra la geometría que tiene detrás o atraviesa.
-	float d = texture(profundidad, SCREEN_UV).r;
-	vec4 p = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
-	float escena = -p.z / p.w;
-	float propio = -VERTEX.z;
-	float blando = clamp((escena - propio) / max(suavizado, 0.01), 0.0, 1.0);
+	float blando = borde_suave(SCREEN_UV, INV_PROJECTION_MATRIX, VERTEX.z, suavizado);
 	float a = c.a * opacidad * blando;
 	vec3 espuma = color_espuma * c.r * luz_espuma;
 	// El calor más intenso se acerca al blanco sin perder el tono del elemento.

@@ -350,7 +350,7 @@ func apagar(segundos: float) -> void:
 		return
 	cancelar_aliento()
 	_t_apagada = maxf(_t_apagada, segundos)
-	_apagar_todo()
+	_apagar_todo(0.0)
 	herida.emit(nave)
 
 
@@ -1060,8 +1060,8 @@ func _cargar_apagavelas(k: float) -> void:
 	for i in _gemas_hacia_boca.size():
 		var queda := clampf(i + 1.0 - k * _gemas_hacia_boca.size(), 0.0, 1.0)
 		_gemas_hacia_boca[i].set_instance_shader_parameter("intensidad", plena * queda)
-	_carga_luz.light_energy = lerpf(0.5, 6.0, k * k)
-	_carga_luz.omni_range = lerpf(30.0, 90.0, k)
+	_carga_luz.light_energy = lerpf(0.2, 1.5, k * k)
+	_carga_luz.omni_range = lerpf(20.0, 60.0, k)
 
 
 func _disparar_aliento(def: AlientoDef) -> void:
@@ -1149,11 +1149,12 @@ func _quitar_carga(fundido := false) -> void:
 
 ## Apagón: el núcleo queda vacío. Todo a oscuras menos el metal
 ## caliente de las chimeneas.
-func _apagar_todo() -> void:
+## `brasas`: lo que brilla el metal caliente; tras su propio Aliento sigue al rojo.
+func _apagar_todo(brasas := 1.5) -> void:
 	AplicadorGemas.aplicar_a_todas(nave, afinacion, _estados.apagada)
 	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 0.0)
 	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.0)
-	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 1.5)
+	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, brasas)
 	for t in torretas:
 		t.pendientes = 0
 

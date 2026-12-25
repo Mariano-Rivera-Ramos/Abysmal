@@ -984,6 +984,7 @@ func _capturar_apagavelas(carpeta: String) -> void:
 	vision.activa = false
 	await _esperar(1.5)
 	aliento()
+	seleccion.clear()
 	var def: ApagavelasDef = arm._aliento.arma
 	for s in [1.0, 8.0, 14.5]:
 		await _hasta(func(): return def.segundos_carga - arm.segundos_aliento() >= s)
