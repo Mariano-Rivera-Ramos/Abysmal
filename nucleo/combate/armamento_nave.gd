@@ -1,6 +1,7 @@
 ## Las armas de una nave en escena. Lee el diseño (qué arma va en cada
 ## anclaje) y el modelo (dónde están los anclajes y las piezas mov_), y se
-## encarga de apuntar, disparar, recargar, purgar y del Aliento de Batis.
+## encarga de apuntar, disparar, recargar, purgar y de la superarma de proa
+## (Aliento de Batis o Apagavelas).
 ##
 ##   var arm := ArmamentoNave.montar(nave, diseno, bando)
 ##   arm.objetivo = otra_nave
@@ -16,7 +17,7 @@ signal impacto(blanco: Node3D, dano: float, distancia: float, arma: String)
 signal hundida(nave: Node3D)
 ## Una torreta o un tubo acaba de disparar contra `blanco` (acierte o no).
 signal dispara(blanco: Node3D)
-## Ha recibido daño, del arma que sea.
+## La han atacado: ha recibido daño, del arma que sea, o la han dejado sin energía.
 signal herida(nave: Node3D)
 
 const GRUPO := &"naves_combate"
@@ -30,6 +31,8 @@ const MARGEN_ARCO := 6.0
 const PASO_RUMBO := 5.0
 ## Segundos entre un torpedo de la salva y el siguiente.
 const ENTRE_TORPEDOS := 0.35
+## Al volver la energía las gemas parpadean estos segundos antes de quedarse fijas.
+const T_REENCENDIDO := 0.8
 
 enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
 
@@ -91,12 +94,17 @@ var tubos: Array[Dictionary] = []
 var antiprox: Array[Dictionary] = []
 var _aliento := {}
 var _t_aliento := 0.0
+## Segundos que le quedan sin energía por una Apagavelas.
+var _t_apagada := 0.0
 ## Segundos que faltan para poder lanzar otra bengala (la lanza la escena).
 var espera_bengala := 0.0
 var _punto_aliento := Vector3.ZERO
 var _carga_luz: OmniLight3D
 var _carga_chispas: CPUParticles3D
 var _gemas: Array[MeshInstance3D] = []
+## Las mismas, de la más lejana a la boca a la más cercana: así las apaga la
+## Apagavelas mientras carga.
+var _gemas_hacia_boca: Array[MeshInstance3D] = []
 var _purgas: Array[Node3D] = []
 var _torpedos_al_apuntar := false
 ## Segundos que le quedan a la salva de torpedos por salir: la proa no se mueve.
@@ -325,8 +333,38 @@ func _color() -> Color:
 	return afinacion.color_emision if afinacion else Color(1.0, 0.3, 0.1)
 
 
-func _sin_energia() -> bool:
-	return estado_aliento == EstadoAliento.APAGON
+## A oscuras: ni armas, ni motor, ni sonar. Por su propio Aliento o por una
+## Apagavelas enemiga.
+func sin_energia() -> bool:
+	return _t_apagada > 0.0 or estado_aliento == EstadoAliento.APAGON
+
+
+func segundos_sin_energia() -> float:
+	return maxf(_t_apagada, segundos_aliento() if estado_aliento == EstadoAliento.APAGON else 0.0)
+
+
+## Una Apagavelas la deja `segundos` sin energía. Pierde la carga del Aliento que
+## tuviera a medias; no recibe daño. Dos pulsos no se suman: vale el más largo.
+func apagar(segundos: float) -> void:
+	if esta_hundida or segundos <= 0.0:
+		return
+	cancelar_aliento()
+	_t_apagada = maxf(_t_apagada, segundos)
+	_apagar_todo()
+	herida.emit(nave)
+
+
+func _proceso_apagada(delta: float) -> void:
+	if _t_apagada <= 0.0:
+		return
+	_t_apagada -= delta
+	if sin_energia():
+		if _t_apagada < T_REENCENDIDO and estado_aliento != EstadoAliento.APAGON:
+			var brillo := BrasaBengala.parpadeo(_t_apagada, float(get_instance_id() % 100)) * (1.0 - _t_apagada / T_REENCENDIDO)
+			for g in _gemas:
+				g.set_instance_shader_parameter("intensidad", _estados.funcionando.intensidad_emision * brillo)
+	else:
+		_luces_normales()
 
 
 # --- Cada fotograma ---------------------------------------------------------
@@ -340,7 +378,7 @@ func _physics_process(delta: float) -> void:
 		_t_salva -= delta
 		if _t_salva <= 0.0 and _soltar_proa:
 			_dejar_de_apuntar_proa()
-	if orientar and objetivo and not _sin_energia():
+	if orientar and objetivo and not sin_energia():
 		_girar_nave(delta)
 	for t in torretas:
 		_torreta(t, delta)
@@ -353,6 +391,7 @@ func _physics_process(delta: float) -> void:
 	for a in antiprox:
 		_antiprox(a, delta)
 	_proceso_aliento(delta)
+	_proceso_apagada(delta)
 
 
 func _girar_nave(delta: float) -> void:
@@ -376,7 +415,7 @@ func _dejar_de_apuntar_proa() -> void:
 func rumbo_de_tiro(ordenado: float) -> float:
 	if not se_angula or not fuego_libre or orientar or objetivo == null or not viva(objetivo):
 		return NAN
-	if _sin_energia() or estado_aliento == EstadoAliento.CARGANDO:
+	if sin_energia() or estado_aliento == EstadoAliento.CARGANDO:
 		return NAN
 	if _t_salva > 0.0:
 		return nave.rotation.y
@@ -465,6 +504,11 @@ func _torreta(t: Dictionary, delta: float) -> void:
 	var pieza: Node3D = t.pieza
 	t.espera = maxf(t.espera - delta, 0.0)
 	t.brillo = maxf(t.brillo - delta * 3.0, 0.0)
+	if sin_energia():
+		# Se queda como estaba, con sus gemas apagadas.
+		t.purga = maxf(t.purga - delta, 0.0)
+		t.pendientes = 0
+		return
 	for g in t.gemas:
 		g.set_instance_shader_parameter("intensidad", 2.0 + t.brillo * 6.0)
 	if t.purga > 0.0:
@@ -472,7 +516,7 @@ func _torreta(t: Dictionary, delta: float) -> void:
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
 		return
 	var en_tiro := false
-	if objetivo and fuego_libre and not _sin_energia() and pieza:
+	if objetivo and fuego_libre and pieza:
 		var c := centro_global_de(objetivo)
 		var d := pieza.global_position.distance_to(c)
 		en_tiro = d <= arma.alcance_max and _en_arco(t.anc, c, t.arco)
@@ -765,7 +809,7 @@ func _columna_purga(chimenea: Node3D, segundos: float) -> void:
 
 ## Dispara los tubos cargados, recto por la proa.
 func lanzar_torpedos() -> int:
-	if _sin_energia():
+	if sin_energia():
 		return 0
 	var n := 0
 	for t in tubos:
@@ -830,7 +874,7 @@ func torpedos_listos() -> int:
 func _antiprox(a: Dictionary, delta: float) -> void:
 	var arma: ArmaDef = a.arma
 	a.espera = maxf(a.espera - delta, 0.0)
-	var blanco: Torpedo = null if _sin_energia() else _torpedo_cercano(a)
+	var blanco: Torpedo = null if sin_energia() else _torpedo_cercano(a)
 	if blanco == null:
 		_apuntar_pieza(a.pieza, null, a.reposo, GIRO_ANTIPROX, delta, a.anc)
 		return
@@ -889,22 +933,28 @@ func _torpedo_cercano(a: Dictionary) -> Torpedo:
 	return mejor
 
 
-# --- Aliento de Batis ----------------------------------------------------------
+# --- Superarma de proa: Aliento de Batis o Apagavelas ----------------------------------------------------------
 
-## Empieza a cargar contra `punto`. El rayo irá recto por la proa hasta topar con
+## Empieza a cargar contra `punto`. El disparo irá recto por la proa hasta topar con
 ## algo, esté antes o después de `punto`.
 func cargar_aliento(punto: Vector3) -> bool:
-	if estado_aliento != EstadoAliento.LISTO:
+	if estado_aliento != EstadoAliento.LISTO or sin_energia():
 		return false
 	estado_aliento = EstadoAliento.CARGANDO
 	_t_aliento = 0.0
 	_punto_aliento = punto
 	var anc: Node3D = _aliento.anc
-	_carga_luz = EfectosArmas.luz(Color(1.0, 0.45, 0.15), 60.0, 0.0)
+	var color_carga := Color(1.0, 0.45, 0.15)
+	if _aliento.arma is ApagavelasDef:
+		color_carga = _color()
+		_gemas_hacia_boca = _gemas.duplicate()
+		var boca := anc.global_position
+		_gemas_hacia_boca.sort_custom(func(a, b): return a.global_position.distance_squared_to(boca) > b.global_position.distance_squared_to(boca))
+	_carga_luz = EfectosArmas.luz(color_carga, 60.0, 0.0)
 	anc.add_child(_carga_luz)
 	FocoLuz.seguir(_carga_luz, 16.0, 2.5, -nave.global_basis.z.normalized() * 10.0 + Vector3.UP * 25.0, 5.0, true)
 	# Chispas que la boca absorbe mientras carga.
-	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, Color(1.0, 0.5, 0.15))
+	_carga_chispas = EfectosArmas.chispas(120, 1.2, 1.0, 0.5, color_carga)
 	_carga_chispas.one_shot = false
 	_carga_chispas.explosiveness = 0.0
 	_carga_chispas.local_coords = true
@@ -968,26 +1018,79 @@ func _proceso_aliento(delta: float) -> void:
 	match estado_aliento:
 		EstadoAliento.CARGANDO:
 			var k := clampf(_t_aliento / def.segundos_carga, 0.0, 1.0)
-			# Las gemas brillan cada vez más y el metal se calienta.
-			for g in _gemas:
-				g.set_instance_shader_parameter("intensidad", lerpf(2.0, 14.0, k * k))
-				g.set_instance_shader_parameter("velocidad_pulso", lerpf(0.5, 6.0, k))
-			LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, lerpf(0.6, 3.0, k))
-			_carga_luz.light_energy = lerpf(0.5, 16.0, k * k)
-			_carga_luz.omni_range = lerpf(30.0, 160.0, k)
+			if def is ApagavelasDef:
+				_cargar_apagavelas(k)
+			else:
+				_cargar_batis(k)
 			if _t_aliento >= def.segundos_carga:
 				_disparar_aliento(def)
 		EstadoAliento.APAGON:
 			if _t_aliento >= def.segundos_apagon:
 				estado_aliento = EstadoAliento.ESPERA
-				_luces_normales()
+				if not sin_energia():
+					_luces_normales()
 		EstadoAliento.ESPERA:
 			if _t_aliento >= def.segundos_espera:
 				estado_aliento = EstadoAliento.LISTO
 
 
+## Las gemas brillan cada vez más y el metal se calienta. `k`: parte de la carga.
+func _cargar_batis(k: float) -> void:
+	for g in _gemas:
+		g.set_instance_shader_parameter("intensidad", lerpf(2.0, 14.0, k * k))
+		g.set_instance_shader_parameter("velocidad_pulso", lerpf(0.5, 6.0, k))
+	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, lerpf(0.6, 3.0, k))
+	_carga_luz.light_energy = lerpf(0.5, 16.0, k * k)
+	_carga_luz.omni_range = lerpf(30.0, 160.0, k)
+
+
+## Al revés que la Forja: los faroles se apagan uno a uno, de popa a proa, y su
+## luz se junta en la boca.
+func _cargar_apagavelas(k: float) -> void:
+	var plena: float = _estados.funcionando.intensidad_emision
+	for i in _gemas_hacia_boca.size():
+		var queda := clampf(i + 1.0 - k * _gemas_hacia_boca.size(), 0.0, 1.0)
+		_gemas_hacia_boca[i].set_instance_shader_parameter("intensidad", plena * queda)
+	_carga_luz.light_energy = lerpf(0.5, 6.0, k * k)
+	_carga_luz.omni_range = lerpf(30.0, 90.0, k)
+
+
 func _disparar_aliento(def: AlientoDef) -> void:
 	_quitar_carga(true)
+	if def is ApagavelasDef:
+		_lanzar_pulso(def)
+	else:
+		_lanzar_rayo(def)
+	estado_aliento = EstadoAliento.APAGON
+	_t_aliento = 0.0
+	_dejar_de_apuntar_proa()
+	_apagar_todo()
+
+
+func _lanzar_pulso(def: ApagavelasDef) -> void:
+	var pulso := PulsoApagavelas.new()
+	pulso.arma = def
+	pulso.tirador = nave
+	pulso.bando = bando
+	pulso.color = _color()
+	pulso.desde = _aliento.anc.global_position
+	pulso.direccion = -nave.global_basis.z.normalized()
+	pulso.alcanza.connect(_apagar_nave.bind(def))
+	_mundo().add_child(pulso)
+
+
+func _apagar_nave(blanco: Node3D, distancia: float, def: ApagavelasDef) -> void:
+	var arm := de(blanco)
+	arm.apagar(def.segundos_apagado_a(distancia))
+	impacto.emit(blanco, 0.0, distancia, def.nombre)
+	# La luz que se le escapa al casco.
+	var c := EfectosArmas.chispas(40, 1.0, arm.caja.size.x * 1.5, clampf(arm.caja.size.z * 0.01, 0.2, 1.2), _color())
+	c.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	c.emission_sphere_radius = arm.caja.size.x * 0.5
+	RafagasParticulas.soltar(blanco, c)
+
+
+func _lanzar_rayo(def: AlientoDef) -> void:
 	# Hay que orientar toda la nave: el rayo va recto por la proa hasta topar con
 	# algo. Él mismo mira con qué choca mientras avanza, como los proyectiles.
 	var rayo := RayoAliento.new()
@@ -998,10 +1101,6 @@ func _disparar_aliento(def: AlientoDef) -> void:
 	rayo.direccion = -nave.global_basis.z.normalized()
 	rayo.choca.connect(_explosion_aliento.bind(def))
 	_mundo().add_child(rayo)
-	estado_aliento = EstadoAliento.APAGON
-	_t_aliento = 0.0
-	_dejar_de_apuntar_proa()
-	_apagar_todo()
 
 
 ## El rayo topó con algo en `punto`, a `distancia` metros de la boca.

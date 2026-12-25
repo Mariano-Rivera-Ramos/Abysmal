@@ -40,9 +40,9 @@ Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- 
 Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con el movimiento y las formaciones de
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` alto el fuego de las elegidas sí / no, `Q` torpedos (salen de la formación,
-giran y lanzan), `E` Aliento del Crisol, `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
+giran y lanzan), `E` superarma del Arca propia (Aliento de Batis o Apagavelas), `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
 `N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
-alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento; `--solo-bengala`, la bengala y la caída de su brasa; `--solo-hundimiento`, tres naves que se hunden), `C` recuadros, `B` apuntar bengalas, `J` enemigos en sigilo, `K` ping (sonar activo) de una de las elegidas, `Z` cámara al Arca, `R` reinicia daño y esperas y repone las naves hundidas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
+alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento; `--solo-apagavelas`, el de un Tenebrario; `--solo-bengala`, la bengala y la caída de su brasa; `--solo-hundimiento`, tres naves que se hunden), `C` recuadros, `B` apuntar bengalas, `J` enemigos en sigilo, `K` ping (sonar activo) de una de las elegidas, `Z` cámara al Arca, `R` reinicia daño y esperas y repone las naves hundidas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
 Marchas: clic derecho en el mapa mueve en **sigilo** (media velocidad; el sonar pasivo enemigo no la oye moverse,
@@ -207,7 +207,7 @@ registro sale en `user://clics_astillero_1.log`; tu flota no se toca. Hace falta
 | `addons/abysmal_herramientas/` | Plugin de editor: importador de modelos (y, más adelante, Astillero y demás herramientas) |
 | `datos/` | Datos de ejemplo (`.tres`), editables en el inspector |
 | `modelos/` | Modelos GLB (`modelos/forja/`: naves de la Forja de Batis) |
-| `nucleo/combate/` | Ataques en escena: `ArmamentoNave` (apunta, dispara, recarga, purga, Aliento), proyectiles, torpedos y efectos (explosión submarina, burbujas, chorro de lava del Aliento) |
+| `nucleo/combate/` | Ataques en escena: `ArmamentoNave` (apunta, dispara, recarga, purga, Aliento), proyectiles, torpedos y efectos (explosión submarina, burbujas, chorro de lava del Aliento, pulso de la Apagavelas) |
 | `nucleo/naves/` | Utilidades de naves en escena (`LucesNave`: luces, brasas y toberas) |
 | `arte/` | Archivos `.blend` y renders de revisión (Godot no los importa) |
 | `escenas/` | Escenas de prueba |

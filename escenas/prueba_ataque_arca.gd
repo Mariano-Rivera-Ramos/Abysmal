@@ -19,7 +19,8 @@
 ## Teclas (además de las de la prueba de movimiento):
 ##   Espacio   fuego libre de las elegidas contra el Arca
 ##   Q         torpedos: las elegidas salen de la formación, giran y lanzan
-##   E         Aliento de Batis del Crisol propio (gira, carga 15 s y dispara)
+##   E         superarma del Arca propia: Aliento de Batis o Apagavelas (gira,
+##             carga 15 s y dispara)
 ##   P         purgar las torretas de las elegidas
 ##   X         el Arca enemiga abre fuego / deja de disparar
 ##   V         nivel de niebla: Couch General · Comandante · Abisal
@@ -45,8 +46,10 @@
 ## Añade --solo-hundimiento para hacer solo la caída de tres naves, paso a paso.
 ## Añade --solo-aliento para hacer solo el disparo del Aliento, paso a paso (con
 ## --fixed-fps 60 los momentos salen exactos).
+## Añade --solo-apagavelas para lo mismo con un Tenebrario en lugar del Crisol.
 extends "res://escenas/prueba_movimiento.gd"
 
+const TENEBRARIO := preload("res://datos/cascos/hadal/diseno_tenebrario.tres")
 const ZAFIRO := preload("res://datos/afinaciones/zafiro_hielo.tres")
 const BENGALA := preload("res://datos/proyectiles/bengala.tres")
 ## A campo abierto, a unos 750 m de donde sale la flota.
@@ -144,6 +147,12 @@ func _reponer_arca() -> void:
 	if arca.esta_hundida:
 		Hundimiento.limpiar(self, 1)
 		_crear_arca()
+
+
+func _disenos_flota(n: int) -> Array[DisenoNave]:
+	if "--solo-apagavelas" in OS.get_cmdline_user_args():
+		return [TENEBRARIO]
+	return super(n)
 
 
 func crear_flota(n: int) -> void:
@@ -511,7 +520,7 @@ func torpedos(lista: Array[MotorNave] = []) -> void:
 		_apuntar(m).lanzar_torpedos_al_apuntar()
 
 
-## La primera nave de la lista que tiene Aliento de Batis (null si ninguna).
+## La primera nave de la lista que tiene superarma de proa (null si ninguna).
 static func _con_aliento(lista: Array) -> MotorNave:
 	for m: MotorNave in lista:
 		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
@@ -528,7 +537,7 @@ func aliento() -> void:
 		arm.cancelar_aliento()
 		return
 	var obj := _objetivo_de(arm)
-	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and obj:
+	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and obj and not arm.sin_energia():
 		_apuntar(crisol)
 		arm.cargar_aliento(ArmamentoNave.de(obj).centro_global() if ArmamentoNave.de(obj) else obj.global_position)
 
@@ -808,6 +817,10 @@ func _capturar(carpeta: String) -> void:
 		await _capturar_aliento(carpeta)
 		get_tree().quit()
 		return
+	if "--solo-apagavelas" in OS.get_cmdline_user_args():
+		await _capturar_apagavelas(carpeta)
+		get_tree().quit()
+		return
 	if "--solo-hundimiento" in OS.get_cmdline_user_args():
 		await _capturar_hundimiento(carpeta)
 		get_tree().quit()
@@ -955,6 +968,53 @@ func _capturar_aliento(carpeta: String) -> void:
 	await _capturar_aliento_perdido(carpeta, crisol)
 
 
+## La Apagavelas de un Tenebrario contra el Arca enemiga: los faroles que se
+## apagan, el pulso que avanza, el Arca a oscuras y la vuelta de la luz.
+func _capturar_apagavelas(carpeta: String) -> void:
+	var nave := motores[0].nave
+	var arm := ArmamentoNave.de(nave)
+	_lineas.visible = false
+	arcos_visibles = false
+	vision.activa = false
+	await _esperar(1.5)
+	aliento()
+	var def: ApagavelasDef = arm._aliento.arma
+	for s in [1.0, 8.0, 14.5]:
+		await _hasta(func(): return def.segundos_carga - arm.segundos_aliento() >= s)
+		await _foto_parada(carpeta, "carga_%04.1fs" % s, nave.global_position, 330.0, -30.0)
+	await _hasta(func(): return arm.estado_aliento != ArmamentoNave.EstadoAliento.CARGANDO)
+	var pulso: PulsoApagavelas = null
+	for h in get_children():
+		if h is PulsoApagavelas:
+			pulso = h
+	for d in [60.0, 250.0, 500.0]:
+		await _hasta(func(): return pulso.frente >= d)
+		var donde := pulso.desde + pulso.direccion * pulso.frente
+		await _foto_parada(carpeta, "pulso_%03.0fm_cerca" % d, donde, 380.0, -25.0)
+		await _foto_parada(carpeta, "pulso_%03.0fm_estrategica" % d, nave.global_position.lerp(POS_ARCA, 0.5), 1100.0, -60.0)
+	await _foto_parada(carpeta, "arca_1_antes", POS_ARCA, 330.0, -30.0)
+	await _hasta(func(): return arca.sin_energia(), 5.0)
+	print("Apagavelas: el Arca queda %.1f s sin energía" % arca.segundos_sin_energia())
+	await _esperar(0.3)
+	await _foto_parada(carpeta, "arca_2_alcanzada", POS_ARCA, 330.0, -30.0)
+	await _esperar(1.5)
+	await _foto_parada(carpeta, "arca_3_a_oscuras", POS_ARCA, 330.0, -30.0)
+	await _hasta(func(): return not arca.sin_energia())
+	await _esperar(0.3)
+	await _foto_parada(carpeta, "arca_4_vuelve", POS_ARCA, 330.0, -30.0)
+
+
+## Una foto con el juego parado.
+func _foto_parada(carpeta: String, nombre: String, punto: Vector3, distancia: float, grados: float) -> void:
+	get_tree().paused = true
+	_vista(punto, distancia, grados)
+	# La niebla volumétrica tarda unos fotogramas en asentarse.
+	for k in 20:
+		await get_tree().process_frame
+	await _foto(carpeta, nombre)
+	get_tree().paused = false
+
+
 ## El mismo disparo hacia donde hay más agua libre: no topa con nada y se deshace.
 func _capturar_aliento_perdido(carpeta: String, crisol: ArmamentoNave) -> void:
 	await _esperar(6.0)
@@ -1046,15 +1106,9 @@ func _capturar_bengala(carpeta: String) -> void:
 
 
 func _fotos_aliento(carpeta: String, crisol: ArmamentoNave, nombre: String) -> void:
-	get_tree().paused = true
 	var boca: Vector3 = crisol._aliento.anc.global_position
 	for v in [["boca", boca, 260.0, -35.0], ["rayo", boca.lerp(crisol.punto_objetivo_aliento(), 0.5), 800.0, -45.0]]:
-		_vista(v[1], v[2], v[3])
-		# La niebla volumétrica tarda unos fotogramas en asentarse.
-		for k in 20:
-			await get_tree().process_frame
-		await _foto(carpeta, "%s_%s" % [v[0], nombre])
-	get_tree().paused = false
+		await _foto_parada(carpeta, "%s_%s" % [v[0], nombre], v[1], v[2], v[3])
 
 
 ## Un Ascua, un Martillo y el Crisol se hunden uno tras otro: de cerca, paso a

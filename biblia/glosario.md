@@ -7,6 +7,7 @@
 | Abismo | El océano alienígena de trincheras donde ocurre el juego. | [El Abismo](mundo/abismo.md) |
 | Afinación | Frecuencia a la que una civilización ajusta sus gemas. Decide su color y su elemento. | [Gemas](mundo/gemas.md) |
 | Aliento de Batis | Para la Forja, lo que sale de las fumarolas. También la superarma del Crisol. | [Dioses](mundo/dioses.md), [Forja](facciones/forja-de-batis.md) |
+| Apagavelas | La superarma del Tenebrario: un pulso que deja sin energía a las naves que atraviesa. | [El Coro de Hadal](facciones/hielo.md#apagavelas) |
 | Arca | La nave insignia de una flota (una como máximo). La de la Forja es el Crisol. | [Naves](tecnologia/naves.md) |
 | Batalla | El momento del juego en tiempo real, en un plano sin cambio de profundidad. | [Batallas](juego/batallas.md) |
 | Batis | Dios del fuego bajo la corteza del abismo, al que sigue la Forja. | [Dioses](mundo/dioses.md) |

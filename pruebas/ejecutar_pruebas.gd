@@ -43,6 +43,7 @@ func _initialize() -> void:
 	await _prueba_origen_disparo()
 	await _prueba_aliados_en_trayectoria()
 	await _prueba_aliento()
+	await _prueba_apagavelas()
 	_prueba_arcos_tiro()
 	await _prueba_angulo_de_tiro()
 	_prueba_perfiles()
@@ -1387,6 +1388,7 @@ func _prueba_modelos_hadal() -> void:
 			var tipo := d.casco.buscar_anclaje(asig.anclaje_id).tipo
 			montadas[tipo] = montadas.get(tipo, 0) + 1
 		_comprobar(montadas.get(Tipos.TipoAnclaje.TORRETA, 0) == 2 and montadas.get(Tipos.TipoAnclaje.TUBO_PROA, 0) == par[3] and montadas.get(Tipos.TipoAnclaje.ANTIPROX, 0) == par[4], "%s: 2 torretas, %d tubos y %d antiproximidad (por tipo: %s)" % [par[0], par[3], par[4], montadas])
+		_comprobar(montadas.get(Tipos.TipoAnclaje.ALIENTO, 0) == (1 if par[0] == "tenebrario" else 0), "%s: solo el Arca lleva superarma" % par[0])
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
 	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
 	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
@@ -2530,6 +2532,78 @@ func _prueba_aliento() -> void:
 	ArmamentoNave.naves_hundibles = true
 	escena.queue_free()
 	await process_frame
+
+
+## La Apagavelas: atraviesa las naves, las deja sin energía sin dañarlas y para
+## torpedos; una nave a oscuras ni dispara ni gobierna, y luego vuelve.
+func _prueba_apagavelas() -> void:
+	print("Apagavelas de Hadal")
+	RocaBatalla.mapa = null
+	var o := Vector3(-30000, 0, 0)
+	var arca := _montar_nave(load("res://datos/cascos/hadal/diseno_tenebrario.tres"), o, 0)
+	var crisol := _montar_nave(load("res://datos/cascos/forja/diseno_crisol.tres"), o + Vector3(0, 0, -500), 1)
+	var lejana := _montar_nave(load("res://datos/cascos/forja/diseno_martillo.tres"), o + Vector3(0, 0, -1500), 1)
+	var apartada := _montar_nave(load("res://datos/cascos/forja/diseno_martillo.tres"), o + Vector3(400, 0, -500), 1)
+	var aliada := _montar_nave(load("res://datos/cascos/hadal/diseno_sepulcro.tres"), o + Vector3(0, 0, -900), 0)
+	var todas: Array[ArmamentoNave] = [arca, crisol, lejana, apartada, aliada]
+	for a in todas:
+		a.set_physics_process(false)
+		MotorNave.de(a.nave).set_physics_process(false)
+	var def: ApagavelasDef = arca._aliento.arma
+	_comprobar(def.radio_a(def.alcance_max) > def.radio_a(0.0), "el pulso se ensancha (de %.0f a %.0f m)" % [def.radio_a(0.0), def.radio_a(def.alcance_max)])
+	# El Crisol estaba cargando su Aliento.
+	crisol.cargar_aliento(o)
+	var tor := Torpedo.new()
+	tor.arma = load("res://datos/armas/forja/tubo_torpedos.tres")
+	tor.bando = 1
+	root.add_child(tor)
+	tor.set_physics_process(false)
+	tor.global_position = arca._aliento.anc.global_position + Vector3(0, 0, -200)
+	ArmamentoNave.fuego_amigo = false
+	await _pulso_apagavelas(arca, def)
+	_comprobar(crisol.sin_energia() and lejana.sin_energia(), "atraviesa la primera nave y apaga también la de detrás")
+	_comprobar(lejana.segundos_sin_energia() < crisol.segundos_sin_energia(), "de lejos el apagón dura menos (%.1f y %.1f s)" % [crisol.segundos_sin_energia(), lejana.segundos_sin_energia()])
+	_comprobar(not apartada.sin_energia() and not arca.sin_energia(), "ni la que está a un lado ni quien dispara se apagan")
+	_comprobar(not aliada.sin_energia(), "sin fuego amigo pasa de largo a la aliada")
+	_comprobar(todas.all(func(a): return a.dano_recibido == 0.0), "no hace daño")
+	_comprobar(crisol.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and not crisol.cargar_aliento(o), "el Crisol pierde la carga del Aliento y a oscuras no empieza otra")
+	_comprobar(not is_instance_valid(tor) or tor.is_queued_for_deletion(), "el torpedo se pierde")
+	_comprobar(lejana.lanzar_torpedos() == 0 and not PingSonar.puede(lejana.nave), "a oscuras ni torpedos ni ping")
+	var m := MotorNave.de(lejana.nave)
+	m.velocidad = m.velocidad_max
+	m.ir_a(lejana.nave.global_position + Vector3(500, 0, 0))
+	var rumbo := lejana.nave.rotation.y
+	m.paso(0.5)
+	_comprobar(m.velocidad < m.velocidad_max and is_equal_approx(lejana.nave.rotation.y, rumbo), "a oscuras no empuja ni gira (%.1f m/s)" % m.velocidad)
+	for i in 60:
+		lejana._physics_process(0.1)
+	_comprobar(not lejana.sin_energia(), "la energía vuelve")
+	m.paso(0.5)
+	_comprobar(not is_equal_approx(lejana.nave.rotation.y, rumbo), "y vuelve a gobernar")
+	ArmamentoNave.fuego_amigo = true
+	await _pulso_apagavelas(arca, def)
+	_comprobar(aliada.sin_energia(), "con fuego amigo también apaga a la aliada")
+	for a in todas:
+		a.nave.free()
+
+
+## Lanza el pulso y lo lleva a mano hasta que acaba.
+func _pulso_apagavelas(arca: ArmamentoNave, def: ApagavelasDef) -> void:
+	for i in 2:
+		await physics_frame
+	arca._disparar_aliento(def)
+	arca.estado_aliento = ArmamentoNave.EstadoAliento.LISTO
+	var pulso: PulsoApagavelas = null
+	for h in arca.nave.get_parent().get_children():
+		if h is PulsoApagavelas and not h.is_queued_for_deletion():
+			pulso = h
+	pulso.set_process(false)
+	var t := 0.0
+	while pulso.fase != PulsoApagavelas.Fase.FIN and t < 10.0:
+		pulso._process(0.02)
+		t += 0.02
+	_comprobar(pulso.fase == PulsoApagavelas.Fase.FIN and is_equal_approx(pulso.frente, def.alcance_max), "el pulso llega a su alcance y se deshace (%.0f m)" % pulso.frente)
+	pulso.queue_free()
 
 
 ## Dispara y lleva el rayo a mano hasta que acaba.

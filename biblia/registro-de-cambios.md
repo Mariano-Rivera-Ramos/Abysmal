@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-25 | Hielo: la superarma del Tenebrario, la [**Apagavelas**](facciones/hielo.md#apagavelas), entra en prueba: un pulso que se ensancha y deja sin energía, sin daño, a las naves que atraviesa. Una nave sin energía tampoco gobierna: el Crisol, tras su Aliento, ahora se va parando, como ya decía su ficha. |
 | 2026-12-24 | Batallas: botón [**Ayuda**](juego/batallas.md#interfaz-de-batalla) arriba a la derecha, que pausa la batalla y abre el glosario; al cerrarlo sigue donde estaba. |
 | 2026-12-24 | Batallas: las [formaciones](juego/batallas.md#movimiento-y-formaciones) se arman alrededor de la nave más grande, que no se mueve, y dejan espacio según el tamaño de cada nave. El Crisol ya no espera ni esquiva a sus naves pequeñas: ellas lo rodean y le dejan paso. |
 | 2026-12-24 | Batallas: en el [glosario del juego](juego/batallas.md#glosario-del-juego), los dibujos que se pulsan pasan a estar encima de la práctica, y en ella ya se eligen varias naves con el recuadro y se mandan aparte, como en batalla. |

@@ -8,6 +8,8 @@ class_name AlientoDef
 extends ArmaDef
 
 @export_group("Aliento")
+## Cómo lo llama el botón de la batalla.
+@export var nombre_corto: String = "Aliento"
 @export_range(0.0, 60.0, 0.5) var segundos_carga: float = 15.0
 ## Segundos sin energía tras disparar (la nave entera).
 @export_range(0.0, 30.0, 0.5) var segundos_apagon: float = 5.0

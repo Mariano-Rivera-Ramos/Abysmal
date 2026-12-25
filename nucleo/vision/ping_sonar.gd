@@ -70,7 +70,7 @@ static func puede(nave: Node3D) -> bool:
 	if not ArmamentoNave.viva(nave) or not nave.is_inside_tree() or nave.is_queued_for_deletion():
 		return false
 	var arm := ArmamentoNave.de(nave)
-	if arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+	if arm and arm.sin_energia():
 		return false
 	return ultimo_de(nave) == null
 

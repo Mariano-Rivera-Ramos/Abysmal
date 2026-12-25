@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ApagavelasDef" format=3]
+
+[ext_resource type="Resource" path="res://datos/proyectiles/hadal/apagavelas.tres" id="1_pulso"]
+[ext_resource type="Script" path="res://nucleo/datos/apagavelas_def.gd" id="2_apagv"]
+
+[sub_resource type="Curve" id="Curve_apagv"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("2_apagv")
+segundos_apagado = 5.0
+radio_inicial = 20.0
+radio_final = 120.0
+nombre_corto = "Apagavelas"
+segundos_apagon = 0.0
+montaje = 1
+alcance_max = 1800.0
+cadencia = 1.0
+proyectil = ExtResource("1_pulso")
+ruido_disparo = 150.0
+luz_fogonazo = 90.0
+dispersion_grados = 0.0
+caida_dano = SubResource("Curve_apagv")
+nombre = "Apagavelas"
+tipo = 6
+anclaje_compatible = 8
+tamano = 5
+grado_gema_minimo = 2
+tonelaje_minimo = 4
+energia = 500.0
+efecto = "Superarma del Arca. Pulso que se ensancha hasta 120 m de radio y deja sin energía a las naves que atraviesa: 5 s de cerca, la mitad a 1800 m. Sin daño. Lo para la roca."
+lore = "Mientras carga, los faroles del Tenebrario se apagan uno a uno, como las velas del oficio. La última que se apaga es la del enemigo."

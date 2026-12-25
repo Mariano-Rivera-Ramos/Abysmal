@@ -16,7 +16,9 @@ Lo que ya está decidido:
   - Flota: atracada en ciudad propia (rápido), anclada sobre una fumarola apagada (lento) o al ganar una batalla, según el tamaño de la flota vencida.
   - Solo la **gema devoradora** puede devorar una fumarola viva. Se construye en la ciudad, la lleva el Arca y se planta en la fumarola; si el Arca cae en el camino, se pierde.
 
-En discusión: su mitología, su superarma y el resto de su economía.
+- Su superarma es la **[Apagavelas](#apagavelas)**: no destruye, deja sin energía.
+
+En discusión: su mitología y el resto de su economía.
 
 ## Naves
 
@@ -24,7 +26,7 @@ En discusión: su mitología, su superarma y el resto de su economía.
 | --- | --- | --- | --- | --- |
 | **Vigilia** | Ligera | 2 medianas | 2 | 4 |
 | **Sepulcro** | Media | 2 dobles | 2 | 4 |
-| **Tenebrario** (Arca) | Insignia | 2 dobles pesadas | — | 10 |
+| **Tenebrario** (Arca) | Insignia | 2 dobles pesadas y la [Apagavelas](#apagavelas) a proa | — | 10 |
 
 Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del Tenebrario se compara con uno del Crisol; el Crisol lleva más tubos (cinco frente a cuatro) y por eso tiene más ataque.
 
@@ -43,3 +45,20 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 - Con fuego amigo (desde Comandante), también daña a las naves propias.
 - El estallido es índigo y con poca luz.
 - La [escarcha](../tecnologia/naves.md#escarcha) está **en espera**: por ahora el flak no congela.
+
+## Apagavelas
+
+**En prueba, números propuestos y ajustables.** La superarma fija de proa del Tenebrario: un pulso que **apaga las naves que atraviesa**. No hace daño ni estalla.
+
+| Carga | Espera | Alcance | Velocidad | Radio del anillo, al salir / a 1.800 m | Apagón, de cerca / a 1.800 m |
+| --- | --- | --- | --- | --- | --- |
+| 15 s | 60 s | 1.800 m | 600 m/s | 20 / 120 m | 5 / 2,5 s |
+
+- **Sin energía**, una nave no dispara, no lanza torpedos, no hace ping, no se defiende de torpedos y no gobierna: sigue por inercia y se va parando. Si estaba cargando su propia superarma, pierde la carga. Después sus gemas parpadean y vuelven.
+- Atraviesa todas las naves; solo la **roca** la para, y protege a quien está detrás. Los torpedos que cruza se pierden sin estallar.
+- Con fuego amigo (desde Comandante) también apaga a las naves propias.
+- El Tenebrario **no se queda a oscuras** al disparar, al contrario que el Crisol: bebe la energía de los demás en vez de gastar la suya.
+- **Gema:** la gema de titán de su núcleo.
+- **Sonar:** lo capta mientras carga, como al Aliento de Batis. La carga se cancela sin coste.
+- **Luz:** casi ninguna. Mientras carga, sus faroles se apagan uno a uno, de popa a proa, y la luz se junta en la boca. El pulso solo brilla en el borde, índigo.
+- **Desde la cámara estratégica:** un aro índigo con el centro negro que se ensancha, y las luces del enemigo que se apagan a su paso.
