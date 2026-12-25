@@ -111,8 +111,10 @@ func _diseno() -> DisenoNave:
 	return _flota[_i_nave]
 
 
+## El de la nave a la vista: en el fondo del título no tiene por qué ser de la facción
+## del jugador.
 func _catalogo() -> CatalogoModulos:
-	return FlotaJugador.FACCIONES[FlotaJugador.faccion].catalogo
+	return FlotaJugador.faccion_de(_diseno().casco).catalogo
 
 
 func _asignacion(d: DisenoNave, id: String) -> AsignacionModulo:
