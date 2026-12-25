@@ -2025,6 +2025,8 @@ func _prueba_escaramuza() -> void:
 func _prueba_escaramuza_facciones(propia: StringName, enemiga: StringName) -> void:
 	FlotaJugador.faccion = propia
 	AjustesEscaramuza.faccion_enemiga = enemiga
+	AjustesEscaramuza.propias.assign([1, 2])
+	AjustesEscaramuza.enemigas.assign([1, 2])
 	var e: Node = load("res://escenas/batalla_escaramuza.tscn").instantiate()
 	root.add_child(e)
 	await process_frame
@@ -2035,7 +2037,7 @@ func _prueba_escaramuza_facciones(propia: StringName, enemiga: StringName) -> vo
 	var suyas: Array = e.enemigos()
 	var bien: bool = cascos.call(mias).all(func(c): return c in de.call(propia)) and cascos.call(suyas).all(func(c): return c in de.call(enemiga))
 	var titulo := "%s contra %s: " % [propia, enemiga]
-	_comprobar(bien and suyas.size() == 4 and e.arca.diseno.casco == de.call(enemiga)[0], titulo + "cada bando lleva sus naves, con su Arca")
+	_comprobar(bien and suyas.size() == 4 and e.arca.diseno.casco == de.call(enemiga)[0], titulo + "cada bando lleva sus naves, con su Arca (%s contra %s)" % [mias.map(func(n): return n.name), suyas.map(func(n): return ArmamentoNave.de(n).diseno.casco.nombre)])
 	var mio: Afinacion = ArmamentoNave.de(mias[0]).afinacion
 	_comprobar(suyas.all(func(n): return ArmamentoNave.de(n).afinacion != mio), titulo + "y se distinguen por el color de las gemas")
 	# Una de las tuyas, a tiro de la armada y sin roca por medio.
