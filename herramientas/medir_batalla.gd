@@ -3,14 +3,14 @@
 ## vigilante); para saber en qué se va el tiempo están medir_procesador y
 ## medir_iluminacion.
 ##
-## godot --path . res://herramientas/medir_batalla.tscn [-- --segundos=8]
+## godot --path . res://herramientas/medir_batalla.tscn [-- --segundos=8] [--faccion=hadal]
 ##
 ## Con --bengalas mide otra cosa: la misma batalla sin bengalas, apuntando 20 y con
 ## 5, 10 y 20 encendidas a la vez, en tres vueltas, y resume cada caso con la mediana.
 ## --bengalas=maximo las junta con el escenario más cargado (explosiones y
-## antiproximidad); --bengalas=grupo cambia el Arca enemiga por un Martillo y dos Ascuas.
-## Con --flak, la misma batalla con el láser de la Forja y con flak de Hadal en las mismas
-## torretas (mismos cañones y cadencia): la diferencia es lo que cuestan sus explosiones.
+## antiproximidad); --bengalas=grupo cambia el Arca enemiga por una nave de línea y dos ligeras.
+## Con --flak, las naves de la Forja con su láser y con flak de Hadal en las mismas torretas
+## (mismos cañones y cadencia): la diferencia es lo que cuestan sus explosiones. Sin --faccion.
 ## --fotos=<carpeta> guarda una foto de cada caso, fuera del tiempo medido.
 ##
 ## Una línea por escenario, en ms:
@@ -68,7 +68,7 @@ const INDIGO := preload("res://datos/afinaciones/indigo_hadal.tres")
 
 var _segundos := 8.0
 var _fogonazos := 0
-## Enemigas además de `_e.arca` (con --bengalas=grupo, las dos Ascuas).
+## Enemigas además de `_e.arca` (con --bengalas=grupo, las dos ligeras).
 var _otras: Array[ArmamentoNave] = []
 var _fotos := ""
 
@@ -120,6 +120,7 @@ func _ready() -> void:
 		get_tree().node_added.disconnect(_contar_fogonazo)
 		print("Antiproximidad en «%s»: %.1f fogonazos/s" % [esc[0], _fogonazos / 4.0])
 		await _medir(esc[0])
+	_contar_disparos()
 	print("FIN")
 	get_tree().quit()
 
@@ -146,7 +147,7 @@ func _poner(esc: Array) -> void:
 	_torpedos_s = esc[3]
 
 
-## Quita el Arca enemiga y pone en su sitio un Martillo con dos Ascuas delante,
+## Quita el Arca enemiga y pone en su sitio una nave de línea con dos ligeras delante,
 ## quietos como ella. La flota se reparte entre los tres.
 func _cambiar_arca_por_grupo() -> void:
 	var viejo: Node3D = _e.arca.nave
@@ -155,7 +156,7 @@ func _cambiar_arca_por_grupo() -> void:
 	hacia = hacia.normalized()
 	var lado := hacia.cross(Vector3.UP)
 	var grupo: Array[ArmamentoNave] = []
-	for d: Array in [[_e.MARTILLO, Vector3.ZERO], [_e.ASCUA, hacia * 60.0 + lado * 110.0], [_e.ASCUA, hacia * 60.0 - lado * 110.0]]:
+	for d: Array in [[_e.naves[1], Vector3.ZERO], [_e.naves[2], hacia * 60.0 + lado * 110.0], [_e.naves[2], hacia * 60.0 - lado * 110.0]]:
 		var n: Node3D = d[0].casco.modelo.instantiate()
 		_e.add_child(n)
 		n.global_position = _e.POS_ARCA + d[1]
@@ -203,7 +204,11 @@ func _medir_bengalas(casos: Array) -> void:
 			_quitar_bengalas()
 	for caso: Array in casos:
 		_resumir(caso[0], medias[caso[0]])
-	# Para comprobar que los dos bandos han peleado de verdad.
+	_contar_disparos()
+
+
+## Para comprobar que los dos bandos han peleado de verdad.
+func _contar_disparos() -> void:
 	var flota := 0
 	for m in _e.motores:
 		flota += ArmamentoNave.de(m.nave).disparos_hechos

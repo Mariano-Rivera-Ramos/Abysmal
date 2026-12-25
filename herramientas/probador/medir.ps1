@@ -3,6 +3,7 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File medir.ps1 -Ref mi-rama
 #   ... -Ref mi-rama -Base origin/main -Pares 5
+#   ... -Ref mi-rama -Faccion hadal     (la misma batalla con las naves y armas de Hadal)
 #
 # Alterna las dos versiones con la misma batalla (herramientas/medir_batalla.tscn, que copia en ambas),
 # unos tres minutos por pareja, y ocupa la pantalla mientras mide. No empieza si alguien usa el PC o hay
@@ -12,6 +13,7 @@
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[string]$Base = "",        # por defecto, el punto de main del que sale la rama
+	[ValidateSet("forja", "hadal")][string]$Faccion = "forja",  # la de los dos bandos; se guardan aparte
 	[int]$Pares = 3,
 	[switch]$Forzar,           # mide aunque el PC este en uso: cifras orientativas, no se guardan
 	[switch]$DeCero,           # olvida las parejas guardadas
@@ -74,7 +76,7 @@ if ($Base) { $shaBase = Resolver $Base } else {
 	if ($shaBase -eq $sha) { $shaBase = "$(& git -C $Clon rev-parse "$sha^1" 2>$null)" }  # ya esta en main: contra lo anterior
 	if (-not $shaBase) { Parar "no encuentro la base de $Ref; indicala con -Base" }
 }
-Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))  Base: $(if ($Base) { "$Base " })($($shaBase.Substring(0, 8)))"
+Write-Output "Faccion: $Faccion  Rama: $Ref ($($sha.Substring(0, 8)))  Base: $(if ($Base) { "$Base " })($($shaBase.Substring(0, 8)))"
 $tocados = @(& git -C $Clon diff --name-only $shaBase $sha | Where-Object { $_ -notmatch "^(biblia|\.claude|herramientas|pruebas|arte)/|\.md$|^\.git" })
 if (-not $tocados.Count -and $sha -ne $shaBase) {
 	Write-Output "VEREDICTO: NADA QUE MEDIR (la rama no cambia archivos del juego)"
@@ -82,12 +84,12 @@ if (-not $tocados.Count -and $sha -ne $shaBase) {
 }
 
 # Las parejas dependen tambien del medidor: si cambia, no se mezclan.
-$medidor = @("medir_batalla.gd", "medir_batalla.tscn", "medidor_batalla.gd") | ForEach-Object { Join-Path (Split-Path $PSScriptRoot) $_ }
+$medidor = @("medir_batalla.gd", "medir_batalla.tscn", "medidor_batalla.gd", "batalla_medida.gd", "batalla_medida.tscn") | ForEach-Object { Join-Path (Split-Path $PSScriptRoot) $_ }
 foreach ($m in $medidor) { if (-not (Test-Path $m)) { Parar "falta $m" } }
 $huella = (($medidor | ForEach-Object { (Get-FileHash $_).Hash.Substring(0, 3) }) -join "")
 $dirMedidas = Join-Path $Raiz "medidas"
 New-Item -ItemType Directory -Force $dirMedidas | Out-Null
-$archivo = Join-Path $dirMedidas "$($shaBase.Substring(0, 8))_$($sha.Substring(0, 8))_$huella.csv"
+$archivo = Join-Path $dirMedidas "$($shaBase.Substring(0, 8))_$($sha.Substring(0, 8))_${huella}_$Faccion.csv"
 if ($DeCero -and (Test-Path $archivo)) { Remove-Item $archivo }
 $filas = @(if (-not $Forzar -and (Test-Path $archivo)) { Import-Csv $archivo })
 $hechas = @($filas | ForEach-Object { $_.pareja } | Sort-Object -Unique).Count
@@ -115,7 +117,7 @@ if ($hechas -lt $Pares) {
 		foreach ($c in $orden) {
 			$toque = [Pc]::Toque()
 			$vigilar = $(if ($Forzar) { $null } else { { if ([Pc]::Toque() -ne $toque) { "alguien ha vuelto al PC" } } })
-			$r = Lanzar $c "medida_$($hechas + 1)_$c.txt" "res://herramientas/medir_batalla.tscn" $TopePasada $vigilar
+			$r = Lanzar $c "medida_$($hechas + 1)_$c.txt" "res://herramientas/medir_batalla.tscn -- --faccion=$Faccion" $TopePasada $vigilar
 			if ($r.Corte) { $pendiente = $r.Corte; break }
 			$dura = [Math]::Max($dura, $r.Segundos)
 			$lineas = @($r.Lineas | Where-Object { $_ -match "^MEDIDA;" })
@@ -179,7 +181,7 @@ if ($hechas) {
 	}
 }
 if ($pendiente) { Write-Output "PENDIENTE ($pendiente): van $hechas de $Pares parejas. Repite la misma orden, sin -DeCero, y sigue donde iba." }
-elseif (($peor.Count -or $duda.Count) -and $Pares -lt 5 -and -not $Forzar) { Write-Output "CONFIRMAR: repite con -Ref $Ref$(if ($Base) { " -Base $Base" }) -Pares 5 (aprovecha estas parejas)." }
+elseif (($peor.Count -or $duda.Count) -and $Pares -lt 5 -and -not $Forzar) { Write-Output "CONFIRMAR: repite con -Ref $Ref -Faccion $Faccion$(if ($Base) { " -Base $Base" }) -Pares 5 (aprovecha estas parejas)." }
 Write-Output "Datos: $(if ($Forzar) { $Salida } else { $archivo }) ($([int]$reloj.Elapsed.TotalSeconds) s)"
 if ($peor.Count) { Write-Output "ARREGLAR LA RAIZ: recortar el efecto (menos particulas, tamano, duracion o luces) sube los FPS pero no quita la causa. Eso solo se hace si Mariano lo elige." }
 $fin = $(if ($peor.Count) { "EMPEORA: " + ($peor -join "; ") } elseif ($duda.Count) { "DUDOSO: " + ($duda -join "; ") } elseif ($mejor.Count) { "MEJORA: " + ($mejor -join "; ") } else { "IGUAL (sin cambios por encima del ruido)" })

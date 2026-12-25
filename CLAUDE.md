@@ -34,10 +34,12 @@
    fotograma), encárgaselo antes de fusionar al agente [`vigilante`](.claude/agents/vigilante.md) (modelo barato): compara la
    rama con el punto de `main` del que sale y avisa si algo empeora.
 2. Se lanza igual que el probador: subagente `vigilante` en Venator, o Remote Control con el mismo mensaje cambiando
-   `probador.md` por `vigilante.md`. Encargo: rama `<rama>`, qué cambia.
-3. **Ocupa la pantalla unos 9 minutos** y no mide si Mariano está usando el PC: si responde que no es buen momento, inténtalo
+   `probador.md` por `vigilante.md`. Encargo: rama `<rama>`, facción `<forja, hadal o las dos>`, qué cambia.
+   La facción es la que toca el cambio; las dos, si toca algo común (niebla, luces, IA, movimiento, torpedos, antiproximidad).
+3. **Ocupa la pantalla unos 9 minutos por facción** y no mide si Mariano está usando el PC: si responde que no es buen momento, inténtalo
    más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
-4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`.
+4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`,
+   también con `-- --faccion=hadal`.
 
 ## Equilibrio: mide los duelos
 
