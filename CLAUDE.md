@@ -9,7 +9,7 @@
 2. **Si cambias la arquitectura, actualiza el mapa en el mismo PR.** Cuenta como cambio de arquitectura: crear, mover,
    renombrar o borrar carpetas o archivos que el mapa cita; añadir un sistema, escena de prueba o carpeta de datos nueva;
    cambiar el estado de un tema (por ejemplo, de discusión a canon) o añadir o quitar entradas de la biblia. Actualiza
-   también la fecha al pie de `MAPA.md`, y la versión visual del mapa
+   también la fecha al pie de `MAPA.md` (solo la fecha, sin lista de cambios), y la versión visual del mapa
    (https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD) si puedes publicarla.
 
 ## Pruebas en Godot: usa el agente probador
