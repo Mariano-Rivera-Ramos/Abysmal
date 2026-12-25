@@ -197,14 +197,14 @@ func _faccion_propia() -> Control:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_STOP
 	l.tooltip_text = "Tu facción se cambia en el astillero"
-	_refrescos.append(func(): l.text = "Facción: %s" % FlotaJugador.nombre_faccion(FlotaJugador.faccion))
+	_refrescos.append(func(): l.text = "Facción: %s" % FlotaJugador.FACCIONES[FlotaJugador.faccion].nombre)
 	return l
 
 
 func _facciones_enemigas() -> Control:
 	var valores := {}
 	for f: StringName in FlotaJugador.FACCIONES:
-		valores[f] = [FlotaJugador.nombre_faccion(f), "Contra qué facción peleas"]
+		valores[f] = [FlotaJugador.FACCIONES[f].nombre, "Contra qué facción peleas"]
 	return PiezasMenu.opciones(valores, func(): return AjustesEscaramuza.faccion_enemiga, elegir_faccion_enemiga, _refrescos)
 
 

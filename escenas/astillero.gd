@@ -1,5 +1,6 @@
 ## Astillero: la nave elegida en un dique seco, con los recuadros de sus huecos
-## alrededor. Abajo, las tres clases.
+## alrededor. Abajo, las tres clases; arriba, la facción, que se conserva para la
+## escaramuza y la próxima partida.
 ## Al pulsar un recuadro se abre la ficha con los módulos que caben, según el
 ## tonelaje y el nivel de tecnología.
 ## Lo que se monta en una clase (FlotaJugador) lo llevan todas sus naves en las
@@ -10,7 +11,6 @@
 ## Ratón: arrastra para girar la cámara, rueda para acercar.
 extends Node3D
 
-@export var catalogo: CatalogoModulos = preload("res://datos/astillero/catalogo_forja.tres")
 ## Naves que se enseñan con `solo_fondo`. Sin él, la flota del jugador.
 @export var flota_inicial: Array[DisenoNave] = []
 @export var tema: Theme = preload("res://datos/temas/astillero_forja.tres")
@@ -67,12 +67,16 @@ var _arrastrando := false
 # Interfaz.
 var volver: Button
 var siguiente: Button
+## Clave de FlotaJugador.FACCIONES -> su botón.
+var botones_faccion: Dictionary[StringName, Button] = {}
 ## Uno por clase, en el orden de `_flota`.
 var botones_nave: Array[Button] = []
 var _ui: Control
 var _lineas: Control
 var _col_izq: VBoxContainer
 var _col_der: VBoxContainer
+var _clases: HBoxContainer
+var _nombre_faccion: Label
 var _titulo_nave: Label
 var _sub_nave: Label
 var _energia_barra: ProgressBar
@@ -94,6 +98,7 @@ func _ready() -> void:
 		_flota = FlotaJugador.naves()
 	_crear_entorno()
 	_crear_interfaz()
+	_mostrar_faccion()
 	_mostrar_nave(0)
 	if solo_fondo:
 		_ui.visible = false
@@ -104,6 +109,10 @@ func _ready() -> void:
 
 func _diseno() -> DisenoNave:
 	return _flota[_i_nave]
+
+
+func _catalogo() -> CatalogoModulos:
+	return FlotaJugador.FACCIONES[FlotaJugador.faccion].catalogo
 
 
 func _asignacion(d: DisenoNave, id: String) -> AsignacionModulo:
@@ -205,7 +214,7 @@ func _construir_huecos() -> void:
 ## Módulos del catálogo que caben físicamente en el hueco.
 func _opciones(h: Hueco) -> Array[ModuloDef]:
 	var lista: Array[ModuloDef] = []
-	for m in catalogo.de_hueco(h.tipo):
+	for m in _catalogo().de_hueco(h.tipo):
 		if not h.anclajes.is_empty() and m.anclaje_compatible != h.anclajes[0].tipo:
 			continue
 		if not FlotaJugador.cambia_el_canon(_diseno().casco, h.ids[0], m):
@@ -562,13 +571,13 @@ void fragment() {
 	cabecera.offset_top = 18
 	cabecera.add_theme_constant_override("separation", 24)
 	_ui.add_child(cabecera)
+	cabecera.add_child(_caja_faccion())
 	var bloque := VBoxContainer.new()
 	bloque.add_theme_constant_override("separation", 0)
 	cabecera.add_child(bloque)
-	var faccion := Label.new()
-	faccion.theme_type_variation = &"Subtitulo"
-	faccion.text = "ASTILLERO  ·  %s" % catalogo.faccion.to_upper()
-	bloque.add_child(faccion)
+	_nombre_faccion = Label.new()
+	_nombre_faccion.theme_type_variation = &"Subtitulo"
+	bloque.add_child(_nombre_faccion)
 	_titulo_nave = Label.new()
 	_titulo_nave.theme_type_variation = &"Titulo"
 	bloque.add_child(_titulo_nave)
@@ -643,12 +652,9 @@ void fragment() {
 	et_f.theme_type_variation = &"Subtitulo"
 	et_f.text = "TUS NAVES  ·  Los módulos valen para todas las de su clase  ·  Tab para pasar de una a otra"
 	pie_v.add_child(et_f)
-	var clases := HBoxContainer.new()
-	clases.add_theme_constant_override("separation", 8)
-	pie_v.add_child(clases)
-	for i in _flota.size():
-		botones_nave.append(_boton_nave(i))
-		clases.add_child(botones_nave[i])
+	_clases = HBoxContainer.new()
+	_clases.add_theme_constant_override("separation", 8)
+	pie_v.add_child(_clases)
 
 	volver = _boton_paso("‹  Título", TITULO, Control.PRESET_BOTTOM_LEFT)
 	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
@@ -696,6 +702,30 @@ void fragment() {
 	_ficha_lista.add_theme_constant_override("separation", 6)
 	scroll.add_child(_ficha_lista)
 
+
+
+## Un botón por facción, con su nombre mientras no haya logos.
+func _caja_faccion() -> Control:
+	var caja := VBoxContainer.new()
+	var et := Label.new()
+	et.theme_type_variation = &"Subtitulo"
+	et.text = "FACCIÓN"
+	caja.add_child(et)
+	var fila := HBoxContainer.new()
+	caja.add_child(fila)
+	var grupo := ButtonGroup.new()
+	for id in FlotaJugador.FACCIONES:
+		var f: FaccionDef = FlotaJugador.FACCIONES[id]
+		var b := Button.new()
+		b.text = f.nombre
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.custom_minimum_size = Vector2(84, 34)
+		b.tooltip_text = "Jugar con %s. Cada facción guarda sus módulos." % f.catalogo.faccion
+		b.pressed.connect(_elegir_faccion.bind(id))
+		fila.add_child(b)
+		botones_faccion[id] = b
+	return caja
 
 
 func _columna(preset: int, margen: float) -> VBoxContainer:
@@ -871,6 +901,28 @@ func _fijar_tecnologia(n: int) -> void:
 		_botones_tec[i].set_pressed_no_signal(i + 1 == n)
 	if _hueco_sel:
 		_llenar_ficha(_hueco_sel)
+
+
+func _elegir_faccion(id: StringName) -> void:
+	if id == FlotaJugador.faccion:
+		return
+	FlotaJugador.faccion = id
+	_flota = FlotaJugador.naves()
+	_mostrar_faccion()
+	# La misma clase en la otra facción.
+	_mostrar_nave(_i_nave)
+
+
+## Pone la cabecera y los botones de las clases de la facción elegida.
+func _mostrar_faccion() -> void:
+	botones_faccion[FlotaJugador.faccion].set_pressed_no_signal(true)
+	_nombre_faccion.text = "ASTILLERO  ·  %s" % _catalogo().faccion.to_upper()
+	for b in botones_nave:
+		b.queue_free()
+	botones_nave.clear()
+	for i in _flota.size():
+		botones_nave.append(_boton_nave(i))
+		_clases.add_child(botones_nave[i])
 
 
 func _abrir_ficha(h: Hueco) -> void:
