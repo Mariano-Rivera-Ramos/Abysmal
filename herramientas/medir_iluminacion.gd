@@ -126,7 +126,7 @@ static func _tipo_pieza(n: Node) -> String:
 	if n.is_class("EffekseerEmitter3D"):
 		return "effekseer"
 	var padre := n.get_parent()
-	if n is MeshInstance3D and (padre is ExplosionSubmarina or padre is ImpactoCasco or padre is Destello):
+	if n is MeshInstance3D and (padre is ExplosionSubmarina or padre is ImplosionHelada or padre is ImpactoCasco or padre is Destello):
 		return "mallas"
 	return ""
 

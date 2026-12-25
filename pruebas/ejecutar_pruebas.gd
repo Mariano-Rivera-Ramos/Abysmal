@@ -3363,7 +3363,8 @@ func _prueba_modulos_en_batalla() -> void:
 		arm.nave.free()
 
 
-## El flak de Hadal: pega como el láser de su tamaño, alcanza a la nave de al lado.
+## El flak de Hadal: pega como el láser de su tamaño, alcanza a la nave de al lado
+## y las deja blancas de escarcha un rato.
 func _prueba_flak() -> void:
 	print("Flak de Hadal")
 	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
@@ -3385,6 +3386,9 @@ func _prueba_flak() -> void:
 	tirador._al_impactar(blanco.nave, costado, 0.0, arma)
 	_comprobar(is_equal_approx(blanco.dano_recibido, arma.proyectil.dano), "el golpe directo cuenta una vez (%.1f)" % blanco.dano_recibido)
 	_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano, "a la de al lado le llega una parte (%.1f)" % vecina.dano_recibido)
+	_comprobar(is_equal_approx(blanco.escarcha, arma.escarcha) and vecina.escarcha > 0.0 and vecina.escarcha < blanco.escarcha, "escarcha en las dos, menos en la de al lado (%.3f y %.3f)" % [blanco.escarcha, vecina.escarcha])
+	blanco._deshelar(1.0 / ArmamentoNave.DESHIELO)
+	_comprobar(blanco.escarcha == 0.0 and blanco._escarcha_pintada == 0.0, "y se quita sola")
 	blanco.dano_recibido = 0.0
 	var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
@@ -3394,11 +3398,18 @@ func _prueba_flak() -> void:
 	var mundo := Node3D.new()
 	root.add_child(mundo)
 	GeneradorExplosiones.detonar(mundo, Vector3.ZERO, receta)
-	var nubes := mundo.get_children().filter(func(n: Node) -> bool: return n is ExplosionSubmarina)
-	_comprobar(nubes.size() == 1, "un estallido por disparo (%d)" % nubes.size())
-	for nube: ExplosionSubmarina in nubes:
-		_comprobar(nube.de_humo and nube.radio < arma.proyectil.radio_explosion * 0.5, "estalla en humo (%s), más pequeño que el área que daña (%.1f m de %.0f)" % [nube.de_humo, nube.radio, arma.proyectil.radio_explosion])
-		_comprobar(is_equal_approx(nube._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % nube._luz.omni_range)
+	var implosiones := mundo.get_children().filter(func(n: Node) -> bool: return n is ImplosionHelada)
+	_comprobar(implosiones.size() == 1 and mundo.get_child_count() == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % mundo.get_child_count())
+	for im: ImplosionHelada in implosiones:
+		_comprobar(im.radio < arma.proyectil.radio_explosion * 0.5, "se dibuja más pequeña que el área que daña (%.1f m de %.0f)" % [im.radio, arma.proyectil.radio_explosion])
+		_comprobar(is_equal_approx(im._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % im._luz.omni_range)
+		im._process(im._vida * ImplosionHelada.REVENTON * 0.9)
+		var tragando := im._luz.light_energy
+		_comprobar(not im._reventada, "primero traga, sin reventar")
+		im._process(im._vida * 0.1)
+		_comprobar(im._reventada and im._luz.light_energy > tragando, "y al final revienta con más luz (%.1f, antes %.1f)" % [im._luz.light_energy, tragando])
+		im._process(im._vida)
+		_comprobar(im.is_queued_for_deletion(), "y se va")
 	mundo.free()
 	ArmamentoNave.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:

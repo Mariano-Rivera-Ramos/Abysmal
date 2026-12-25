@@ -49,6 +49,9 @@ extends ModuloDef
 ## Parte del daño que llega al borde de la explosión (proyectil.radio_explosion).
 ## 0 = solo daña a la nave en la que pega.
 @export_range(0.0, 1.0, 0.01) var dano_en_borde: float = 0.0
+## Escarcha con la que un disparo de cerca cubre el casco (1 = blanco del todo). Solo se
+## ve, no frena. Solo si daña en área; cae como el daño.
+@export_range(0.0, 1.0, 0.01) var escarcha: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve
@@ -95,10 +98,20 @@ func radio_explosion_a(distancia: float) -> float:
 
 ## Daño a `distancia_centro` de una explosión que pegó a `distancia_disparo` de la boca.
 func dano_explosion(distancia_disparo: float, distancia_centro: float) -> float:
+	return dano_a_distancia(distancia_disparo) * _parte_explosion(distancia_disparo, distancia_centro)
+
+
+## Escarcha que deja esa misma explosión.
+func escarcha_explosion(distancia_disparo: float, distancia_centro: float) -> float:
+	return escarcha * _muestra(caida_dano, distancia_disparo) * _parte_explosion(distancia_disparo, distancia_centro)
+
+
+## De 1 en el centro a `dano_en_borde` en el borde, y 0 fuera.
+func _parte_explosion(distancia_disparo: float, distancia_centro: float) -> float:
 	var radio := radio_explosion_a(distancia_disparo)
 	if radio <= 0.0 or distancia_centro > radio:
 		return 0.0
-	return dano_a_distancia(distancia_disparo) * lerpf(1.0, dano_en_borde, distancia_centro / radio)
+	return lerpf(1.0, dano_en_borde, distancia_centro / radio)
 
 
 func radio_luz_a_distancia(distancia: float) -> float:

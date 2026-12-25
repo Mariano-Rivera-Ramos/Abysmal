@@ -28,6 +28,8 @@ const GIRO_ANTIPROX := 400.0
 ## torreta, y grados entre un rumbo que se prueba y el siguiente.
 const MARGEN_ARCO := 6.0
 const PASO_RUMBO := 5.0
+## Escarcha del flak que se quita sola cada segundo.
+const DESHIELO := 0.03
 ## Segundos entre un torpedo de la salva y el siguiente.
 const ENTRE_TORPEDOS := 0.35
 
@@ -78,6 +80,10 @@ var dano_recibido := 0.0
 ## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
 var mult_casco := 1.0
 var mult_escucha := 1.0
+## Escarcha del flak sobre el casco, de 0 a 1. Solo se ve.
+var escarcha := 0.0
+var _escarcha_pintada := 0.0
+var _mallas_casco: Array[MeshInstance3D] = []
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
@@ -353,6 +359,8 @@ func _physics_process(delta: float) -> void:
 	for a in antiprox:
 		_antiprox(a, delta)
 	_proceso_aliento(delta)
+	if escarcha > 0.0 or _escarcha_pintada > 0.0:
+		_deshelar(delta)
 
 
 func _girar_nave(delta: float) -> void:
@@ -637,20 +645,22 @@ func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDe
 
 
 ## Una explosión en `punto`, a `distancia` metros de la boca, daña a las naves que
-## alcanza, menos a `ya_herida`, la que se llevó el golpe directo.
+## alcanza y las cubre de escarcha. A `ya_herida`, la del golpe directo, solo lo segundo.
 func _danar_area(punto: Vector3, distancia: float, arma: ArmaDef, ya_herida: Node3D = null) -> void:
 	var d_tiro := minf(distancia, arma.alcance_max)
 	for n in RejillaEspacial.cerca(punto, arma.radio_explosion_a(d_tiro), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
-		if arm == null or n == ya_herida or (arm.bando == bando and not fuego_amigo):
+		if arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
 		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
 		var cercano := local.clamp(arm.caja.position, arm.caja.end)
 		# La roca entre la explosión y la nave la protege.
 		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
 			continue
-		var dano := arma.dano_explosion(d_tiro, local.distance_to(cercano))
-		if dano > 0.0:
+		var al_casco := local.distance_to(cercano)
+		arm.escarcha = minf(arm.escarcha + arma.escarcha_explosion(d_tiro, al_casco), 1.0)
+		var dano := arma.dano_explosion(d_tiro, al_casco)
+		if dano > 0.0 and n != ya_herida:
 			_herir(n, dano, distancia, arma.nombre, punto, true)
 
 
@@ -706,6 +716,19 @@ func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	# Con margen: las sumas dejan restos de redondeo.
 	if naves_hundibles and dano_recibido >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
+
+
+func _deshelar(delta: float) -> void:
+	escarcha = maxf(escarcha - DESHIELO * delta, 0.0)
+	if absf(escarcha - _escarcha_pintada) < 0.02 and escarcha > 0.0:
+		return
+	_escarcha_pintada = escarcha
+	if _mallas_casco.is_empty():
+		for m: MeshInstance3D in nave.find_children("*", "MeshInstance3D", true, false):
+			if not m.has_meta(Tipos.META_ZONA) and not m in _gemas:
+				_mallas_casco.append(m)
+	for m in _mallas_casco:
+		m.set_instance_shader_parameter(&"escarcha", escarcha)
 
 
 ## Calla las armas para siempre y quita la forma del casco (Hundimiento).

@@ -2,7 +2,7 @@
 ## agua (golpes directos, torpedos, minas, derribos, secundarias). Lee una
 ## receta (ExplosionDef) y la arma con las piezas que ya existen:
 ##   Destello (fogonazo) · ExplosionSubmarina (pulso de burbuja y onda) ·
-##   ImpactoCasco (chispazo, vapor y metal) · columna de burbujas que sube
+##   ImplosionHelada (núcleo negro y escarcha) · ImpactoCasco (chispazo, vapor y metal) · columna de burbujas que sube
 ##   (en espera) · y una cadena de secundarias.
 ##
 ## Lo que cambia al detonar:
@@ -101,12 +101,21 @@ func _ready() -> void:
 		e.duracion_luz = duracion_luz
 		e.con_brasas = receta.con_brasas
 		e.con_onda = receta.con_onda
-		e.de_humo = receta.de_humo
 		e.escala_onda = receta.escala_onda
 		e.escala_duracion = receta.escala_duracion
 		e.escala_burbujas = receta.escala_burbujas
 		mundo.add_child(e)
 		e.global_position = pos
+	if receta.con_implosion:
+		var im := ImplosionHelada.new()
+		im.radio = r
+		im.color = color
+		im.radio_luz = radio_luz
+		im.duracion_luz = duracion_luz
+		im.escala_duracion = receta.escala_duracion
+		im.escala_burbujas = receta.escala_burbujas
+		mundo.add_child(im)
+		im.global_position = pos
 	if receta.con_metal and _pegada_al_casco(r) and ImpactoCasco.hay_atlas():
 		var i := ImpactoCasco.new()
 		# Con pulso, el metal es la parte del casco que salta; sin él, es todo.

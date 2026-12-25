@@ -39,10 +39,10 @@ const NAVES := {
 func _init() -> void:
 	for d: String in [CASCOS, ARMAS, PROYECTILES]:
 		DirAccess.make_dir_recursive_absolute(d)
-	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0, 4.0, 0.6))
-	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8))
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0, 4.0, 0.6), 0.08)
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8), 0.10)
 	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1))
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1), 0.12)
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
 			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)
@@ -66,7 +66,7 @@ func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: fl
 	return Comun.guardar(p, PROYECTILES + id + ".tres")
 
 
-func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: ProyectilDef) -> void:
+func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: ProyectilDef, escarcha: float) -> void:
 	var a: ArmaDef = load(ARMAS_FORJA + copia + ".tres").duplicate()
 	a.nombre = nombre
 	a.municion = "Flak"
@@ -74,6 +74,7 @@ func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: P
 	a.alcance_max = ALCANCE_FLAK
 	a.proyectil = proyectil
 	a.dano_en_borde = 0.25
+	a.escarcha = escarcha
 	# También es la caída del radio de la explosión: de lejos llega medio llena.
 	a.caida_radio_luz = Comun.curva(1.0, 0.5)
 	a.efecto = "Estalla en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]

@@ -5,7 +5,7 @@
 ## Piezas (todas opcionales):
 ##   destello      fogonazo inicial del color del elemento
 ##   pulso         la burbuja de gas que crece y se deshace al comprimirse (atlas de Blender)
-##   humo          una nube que se abre y se deshace, en lugar de la burbuja del pulso
+##   implosion     un núcleo negro que traga calor y luz y revienta en escarcha (hielo)
 ##   onda          la cáscara de presión que se abre muy rápido
 ##   metal         chispazo, vapor y gotas de metal fundido contra un casco
 ##   columna       burbujas que suben hasta perderse (delata dónde estalló)
@@ -29,7 +29,7 @@ enum Detonacion {
 	SECUNDARIA,
 	## Torpedo derribado a medio camino por la antiproximidad: un estallido pequeño.
 	DERRIBO,
-	## Flak de Hadal: la gema se rompe y se traga el calor: humo en vez de fuego.
+	## Flak de Hadal: la gema se rompe y se traga el calor hasta reventar en escarcha.
 	FLAK,
 }
 
@@ -43,9 +43,8 @@ enum Detonacion {
 @export_group("Piezas")
 @export var con_destello: bool = true
 @export var con_pulso: bool = true
-## El pulso sale como nube de humo, sin burbuja de gas ni fuego.
-@export var de_humo: bool = false
 @export var con_onda: bool = true
+@export var con_implosion: bool = false
 ## Chispazo, vapor y metal fundido: solo si estalla contra un casco.
 @export var con_metal: bool = false
 @export var con_brasas: bool = true
@@ -56,8 +55,7 @@ enum Detonacion {
 @export_range(0.0, 100.0, 0.5) var radio_min_columna: float = 10.0
 
 @export_group("Aspecto")
-## Tamaño con el que se dibuja respecto a `radio`. Su luz pierde fuerza con él, pero
-## llega igual de lejos y abre la misma niebla.
+## Tamaño con el que se dibuja respecto a `radio`. Lo que abre la niebla no cambia.
 @export_range(0.05, 3.0, 0.05) var escala_visual: float = 1.0
 ## Multiplica lo que se abre la onda de presión.
 @export_range(0.0, 5.0, 0.05) var escala_onda: float = 1.0
@@ -152,8 +150,9 @@ static func preset(tipo: Detonacion, radio_base: float = -1.0) -> ExplosionDef:
 		Detonacion.FLAK:
 			d.nombre = "Flak"
 			d.radio = 30.0
-			d.de_humo = true
-			d.con_onda = false
+			d.con_destello = false
+			d.con_pulso = false
+			d.con_implosion = true
 			# El área que daña es mucho mayor que un impacto de láser: dibujada
 			# entera tapaba las naves.
 			d.escala_visual = 0.35

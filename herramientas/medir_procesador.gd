@@ -161,7 +161,7 @@ func _vivos() -> String:
 	var cuenta := {}
 	for n in _e.find_children("*", "", true, false):
 		var tipo := ""
-		if n is Destello or n is ExplosionSubmarina or n is ImpactoCasco or n is DisparoArma or n is FocoLuz:
+		if n is Destello or n is ExplosionSubmarina or n is ImplosionHelada or n is ImpactoCasco or n is DisparoArma or n is FocoLuz:
 			tipo = (n.get_script() as Script).get_global_name()
 		elif n is GPUParticles3D or n is CPUParticles3D or n is OmniLight3D or n.is_class("EffekseerEmitter3D"):
 			tipo = n.get_class()

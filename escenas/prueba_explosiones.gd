@@ -178,6 +178,17 @@ func _captura(carpeta: String, nombre: String) -> void:
 	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
 
 
+## La implosión paso a paso: tragando, a punto de cerrarse, el reventón y los copos.
+## Una detonación por foto, porque guardar cada una tarda más que el efecto.
+func _capturas_implosion(carpeta: String) -> void:
+	var pasos := {"a": 0.2, "b": 0.5, "c": 0.7, "d": 0.88, "e": 1.1, "f": 2.2}
+	for letra: String in pasos:
+		_detonar()
+		await _esperar(pasos[letra])
+		await _captura(carpeta, "09_flak_%s_%.1fs" % [letra, pasos[letra]])
+		await _esperar(5.0)
+
+
 ## Cada receta a su momento más vistoso; luego la mina de lejos.
 func _capturas(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
@@ -188,7 +199,7 @@ func _capturas(carpeta: String) -> void:
 		GeneradorExplosiones.detonar(self, Vector3(0.0, -3000.0, 0.0), r)
 	await _esperar(8.0)
 	var nombres := ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo", "torpedo", "laser", "flak"]
-	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2, 0.5]
+	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2, 0.0]
 	var distancias := [0, 0, 2, 3, 0, 3, 0, 0, 0]
 	for i in nombres.size():
 		_i = i
@@ -196,12 +207,14 @@ func _capturas(carpeta: String) -> void:
 		_i_color = 2 if nombres[i] == "flak" else 0
 		_dist_cam = clampf(_receta().radio * 7.0, 60.0, 400.0)
 		_camara_orbita()
+		if nombres[i] == "flak":
+			_dist_cam = 100.0
+			_camara_orbita()
+			await _capturas_implosion(carpeta)
+			continue
 		_detonar()
 		await _esperar(momentos[i])
 		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
-		if nombres[i] == "flak":
-			await _esperar(0.8)
-			await _captura(carpeta, "09_flak_humo")
 		await _esperar(9.0)
 	_i_color = 0
 	# Tamaños: la misma mina a 0,5 y a 2.
@@ -232,4 +245,11 @@ func _capturas(carpeta: String) -> void:
 	await _esperar(0.2)
 	await _captura(carpeta, "11_contra_roca")
 	await _esperar(3.0)
+	# El Martillo cubierto de escarcha, alumbrado por un fogonazo.
+	_blanco.escarcha = 1.0
+	_dist_cam = 90.0
+	_camara_orbita()
+	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
+	await _esperar(0.1)
+	await _captura(carpeta, "12_escarcha")
 	get_tree().quit()

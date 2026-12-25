@@ -21,8 +21,6 @@ static var bando_jugador := 0
 ## respecto al radio de sus datos. Solo cambia el dibujo: ni el daño, ni la luz,
 ## ni la niebla que abren, ni cuántas partículas sueltan.
 const ESCALA_ESTALLIDOS := 1.3
-const SHADER_HUMO := preload("res://nucleo/combate/humo.gdshader")
-const RUTA_RUIDO_HUMO := "res://datos/efectos/ruido_humo.tres"
 
 static var _mat_burbuja: ShaderMaterial
 static var _mats_burbuja_tinte := {}
@@ -30,7 +28,6 @@ static var _malla_burbuja: QuadMesh
 static var _malla_chispa: SphereMesh
 static var _mats_aditivos := {}
 static var _mats_atlas := {}
-static var _mats_humo := {}
 static var _malla_atlas: QuadMesh
 
 
@@ -82,26 +79,13 @@ static func malla_atlas(ruta: String, columnas: int, filas: int, color: Color, e
 		mat.set_shader_parameter("filas", filas)
 		mat.set_shader_parameter("color_nucleo", color)
 		_mats_atlas[clave] = mat
-	var m := _cuadro_a_camara(_mats_atlas[clave], suavizado, adelanto)
+	var m := cuadro_a_camara(_mats_atlas[clave], suavizado, adelanto)
 	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
 	return m
 
 
-## Nube de humo de cara a la cámara (humo.gdshader), con una forma al azar. Se anima
-## con el parámetro de instancia `progreso`.
-static func malla_humo(color: Color, suavizado: float, adelanto: float) -> MeshInstance3D:
-	if not _mats_humo.has(color):
-		var mat := ShaderMaterial.new()
-		mat.shader = SHADER_HUMO
-		mat.set_shader_parameter("ruido", textura(RUTA_RUIDO_HUMO))
-		mat.set_shader_parameter("color_nucleo", color)
-		_mats_humo[color] = mat
-	var m := _cuadro_a_camara(_mats_humo[color], suavizado, adelanto)
-	m.set_instance_shader_parameter(&"semilla", randf())
-	return m
-
-
-static func _cuadro_a_camara(material: Material, suavizado: float, adelanto: float) -> MeshInstance3D:
+## Cuadro que mira siempre a la cámara, para un sombreador con `suavizado` y `adelanto`.
+static func cuadro_a_camara(material: Material, suavizado: float, adelanto: float) -> MeshInstance3D:
 	if _malla_atlas == null:
 		_malla_atlas = QuadMesh.new()
 	var m := malla_sin_sombra(_malla_atlas, material)
@@ -243,6 +227,24 @@ static func chispas(cantidad: int, vida: float, velocidad: float, tamano: float,
 	return p
 
 
+## Cómo caen los copos (la `subida` de RafagasParticulas.soltar, hacia abajo).
+const CAIDA_COPOS := Vector3(-1.5, -0.5, 2.0)
+
+
+## Copos de escarcha que un estallido de `radio` metros deja en el agua.
+static func copos(cantidad: int, radio: float, color: Color) -> CPUParticles3D:
+	var p := chispas(cantidad, 4.0, radio * 0.8, clampf(radio * 0.025, 0.15, 1.0), color)
+	p.material_override = material_aditivo(color.lerp(Color(0.75, 0.85, 1.0), 0.7), 0.8)
+	p.gravity = Vector3.ZERO
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = radio * 0.6
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color.WHITE)
+	rampa.set_color(1, Color(0.2, 0.2, 0.5, 0.0))
+	p.color_ramp = rampa
+	return p
+
+
 ## Una explosión submarina en `pos`. `elemento_color` tiñe el núcleo.
 static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: Color, radio_luz: float, duracion_luz: float, con_brasas: bool = true) -> ExplosionSubmarina:
 	var e := ExplosionSubmarina.new()
@@ -348,7 +350,7 @@ static func textura(ruta: String) -> Texture2D:
 static func preparar() -> void:
 	if not _texturas.is_empty():
 		return
-	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS, RUTA_RUIDO_HUMO]:
+	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS, ImplosionHelada.RUTA_RUIDO]:
 		if ResourceLoader.exists(ruta):
 			textura(ruta)
 

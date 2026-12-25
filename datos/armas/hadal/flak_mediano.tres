@@ -26,6 +26,7 @@ segundos_entre_disparos = 0.22
 dispersion_grados = 0.23
 segundos_purga = 15.0
 dano_en_borde = 0.25
+escarcha = 0.08
 caida_dano = SubResource("Curve_ae5hi")
 caida_radio_luz = SubResource("Curve_rdwt6")
 caida_duracion_luz = SubResource("Curve_vm03o")
