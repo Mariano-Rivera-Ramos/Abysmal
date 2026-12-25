@@ -3375,6 +3375,7 @@ func _prueba_astillero() -> void:
 	escena.botones_faccion[&"hadal"].pressed.emit()
 	await process_frame
 	_comprobar(FlotaJugador.faccion == &"hadal" and escena._diseno().casco.nombre == "Sepulcro", "el botón de Hadal cambia la facción y enseña la misma clase (%s)" % escena._diseno().casco.nombre)
+	_comprobar(escena.botones_faccion[&"hadal"].button_pressed and not escena.botones_faccion[&"forja"].button_pressed, "solo el botón de la facción elegida queda marcado")
 	_comprobar(escena._clases.get_child_count() == 3 and escena.botones_nave[1].button_pressed, "abajo salen sus tres clases, con la suya marcada")
 	for i in escena._flota.size():
 		escena._mostrar_nave(i)

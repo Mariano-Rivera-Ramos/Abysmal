@@ -917,7 +917,8 @@ func _elegir_faccion(id: StringName) -> void:
 
 ## Pone la cabecera y los botones de las clases de la facción elegida.
 func _mostrar_faccion() -> void:
-	botones_faccion[FlotaJugador.faccion].set_pressed_no_signal(true)
+	for id in botones_faccion:
+		botones_faccion[id].set_pressed_no_signal(id == FlotaJugador.faccion)
 	_nombre_faccion.text = "ASTILLERO  ·  %s" % _catalogo().faccion.to_upper()
 	for b in botones_nave:
 		b.queue_free()
