@@ -7,7 +7,7 @@ extends Node3D
 const SHADER := preload("res://nucleo/combate/implosion.gdshader")
 const RUTA_RUIDO := "res://datos/efectos/ruido_implosion.tres"
 ## Lado del cuadro respecto al radio.
-const LADO := 2.8
+const LADO := 2.1
 ## Parte de la vida en la que deja de tragar y revienta.
 const REVENTON := 0.55
 
@@ -79,4 +79,4 @@ func _soltar_particulas() -> void:
 	var b := EfectosArmas.burbujas_estallido(clampi(int(_radio_base * 9.0 * escala_burbujas), 8, 200), 3.0, clampf(radio * 0.06, 0.15, 1.5), color * 0.6,
 			0.9, radio, radio * 0.2, Vector2(0.5, 1.4), Vector2(1.0, 2.5))
 	RafagasParticulas.soltar(self, b, EfectosArmas.subida_burbujas(b.scale_amount_max))
-	RafagasParticulas.soltar(self, EfectosArmas.copos(clampi(int(_radio_base * 4.0), 15, 80), radio, color), EfectosArmas.CAIDA_COPOS)
+	RafagasParticulas.soltar(self, EfectosArmas.copos(clampi(int(_radio_base * 2.0), 12, 40), radio, color), EfectosArmas.CAIDA_COPOS)

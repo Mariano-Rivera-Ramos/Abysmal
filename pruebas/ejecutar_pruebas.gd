@@ -3388,7 +3388,7 @@ func _prueba_flak() -> void:
 	_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano, "a la de al lado le llega una parte (%.1f)" % vecina.dano_recibido)
 	_comprobar(is_equal_approx(blanco.escarcha, arma.escarcha) and vecina.escarcha > 0.0 and vecina.escarcha < blanco.escarcha, "escarcha en las dos, menos en la de al lado (%.3f y %.3f)" % [blanco.escarcha, vecina.escarcha])
 	blanco._deshelar(1.0 / ArmamentoNave.DESHIELO)
-	_comprobar(blanco.escarcha == 0.0 and blanco._escarcha_pintada == 0.0, "y se quita sola")
+	_comprobar(blanco.escarcha == 0.0 and blanco._escarcha_pintada == 0.0, "y se quita sola (queda %.2f)" % blanco.escarcha)
 	blanco.dano_recibido = 0.0
 	var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
