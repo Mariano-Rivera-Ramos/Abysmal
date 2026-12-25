@@ -13,5 +13,5 @@ radio_luz_impacto = 120.0
 duracion_luz_impacto = 2.5
 grosor = 0.55
 burbujas_por_metro = 0.8
-radio_explosion = 20.0
+radio_explosion = 28.0
 guiado = 1

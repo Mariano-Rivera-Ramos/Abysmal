@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-25 | Forja: los impactos de láser se ven un 50 % más grandes y las explosiones de torpedo un 40 %. Solo cambia el dibujo: ni el daño ni la niebla que abren. |
 | 2026-12-25 | Hielo: el [flak](facciones/hielo.md#flak) estalla en una nube de humo índigo, más pequeña, en vez de una bola de fuego. El área que daña, el daño y la niebla que abre su luz no cambian; alumbra algo menos fuerte. |
 | 2026-12-24 | Batallas: botón [**Ayuda**](juego/batallas.md#interfaz-de-batalla) arriba a la derecha, que pausa la batalla y abre el glosario; al cerrarlo sigue donde estaba. |
 | 2026-12-24 | Batallas: las [formaciones](juego/batallas.md#movimiento-y-formaciones) se arman alrededor de la nave más grande, que no se mueve, y dejan espacio según el tamaño de cada nave. El Crisol ya no espera ni esquiva a sus naves pequeñas: ellas lo rodean y le dejan paso. |
