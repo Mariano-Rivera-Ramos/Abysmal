@@ -1392,7 +1392,7 @@ func _prueba_modelos_hadal() -> void:
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
 	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
 	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
-	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0 * 1.15) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega un 15 %% más que uno de la triple del Crisol (%.2f y %.2f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
+	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0 * 1.4) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega un 40 %% más que uno de la triple del Crisol (%.2f y %.2f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
 
 
 ## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).
