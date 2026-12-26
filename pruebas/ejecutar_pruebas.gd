@@ -1297,10 +1297,9 @@ func _prueba_roca_batalla() -> void:
 	root.add_child(oyente)
 	var perfil := PerfilRocaSonar.new(2, 600.0)
 	perfil.actualizar([oyente] as Array[Node3D], 0.1)
-	var fila := perfil.textura.get_image()
 	@warning_ignore("integer_division")
-	var al_norte := fila.get_pixel(PerfilRocaSonar.DIRECCIONES / 4, 0).r
-	var a_lo_largo := fila.get_pixel(0, 0).r
+	var al_norte := perfil.metros_en(oyente, PerfilRocaSonar.DIRECCIONES / 4)
+	var a_lo_largo := perfil.metros_en(oyente, 0)
 	_comprobar(absf(al_norte - hasta_roca) <= 15.0 and a_lo_largo > 500.0, "la onda se dibuja con la misma roca que se oye (%.0f y %.0f m)" % [al_norte, a_lo_largo])
 	oyente.free()
 	_comprobar(RocaBatalla.tapa_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250)) and not RocaBatalla.tapa_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0)), "y se sabe si se oye a través de la roca")

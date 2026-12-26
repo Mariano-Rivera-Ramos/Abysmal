@@ -48,6 +48,11 @@ func actualizar(naves: Array[Node3D], parte: float) -> void:
 	textura.update(_imagen(datos))
 
 
+## Metros hasta la roca que se dibujan para una nave en una de las DIRECCIONES.
+func metros_en(nave: Node3D, dir: int) -> float:
+	return _perfiles[nave.get_instance_id()][dir]
+
+
 func _perfil_entero(desde: Vector3) -> PackedFloat32Array:
 	var p := PackedFloat32Array()
 	for dir in DIRECCIONES:

@@ -125,7 +125,8 @@ void fragment() {
 			}
 			vec2 hacia = mundo.xz - naves[i].xy;
 			float suya = length(hacia);
-			if (freno_roca < 1.0) {
+			// La roca solo aleja: si ya pierde o no llega, no hace falta mirarla.
+			if (freno_roca < 1.0 && suya < min(d, alcance_pulso)) {
 				vec2 celda = vec2(atan(hacia.y, hacia.x) / TAU, (float(i) + 0.5) / float(MAX_NAVES));
 				float roca = textureLod(perfil_roca, celda, 0.0).r;
 				suya += max(suya - roca, 0.0) * (1.0 / freno_roca - 1.0);
