@@ -152,7 +152,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
 `prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
 **Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
-la nave (o izquierda y derecha) enseñan el Martillo, la Ascua y las tres de Hadal (Tenebrario, Sepulcro y Vigilia), solo para mirarlas: la cámara viaja de una a otra, las dos a tamaño real, y se acerca o se aleja según
+la nave (o izquierda y derecha) enseñan el Martillo, la Ascua y las tres de Hadal (Tenebrario, Sepulcro y Vigilia), solo para mirarlas: la cámara se aparta hasta ver juntas la que deja y la nueva, a tamaño real, y se acerca o se aleja según
 lo que mide cada una. Arrastra con cualquier botón del ratón para girar la nave y usa la rueda para acercarla. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` vuelve al título.
 

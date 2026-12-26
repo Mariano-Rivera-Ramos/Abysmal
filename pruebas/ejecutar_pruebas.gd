@@ -276,14 +276,14 @@ func _prueba_vitrina_titulo(t: Node) -> void:
 	arrastre.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	arrastre.relative = Vector2(100, 0)
 	f._unhandled_input(arrastre)
-	_comprobar(not is_equal_approx(f._guinada, f.guinada_base), "arrastrar gira la nave")
+	_comprobar(not is_equal_approx(f._guinada, f.guinada_base), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
 	var rueda := InputEventMouseButton.new()
 	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
 	rueda.pressed = true
 	f._unhandled_input(rueda)
-	_comprobar(f._distancia < lejos, "la rueda la acerca")
+	_comprobar(f._distancia < lejos, "la rueda la acerca (de %.0f a %.0f m)" % [lejos, f._distancia])
 	t.cambiar_nave(-1)
-	_comprobar(await _hasta_llegar(f) and is_equal_approx(f._distancia, cerca) and is_equal_approx(f._guinada, f.guinada_base), "y al volver a la Vigilia se acerca y recupera el ángulo de siempre")
+	_comprobar(await _hasta_llegar(f) and is_equal_approx(f._distancia, cerca) and is_equal_approx(f._guinada, f.guinada_base), "y al volver a la Vigilia se acerca y recupera el ángulo de siempre (%.1f m, guiñada %.2f)" % [f._distancia, f._guinada])
 
 
 ## Espera a que la cámara del dique termine su viaje (tope: 10 s).
