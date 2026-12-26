@@ -26,8 +26,7 @@ var arca: MotorNave
 
 var _turno := -1
 var _raton := Vector2.ZERO
-## Botón pulsado apuntando y aún sin soltar.
-var _boton := MOUSE_BUTTON_NONE
+var _clic := ClicRaton.new()
 
 
 func _init(escena_: Node) -> void:
@@ -46,7 +45,7 @@ func siguiente() -> void:
 	escena.bengalas.cancelar()
 	_turno = (_turno + 1) % arcas.size()
 	arca = arcas[_turno]
-	_boton = MOUSE_BUTTON_NONE
+	_clic.olvidar()
 	_raton = escena.get_viewport().get_mouse_position()
 	MandoCamara.ir_a(escena._camara, arca.nave.global_position)
 
@@ -65,17 +64,9 @@ func entrada(e: InputEvent) -> bool:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		cancelar()
 		return true
-	if not (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
-		return false
-	if MandoCamara.ambos_botones(e):
-		_boton = MOUSE_BUTTON_NONE
-		return false
-	if e.pressed:
-		_boton = e.button_index
-		return true
-	if e.button_index != _boton:
-		return false
-	_boton = MOUSE_BUTTON_NONE
+	var paso := _clic.paso(e)
+	if paso != ClicRaton.Paso.HECHO:
+		return paso == ClicRaton.Paso.A_MEDIAS
 	_raton = e.position
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		_disparar()
@@ -105,7 +96,7 @@ func _cargando() -> bool:
 ## vale: seguirla diría dónde está de verdad.
 func _enemigo() -> Node3D:
 	var n: Node3D = escena.enemigo_bajo_raton(_raton)
-	return n if n and escena._visible(n) else null
+	return n if n and escena.a_la_vista(n) else null
 
 
 func _punto(enemigo: Node3D) -> Variant:
@@ -141,7 +132,7 @@ func dibujar(lineas: DibujoOrdenes) -> void:
 	if dir.length() < 1.0 and not _cargando():
 		return
 	var arm := _arm()
-	var def: AlientoDef = arm._aliento.arma
+	var def: AlientoDef = arm.superarma()
 	var t := trayecto(dir.normalized())
 	var largo: float = t.desde.distance_to(t.hasta)
 	var color := COLOR if arm.aliento_listo() or _cargando() else Color(COLOR, ALFA_NO_LISTA)
@@ -157,8 +148,8 @@ func dibujar(lineas: DibujoOrdenes) -> void:
 ## primero que lo para, y si `choca` con algo o se pierde en el agua.
 func trayecto(dir: Vector3) -> Dictionary:
 	var arm := _arm()
-	var def: AlientoDef = arm._aliento.arma
-	var boca: Vector3 = arm._aliento.anc.global_position
+	var def: AlientoDef = arm.superarma()
+	var boca := arm.boca_superarma()
 	# La nave gira sobre su centro: la boca queda delante, a la misma distancia.
 	var desde := arca.nave.global_position + dir * MotorNave.distancia_plana(boca, arca.nave.global_position)
 	desde.y = boca.y
@@ -169,21 +160,8 @@ func trayecto(dir: Vector3) -> Dictionary:
 		hasta = roca
 	# La Apagavelas atraviesa las naves.
 	if not def is ApagavelasDef:
-		for n in _a_la_vista():
-			var otra := ArmamentoNave.de(n)
-			var margen := def.ancho_haz * 0.5 * RayoAliento.grosor_a(desde.distance_to(otra.centro_global()), def.alcance_max)
-			var corte: Variant = otra.corte_caja(desde, hasta, margen)
-			if corte != null:
-				hasta = corte
-				choca = true
+		var golpe := ArmamentoNave.choque_segmento(escena.get_tree(), desde, hasta, arca.nave, arm.bando, def.ancho_haz * 0.5, escena.a_la_vista)
+		if not golpe.is_empty():
+			hasta = golpe.punto
+			choca = true
 	return {"desde": desde, "hasta": hasta, "choca": choca}
-
-
-## Las naves que pararían el Aliento, de las que el jugador ve.
-func _a_la_vista() -> Array[Node3D]:
-	var naves: Array[Node3D] = escena.enemigos().filter(escena._visible)
-	if ArmamentoNave.fuego_amigo:
-		for m: MotorNave in escena.motores:
-			if m != arca:
-				naves.append(m.nave)
-	return naves

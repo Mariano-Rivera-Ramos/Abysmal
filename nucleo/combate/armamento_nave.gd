@@ -163,8 +163,9 @@ static func viva(n) -> bool:
 
 
 ## La primera nave cuyo casco corta el segmento a-b, sin contar `excluir`
-## ni, sin fuego amigo, las del mismo bando. {} si no corta ninguna.
-static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary:
+## ni, sin fuego amigo, las del mismo bando. {} si no corta ninguna. `cuenta`
+## (nave -> bool), si se da, salta las naves para las que da false.
+static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0, cuenta := Callable()) -> Dictionary:
 	var mejor := {}
 	var mejor_d := INF
 	# Solo las naves de las celdas que cruza el disparo (rejilla de vecinos).
@@ -174,10 +175,13 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 		var arm := de(n)
 		if arm == null or (arm.bando == bando_ and not fuego_amigo):
 			continue
-		var corte = arm.corte_caja(a, b, margen)
+		if cuenta.is_valid() and not cuenta.call(n):
+			continue
+		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
+		var corte = arm.caja.grow(margen).intersects_segment(inv * a, inv * b)
 		if corte == null:
 			continue
-		var punto: Vector3 = corte
+		var punto: Vector3 = (n as Node3D).global_transform * (corte as Vector3)
 		var d := a.distance_to(punto)
 		if d < mejor_d:
 			mejor_d = d
@@ -190,13 +194,6 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 			mejor.punto = sup.punto
 			mejor.normal = sup.normal
 	return mejor
-
-
-## Dónde entra el segmento a-b en la caja del casco, agrandada `margen` metros, o null.
-func corte_caja(a: Vector3, b: Vector3, margen := 0.0) -> Variant:
-	var inv := nave.global_transform.affine_inverse()
-	var corte = caja.grow(margen).intersects_segment(inv * a, inv * b)
-	return null if corte == null else nave.global_transform * (corte as Vector3)
 
 
 ## Punto de la superficie real del casco que toca un disparo que entra en la
@@ -1048,6 +1045,15 @@ func _torpedo_cercano(a: Dictionary) -> Torpedo:
 ## El nombre de su superarma para los botones ("" si no lleva).
 func nombre_superarma() -> String:
 	return "" if _aliento.is_empty() else _aliento.arma.nombre_corto
+
+
+## Su superarma (null si no lleva) y dónde está ahora la boca.
+func superarma() -> AlientoDef:
+	return null if _aliento.is_empty() else _aliento.arma
+
+
+func boca_superarma() -> Vector3:
+	return _aliento.anc.global_position
 
 
 ## ¿Puede empezar a cargar ahora?

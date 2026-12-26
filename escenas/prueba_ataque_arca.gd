@@ -286,6 +286,11 @@ func _visible(n: Node3D) -> bool:
 	return not vision.activa or vision.visibilidad_de(n) > 0.3
 
 
+## ¿La ve el jugador? Las suyas, siempre.
+func a_la_vista(n: Node3D) -> bool:
+	return ArmamentoNave.de(n).bando == 0 or _visible(n)
+
+
 ## El enemigo bajo el cursor: uno que se ve, o la marca de sonar de uno que no
 ## se ve (se pincha la marca, no donde está de verdad).
 func enemigo_bajo_raton(pos: Vector2) -> Node3D:
@@ -575,12 +580,14 @@ func disparar_aliento(m: MotorNave, punto: Vector3, enemigo: Node3D = null) -> b
 	var arm := ArmamentoNave.de(m.nave)
 	if not arm.aliento_listo():
 		return false
-	var lista: Array[MotorNave] = [m]
-	soltar_objetivo(lista)
-	GrupoFlota.sacar(lista, grupos)
+	# Sigue disparando sus torretas, pero ya no se acerca a su objetivo.
+	_sueltas.erase(m)
+	GrupoFlota.sacar([m], grupos)
 	m.parar()
 	if enemigo:
 		arm.objetivo = enemigo
+		if _atacantes.has(m):
+			_atacantes[m] = enemigo
 		arm.orientar = true
 	return arm.cargar_aliento(punto, enemigo == null)
 

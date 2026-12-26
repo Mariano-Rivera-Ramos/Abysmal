@@ -1608,18 +1608,18 @@ func _prueba_punteria_aliento() -> void:
 	_comprobar(vistas == [crisol, otra, crisol] and e.seleccion.is_empty(), "pasa de una a otra, vuelve a la primera y no elige nada")
 	var arm := ArmamentoNave.de(crisol.nave)
 	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO, "solo con apuntar no carga")
-	# El trazo se para en un enemigo a la vista, no en uno oculto.
 	RocaBatalla.mapa = null
 	var enemiga: MotorNave = e.martillo_enemigo
 	for m: MotorNave in e.motores:
 		if m != crisol:
 			m.nave.global_position += Vector3(0, 0, 3000)
 	enemiga.nave.global_position = crisol.nave.global_position + Vector3(0, 0, -800)
+	await _avanzar(0.1)
+	_comprobar(not e._visible(enemiga.nave) and not p.trayecto(Vector3.FORWARD).choca, "el trazo no delata a un enemigo oculto")
 	e.vision.activa = false
 	var t := p.trayecto(Vector3.FORWARD)
-	_comprobar(t.choca and absf(t.hasta.z - enemiga.nave.global_position.z) < 100.0, "el trazo se para en el enemigo a la vista")
+	_comprobar(t.choca and absf(t.hasta.z - enemiga.nave.global_position.z) < 100.0, "y se para en uno a la vista")
 	e.vision.activa = true
-	_comprobar(not e._visible(enemiga.nave) and not p.trayecto(Vector3.FORWARD).choca, "y no delata a uno oculto")
 	# A un punto del agua, sin enemigo debajo: la nave gira hacia él y el derecho cancela.
 	var pos := Vector2(960, 850)
 	var punto: Vector3 = e._punto_bajo_raton(pos)

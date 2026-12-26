@@ -17,7 +17,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `montar(nave_: Node3D, diseno_: DisenoNave, bando_: int, afinacion_: Afinacion = null) -> ArmamentoNave`: Pone a una nave las armas de su diseño.
 - `de(n: Node) -> ArmamentoNave`: El armamento de una nave, o null si no lleva.
 - `viva(n) -> bool`: ¿Sigue existiendo y peleando? Sin tipo: puede llegar una nave ya borrada.
-- `choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0) -> Dictionary`: La primera nave cuyo casco corta el segmento a-b, sin contar `excluir` ni, sin fuego amigo, las del mismo bando.
+- `choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0, cuenta := Callable()) -> Dictionary`: La primera nave cuyo casco corta el segmento a-b, sin contar `excluir` ni, sin fuego amigo, las del mismo bando.
 - `caja_de(nave_: Node3D) -> AABB`: Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
 - `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`

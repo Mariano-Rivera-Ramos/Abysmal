@@ -41,10 +41,7 @@ static var _rayas := PackedVector2Array()
 var _raton := Vector2.ZERO
 var _t := 0.0
 var _msec_disparo := -TRAS_DISPARAR_MS
-## Botón pulsado apuntando y aún sin soltar.
-var _boton := MOUSE_BUTTON_NONE
-## Su pulsación fue la segunda de un doble clic (al soltar, Godot no lo dice).
-var _doble := false
+var _clic := ClicRaton.new()
 
 
 func _ready() -> void:
@@ -79,7 +76,7 @@ func _activar() -> void:
 ## Sale sin disparar.
 func cancelar() -> void:
 	activa = false
-	_boton = MOUSE_BUTTON_NONE
+	_clic.olvidar()
 	zonas.clear()
 	queue_redraw()
 
@@ -112,21 +109,12 @@ func entrada(e: InputEvent) -> bool:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		cancelar()
 		return true
-	if not (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
-		return false
-	if MandoCamara.ambos_botones(e):
-		_boton = MOUSE_BUTTON_NONE
-		return false
-	if e.pressed:
-		_boton = e.button_index
-		_doble = e.double_click
-		return true
-	if e.button_index != _boton:
-		return false
-	_boton = MOUSE_BUTTON_NONE
+	var paso := _clic.paso(e)
+	if paso != ClicRaton.Paso.HECHO:
+		return paso == ClicRaton.Paso.A_MEDIAS
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		_raton = e.position
-		_poner_zona(e.position, _doble)
+		_poner_zona(e.position, _clic.doble)
 	elif zonas.is_empty():
 		cancelar()
 	else:
