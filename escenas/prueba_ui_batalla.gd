@@ -116,8 +116,19 @@ func _ready() -> void:
 
 # --- Dificultad -----------------------------------------------------------------------
 
+## Las capturas, siempre en el mismo nivel, para poder compararlas.
 func _nivel_inicial() -> int:
-	return AjustesBatalla.dificultad
+	return AjustesBatalla.dificultad if _argumento("--capturas") == "" else AjustesBatalla.POR_DEFECTO
+
+
+## El jugador cambia de dificultad desde la batalla: queda elegida y se reinicia.
+func elegir_dificultad(i: int) -> void:
+	_guardar_dificultad(i)
+	reiniciar_con_dificultad(i)
+
+
+func _guardar_dificultad(i: int) -> void:
+	AjustesBatalla.dificultad = i
 
 
 ## Reinicia el escenario con la dificultad `i` (0 Armchair · 1 Staff ·

@@ -214,7 +214,7 @@ func _crear_ayuda_y_dificultad() -> void:
 	for i in escena.PERFILES.size():
 		var perfil: PerfilDificultad = escena.perfil_de(i)
 		var b := _boton(perfil.nombre, "Reiniciar en %s: %s" % [perfil.nombre, perfil.descripcion],
-				func(): escena.reiniciar_con_dificultad(i), 120)
+				func(): escena.elegir_dificultad(i), 120)
 		b.toggle_mode = true
 		f.add_child(b)
 		_botones["dificultad_%d" % i] = b

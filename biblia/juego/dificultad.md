@@ -16,7 +16,7 @@ Cada nivel es un **rango de almirante** (*Admiral – Select Rank*). Van del má
 
 **Estado: En prueba** (escena `escenas/seleccion_rango.tscn`)
 
-La primera vez que se juega, en escaramuza o en un escenario, se pasa antes por esta pantalla. El rango queda guardado y no se vuelve a preguntar; se cambia con **Dificultad**, en el título, o en la pantalla de la escaramuza. Es una columna por rango, con sus reglas y una práctica como la del glosario, con la luz de ese rango, donde se ve en bucle cuándo ataca el enemigo: en Armchair, al entrar en su alcance (un aro); en Staff, si te ve o te oye (en sigilo no); en Línea rastrea y va a por ti. Tus naves se pueden mandar. Lo que el juego aún no cumple sale como «pronto». El editor tiene los mismos rangos, aparte, en su propia pantalla.
+La primera vez que se juega, en escaramuza o en un escenario, se pasa antes por esta pantalla. El rango queda guardado y no se vuelve a preguntar; se cambia con **Dificultad**, en el título, en la pantalla de la escaramuza o con los botones de la batalla. Es una columna por rango, con sus reglas y una práctica como la del glosario, con la luz de ese rango, donde se ve en bucle cuándo ataca el enemigo: en Armchair, al entrar en su alcance (un aro); en Staff, si te ve o te oye (en sigilo no); en Línea rastrea y va a por ti. Tus naves se pueden mandar. Lo que el juego aún no cumple sale como «pronto». El editor tiene los mismos rangos, aparte, en su propia pantalla.
 
 | Rango | Daño | Armadura | Visión | Cuándo ataca el enemigo |
 | --- | --- | --- | --- | --- |

@@ -51,9 +51,6 @@ func _ready() -> void:
 
 
 func reiniciar_con_dificultad(i: int) -> void:
-	# Las capturas recorren los niveles sin cambiar el del jugador.
-	if not _automatico:
-		AjustesBatalla.dificultad = i
 	if _roca_mordida:
 		mapa.relieve.regenerar()
 		# La niebla relee las alturas de todo el mapa.

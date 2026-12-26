@@ -258,15 +258,14 @@ func _alternar_escenarios() -> void:
 func _pulsar(e: Dictionary) -> void:
 	if _saliendo:
 		return
-	if e.escena == TITULO:
+	if e.escena == RANGO or (e.get("pide_rango", false) and not AjustesBatalla.elegida()):
+		# Después del rango se sigue a donde se iba; Escenarios se abre al volver aquí.
+		en_escenarios = e.escena == TITULO
+		AjustesBatalla.escena = TITULO if e.escena == RANGO else e.escena
+		_ir(RANGO)
+	elif e.escena == TITULO:
 		_alternar_escenarios()
-	if e.escena == RANGO:
-		AjustesBatalla.escena = TITULO
-		_ir(RANGO)
-	elif e.get("pide_rango", false) and not AjustesBatalla.elegida():
-		AjustesBatalla.escena = e.escena
-		_ir(RANGO)
-	elif e.escena != TITULO:
+	else:
 		_ir(e.escena)
 
 

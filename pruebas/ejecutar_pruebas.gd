@@ -434,6 +434,8 @@ func _prueba_titulo() -> void:
 	_entrar("Escenarios")
 	_entrar("Defensa")
 	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and current_scene._nivel == 1, "Defensa lleva a la defensa, ya en Staff")
+	current_scene.hud._botones["dificultad_0"].pressed.emit()
+	_comprobar(current_scene._nivel == 0 and AjustesBatalla.dificultad == 0, "y cambiar el rango en la batalla también lo guarda")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	_entrar("‹  Volver")
