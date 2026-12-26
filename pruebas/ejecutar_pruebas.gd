@@ -904,9 +904,10 @@ func _prueba_niebla() -> void:
 		_barrer(v)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
-	_comprobar(v.contactos.map(func(c): return c.tras_roca) == [false, false, true], "la marca de tras la roca sale solo si la dificultad la lleva")
+	var marcas := v.contactos.map(func(c): return c.tras_roca)
+	_comprobar(marcas == [false, false, true], "la marca de tras la roca sale solo si la dificultad la lleva (%s)" % str(marcas))
 	var con_marca := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).marca_tras_roca)
-	_comprobar(con_marca == [false, true, true], "y la llevan el nivel medio y el alto, no el más fácil")
+	_comprobar(con_marca == [false, true, true], "y la llevan el nivel medio y el alto, no el más fácil (%s)" % str(con_marca))
 	# Identificada mientras se la sigue (como si un ping la hubiera identificado).
 	v.identificadas[enemiga] = true
 	var ultimo: SistemaVision.Contacto = v.contactos[-1]
@@ -927,6 +928,11 @@ func _prueba_niebla() -> void:
 		_barrer(v)
 	_comprobar(v.contactos.is_empty(), "los puntos desaparecen a los 5 barridos")
 	_comprobar(not v.identificadas.has(enemiga), "y se pierde con el rastro (quieta y callada 5 barridos)")
+	enemiga.global_position = Vector3(-1300, 30, -300)
+	v._pos_previa[enemiga] = enemiga.global_position - Vector3(0, 0, 30)
+	_barrer(v)
+	_comprobar(v.contactos.size() == 1 and not v.contactos[0].tras_roca, "sin roca por medio no lleva la marca (%d contactos)" % v.contactos.size())
+	v.contactos.clear()
 	# En sigilo el pasivo no la oye moverse; a toda máquina, sí.
 	var mot := MotorNave.new()
 	mot.velocidad_max = 40.0
