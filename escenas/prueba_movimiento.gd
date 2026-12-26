@@ -313,7 +313,7 @@ func _process(delta: float) -> void:
 
 func _dibujar() -> void:
 	# Con una sola nave elegida, todo el detalle; con varias, solo la zona que
-	# cubren (las líneas de cada torreta se enredan).
+	# cubren (sus contornos se enredan).
 	var detalle := seleccion.size() == 1
 	for m in motores:
 		var anillo: MeshInstance3D = _anillos[m]

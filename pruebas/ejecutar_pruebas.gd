@@ -2712,11 +2712,11 @@ func _prueba_arcos_tiro() -> void:
 	var a := n.get_node_or_null("ArcosTiro") as ArcosTiro
 	var malla := a.get_node_or_null("Relleno") as MeshInstance3D if a else null
 	var lineas := a.get_node_or_null("Lineas") as MeshInstance3D if a else null
-	_comprobar(malla != null and lineas != null, "el Martillo enseña sus arcos (relleno y bordes)")
+	_comprobar(malla != null and lineas != null, "el Martillo enseña sus arcos (relleno y contorno)")
 	ArcosTiro.mostrar(arm, true, false)
 	_comprobar(malla != null and lineas != null and a.visible and malla.visible and not lineas.visible, "con varias elegidas, solo el relleno")
 	ArcosTiro.mostrar(arm, true)
-	_comprobar(lineas != null and lineas.visible, "con una, también las líneas")
+	_comprobar(lineas != null and lineas.visible, "con una, también el contorno")
 	if malla:
 		# Las torretas (800 m) mandan: el dibujo llega a su alcance y no más.
 		var caja := malla.mesh.get_aabb()
@@ -2725,13 +2725,29 @@ func _prueba_arcos_tiro() -> void:
 		_comprobar(absf(caja.size.y) < 20.0, "los arcos van planos")
 	ArcosTiro.mostrar(arm, false)
 	_comprobar(not ArcosTiro.esta_visible(arm), "se ocultan")
-	# Sin torretas ni Aliento no hay nada que enseñar: los torpedos no salen.
+	# Sin torretas no hay nada que enseñar: los torpedos no salen.
 	arm.torretas.clear()
-	arm._aliento = {}
 	a.free()
 	ArcosTiro.mostrar(arm, true)
 	a = n.get_node_or_null("ArcosTiro") as ArcosTiro
 	_comprobar(not arm.tubos.is_empty() and a != null and a.get_child_count() == 0, "los torpedos no salen en los arcos")
+	n.queue_free()
+	d = load("res://datos/cascos/forja/diseno_crisol.tres")
+	n = d.casco.modelo.instantiate()
+	root.add_child(n)
+	arm = ArmamentoNave.montar(n, d, 0)
+	ArcosTiro.mostrar(arm, true)
+	lineas = n.get_node_or_null("ArcosTiro/Lineas") as MeshInstance3D
+	_comprobar(lineas != null, "el Crisol enseña su contorno")
+	if lineas:
+		# Proa y popa cubren todo alrededor: ninguna línea pasa cerca de la nave
+		# (serían los lados de un abanico o la flecha del Aliento).
+		var cerca := INF
+		var lejos := 0.0
+		for p: Vector3 in lineas.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			cerca = minf(cerca, Vector2(p.x, p.z).length())
+			lejos = maxf(lejos, Vector2(p.x, p.z).length())
+		_comprobar(cerca > 700.0 and lejos < 1000.0, "un solo contorno, sin rectas ni flecha del Aliento (%.0f a %.0f m)" % [cerca, lejos])
 	n.queue_free()
 
 

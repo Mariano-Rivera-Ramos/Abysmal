@@ -19,9 +19,9 @@ Abre `escenas/poligono_tiro.tscn` y pulsa **F6**. Ascua, Martillo y Crisol dispa
 Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre de torretas, `O` orientar,
 `T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
 `P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas, `Y` arcos de tiro sí / no. Botón derecho gira la cámara.
-Las naves elegidas enseñan sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
-flecha para el Aliento, sin torpedos ni antiproximidad (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir). Con varias naves
-elegidas solo se ve el relleno suave de la zona que cubren, sin las líneas de cada torreta.
+La nave elegida enseña sus arcos de tiro: un solo contorno con todo lo que alcanzan sus cañones principales (no hacia dónde
+apuntan ahora), sin Aliento, torpedos ni antiproximidad. Con varias naves elegidas solo se ve el relleno suave de la zona que
+cubren entre todas.
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
 

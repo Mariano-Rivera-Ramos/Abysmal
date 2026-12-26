@@ -1,15 +1,13 @@
-## Arcos de tiro de una nave, como en Total War: por cada arma principal, todo
-## el abanico al que puede apuntar (no hacia dónde apunta ahora), hasta su
-## alcance máximo. Lo mismo que comprueba ArmamentoNave._en_arco.
+## Arcos de tiro de una nave: la zona a la que llega alguno de sus cañones
+## principales, apunten a donde apunten ahora, hasta su alcance máximo. Lo
+## mismo que comprueba ArmamentoNave._en_arco.
 ##
 ##   ArcosTiro.mostrar(ArmamentoNave.de(nave), true)
 ##   ArcosTiro.mostrar(arm, true, false)   # solo el relleno (varias elegidas)
 ##
-## Torretas: el borde de cada abanico (dos rectas y la curva del alcance), en
-## líneas finas. El relleno es uno solo por nave (la zona que cubre alguna
-## torreta), muy tenue y parejo; con stencil, los de varias naves forman una
-## sola mancha sin sumarse. Aliento: una flecha por la proa hasta su alcance (hay
-## que girar la nave). Los torpedos y la antiproximidad no salen.
+## Un solo contorno por nave, en línea fina, y un relleno muy tenue y parejo; con
+## stencil, los de varias naves forman una sola mancha sin sumarse. La superarma
+## de proa, los torpedos y la antiproximidad no salen.
 ## Va plano bajo el casco (solo sigue el rumbo de la nave, no su balanceo) y se
 ## desvanece junto a ella. La roca lo tapa, igual que para los disparos.
 class_name ArcosTiro
@@ -25,19 +23,17 @@ const PASO_GRADOS := 2.0
 ## Opacidad del relleno: un solo tono, sin sumarse entre naves (stencil).
 const ALFA_RELLENO := 0.015
 const ALFA_LINEA := 0.4
-const ALFA_FLECHA := 0.35
 
 static var _material: ShaderMaterial
 static var _material_relleno: ShaderMaterial
 
 var arm: ArmamentoNave
-var _relleno_malla: MeshInstance3D
 var _lineas_malla: MeshInstance3D
 
 
 ## Enseña u oculta los arcos de la nave de `arm_`. Se construyen la primera vez.
-## Sin `detalle`, solo el relleno: con varias naves elegidas, las líneas de cada
-## torreta se enredan y basta con la zona que cubren entre todas.
+## Sin `detalle`, solo el relleno: con varias naves elegidas, sus contornos se
+## enredan y basta con la zona que cubren entre todas.
 static func mostrar(arm_: ArmamentoNave, ver: bool, detalle := true) -> void:
 	if arm_ == null or not is_instance_valid(arm_.nave):
 		return
@@ -53,9 +49,6 @@ static func mostrar(arm_: ArmamentoNave, ver: bool, detalle := true) -> void:
 	a.visible = ver
 	if a._lineas_malla:
 		a._lineas_malla.visible = detalle
-	# Sin líneas, la flecha del Aliento tampoco; si no hay relleno, nada.
-	if not detalle and a._relleno_malla == null:
-		a.visible = false
 
 
 static func esta_visible(arm_: ArmamentoNave) -> bool:
@@ -106,21 +99,17 @@ func _construir() -> void:
 	for t in arm.torretas:
 		var o := _origen(inv, t.anc, altura)
 		arcos.append([o[0], o[1], deg_to_rad(clampf(t.arco, 0.0, 360.0)), float(t.arma.alcance_max)])
-	var fijas: Array[Dictionary] = []
-	if not arm._aliento.is_empty():
-		fijas.append(arm._aliento)
-	if arcos.is_empty() and fijas.is_empty():
+	if arcos.is_empty():
 		return
-	if not arcos.is_empty():
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_relleno(st, arcos, altura, color)
-		_relleno_malla = _instancia("Relleno", st.commit(), _mat_relleno())
+	var borde := _contorno(arcos, altura)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_relleno(st, borde, altura, Color(color, ALFA_RELLENO))
+	_instancia("Relleno", st.commit(), _mat_relleno())
 	var sl := SurfaceTool.new()
 	sl.begin(Mesh.PRIMITIVE_LINES)
-	for a in arcos:
-		_borde(sl, a, Color(color, ALFA_LINEA))
-	_flechas(sl, inv, fijas, altura, Color(color.lerp(Color.WHITE, 0.25), ALFA_FLECHA))
+	for i in borde.size():
+		_linea(sl, borde[i], borde[(i + 1) % borde.size()], Color(color, ALFA_LINEA))
 	_lineas_malla = _instancia("Lineas", sl.commit(), _mat())
 
 
@@ -187,15 +176,13 @@ static func _alcance_en(arcos: Array, d: Vector3) -> float:
 	return mejor
 
 
-## Un solo relleno: la zona que cubre alguna torreta, de un tono parejo.
-static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color) -> void:
+## Borde de la zona que cubre alguna torreta, punto a punto alrededor de la
+## nave. Donde no llega ninguna, el punto es el centro.
+static func _contorno(arcos: Array, altura: float) -> PackedVector3Array:
 	var tramos := int(360.0 / PASO_GRADOS)
 	var c := Vector3(0.0, altura, 0.0)
-	var col_c := Color(color, ALFA_RELLENO)
-	var col_m := col_c
-	var col_b := col_c
 	# Direcciones cada PASO_GRADOS y, además, las de las esquinas de cada arco
-	# (un pelo por dentro), para que el relleno llegue a los bordes rectos.
+	# (un pelo por dentro), para llegar a los bordes rectos.
 	var angulos: Array[float] = []
 	for i in tramos:
 		angulos.append(TAU * i / tramos)
@@ -207,66 +194,27 @@ static func _relleno(st: SurfaceTool, arcos: Array, altura: float, color: Color)
 			var esquina: Vector3 = p + (a[1] as Vector3).rotated(Vector3.UP, (a[2] * 0.5 - 0.0005) * lado) * a[3]
 			angulos.append(fposmod(Vector3.FORWARD.signed_angle_to(Vector3(esquina.x, 0.0, esquina.z), Vector3.UP), TAU))
 	angulos.sort()
-	var dirs: Array[Vector3] = []
-	var radios: Array[float] = []
+	var puntos := PackedVector3Array()
 	for ang in angulos:
 		var d := Vector3.FORWARD.rotated(Vector3.UP, ang)
-		dirs.append(d)
-		radios.append(_alcance_en(arcos, d))
-	tramos = angulos.size()
-	for i in tramos:
-		var j := (i + 1) % tramos
-		if radios[i] <= 0.0 or radios[j] <= 0.0:
+		puntos.append(c + d * _alcance_en(arcos, d))
+	return puntos
+
+
+## El relleno, de un tono parejo.
+static func _relleno(st: SurfaceTool, borde: PackedVector3Array, altura: float, col: Color) -> void:
+	var c := Vector3(0.0, altura, 0.0)
+	for i in borde.size():
+		var p0 := borde[i]
+		var p1 := borde[(i + 1) % borde.size()]
+		if p0 == c or p1 == c:
 			continue
-		var p0 := c + dirs[i] * radios[i]
-		var p1 := c + dirs[j] * radios[j]
-		# Centro, medio y borde (un solo tono; tres triángulos por tramo).
-		var m0 := c + dirs[i] * radios[i] * 0.6
-		var m1 := c + dirs[j] * radios[j] * 0.6
-		_tri(st, c, col_c, m0, col_m, m1, col_m)
-		_tri(st, m0, col_m, p0, col_b, p1, col_b)
-		_tri(st, m0, col_m, p1, col_b, m1, col_m)
-
-
-## Borde de un abanico: las dos rectas (hasta dónde gira) y la curva del alcance.
-static func _borde(st: SurfaceTool, a: Array, col: Color) -> void:
-	var c: Vector3 = a[0]
-	var frente: Vector3 = a[1]
-	var arco: float = a[2]
-	var r: float = a[3]
-	var tramos := maxi(int(ceil(rad_to_deg(arco) / PASO_GRADOS)), 1)
-	for i in tramos:
-		var d0 := frente.rotated(Vector3.UP, -arco * 0.5 + arco * i / tramos)
-		var d1 := frente.rotated(Vector3.UP, -arco * 0.5 + arco * (i + 1) / tramos)
-		_linea(st, c + d0 * r, c + d1 * r, col)
-	if arco >= deg_to_rad(359.0):
-		return
-	for lado in [-1.0, 1.0]:
-		_linea(st, c, c + frente.rotated(Vector3.UP, arco * 0.5 * lado) * r, col)
-
-
-## Armas fijas: una flecha por cada dirección y alcance (las gemelas comparten
-## la suya), desde el medio de sus anclajes.
-static func _flechas(st: SurfaceTool, inv: Transform3D, fijas: Array[Dictionary], altura: float, col: Color) -> void:
-	var grupos := {}
-	for t in fijas:
-		var o := _origen(inv, t.anc, altura)
-		var f: Vector3 = o[1]
-		var clave := "%d_%d" % [roundi(rad_to_deg(atan2(f.x, f.z)) / 5.0), roundi(t.arma.alcance_max)]
-		if not grupos.has(clave):
-			grupos[clave] = [Vector3.ZERO, f, float(t.arma.alcance_max), 0]
-		grupos[clave][0] += o[0]
-		grupos[clave][3] += 1
-	for g in grupos.values():
-		var c: Vector3 = g[0] / g[3]
-		var d: Vector3 = g[1]
-		var r: float = g[2]
-		var punta := c + d * r
-		var lado := d.cross(Vector3.UP).normalized()
-		var tam := maxf(r * 0.03, 8.0)
-		_linea(st, c, punta, col)
-		_linea(st, punta, punta - d * tam + lado * tam * 0.5, col)
-		_linea(st, punta, punta - d * tam - lado * tam * 0.5, col)
+		# Partido a media distancia: el desvanecido junto a la nave va por vértice.
+		var m0 := c.lerp(p0, 0.6)
+		var m1 := c.lerp(p1, 0.6)
+		_tri(st, c, m0, m1, col)
+		_tri(st, m0, p0, p1, col)
+		_tri(st, m0, p1, m1, col)
 
 
 static func _linea(st: SurfaceTool, a: Vector3, b: Vector3, col: Color) -> void:
@@ -276,10 +224,7 @@ static func _linea(st: SurfaceTool, a: Vector3, b: Vector3, col: Color) -> void:
 	st.add_vertex(b)
 
 
-static func _tri(st: SurfaceTool, a: Vector3, ca: Color, b: Vector3, cb: Color, c: Vector3, cc: Color) -> void:
-	st.set_color(ca)
-	st.add_vertex(a)
-	st.set_color(cb)
-	st.add_vertex(b)
-	st.set_color(cc)
-	st.add_vertex(c)
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	for p in [a, b, c]:
+		st.set_color(col)
+		st.add_vertex(p)
