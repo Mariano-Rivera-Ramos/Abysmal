@@ -111,7 +111,6 @@ func _columna(i: int) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Recuadro"
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.tooltip_text = PERFILES[i].descripcion
 	b.add_child(margen)
 	# Los clics son para el botón, no para lo que lleva dentro.
 	margen.mouse_filter = Control.MOUSE_FILTER_IGNORE

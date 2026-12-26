@@ -302,8 +302,14 @@ func _prueba_seleccion_rango(s: Node) -> void:
 		var pendientes: int = r.reglas.values().count(false) + int(not r.conducta_lista)
 		var textos := _textos(s.botones[i])
 		_comprobar(textos.contains(s.PERFILES[i].nombre) and textos.count(s.PRONTO) == pendientes, "%s avisa de lo que falta (%d)" % [s.PERFILES[i].nombre, pendientes])
+	# Sin pantalla, la ventana mide 64 px: se mide con la más pequeña del juego.
+	var antes := root.size
+	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	await process_frame
+	await process_frame
 	var fuera: Array = s.botones.filter(func(b: Button) -> bool: return b.get_child(0).get_combined_minimum_size().y > b.size.y)
 	_comprobar(fuera.is_empty(), "y su contenido cabe en la columna (ventana de %s)" % s.size)
+	root.size = antes
 
 
 ## El título lleva a cada escena y desde ellas se vuelve.
@@ -334,7 +340,7 @@ func _prueba_titulo() -> void:
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena(RANGO), "Atacar lleva a elegir rango")
 	await process_frame
-	_prueba_seleccion_rango(current_scene)
+	await _prueba_seleccion_rango(current_scene)
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "y de ahí a la batalla de ataque")
 	await process_frame
