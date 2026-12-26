@@ -15,9 +15,9 @@ const ARMAS := "res://datos/armas/hadal/"
 const PROYECTILES := "res://datos/proyectiles/hadal/"
 const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
-## Daño del flak frente al láser de su tamaño: compensa lo que deja de repartir a las
-## naves de al lado con su radio corto.
-const DANO_FLAK := 1.1
+## Daño del flak frente al láser de su tamaño: compensa parte de lo que deja de repartir a
+## las naves de al lado con su radio corto, sin decantar los duelos.
+const DANO_FLAK := 1.03
 
 ## torretas: arma de cada una, de proa a popa. gema: la del motor.
 const NAVES := {

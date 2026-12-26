@@ -1392,7 +1392,7 @@ func _prueba_modelos_hadal() -> void:
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
 	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
 	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
-	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0 * 1.1) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega un 10 %% más que uno de la triple del Crisol (%.1f y %.1f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
+	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0 * 1.03) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega un 3 %% más que uno de la triple del Crisol (%.2f y %.2f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
 
 
 ## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).
@@ -3522,14 +3522,14 @@ func _prueba_modulos_en_batalla() -> void:
 		arm.nave.free()
 
 
-## El flak de Hadal: pega un 10 % más que el láser de su tamaño, alcanza a la nave de al lado
+## El flak de Hadal: pega un 3 % más que el láser de su tamaño, alcanza a la nave de al lado
 ## y las deja blancas de escarcha un rato.
 func _prueba_flak() -> void:
 	print("Flak de Hadal")
 	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
 		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
 		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
-		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * 1.1) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * 1.1), "%s: cada golpe directo pega un 10 %% más que el del láser, de cerca y de lejos (%.1f y %.1f)" % [par[0], f.proyectil.dano, l.proyectil.dano])
+		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * 1.03) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * 1.03), "%s: cada golpe directo pega un 3 %% más que el del láser, de cerca y de lejos (%.2f y %.2f)" % [par[0], f.proyectil.dano, l.proyectil.dano])
 		_comprobar(f.proyectil.largo_trazo == l.proyectil.largo_trazo and f.proyectil.grosor == l.proyectil.grosor and f.proyectil.burbujas_por_metro == l.proyectil.burbujas_por_metro, "%s: en vuelo se ve como el láser (trazo de %.0f m)" % [par[0], f.proyectil.largo_trazo])
 		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
 		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0, "%s: nada fuera del radio" % par[0])

@@ -38,11 +38,11 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 | Torreta | Golpe directo, por disparo | Radio de cerca / a 475 m / a 950 m | Cadencia |
 | --- | --- | --- | --- |
-| Mediana | 3,3 | 12 / 9 / 6 m | cada 3 s |
-| Doble | 4,4 | 18 / 13,5 / 9 m | cada 3,5 s |
-| Doble pesada | 5,5 | 24 / 18 / 12 m | cada 4 s |
+| Mediana | 3,1 | 12 / 9 / 6 m | cada 3 s |
+| Doble | 4,1 | 18 / 13,5 / 9 m | cada 3,5 s |
+| Doble pesada | 5,2 | 24 / 18 / 12 m | cada 4 s |
 
-- El golpe directo pega **un 10 % más que el láser de la Forja del mismo tamaño**: compensa que, con un radio corto, llega menos a las naves de al lado. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
+- El golpe directo pega **un 3 % más que el láser de la Forja del mismo tamaño**: compensa en parte que, con un radio corto, llega menos a las naves de al lado. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
 - La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
