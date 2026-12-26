@@ -3522,14 +3522,14 @@ func _prueba_modulos_en_batalla() -> void:
 		arm.nave.free()
 
 
-## El flak de Hadal: pega un 40 % más que el láser de su tamaño, alcanza a la nave de al lado
+## El flak de Hadal: pega un 40 % más que el láser de su tamaño (la doble, un 25 %), alcanza a la nave de al lado
 ## y las deja blancas de escarcha un rato.
 func _prueba_flak() -> void:
 	print("Flak de Hadal")
-	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
+	for par: Array in [["flak_mediano", "torreta_mediana", 1.4], ["flak_doble", "torreta_doble", 1.25], ["flak_doble_pesado", "torreta_doble_pesada", 1.4]]:
 		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
 		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
-		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * 1.4) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * 1.4), "%s: cada golpe directo pega un 40 %% más que el del láser, de cerca y de lejos (%.2f y %.2f)" % [par[0], f.proyectil.dano, l.proyectil.dano])
+		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * par[2]) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * par[2]), "%s: cada golpe directo pega un %d %% más que el del láser, de cerca y de lejos (%.2f y %.2f)" % [par[0], roundi((par[2] - 1.0) * 100.0), f.proyectil.dano, l.proyectil.dano])
 		_comprobar(f.proyectil.largo_trazo == l.proyectil.largo_trazo and f.proyectil.grosor == l.proyectil.grosor and f.proyectil.burbujas_por_metro == l.proyectil.burbujas_por_metro, "%s: en vuelo se ve como el láser (trazo de %.0f m)" % [par[0], f.proyectil.largo_trazo])
 		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
 		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0, "%s: nada fuera del radio" % par[0])
