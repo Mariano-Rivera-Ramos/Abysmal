@@ -357,14 +357,18 @@ func _flota_junto_a_la_cresta() -> void:
 		_rumbo[arm.nave].destino = arm.nave.global_position
 
 
-## Abisal: la flota junto a la cresta oeste oye a través de ella al grupo que
-## se mueve en el valle (discontinuo) y, sin roca, al de campo abierto.
+## La flota junto a la cresta oeste oye a través de ella al grupo que se mueve
+## en el valle. En el nivel medio la roca no cuenta; en el más difícil, su marca
+## sale discontinua.
 func _capturar_roca(carpeta: String) -> void:
-	poner_nivel(2)
 	_flota_junto_a_la_cresta()
 	for e in _enemigas:
-		_rumbo[e.nave].destino = e.nave.global_position + Vector3(0, 0, 150)
+		_rumbo[e.nave].destino = e.nave.global_position + Vector3(0, 0, 300)
 	_vista(Vector3(-1000, 0, -350), 1500.0, -65.0)
+	poner_nivel(1)
+	await _esperar(5.0)
+	await _foto(carpeta, "00_nivel_medio")
+	poner_nivel(2)
 	await _esperar(5.0)
 	await _foto(carpeta, "01_tras_la_roca")
 	vision.identificadas[_enemigas[2].nave] = true
