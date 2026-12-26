@@ -29,11 +29,19 @@ const GIRO_ANTIPROX := 400.0
 ## torreta, y grados entre un rumbo que se prueba y el siguiente.
 const MARGEN_ARCO := 6.0
 const PASO_RUMBO := 5.0
+## Escarcha del flak que se quita sola cada segundo.
+const DESHIELO := 0.03
 ## Segundos entre un torpedo de la salva y el siguiente.
 const ENTRE_TORPEDOS := 0.35
+## Segundos que las torretas con espoleta ya listas esperan a que otra acabe de apuntar.
+const ESPERA_BATERIA := 1.0
+## Parte del radio de la explosión a la que salta la espoleta por delante del casco.
+const ANTES_DEL_CASCO := 0.25
 ## Al volver la energía las gemas parpadean estos segundos antes de quedarse fijas.
 const T_REENCENDIDO := 0.8
 
+## Una torreta con espoleta: sin blanco a tiro, aún cargando o apuntando, o lista.
+enum Bateria { FUERA, PREPARANDO, LISTA }
 enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
 
 ## Con fuego amigo (desde dificultad media) los disparos y el Aliento
@@ -81,6 +89,10 @@ var dano_recibido := 0.0
 ## Mejoras de los módulos del diseño (ModuloDef, grupo Efecto en batalla).
 var mult_casco := 1.0
 var mult_escucha := 1.0
+## Escarcha del flak sobre el casco, de 0 a 1. Solo se ve.
+var escarcha := 0.0
+var _escarcha_pintada := 0.0
+var _mallas_casco: Array[MeshInstance3D] = []
 ## Ya no pelea: está cayendo o es un pecio.
 var esta_hundida := false
 ## Torpedos enemigos que su antiproximidad ha derribado.
@@ -109,6 +121,10 @@ var _purgas: Array[Node3D] = []
 var _torpedos_al_apuntar := false
 ## Segundos que le quedan a la salva de torpedos por salir: la proa no se mueve.
 var _t_salva := 0.0
+## Hay torretas con espoleta listas que esperan a las demás.
+var _bateria_espera := false
+## Lo que llevan esperando a que otra apunte.
+var _t_bateria := 0.0
 ## Al acabar la salva deja de mirar de proa al blanco.
 var _soltar_proa := false
 var _estados := {
@@ -277,10 +293,13 @@ func _preparar() -> void:
 		else:
 			m["purga"] = 0.0
 			m["pendientes"] = 0
+			m["bateria"] = Bateria.FUERA
 			m["punto"] = Vector3.ZERO
 			m["brillo"] = 0.0
 			m["gemas"] = AplicadorGemas.buscar_gemas(pieza) if pieza else []
-			m["espera"] = randf() * arma.segundos_por_ciclo()
+			# Las de espoleta cargan a la vez, para tirar juntas desde la primera.
+			var primera := torretas.filter(func(t: Dictionary) -> bool: return arma.espoleta and t.arma.espoleta)
+			m["espera"] = randf() * arma.segundos_por_ciclo() if primera.is_empty() else primera[0].espera
 			m["local"] = nave.global_transform.affine_inverse() * anc.global_transform
 			torretas.append(m)
 	for t in torretas:
@@ -327,6 +346,15 @@ func centro_global() -> Vector3:
 func punto_en_casco() -> Vector3:
 	var p := caja.position + caja.size * Vector3(randf_range(0.2, 0.8), randf_range(0.3, 0.8), randf_range(0.15, 0.85))
 	return nave.global_transform * p
+
+
+## El punto del agua a `metros` de la caja del casco, viniendo de `desde` hacia `punto`.
+func delante_del_casco(punto: Vector3, desde: Vector3, metros: float) -> Vector3:
+	var inv := nave.global_transform.affine_inverse()
+	var corte = caja.intersects_segment(inv * desde, inv * punto)
+	if corte == null:
+		return punto
+	return nave.global_transform * (corte as Vector3) + punto.direction_to(desde) * metros
 
 
 func _color() -> Color:
@@ -384,6 +412,7 @@ func _physics_process(delta: float) -> void:
 		_girar_nave(delta)
 	for t in torretas:
 		_torreta(t, delta, a_oscuras)
+	_tirar_en_bateria(delta)
 	for t in tubos:
 		t.espera = maxf(t.espera - delta, 0.0)
 	espera_bengala = maxf(espera_bengala - delta, 0.0)
@@ -393,6 +422,8 @@ func _physics_process(delta: float) -> void:
 	for a in antiprox:
 		_antiprox(a, delta, a_oscuras)
 	_proceso_aliento(delta)
+	if escarcha > 0.0 or _escarcha_pintada > 0.0:
+		_deshelar(delta)
 	_proceso_apagada(delta)
 
 
@@ -506,6 +537,7 @@ func _torreta(t: Dictionary, delta: float, a_oscuras: bool) -> void:
 	var pieza: Node3D = t.pieza
 	t.espera = maxf(t.espera - delta, 0.0)
 	t.brillo = maxf(t.brillo - delta * 3.0, 0.0)
+	t.bateria = Bateria.FUERA
 	if a_oscuras:
 		# Se queda como estaba, con sus gemas apagadas.
 		t.purga = maxf(t.purga - delta, 0.0)
@@ -534,9 +566,14 @@ func _torreta(t: Dictionary, delta: float, a_oscuras: bool) -> void:
 		_apuntar_pieza(pieza, null, t.reposo, GIRO_TORRETA, delta)
 		return
 	# El punto del casco se elige al empezar cada andanada y se guarda en
-	# coordenadas del blanco: así sigue al blanco si se mueve o gira.
-	if (t.pendientes == 0 and t.espera <= 0.0) or t.get("blanco_punto") != objetivo:
-		var p := de(objetivo).punto_en_casco() if de(objetivo) else objetivo.global_position
+	# coordenadas del blanco: así sigue al blanco si se mueve o gira. Mientras la
+	# batería espera no se cambia, o las torretas no acabarían de apuntar.
+	if (t.pendientes == 0 and t.espera <= 0.0 and not _bateria_espera) or t.get("blanco_punto") != objetivo:
+		var arm_obj := de(objetivo)
+		var p := arm_obj.punto_en_casco() if arm_obj else objetivo.global_position
+		if arma.espoleta and arm_obj:
+			var antes := arma.radio_explosion_a(pieza.global_position.distance_to(p)) * ANTES_DEL_CASCO
+			p = arm_obj.delante_del_casco(p, pieza.global_position, antes)
 		t["punto_local"] = objetivo.global_transform.affine_inverse() * p
 		t["blanco_punto"] = objetivo
 	t["vel_blanco"] = velocidad_de(objetivo)
@@ -546,18 +583,55 @@ func _torreta(t: Dictionary, delta: float, a_oscuras: bool) -> void:
 	# En parábola el cañón se eleva: apunta por encima del blanco.
 	var mira := pieza.global_position + arma.direccion_tiro(pieza.global_position, adelantado) * pieza.global_position.distance_to(adelantado)
 	var alineada := _apuntar_pieza(pieza, mira, t.reposo, GIRO_TORRETA, delta) < 2.0
-	if t.pendientes == 0 and t.espera <= 0.0 and alineada:
-		t.pendientes = arma.disparos_por_andanada()
-		t.espera = arma.segundos_por_ciclo()
-		t["siguiente"] = 0.0
-	# La andanada sale por partes: un cañón cada `segundos_entre_disparos`.
+	var lista: bool = t.pendientes == 0 and t.espera <= 0.0 and alineada
+	if arma.espoleta:
+		t.bateria = Bateria.LISTA if lista else Bateria.PREPARANDO
+		t["vuelo"] = arma.segundos_de_vuelo(pieza.global_position, adelantado)
+	elif lista:
+		_empezar_andanada(t, 0.0)
+	# La andanada sale por partes: un cañón cada `segundos_entre_disparos` (0 = todos a la vez).
 	if t.pendientes > 0:
 		t.siguiente -= delta
-		if t.siguiente <= 0.0:
-			t.siguiente = arma.segundos_entre_disparos
+		while t.pendientes > 0 and t.siguiente <= 0.0:
+			t.siguiente += arma.segundos_entre_disparos
 			var hecho: int = arma.disparos_por_andanada() - t.pendientes
 			t.pendientes -= 1
 			_disparar_torreta(t, hecho % arma.canones)
+
+
+## La andanada de `t` empieza a salir dentro de `retraso` segundos.
+func _empezar_andanada(t: Dictionary, retraso: float) -> void:
+	var arma: ArmaDef = t.arma
+	t.pendientes = arma.disparos_por_andanada()
+	t.espera = arma.segundos_por_ciclo()
+	t["siguiente"] = retraso
+
+
+## Las torretas con espoleta tiran cuando están listas todas las que tienen el blanco a
+## tiro. A la que recarga se la espera siempre: tirar sin ella las dejaría desfasadas. La
+## que está más cerca del blanco sale después, y todo estalla a la vez.
+func _tirar_en_bateria(delta: float) -> void:
+	var ultimo := -1.0
+	var recarga := false
+	var apunta := false
+	for t in torretas:
+		if t.bateria == Bateria.LISTA:
+			ultimo = maxf(ultimo, t.vuelo)
+		elif t.bateria == Bateria.PREPARANDO:
+			if t.espera > 0.0 or t.pendientes > 0:
+				recarga = true
+			else:
+				apunta = true
+	_bateria_espera = ultimo >= 0.0 and (recarga or (apunta and _t_bateria < ESPERA_BATERIA))
+	if _bateria_espera and not recarga:
+		_t_bateria += delta
+	elif not _bateria_espera:
+		_t_bateria = 0.0
+	if _bateria_espera or ultimo < 0.0:
+		return
+	for t in torretas:
+		if t.bateria == Bateria.LISTA:
+			_empezar_andanada(t, ultimo - t.vuelo)
 
 
 ## ¿Línea libre de roca de la torreta al objetivo? Se mira cuatro veces por
@@ -653,7 +727,9 @@ func _disparar_torreta(t: Dictionary, c: int) -> void:
 	var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
 	disparos_hechos += 1
 	dispara.emit(objetivo)
-	_disparo(arma, boca, dir, false)
+	var d := _disparo(arma, boca, dir, false)
+	if arma.espoleta:
+		d.espoleta = maxf(arma.segundos_de_vuelo(boca, adelantado) + randf_range(-arma.error_espoleta, arma.error_espoleta), 0.0)
 	EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
 
 
@@ -671,6 +747,7 @@ func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> 
 		d.impacto.connect(_al_impactar.bind(arma))
 		if arma.dano_en_borde > 0.0:
 			d.contra_roca.connect(_danar_area.bind(arma))
+			d.a_tiempo.connect(_danar_area.bind(arma))
 	return d
 
 
@@ -683,20 +760,22 @@ func _al_impactar(blanco: Node3D, punto: Vector3, distancia: float, arma: ArmaDe
 
 
 ## Una explosión en `punto`, a `distancia` metros de la boca, daña a las naves que
-## alcanza, menos a `ya_herida`, la que se llevó el golpe directo.
+## alcanza y las cubre de escarcha. A `ya_herida`, la del golpe directo, solo lo segundo.
 func _danar_area(punto: Vector3, distancia: float, arma: ArmaDef, ya_herida: Node3D = null) -> void:
 	var d_tiro := minf(distancia, arma.alcance_max)
 	for n in RejillaEspacial.cerca(punto, arma.radio_explosion_a(d_tiro), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
-		if arm == null or n == ya_herida or (arm.bando == bando and not fuego_amigo):
+		if arm == null or (arm.bando == bando and not fuego_amigo):
 			continue
 		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
 		var cercano := local.clamp(arm.caja.position, arm.caja.end)
 		# La roca entre la explosión y la nave la protege.
 		if not RocaBatalla.libre(punto, (n as Node3D).global_transform * cercano, 10.0, 0.0):
 			continue
-		var dano := arma.dano_explosion(d_tiro, local.distance_to(cercano))
-		if dano > 0.0:
+		var al_casco := local.distance_to(cercano)
+		arm.escarcha = minf(arm.escarcha + arma.escarcha_explosion(d_tiro, al_casco), 1.0)
+		var dano := arma.dano_explosion(d_tiro, al_casco)
+		if dano > 0.0 and n != ya_herida:
 			_herir(n, dano, distancia, arma.nombre, punto, true)
 
 
@@ -752,6 +831,19 @@ func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	# Con margen: las sumas dejan restos de redondeo.
 	if naves_hundibles and dano_recibido >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
+
+
+func _deshelar(delta: float) -> void:
+	escarcha = maxf(escarcha - DESHIELO * delta, 0.0)
+	if absf(escarcha - _escarcha_pintada) < 0.02 and escarcha > 0.0:
+		return
+	_escarcha_pintada = escarcha
+	if _mallas_casco.is_empty():
+		for m: MeshInstance3D in nave.find_children("*", "MeshInstance3D", true, false):
+			if not m.has_meta(Tipos.META_ZONA) and not m in _gemas:
+				_mallas_casco.append(m)
+	for m in _mallas_casco:
+		m.set_instance_shader_parameter(&"escarcha", escarcha)
 
 
 ## Calla las armas para siempre y quita la forma del casco (Hundimiento).

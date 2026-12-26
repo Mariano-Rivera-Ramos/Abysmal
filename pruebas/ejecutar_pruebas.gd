@@ -1392,7 +1392,7 @@ func _prueba_modelos_hadal() -> void:
 		_comprobar(d.casco.buscar_anclaje("anc_torreta_01").zona == "proa" and d.casco.buscar_anclaje("anc_torreta_02").zona == "popa", "%s: una torreta a proa y otra a popa" % par[0])
 	var suya: ArmaDef = load("res://datos/armas/hadal/flak_doble_pesado.tres")
 	var triple: ArmaDef = load("res://datos/armas/forja/torreta_triple.tres")
-	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega como uno de la triple del Crisol (%.1f y %.1f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
+	_comprobar(suya.canones == 2 and is_equal_approx(suya.dano_por_rafaga() / 2.0, triple.dano_por_rafaga() / 3.0 * 1.15) and is_equal_approx(suya.cadencia, triple.cadencia), "cada tubo del Tenebrario pega un 15 %% más que uno de la triple del Crisol (%.2f y %.2f por disparo)" % [suya.dano_por_rafaga() / suya.canones, triple.dano_por_rafaga() / triple.canones])
 
 
 ## Triángulos y superficies que se dibujan de un modelo (sin las cajas de zona).
@@ -3522,13 +3522,15 @@ func _prueba_modulos_en_batalla() -> void:
 		arm.nave.free()
 
 
-## El flak de Hadal: pega como el láser de su tamaño, alcanza a la nave de al lado.
+## El flak de Hadal: pega un 15 % más que el láser de su tamaño, alcanza a la nave de al lado
+## y las deja blancas de escarcha un rato.
 func _prueba_flak() -> void:
 	print("Flak de Hadal")
 	for par: Array in [["flak_mediano", "torreta_mediana"], ["flak_doble", "torreta_doble"], ["flak_doble_pesado", "torreta_doble_pesada"]]:
 		var f: ArmaDef = load("res://datos/armas/hadal/%s.tres" % par[0])
 		var l: ArmaDef = load("res://datos/armas/forja/%s.tres" % par[1])
-		_comprobar(f.proyectil.dano == l.proyectil.dano and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max)), "%s: cada golpe directo pega como el del láser, de cerca y de lejos (%.1f)" % [par[0], f.proyectil.dano])
+		_comprobar(is_equal_approx(f.proyectil.dano, l.proyectil.dano * 1.15) and is_equal_approx(f.dano_a_distancia(f.alcance_max), l.dano_a_distancia(l.alcance_max) * 1.15), "%s: cada golpe directo pega un 15 %% más que el del láser, de cerca y de lejos (%.2f y %.2f)" % [par[0], f.proyectil.dano, l.proyectil.dano])
+		_comprobar(f.proyectil.largo_trazo == l.proyectil.largo_trazo and f.proyectil.grosor == l.proyectil.grosor and f.proyectil.burbujas_por_metro == l.proyectil.burbujas_por_metro, "%s: en vuelo se ve como el láser (trazo de %.0f m)" % [par[0], f.proyectil.largo_trazo])
 		_comprobar(is_equal_approx(f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion * 0.5), "%s: de lejos estalla en la mitad de radio (%.0f m de %.0f)" % [par[0], f.radio_explosion_a(f.alcance_max), f.proyectil.radio_explosion])
 		_comprobar(f.dano_explosion(0.0, f.proyectil.radio_explosion + 1.0) == 0.0, "%s: nada fuera del radio" % par[0])
 	var arma: ArmaDef = load("res://datos/armas/hadal/flak_doble.tres")
@@ -3544,14 +3546,82 @@ func _prueba_flak() -> void:
 	tirador._al_impactar(blanco.nave, costado, 0.0, arma)
 	_comprobar(is_equal_approx(blanco.dano_recibido, arma.proyectil.dano), "el golpe directo cuenta una vez (%.1f)" % blanco.dano_recibido)
 	_comprobar(vecina.dano_recibido > 0.0 and vecina.dano_recibido < arma.proyectil.dano, "a la de al lado le llega una parte (%.1f)" % vecina.dano_recibido)
+	_comprobar(is_equal_approx(blanco.escarcha, arma.escarcha) and vecina.escarcha > 0.0 and vecina.escarcha < blanco.escarcha, "escarcha en las dos, menos en la de al lado (%.3f y %.3f)" % [blanco.escarcha, vecina.escarcha])
+	blanco._deshelar(1.0 / ArmamentoNave.DESHIELO)
+	_comprobar(blanco.escarcha == 0.0 and blanco._escarcha_pintada == 0.0, "y se quita sola (queda %.2f)" % blanco.escarcha)
 	blanco.dano_recibido = 0.0
 	var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
 	_comprobar(blanco.dano_recibido > 0.0, "si estalla en la roca de al lado también le llega (%.1f)" % blanco.dano_recibido)
 	d.free()
+	_prueba_espoleta(arma, tirador, blanco)
+	var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.FLAK)
+	var mundo := Node3D.new()
+	root.add_child(mundo)
+	GeneradorExplosiones.detonar(mundo, Vector3.ZERO, receta)
+	var implosiones := mundo.get_children().filter(func(n: Node) -> bool: return n is ImplosionHelada)
+	_comprobar(implosiones.size() == 1 and mundo.get_child_count() == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % mundo.get_child_count())
+	for im: ImplosionHelada in implosiones:
+		_comprobar(is_equal_approx(im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)), "se dibuja del tamaño del área que daña (%.1f m de %.1f)" % [im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)])
+		_comprobar(is_equal_approx(im._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % im._luz.omni_range)
+		im._process(im._vida * ImplosionHelada.REVENTON * 0.9)
+		var tragando := im._luz.light_energy
+		_comprobar(not im._reventada, "primero traga, sin reventar")
+		im._process(im._vida * 0.1)
+		_comprobar(im._reventada and im._luz.light_energy > tragando, "y al final revienta con más luz (%.1f, antes %.1f)" % [im._luz.light_energy, tragando])
+		im._process(im._vida)
+		_comprobar(im.is_queued_for_deletion(), "y se va")
+	mundo.free()
 	ArmamentoNave.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
+
+
+## La espoleta del flak: estalla en el agua por delante del casco, también cuando el tiro
+## pasa de largo, y toda la nave tira para que estalle a la vez.
+func _prueba_espoleta(arma: ArmaDef, tirador: ArmamentoNave, blanco: ArmamentoNave) -> void:
+	var boca := blanco.centro_global() + Vector3(-400, 0, 0)
+	var meta := blanco.delante_del_casco(blanco.centro_global(), boca, 5.0)
+	_comprobar(is_equal_approx(blanco.centro_global().x - meta.x, blanco.caja.size.x * 0.5 + 5.0), "apunta por delante del casco (a %.1f m de su centro)" % (blanco.centro_global().x - meta.x))
+	for caso: Array in [["al blanco", Vector3.ZERO], ["8 m por encima del casco", Vector3.UP * (blanco.caja.size.y * 0.5 + 8.0)]]:
+		blanco.dano_recibido = 0.0
+		var punto: Vector3 = meta + caso[1]
+		var d := tirador._disparo(arma, boca, arma.direccion_tiro(boca, punto), false)
+		d.set_physics_process(false)
+		d.espoleta = arma.segundos_de_vuelo(boca, punto)
+		var donde := []
+		d.a_tiempo.connect(func(p: Vector3, _d: float) -> void: donde.append(p))
+		for i in 200:
+			if donde.is_empty() and not d._acabado:
+				d._physics_process(1.0 / 60.0)
+		_comprobar(donde.size() == 1 and donde[0].distance_to(punto) < 1.0, "tiro %s: estalla donde toca (%s de %s)" % [caso[0], donde, punto])
+		_comprobar(blanco.dano_recibido > 0.0 and blanco.dano_recibido < arma.proyectil.dano, "y daña sin tocar (%.1f de %.1f)" % [blanco.dano_recibido, arma.proyectil.dano])
+	# Dos torretas a distinta distancia del blanco, cada una con su retraso. La segunda
+	# salva, con una de ellas desfasada, también sale junta.
+	var antes := {}
+	for d in tirador._mundo().get_children():
+		antes[d] = true
+	tirador.objetivo = blanco.nave
+	tirador.fuego_libre = true
+	for salva: String in ["primera salva", "con una torreta desfasada 1,5 s"]:
+		if salva != "primera salva":
+			tirador.torretas[1].espera += 1.5
+		var estallan := []
+		for i in 900:
+			tirador._physics_process(1.0 / 60.0)
+			for d in tirador._mundo().get_children():
+				if d is DisparoArma and not antes.has(d):
+					antes[d] = true
+					d.set_physics_process(false)
+					estallan.append(i / 60.0 + d.espoleta)
+			if estallan.size() >= 4:
+				break
+		var abanico: float = estallan.max() - estallan.min() if estallan.size() == 4 else INF
+		_comprobar(abanico < 0.1, "%s: los cuatro cañones estallan a la vez (%d disparos, en %.2f s)" % [salva, estallan.size(), abanico])
+	tirador.objetivo = null
+	for d in antes:
+		if is_instance_valid(d) and d is DisparoArma:
+			d.free()
 
 
 func _prueba_torpedos_de_modulo() -> void:

@@ -42,8 +42,8 @@ var _textura_rampas: ImageTexture
 
 ## Suelta la ráfaga `p` donde está `donde`, con `p.direction` en el mundo.
 ## `subida` (EfectosArmas.subida_burbujas) sustituye a su gravedad: el freno solo
-## gasta el empujón del estallido y no las deja clavadas. Con `activo` apagado
-## no se aplica.
+## gasta el empujón del estallido y no las deja clavadas. Negativa, bajan
+## (copos). Con `activo` apagado no se aplica.
 static func soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO) -> void:
 	if not activo:
 		var g := EfectosArmas.a_gpu(p, EfectosArmas.caja(p.emission_sphere_radius + p.initial_velocity_max * 3.0 + 10.0))

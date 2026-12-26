@@ -151,7 +151,7 @@ Cada golpe afecta a ciertos módulos según el tipo de ataque (en dificultad baj
 
 ### Escarcha
 
-**En espera (Mariano, 2026-12-24): por ahora no está en el juego.** Idea guardada para el [flak de Hadal](../facciones/hielo.md#flak): cubre de escarcha las zonas que alcanza y se quita sola en unos 33 s. En la popa frena la nave y en una torreta, su giro, hasta la mitad como mucho; el casco se pone blanco. El blindaje agrietado queda *(pendiente)*.
+**Se ve, pero no frena (Mariano, 2026-12-25).** El [flak de Hadal](../facciones/hielo.md#flak) pone blanco el casco de las naves que alcanza y se quita solo en unos 33 s. Sigue *en espera* (desde el 24 de diciembre) que frene: en la popa, la nave; en una torreta, su giro; hasta la mitad como mucho. El blindaje agrietado queda *(pendiente)*.
 
 Los efectos propios de cada facción están activos en todas las dificultades. Los efectos de estado genéricos solo en dificultades altas.
 

@@ -17,13 +17,13 @@ extends ModuloDef
 ## Luz del fogonazo en el lugar de disparo. Siempre igual de grande.
 @export_range(0.0, 1000.0, 0.1) var luz_fogonazo: float = 30.0
 @export_group("Andanada")
-## Cañones de la torreta (torreta doble = 2). En una andanada no disparan a la
-## vez: salen uno tras otro, escalonados.
+## Cañones de la torreta (torreta doble = 2). En una andanada salen uno tras otro,
+## cada `segundos_entre_disparos`.
 @export_range(1, 8) var canones: int = 1
 ## Disparos de cada cañón en una andanada (la Forja: 1).
 @export_range(1, 30) var disparos_por_rafaga: int = 1
 ## Segundos entre un disparo de la andanada y el siguiente (de un cañón al
-## de al lado).
+## de al lado). 0 = todos a la vez.
 @export_range(0.0, 2.0, 0.01) var segundos_entre_disparos: float = 0.15
 ## Desvío aleatorio de cada disparo, en grados: hasta esto a cada lado y arriba
 ## o abajo. Los de la Forja salen de la puntería que pide la biblia a su alcance
@@ -49,6 +49,15 @@ extends ModuloDef
 ## Parte del daño que llega al borde de la explosión (proyectil.radio_explosion).
 ## 0 = solo daña a la nave en la que pega.
 @export_range(0.0, 1.0, 0.01) var dano_en_borde: float = 0.0
+## Escarcha con la que un disparo de cerca cubre el casco (1 = blanco del todo). Solo se
+## ve, no frena. Solo si daña en área; cae como el daño.
+@export_range(0.0, 1.0, 0.01) var escarcha: float = 0.0
+## Espoleta de tiempo: el disparo estalla al llegar a la distancia del blanco, toque o no
+## algo, y las torretas de la nave tiran juntas para que todo estalle a la vez. Pide
+## `dano_en_borde`. Si antes topa con un casco o con la roca, estalla ahí.
+@export var espoleta: bool = false
+## Error de la espoleta, a cada lado: reparte los estallidos en profundidad.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var error_espoleta: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve
@@ -95,10 +104,20 @@ func radio_explosion_a(distancia: float) -> float:
 
 ## Daño a `distancia_centro` de una explosión que pegó a `distancia_disparo` de la boca.
 func dano_explosion(distancia_disparo: float, distancia_centro: float) -> float:
+	return dano_a_distancia(distancia_disparo) * _parte_explosion(distancia_disparo, distancia_centro)
+
+
+## Escarcha que deja esa misma explosión.
+func escarcha_explosion(distancia_disparo: float, distancia_centro: float) -> float:
+	return escarcha * _muestra(caida_dano, distancia_disparo) * _parte_explosion(distancia_disparo, distancia_centro)
+
+
+## De 1 en el centro a `dano_en_borde` en el borde, y 0 fuera.
+func _parte_explosion(distancia_disparo: float, distancia_centro: float) -> float:
 	var radio := radio_explosion_a(distancia_disparo)
 	if radio <= 0.0 or distancia_centro > radio:
 		return 0.0
-	return dano_a_distancia(distancia_disparo) * lerpf(1.0, dano_en_borde, distancia_centro / radio)
+	return lerpf(1.0, dano_en_borde, distancia_centro / radio)
 
 
 func radio_luz_a_distancia(distancia: float) -> float:
@@ -147,6 +166,15 @@ func direccion_tiro(desde: Vector3, hasta: Vector3) -> Vector3:
 	return (plano / d) * cos(ang) + Vector3.UP * sin(ang)
 
 
+## Segundos que tarda en pasar por `hasta` un disparo que sale de `desde`.
+func segundos_de_vuelo(desde: Vector3, hasta: Vector3) -> float:
+	var v := proyectil.velocidad
+	var dir := direccion_tiro(desde, hasta)
+	var horizontal := Vector2(dir.x, dir.z).length() * v
+	var plano := Vector2(hasta.x - desde.x, hasta.z - desde.z).length()
+	return plano / horizontal if horizontal > 0.001 else desde.distance_to(hasta) / v
+
+
 ## Punto al que apuntar para dar a un blanco que ahora está en `punto` y se
 ## mueve a `velocidad_blanco` (m/s): donde estará cuando le llegue el disparo
 ## que sale de `desde`. Cuenta la parábola: el tiempo de vuelo sale de la
@@ -160,9 +188,5 @@ func punto_adelantado(desde: Vector3, punto: Vector3, velocidad_blanco: Vector3)
 	var t_max := alcance_max * 1.5 / v
 	var p := punto
 	for i in 6:
-		var dir := direccion_tiro(desde, p)
-		var horizontal := Vector2(dir.x, dir.z).length() * v
-		var plano := Vector2(p.x - desde.x, p.z - desde.z).length()
-		var t := (plano / horizontal) if horizontal > 0.001 else desde.distance_to(p) / v
-		p = punto + velocidad_blanco * minf(t, t_max)
+		p = punto + velocidad_blanco * minf(segundos_de_vuelo(desde, p), t_max)
 	return p

@@ -10,6 +10,8 @@ extends Node3D
 signal impacto(nave: Node3D, punto: Vector3, distancia: float)
 ## Chocó contra la roca del mapa en `punto`.
 signal contra_roca(punto: Vector3, distancia: float)
+## Le saltó la espoleta en mitad del agua, en `punto`.
+signal a_tiempo(punto: Vector3, distancia: float)
 
 var arma: ArmaDef
 var direccion := Vector3.FORWARD
@@ -18,6 +20,8 @@ var bando := 0
 var tirador: Node3D
 ## Solo se ve (metralla contra torpedos): no busca cascos.
 var solo_visual := false
+## Segundos de vuelo a los que estalla solo. INF = sin espoleta.
+var espoleta := INF
 
 ## Sin mapa (polígono de tiro) no hay suelo: el disparo que falla se apaga al
 ## caer estos metros por debajo de la boca.
@@ -36,6 +40,7 @@ var _sobre_suelo := false
 var _origen_listo := false
 
 var _recorrido := 0.0
+var _t := 0.0
 var _burbujas: GPUParticles3D
 var _trazo: MeshInstance3D
 var _luz: OmniLight3D
@@ -84,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	if not _origen_listo:
 		_origen = global_position
 		_origen_listo = true
+	# El último paso acaba justo donde salta la espoleta.
+	delta = minf(delta, espoleta - _t)
+	_t += delta
 	var a := global_position
 	# Parábola: el agua hunde el pulso. Sin gravedad, línea recta.
 	var b := a + _velocidad * delta + Vector3.DOWN * (0.5 * _gravedad * delta * delta)
@@ -116,6 +124,11 @@ func _physics_process(delta: float) -> void:
 			return
 	global_position = b
 	_recorrido += paso
+	if _t >= espoleta:
+		_estallar(b, -direccion, 0.0)
+		a_tiempo.emit(b, _distancia())
+		_terminar()
+		return
 	if _gravedad > 0.0:
 		direccion = _velocidad.normalized()
 		look_at(b + direccion, Vector3.UP if absf(direccion.y) < 0.99 else Vector3.RIGHT)

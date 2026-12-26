@@ -79,10 +79,16 @@ static func malla_atlas(ruta: String, columnas: int, filas: int, color: Color, e
 		mat.set_shader_parameter("filas", filas)
 		mat.set_shader_parameter("color_nucleo", color)
 		_mats_atlas[clave] = mat
+	var m := cuadro_a_camara(_mats_atlas[clave], suavizado, adelanto)
+	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
+	return m
+
+
+## Cuadro que mira siempre a la cámara, para un sombreador con `suavizado` y `adelanto`.
+static func cuadro_a_camara(material: Material, suavizado: float, adelanto: float) -> MeshInstance3D:
 	if _malla_atlas == null:
 		_malla_atlas = QuadMesh.new()
-	var m := malla_sin_sombra(_malla_atlas, _mats_atlas[clave])
-	m.set_instance_shader_parameter(&"energia_calor", energia_calor)
+	var m := malla_sin_sombra(_malla_atlas, material)
 	m.set_instance_shader_parameter(&"suavizado", suavizado)
 	m.set_instance_shader_parameter(&"adelanto", adelanto)
 	return m
@@ -221,6 +227,24 @@ static func chispas(cantidad: int, vida: float, velocidad: float, tamano: float,
 	return p
 
 
+## Cómo caen los copos (la `subida` de RafagasParticulas.soltar, hacia abajo).
+const CAIDA_COPOS := Vector3(-1.5, -0.5, 2.0)
+
+
+## Copos de escarcha que un estallido de `radio` metros deja en el agua.
+static func copos(cantidad: int, radio: float, color: Color) -> CPUParticles3D:
+	var p := chispas(cantidad, 4.0, radio * 0.8, clampf(radio * 0.025, 0.15, 1.0), color)
+	p.material_override = material_aditivo(color.lerp(Color(0.75, 0.85, 1.0), 0.7), 0.8)
+	p.gravity = Vector3.ZERO
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = radio * 0.6
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color.WHITE)
+	rampa.set_color(1, Color(0.2, 0.2, 0.5, 0.0))
+	p.color_ramp = rampa
+	return p
+
+
 ## Una explosión submarina en `pos`. `elemento_color` tiñe el núcleo.
 static func explosion(padre: Node, pos: Vector3, radio: float, elemento_color: Color, radio_luz: float, duracion_luz: float, con_brasas: bool = true) -> ExplosionSubmarina:
 	var e := ExplosionSubmarina.new()
@@ -326,7 +350,7 @@ static func textura(ruta: String) -> Texture2D:
 static func preparar() -> void:
 	if not _texturas.is_empty():
 		return
-	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS]:
+	for ruta: String in [ExplosionSubmarina.RUTA_ATLAS, ImpactoCasco.RUTA_ATLAS, ImplosionHelada.RUTA_RUIDO]:
 		if ResourceLoader.exists(ruta):
 			textura(ruta)
 
