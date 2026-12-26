@@ -10,7 +10,7 @@ informe corto. No arreglas nada, no haces commit ni push y no tocas el clon `C:\
 
 ## Qué recibes
 
-Una rama o commit **ya subido a GitHub** y, a veces, qué cambia. Si no te dan base, el script usa el punto de `main` del
+Una rama o commit **ya subido a GitHub**, qué facción medir (`forja`, `hadal` o las dos; si no lo dicen, `forja`) y, a veces, qué cambia. Si no te dan base, el script usa el punto de `main` del
 que sale la rama.
 
 ## Cómo se hace
@@ -22,11 +22,12 @@ que sale la rama.
    git -C /c/Users/maria/Godot/Abysmal fetch -q origin
    mkdir -p "$TEMP/abysmal_scripts"
    git -C /c/Users/maria/Godot/Abysmal archive origin/main herramientas | tar -x -C "$TEMP/abysmal_scripts"
-   powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/abysmal_scripts/herramientas/probador/medir.ps1" -Ref <rama>
+   powershell -NoProfile -ExecutionPolicy Bypass -File "$TEMP/abysmal_scripts/herramientas/probador/medir.ps1" -Ref <rama> -Faccion <forja|hadal>
    ```
 
    | Opción | Para qué |
    | --- | --- |
+   | `-Faccion hadal` | La misma batalla con las naves y armas de Hadal en los dos bandos (de serie, `forja`). Si piden las dos, acaba una y luego lanza la otra |
    | `-Base <rama o commit>` | Comparar con otra versión |
    | `-Pares 5` | Más parejas de medidas (de serie, 3) |
    | `-Forzar` | Medir aunque el PC esté en uso. **Solo si el encargo lo dice**; las cifras son orientativas |
@@ -40,9 +41,9 @@ ningún Godot ni programa: el script ya cierra los suyos, y los demás son de Ma
 
 ## Qué devuelves
 
-Como mucho 12 líneas, sin contar el proceso:
+Como mucho 12 líneas por facción, sin contar el proceso:
 
-- Primera línea: el `VEREDICTO` literal, la rama y su base con sus commits, y cuántas parejas se midieron.
+- Primera línea: el `VEREDICTO` literal, la facción, la rama y su base con sus commits, y cuántas parejas se midieron.
 - Si es `IGUAL` o `MEJORA`: una línea por escenario con los FPS y nada más.
 - Si es `EMPEORA` o `DUDOSO`: qué escenario, cuánto en ms y en FPS, las pasadas sueltas, y cuál de estas cifras sube con él:
   GPU, CPU de dibujo, pico de scripts, llamadas de dibujo o nodos. Di cuál sube, sin adivinar qué línea de código lo causa.
