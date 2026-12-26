@@ -16,7 +16,8 @@
 class_name PunteriaAliento
 extends RefCounted
 
-const COLOR := Color(1.0, 0.6, 0.25, 0.9)
+## Blanco: DibujoOrdenes lo multiplica por su cian, y así sale el cian entero.
+const COLOR := Color(1.0, 1.0, 1.0, 0.9)
 ## Opacidad del trazo si el Arca no puede disparar ahora.
 const ALFA_NO_LISTA := 0.35
 
