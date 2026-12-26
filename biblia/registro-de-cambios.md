@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-26 | Armas: los [arcos de tiro](tecnologia/armas.md#reglas-comunes) pasan a **un solo contorno** por nave, con lo que alcanzan sus cañones principales, sin las líneas de cada torreta. El trazo del Aliento solo sale al apuntarlo. |
 | 2026-12-26 | Hielo: el [flak](facciones/hielo.md#flak) lleva **espoleta de tiempo**: estalla a la distancia del blanco, lo toque o no, y todos los cañones de la nave tiran juntos para que estalle a la vez. El golpe directo sube un 40 % (4,2 la mediana y 7 la doble pesada) o un 25 % (5 la doble), porque casi siempre estalla al lado del casco. |
 | 2026-12-25 | Forja: los impactos de láser se ven un 50 % más grandes y las explosiones de torpedo un 40 % (también las de Hadal, que usa el mismo torpedo). Solo cambia el dibujo: ni el daño ni la niebla que abren. |
 | 2026-12-25 | Hielo: el [flak](facciones/hielo.md#flak) ya no hace una bola de fuego azul, sino una **implosión**: un núcleo negro que se traga el calor y la luz y al final revienta en pequeño, con copos. Los cascos alcanzados se ven [escarchados](tecnologia/naves.md#escarcha), sin frenar. En vuelo, el proyectil se ve como el láser de la Forja, en índigo. El radio, el que daña y el que se ve, baja un 40 %: 12, 18 o 24 m (antes 20, 30 o 40). |

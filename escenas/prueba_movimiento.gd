@@ -24,9 +24,9 @@
 ##   G                    en formación / cada una a su puesto por su cuenta
 ##   T                    tamaño de flota: 5 · 8 · 10 · 20
 ##   L                    luz de trabajo sí / no         H  ocultar texto
-##   Y                    arcos de tiro de las elegidas sí / no (todo lo que
-##                        cubre cada arma principal, como en Total War; con
-##                        varias elegidas, solo la zona que cubren)
+##   Y                    arcos de tiro de las elegidas sí / no (un
+##                        contorno con lo que alcanzan sus cañones principales;
+##                        con varias elegidas, solo la zona que cubren)
 ##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar.
 ##   F                    cámara a la selección; sin nada elegido, a tu Arca (o a
 ##                        tu nave más grande si no llevas Arca)
@@ -36,6 +36,7 @@
 ## órdenes en cola) solo se dibujan para las naves elegidas.
 ##
 ## Capturas: godot --path . res://escenas/prueba_movimiento.tscn -- --capturas=<carpeta>
+## Añade --solo-arcos para sacar solo los arcos de tiro: cada nave y todas.
 extends "res://escenas/escena_mapa.gd"
 
 const ASCUA := preload("res://datos/cascos/forja/diseno_ascua.tres")
@@ -313,7 +314,7 @@ func _process(delta: float) -> void:
 
 func _dibujar() -> void:
 	# Con una sola nave elegida, todo el detalle; con varias, solo la zona que
-	# cubren (las líneas de cada torreta se enredan).
+	# cubren (sus contornos se enredan).
 	var detalle := seleccion.size() == 1
 	for m in motores:
 		var anillo: MeshInstance3D = _anillos[m]
@@ -528,6 +529,15 @@ func _capturar(carpeta: String) -> void:
 	_texto.visible = false
 	var g := grupos[0]
 	await _esperar(1.0)
+	if "--solo-arcos" in OS.get_cmdline_user_args():
+		# Arcos de tiro: cada nave sola y todas a la vez.
+		for i in motores.size() + 1:
+			seleccion.assign(motores.slice(i, i + 1) if i < motores.size() else motores)
+			_vista(g.centro, 2200.0, -80.0)
+			await _esperar(0.3)
+			await _foto(carpeta, "arcos_%d" % (i + 1))
+		get_tree().quit()
+		return
 	_vista(g.centro, 900.0, -55.0)
 	await _esperar(0.5)
 	await _foto(carpeta, "01_escolta_quieta")
