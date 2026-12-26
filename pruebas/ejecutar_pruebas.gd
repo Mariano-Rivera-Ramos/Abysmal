@@ -1380,7 +1380,7 @@ func _prueba_modelos_hadal() -> void:
 		for pieza in CascoDef._todos_los_nodos(nave).filter(func(n): return n is MeshInstance3D and n.name.begins_with("mov_")):
 			var anc := nave.find_child(String(pieza.name).replace("mov_", "anc_"), true, false) as Node3D
 			var bulto: AABB = pieza.get_aabb()
-			_comprobar(pieza.basis.is_equal_approx(anc.basis) and -bulto.position.z > bulto.end.z * 1.5, "%s: los cañones de %s miran a su frente" % [par[0], pieza.name])
+			_comprobar(pieza.basis.is_equal_approx(anc.basis) and -bulto.position.z > bulto.end.z * 1.5, "%s: los cañones de %s miran a su frente (z de %.1f a %.1f)" % [par[0], pieza.name, bulto.position.z, bulto.end.z], "la pieza mov_ se exportó sin el giro de su anc_ (hadal_juego.py)")
 		nave.free()
 		ref.free()
 		var d: DisenoNave = load("res://datos/cascos/hadal/diseno_%s.tres" % par[0])
