@@ -779,7 +779,7 @@ func _actualizar_capa(delta: float) -> void:
 	_mat.set_shader_parameter("cantidad_naves", cantidad)
 	_mat.set_shader_parameter("freno_roca", RocaBatalla.atenuacion_sonar if RocaBatalla.amortigua_sonar else 1.0)
 	if RocaBatalla.amortigua_sonar and activa and cantidad > 0:
-		_perfil_roca.actualizar(oyentes, delta / periodo_barrido)
+		_perfil_roca.actualizar(oyentes, delta / periodo_barrido, _t_barrido == 0.0)
 	var t := _t_barrido / duracion_onda
 	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
 	_mat.set_shader_parameter("alcance_pulso", alcance_escucha)

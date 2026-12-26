@@ -140,25 +140,12 @@ static func tapa_sonar(desde: Vector3, hasta: Vector3) -> bool:
 
 ## Metros desde `desde` hasta la primera roca en el camino a `hasta`, o INF. Si
 ## `desde` ya está en la roca, cuenta la siguiente. Más rápida que `corte` y menos
-## fina: salta de golpe el agua que el mapa sabe libre.
+## fina.
 static func metros_hasta_roca(desde: Vector3, hasta: Vector3) -> float:
-	if not hay_mapa():
-		return INF
-	var largo := desde.distance_to(hasta)
-	var dir := desde.direction_to(hasta)
-	var fuera := false
-	var t := 0.0
-	while true:
-		var p := desde + dir * t
-		if not mapa.es_navegable(p):
-			if fuera:
-				return t
-		else:
-			fuera = true
-		if t >= largo:
-			return INF
-		t = minf(t + maxf(paso * 2.0, mapa.agua_libre(p)), largo)
-	return INF
+	if hay_mapa() and mapa.mide_roca():
+		return mapa.metros_hasta_roca(desde, hasta, paso * 2.0)
+	var p: Variant = corte(desde, hasta, 0.0, 0.0, paso * 2.0)
+	return INF if p == null else desde.distance_to(p)
 
 
 ## Busca con más precisión el borde de la roca entre un punto libre y uno de roca.

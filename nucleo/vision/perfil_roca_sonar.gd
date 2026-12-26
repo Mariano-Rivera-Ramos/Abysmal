@@ -4,7 +4,7 @@
 ##
 ## Una fila de la textura por nave y una columna por dirección, con los metros
 ## hasta la roca. Se reparte entre fotogramas: cada dirección se revisa una vez
-## por barrido.
+## por barrido, y la textura se sube al empezar el siguiente.
 class_name PerfilRocaSonar
 extends RefCounted
 
@@ -18,6 +18,8 @@ var _alcance := 0.0
 var _filas := 0
 ## instance_id de la nave -> metros hasta la roca en cada dirección.
 var _perfiles := {}
+## instance_id de la nave de cada fila de la textura.
+var _en_textura := PackedInt64Array()
 ## Siguiente dirección por revisar, contando todas las naves.
 var _turno := 0
 
@@ -28,12 +30,15 @@ func _init(filas: int, alcance: float) -> void:
 	textura = ImageTexture.create_from_image(_imagen(PackedFloat32Array()))
 
 
-## `naves`, en el orden de las filas. `parte`: fracción de barrido desde la última vez.
-func actualizar(naves: Array[Node3D], parte: float) -> void:
+## `naves`, en el orden de las filas. `parte`: fracción de barrido desde la última
+## vez. `empieza`: en este fotograma sale una onda nueva.
+func actualizar(naves: Array[Node3D], parte: float, empieza: bool) -> void:
 	var previos := _perfiles
 	_perfiles = {}
+	var filas := PackedInt64Array()
 	for n in naves:
 		var id := n.get_instance_id()
+		filas.append(id)
 		_perfiles[id] = previos[id] if previos.has(id) else _perfil_entero(n.global_position)
 	var total := naves.size() * DIRECCIONES
 	for k in mini(ceili(total * parte), total):
@@ -42,9 +47,13 @@ func actualizar(naves: Array[Node3D], parte: float) -> void:
 		var n := naves[_turno / DIRECCIONES]
 		var dir := _turno % DIRECCIONES
 		_perfiles[n.get_instance_id()][dir] = _metros(n.global_position, dir)
+	# Si una nave cae a media onda, las filas se mueven y hay que subirla ya.
+	if not empieza and filas == _en_textura:
+		return
+	_en_textura = filas
 	var datos := PackedFloat32Array()
-	for n in naves:
-		datos.append_array(_perfiles[n.get_instance_id()])
+	for id in filas:
+		datos.append_array(_perfiles[id])
 	textura.update(_imagen(datos))
 
 

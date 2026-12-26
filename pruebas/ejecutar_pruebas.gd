@@ -1372,7 +1372,7 @@ func _prueba_roca_batalla() -> void:
 	var oyente := Node3D.new()
 	root.add_child(oyente)
 	var perfil := PerfilRocaSonar.new(2, 600.0)
-	perfil.actualizar([oyente] as Array[Node3D], 0.1)
+	perfil.actualizar([oyente] as Array[Node3D], 0.1, true)
 	@warning_ignore("integer_division")
 	var al_norte := perfil.metros_en(oyente, PerfilRocaSonar.DIRECCIONES / 4)
 	var a_lo_largo := perfil.metros_en(oyente, 0)

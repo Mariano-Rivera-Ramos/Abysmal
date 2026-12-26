@@ -508,16 +508,18 @@ func es_navegable(punto_mundo: Vector3) -> bool:
 	return relieve.es_navegable(Vector2(l.x, l.z))
 
 
-## Metros alrededor de un punto en los que seguro que no hay roca (0 = no se
-## sabe). Se queda corta: las distancias del relieve son aproximadas, y una brecha
-## abierta después solo añade agua.
-func agua_libre(punto_mundo: Vector3) -> float:
-	if _usa_terreno() or relieve == null:
-		return 0.0
-	var l := global_transform.affine_inverse() * punto_mundo
-	var p := relieve.punto_de(Vector2(l.x, l.z))
-	# El chaflán mide hasta un 8 % de más, y cada punto vale por su celda.
-	return maxf(relieve.dist_a_roca[relieve.indice(p.x, p.y)] * 0.92 - relieve.resolucion * 1.5, 0.0)
+## Metros de `desde` a la primera roca camino de `hasta`, o INF si no hay. Solo
+## con relieve propio (`mide_roca`); Terrain3D no guarda las distancias.
+func metros_hasta_roca(desde: Vector3, hasta: Vector3, paso_min: float) -> float:
+	var al_mapa := global_transform.affine_inverse()
+	var a := al_mapa * desde
+	var b := al_mapa * hasta
+	var parte := relieve.parte_hasta_roca(Vector2(a.x, a.z), Vector2(b.x, b.z), paso_min)
+	return INF if parte == INF else parte * desde.distance_to(hasta)
+
+
+func mide_roca() -> bool:
+	return relieve != null and not _usa_terreno()
 
 
 ## Altura del relieve bajo un punto del mundo.
