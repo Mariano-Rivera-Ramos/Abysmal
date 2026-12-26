@@ -178,10 +178,10 @@ func _captura(carpeta: String, nombre: String) -> void:
 	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
 
 
-## La implosión paso a paso: anillo, llenándose, disco lleno, colapso, punto, chispas y copos.
+## La implosión paso a paso: anillo, llenándose, disco lleno, colapso, punto, chispas, nieve y copos.
 ## Una detonación por foto, porque guardar cada una tarda más que el efecto.
 func _capturas_implosion(carpeta: String) -> void:
-	var pasos := {"a": 0.1, "b": 0.3, "c": 0.55, "d": 0.72, "e": 0.82, "f": 0.95, "g": 2.2}
+	var pasos := {"a": 0.1, "b": 0.3, "c": 0.55, "d": 0.72, "e": 0.82, "f": 0.95, "g": 1.25, "h": 2.2}
 	for letra: String in pasos:
 		_detonar()
 		await _esperar(pasos[letra])

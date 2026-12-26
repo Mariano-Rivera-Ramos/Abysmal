@@ -1,14 +1,14 @@
 ## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor de alrededor,
 ## que cae en espiral. En el centro, un anillo se rellena de fuera hacia dentro y, lleno,
-## se desploma hasta un punto que salta en chispas y deja copos de escarcha.
+## se desploma hasta un punto que salta en chispas y deja una nube de nieve y copos.
 class_name ImplosionHelada
 extends Node3D
 
 const SHADER := preload("res://nucleo/combate/implosion.gdshader")
 const RUTA_RUIDO := "res://datos/efectos/ruido_implosion.tres"
 ## Partes de la vida en las que el disco está lleno y se desploma, y en la que salta en chispas.
-const LLENO := 0.42
-const REVENTON := 0.65
+const LLENO := 0.32
+const REVENTON := 0.5
 
 ## Hasta dónde llega el dibujo: el área que daña, sin ESCALA_ESTALLIDOS.
 var radio := 10.0
@@ -30,7 +30,7 @@ static var _materiales := {}
 
 
 func _ready() -> void:
-	_vida = clampf(0.9 + sqrt(radio) * 0.1, 1.0, 2.0) * escala_duracion
+	_vida = clampf(1.17 + sqrt(radio) * 0.13, 1.3, 2.6) * escala_duracion
 	_cuadro = EfectosArmas.cuadro_a_camara(_material(color), maxf(radio * 0.4, 0.5), radio * 0.4)
 	_cuadro.set_instance_shader_parameter(&"semilla", randf())
 	_cuadro.scale = Vector3.ONE * radio * 2.0
