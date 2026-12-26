@@ -19,9 +19,9 @@ Abre `escenas/poligono_tiro.tscn` y pulsa **F6**. Ascua, Martillo y Crisol dispa
 Teclas: `1`-`3` elige nave (`4` las tres), `Tab` blanco, `Espacio` fuego libre de torretas, `O` orientar,
 `T` torpedos (gira y lanza), `A` Aliento de Batis, `X` los blancos lanzan torpedos (antiproximidad),
 `P` purga, `D` distancia (300 / 500 / 750 m), `V` vista, `R` reinicia esperas, `Y` arcos de tiro sí / no. Botón derecho gira la cámara.
-Las naves elegidas enseñan sus arcos de tiro, como en Total War: el abanico entero de cada torreta hasta su alcance y una
-flecha para el Aliento, sin torpedos ni antiproximidad (no hacia dónde apuntan ahora, sino todo lo que pueden cubrir). Con varias naves
-elegidas solo se ve el relleno suave de la zona que cubren, sin las líneas de cada torreta.
+La nave elegida enseña sus arcos de tiro: un solo contorno con todo lo que alcanzan sus cañones principales (no hacia dónde
+apuntan ahora), sin Aliento, torpedos ni antiproximidad. Con varias naves elegidas solo se ve el relleno suave de la zona que
+cubren entre todas.
 
 Capturas automáticas: `godot --path . res://escenas/poligono_tiro.tscn -- --capturas=arte/renders/combate`.
 
@@ -79,7 +79,9 @@ purga, bengala, ping), en un panel que se arrastra por su cabecera y se pliega c
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
 cargadas (una por nave elegida, recarga de 15 s); clic izquierdo pone cada zona, derecho quita la última, y otro clic
 izquierdo sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic izquierdo sin zonas repite
-la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. El daño baja el casco (= un tercio de la potencia del núcleo; 20 el Ascua); al acabarse, la nave se hunde y su tarjeta desaparece.
+la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. **Aliento sin naves elegidas** (botón o `E`): pasa de un Arca a otra, con la cámara y el camino del
+disparo; clic izquierdo dispara hacia el cursor, derecho sale o cancela la carga (`--solo-apuntar-aliento` en las capturas).
+El daño baja el casco (= un tercio de la potencia del núcleo; 20 el Ascua); al acabarse, la nave se hunde y su tarjeta desaparece.
 Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
 explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
 Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,

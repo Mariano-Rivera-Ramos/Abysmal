@@ -64,6 +64,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	await _prueba_punteria_bengalas()
+	await _prueba_punteria_aliento()
 	await _prueba_controles_batalla()
 	_prueba_generador_explosiones()
 	await _prueba_gestor_luces()
@@ -1617,6 +1618,63 @@ func _prueba_punteria_bengalas() -> void:
 	await process_frame
 
 
+## El botón Aliento sin naves elegidas: pasa de un Arca a otra y se elige a dónde dispara.
+func _prueba_punteria_aliento() -> void:
+	print("Apuntar el Aliento entre Arcas")
+	var pantalla := _pantalla_de_prueba()
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	pantalla.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var p: PunteriaAliento = e.punteria_aliento
+	var crisol: MotorNave = e.arcas()[0]
+	var otra: MotorNave = e._nave(e.TENEBRARIO, e.salida() + Vector3(0, 0, 500))
+	e.motores.append(otra)
+	var en_camara := func(m: MotorNave) -> bool: return MotorNave.distancia_plana(e._pivote.position, m.nave.global_position) < 0.1
+	e.seleccion.clear()
+	var vistas := []
+	for i in 3:
+		e.aliento()
+		vistas.append(p.arca)
+		_comprobar(p.activa() and en_camara.call(p.arca), "pulsación %d: apunta con la cámara en %s" % [i + 1, p.arca.nave.name])
+	_comprobar(vistas == [crisol, otra, crisol] and e.seleccion.is_empty(), "pasa de una a otra, vuelve a la primera y no elige nada")
+	var arm := ArmamentoNave.de(crisol.nave)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO, "solo con apuntar no carga")
+	RocaBatalla.mapa = null
+	var enemiga: MotorNave = e.martillo_enemigo
+	for m: MotorNave in e.motores:
+		if m != crisol:
+			m.nave.global_position += Vector3(0, 0, 3000)
+	enemiga.nave.global_position = crisol.nave.global_position + Vector3(0, 0, -800)
+	await _avanzar(0.1)
+	_comprobar(not e._visible(enemiga.nave) and not p.trayecto(Vector3.FORWARD).choca, "el trazo no delata a un enemigo oculto")
+	e.vision.activa = false
+	var t := p.trayecto(Vector3.FORWARD)
+	_comprobar(t.choca and absf(t.hasta.z - enemiga.nave.global_position.z) < 100.0, "y se para en uno a la vista")
+	e.vision.activa = true
+	# A un punto del agua, sin enemigo debajo: la nave gira hacia él y el derecho cancela.
+	var pos := Vector2(960, 850)
+	var punto: Vector3 = e._punto_bajo_raton(pos)
+	arm.objetivo = null
+	_clic(p, pos)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO and not p.activa(), "el clic izquierdo dispara y deja de apuntar")
+	var antes := absf(arm.angulo_a_objetivo())
+	await _avanzar(1.0)
+	_comprobar(arm.punto_objetivo_aliento().is_equal_approx(punto) and absf(arm.angulo_a_objetivo()) < antes - 3.0, "gira hacia el punto elegido (de %.0f° a %.0f°)" % [antes, absf(arm.angulo_a_objetivo())])
+	e.aliento()
+	e.aliento()
+	_comprobar(p.arca == crisol, "se puede volver al Arca que carga")
+	_clic(p, pos, MOUSE_BUTTON_RIGHT)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and not arm.orientar and p.activa(), "el derecho cancela la carga y sigue apuntando")
+	_clic(p, pos, MOUSE_BUTTON_RIGHT)
+	_comprobar(not p.activa(), "otro derecho sale")
+	e.aliento()
+	e.seleccion.append(crisol)
+	_comprobar(not p.activa(), "elegir una nave sale")
+	pantalla.queue_free()
+	await process_frame
+
+
 ## Doble Retroceso, la F con y sin nave elegida y el panel de órdenes.
 func _prueba_controles_batalla() -> void:
 	print("Cámara y panel de órdenes")
@@ -1701,7 +1759,8 @@ func _arrastrar_en(pantalla: Viewport, desde: Vector2, hasta: Vector2) -> void:
 	pantalla.push_input(c, true)
 
 
-func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
+## `b`: PunteriaBengalas o PunteriaAliento.
+func _clic(b: Object, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
 	var c := _evento_clic(pos, boton, doble)
 	b.entrada(c)
 	c.pressed = false
@@ -2744,11 +2803,11 @@ func _prueba_arcos_tiro() -> void:
 	var a := n.get_node_or_null("ArcosTiro") as ArcosTiro
 	var malla := a.get_node_or_null("Relleno") as MeshInstance3D if a else null
 	var lineas := a.get_node_or_null("Lineas") as MeshInstance3D if a else null
-	_comprobar(malla != null and lineas != null, "el Martillo enseña sus arcos (relleno y bordes)")
+	_comprobar(malla != null and lineas != null, "el Martillo enseña sus arcos (relleno y contorno)")
 	ArcosTiro.mostrar(arm, true, false)
 	_comprobar(malla != null and lineas != null and a.visible and malla.visible and not lineas.visible, "con varias elegidas, solo el relleno")
 	ArcosTiro.mostrar(arm, true)
-	_comprobar(lineas != null and lineas.visible, "con una, también las líneas")
+	_comprobar(lineas != null and lineas.visible, "con una, también el contorno")
 	if malla:
 		# Las torretas (800 m) mandan: el dibujo llega a su alcance y no más.
 		var caja := malla.mesh.get_aabb()
@@ -2757,13 +2816,51 @@ func _prueba_arcos_tiro() -> void:
 		_comprobar(absf(caja.size.y) < 20.0, "los arcos van planos")
 	ArcosTiro.mostrar(arm, false)
 	_comprobar(not ArcosTiro.esta_visible(arm), "se ocultan")
-	# Sin torretas ni Aliento no hay nada que enseñar: los torpedos no salen.
+	# Sin torretas no hay nada que enseñar: los torpedos no salen.
 	arm.torretas.clear()
-	arm._aliento = {}
 	a.free()
 	ArcosTiro.mostrar(arm, true)
 	a = n.get_node_or_null("ArcosTiro") as ArcosTiro
 	_comprobar(not arm.tubos.is_empty() and a != null and a.get_child_count() == 0, "los torpedos no salen en los arcos")
+	n.queue_free()
+	d = load("res://datos/cascos/forja/diseno_crisol.tres")
+	n = d.casco.modelo.instantiate()
+	root.add_child(n)
+	arm = ArmamentoNave.montar(n, d, 0)
+	ArcosTiro.mostrar(arm, true)
+	lineas = n.get_node_or_null("ArcosTiro/Lineas") as MeshInstance3D
+	_comprobar(lineas != null, "el Crisol enseña su contorno")
+	if lineas:
+		# Proa y popa cubren todo alrededor: ninguna línea pasa cerca de la nave
+		# (serían los lados de un abanico o la flecha del Aliento).
+		var cerca := INF
+		var lejos := 0.0
+		for p: Vector3 in lineas.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			cerca = minf(cerca, Vector2(p.x, p.z).length())
+			lejos = maxf(lejos, Vector2(p.x, p.z).length())
+		_comprobar(cerca > 700.0 and lejos < 1000.0, "un solo contorno, sin rectas ni flecha del Aliento (%.0f a %.0f m; se esperan 700 a 1000)" % [cerca, lejos])
+	n.queue_free()
+	# El Ascua, con una torreta de 300°, deja un hueco a popa: el contorno entra
+	# hasta la nave por los dos lados.
+	d = load("res://datos/cascos/forja/diseno_ascua.tres")
+	n = d.casco.modelo.instantiate()
+	root.add_child(n)
+	arm = ArmamentoNave.montar(n, d, 0)
+	ArcosTiro.mostrar(arm, true)
+	lineas = n.get_node_or_null("ArcosTiro/Lineas") as MeshInstance3D
+	_comprobar(lineas != null, "el Ascua enseña su contorno")
+	if lineas:
+		var puntos: PackedVector3Array = lineas.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var al_centro := 0
+		var a_popa := 0
+		for i in range(0, puntos.size(), 2):
+			var p := Vector2(puntos[i].x, puntos[i].z)
+			var q := Vector2(puntos[i + 1].x, puntos[i + 1].z)
+			if (p.length() < 1.0) != (q.length() < 1.0):
+				al_centro += 1
+			if p.y > 700.0:
+				a_popa += 1
+		_comprobar(al_centro == 2 and a_popa == 0, "con el hueco de popa abierto (%d lados y %d puntos a popa; se esperan 2 y 0)" % [al_centro, a_popa])
 	n.queue_free()
 
 

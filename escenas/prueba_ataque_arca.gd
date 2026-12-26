@@ -20,7 +20,9 @@
 ##   Espacio   fuego libre de las elegidas contra el Arca
 ##   Q         torpedos: las elegidas salen de la formación, giran y lanzan
 ##   E         superarma del Arca propia: Aliento de Batis o Apagavelas (gira,
-##             carga 15 s y dispara)
+##             carga 15 s y dispara). Sin naves elegidas, pasa de un Arca a otra
+##             para elegir con el ratón a dónde dispara cada una
+##             (nucleo/interfaz/punteria_aliento.gd)
 ##   P         purgar las torretas de las elegidas
 ##   X         el Arca enemiga abre fuego / deja de disparar
 ##   V         nivel de niebla: Couch General · Comandante · Abisal
@@ -57,6 +59,7 @@ const POS_ARCA := Vector3(-760, 40, 160)
 
 var arca: ArmamentoNave
 var bengalas: PunteriaBengalas
+var punteria_aliento := PunteriaAliento.new(self)
 var _registro: Array[String] = []
 ## tirador -> impactos en el Arca (para las capturas).
 var _impactos := {}
@@ -281,6 +284,11 @@ func enemigos() -> Array[Node3D]:
 
 func _visible(n: Node3D) -> bool:
 	return not vision.activa or vision.visibilidad_de(n) > 0.3
+
+
+## ¿La ve el jugador? Las suyas, siempre.
+func a_la_vista(n: Node3D) -> bool:
+	return ArmamentoNave.de(n).bando == 0 or _visible(n)
 
 
 ## El enemigo bajo el cursor: uno que se ve, o la marca de sonar de uno que no
@@ -532,13 +540,28 @@ func torpedos(lista: Array[MotorNave] = []) -> void:
 ## La primera nave de la lista que tiene superarma de proa (null si ninguna).
 static func _con_aliento(lista: Array) -> MotorNave:
 	for m: MotorNave in lista:
-		if not ArmamentoNave.de(m.nave)._aliento.is_empty():
+		if ArmamentoNave.de(m.nave).nombre_superarma() != "":
 			return m
 	return null
 
 
+## Tus Arcas: las naves con superarma de proa.
+func arcas() -> Array[MotorNave]:
+	return motores.filter(func(m): return ArmamentoNave.de(m.nave).nombre_superarma() != "")
+
+
+## El Arca de la que habla el botón Aliento (null si no tienes).
+func arca_del_aliento() -> MotorNave:
+	return punteria_aliento.arca if punteria_aliento.activa() else _con_aliento(_elegidas() + motores)
+
+
+## Con naves elegidas, su Arca carga contra su blanco (o cancela la carga); sin
+## ninguna, pasa a la siguiente Arca para elegir a dónde dispara.
 func aliento() -> void:
-	var crisol := _con_aliento(_elegidas() + motores)
+	if seleccion.is_empty() and not _automatico:
+		punteria_aliento.siguiente()
+		return
+	var crisol := arca_del_aliento()
 	if crisol == null:
 		return
 	var arm := ArmamentoNave.de(crisol.nave)
@@ -549,6 +572,24 @@ func aliento() -> void:
 	if arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and obj and not arm.sin_energia():
 		_apuntar(crisol)
 		arm.cargar_aliento(ArmamentoNave.de(obj).centro_global() if ArmamentoNave.de(obj) else obj.global_position)
+
+
+## El Arca `m` se para, gira y carga su superarma hacia `punto`; con `enemigo`, lo
+## sigue con la proa aunque se mueva. false si no puede disparar todavía.
+func disparar_aliento(m: MotorNave, punto: Vector3, enemigo: Node3D = null) -> bool:
+	var arm := ArmamentoNave.de(m.nave)
+	if not arm.aliento_listo():
+		return false
+	# Sigue disparando sus torretas, pero ya no se acerca a su objetivo.
+	_sueltas.erase(m)
+	GrupoFlota.sacar([m], grupos)
+	m.parar()
+	if enemigo:
+		arm.objetivo = enemigo
+		if _atacantes.has(m):
+			_atacantes[m] = enemigo
+		arm.orientar = true
+	return arm.cargar_aliento(punto, enemigo == null)
 
 
 func arca_dispara(activo: bool) -> void:
@@ -684,6 +725,11 @@ func _process(delta: float) -> void:
 		arca_dispara(true)
 
 
+func _dibujar() -> void:
+	punteria_aliento.dibujar(_lineas)
+	super()
+
+
 func _actualizar_texto() -> void:
 	super()
 	var p := vision.perfil
@@ -740,7 +786,7 @@ func enemigos_en_sigilo() -> bool:
 # --- Entrada ------------------------------------------------------------------------
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not _automatico and bengalas.entrada(e):
+	if not _automatico and (bengalas.entrada(e) or punteria_aliento.entrada(e)):
 		get_viewport().set_input_as_handled()
 		return
 	if not _automatico and e is InputEventKey and e.pressed and not e.echo:

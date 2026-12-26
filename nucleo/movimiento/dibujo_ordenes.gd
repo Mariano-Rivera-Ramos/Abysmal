@@ -81,6 +81,21 @@ func circulo(centro: Vector3, r: float, col: Color) -> void:
 		linea(centro + Vector3(cos(a), 0, sin(a)) * r, centro + Vector3(cos(b), 0, sin(b)) * r, col)
 
 
+## Franja rellena con sus dos bordes, de `desde` a `hasta`. `medio_desde` y
+## `medio_hasta`: la mitad de su ancho en cada punta (m).
+func banda(desde: Vector3, hasta: Vector3, medio_desde: float, medio_hasta: float, col: Color) -> void:
+	var lado := (hasta - desde).normalized().cross(Vector3.UP)
+	var a := desde + lado * medio_desde
+	var b := hasta + lado * medio_hasta
+	var c := hasta - lado * medio_hasta
+	var d := desde - lado * medio_desde
+	for p: Vector3 in [a, b, c, a, c, d]:
+		_triangulos.append(Vector3(p.x, altura, p.z))
+		_colores_triangulos.append(Color(col, col.a * 0.2))
+	linea(a, b, col)
+	linea(d, c, col)
+
+
 ## Sombra de destino al estilo Total War: una flecha del largo y el ancho de la
 ## nave, donde quedará y mirando hacia donde mirará.
 func sombra(centro: Vector3, rumbo: float, m: MotorNave, alfa: float) -> void:
