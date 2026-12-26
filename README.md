@@ -163,7 +163,8 @@ Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=a
 ## Elegir rango
 
 `escenas/seleccion_rango.tscn`, al pulsar **Atacar** o **Defender** en el título: una columna por dificultad (Armchair, Staff y Línea), con sus reglas
-y un dibujo animado de cómo se comporta el enemigo. Pulsar una empieza la batalla; `Esc` vuelve al título. Los nombres se cambian en
+y una pantallita que enseña en bucle cuándo ataca el enemigo, con la luz de ese rango. Tus naves se mandan ahí como en el glosario, y el enemigo
+responde. **Elegir** empieza la batalla; `Esc` vuelve al título. Los nombres se cambian en
 `datos/dificultad/` (`nombre`) y valen para todas las pantallas; las reglas de cada columna, en `datos/rangos/`: con `false` salen como «pronto».
 
 Capturas automáticas: `godot --path . res://escenas/seleccion_rango.tscn -- --capturas=<carpeta>`.

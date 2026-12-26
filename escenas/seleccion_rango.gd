@@ -1,8 +1,8 @@
 ## «Admiral – Select Rank»: se elige la dificultad antes de Atacar o Defender. Una
-## columna por rango, con sus reglas arriba y, abajo, un dibujo animado de cómo se
-## comporta el enemigo (DibujoRango), con el aspecto del glosario. Pulsar una columna
-## empieza la batalla. Los textos están en datos/rangos/ (RangoDef); lo que el juego
-## aún no cumple sale como «pronto».
+## columna por rango, con sus reglas arriba y, abajo, una pantallita como la del
+## glosario (PracticaRango) donde se ve cómo ataca el enemigo con la luz de ese rango.
+## Su botón empieza la batalla. Los textos están en datos/rangos/ (RangoDef); lo que el
+## juego aún no cumple sale como «pronto».
 ##
 ## Se maneja con el ratón, las flechas e Intro, o el mando; Esc vuelve al título.
 ##
@@ -21,10 +21,12 @@ const RANGOS: Array[RangoDef] = [
 const PRONTO := "  ·  pronto"
 const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
-## Brillo de las columnas sin marcar.
+## Brillo de los textos de las columnas sin marcar.
 const APAGADA := Color(1.0, 1.0, 1.0, 0.6)
 
 var botones: Array[Button] = []
+var columnas: Array[PanelContainer] = []
+var practicas: Array[PracticaRango] = []
 var volver: Button
 
 var _telon: ColorRect
@@ -72,9 +74,8 @@ func _construir() -> void:
 	fila.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(fila)
 	for i in RANGOS.size():
-		var b := _columna(i)
-		fila.add_child(b)
-		botones.append(b)
+		columnas.append(_columna(i))
+		fila.add_child(columnas[i])
 	volver = PiezasMenu.boton("‹  Título", _ir.bind(TITULO), 150)
 	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
 	volver.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -83,46 +84,45 @@ func _construir() -> void:
 	add_child(_telon)
 
 
-## Una columna entera es un botón. El ratón y el teclado comparten la misma marca
-## (el foco), así nunca hay dos encendidas.
-func _columna(i: int) -> Button:
+## Una columna: nombre y reglas, la pantallita y el botón que empieza la batalla. El
+## ratón y el teclado comparten la misma marca (el foco), así nunca hay dos encendidas.
+func _columna(i: int) -> PanelContainer:
 	var r := RANGOS[i]
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override(&"separation", 8)
+	var textos := VBoxContainer.new()
+	textos.add_theme_constant_override(&"separation", 8)
 	var nombre := PiezasMenu.texto(PERFILES[i].nombre, 32, C_LOGO)
 	nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(nombre)
+	textos.add_child(nombre)
 	for regla in r.reglas:
-		v.add_child(_linea("–  " + regla, r.reglas[regla]))
-	v.add_child(HSeparator.new())
+		textos.add_child(_linea("–  " + regla, r.reglas[regla]))
+	textos.add_child(HSeparator.new())
 	var conducta := _linea(r.conducta_texto, r.conducta_lista)
 	conducta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(conducta)
-	var dibujo := DibujoRango.new()
-	dibujo.conducta = r.conducta
-	dibujo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(dibujo)
-	var margen := MarginContainer.new()
-	margen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for lado in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
-		margen.add_theme_constant_override(lado, 16)
-	margen.add_child(v)
-
-	var b := Button.new()
-	b.theme_type_variation = &"Recuadro"
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_child(margen)
-	# Los clics son para el botón, no para lo que lleva dentro.
-	margen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for c: Control in margen.find_children("*", "Control", true, false):
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	PiezasMenu.marcar_foco(b)
-	margen.modulate = APAGADA
-	b.focus_entered.connect(func() -> void: margen.modulate = Color.WHITE)
-	b.focus_exited.connect(func() -> void: margen.modulate = APAGADA)
+	textos.add_child(conducta)
+	# Ocupan lo mismo en las tres columnas para que las pantallitas queden a la par.
+	textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var practica := PracticaRango.new(r.conducta, PERFILES[i])
+	practica.custom_minimum_size.y = 160.0
+	practica.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	practica.size_flags_stretch_ratio = 2.0
+	practica.tooltip_text = "Tus naves son las de la izquierda: clic derecho para moverlas, doble para ir a toda máquina."
+	practicas.append(practica)
+	var b := PiezasMenu.boton("Elegir " + PERFILES[i].nombre, elegir.bind(i))
+	botones.append(b)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 10)
+	for c: Control in [textos, practica, b]:
+		v.add_child(c)
+	textos.modulate = APAGADA
+	for c: Control in [practica, b]:
+		c.focus_entered.connect(func() -> void: textos.modulate = Color.WHITE)
+		c.focus_exited.connect(func() -> void: textos.modulate = APAGADA)
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_child(v)
+	panel.mouse_entered.connect(b.grab_focus)
 	b.mouse_entered.connect(b.grab_focus)
-	b.pressed.connect(elegir.bind(i))
-	return b
+	return panel
 
 
 func _linea(texto: String, lista: bool) -> Label:
@@ -133,13 +133,14 @@ func _linea(texto: String, lista: bool) -> Label:
 
 # --- Capturas -------------------------------------------------------------------
 
-## Cada rango marcado, en momentos distintos de los dibujos, y una ventana pequeña.
+## Cada rango marcado en un momento distinto del bucle, y una ventana pequeña. Escribe
+## también los FPS de cada momento.
 func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
 	for i in botones.size():
 		botones[i].grab_focus()
-		await _foto(carpeta, "%d_%s" % [i + 1, PERFILES[i].nombre.to_snake_case()], 2.7)
+		await _foto(carpeta, "%d_%s" % [i + 1, PERFILES[i].nombre.to_snake_case()], 6.0)
 	get_window().size = Vector2i(1152, 648)
 	await _foto(carpeta, "4_ventana_pequena", 0.5)
 	get_tree().quit()
@@ -148,4 +149,5 @@ func _capturar(carpeta: String) -> void:
 func _foto(carpeta: String, nombre: String, espera: float) -> void:
 	await get_tree().create_timer(espera).timeout
 	await RenderingServer.frame_post_draw
+	print("%s: %d FPS, %s" % [nombre, Engine.get_frames_per_second(), practicas.map(func(p: PracticaRango) -> String: return PracticaRango.Fase.keys()[p.fase])])
 	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

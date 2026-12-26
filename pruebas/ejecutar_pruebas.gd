@@ -300,16 +300,46 @@ func _prueba_seleccion_rango(s: Node) -> void:
 	for i in s.RANGOS.size():
 		var r: RangoDef = s.RANGOS[i]
 		var pendientes: int = r.reglas.values().count(false) + int(not r.conducta_lista)
-		var textos := _textos(s.botones[i])
+		var textos := _textos(s.columnas[i])
 		_comprobar(textos.contains(s.PERFILES[i].nombre) and textos.count(s.PRONTO) == pendientes, "%s avisa de lo que falta (%d)" % [s.PERFILES[i].nombre, pendientes])
 	# Sin pantalla, la ventana mide 64 px: se mide con la más pequeña del juego.
 	var antes := root.size
 	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 	await process_frame
 	await process_frame
-	var fuera: Array = s.botones.filter(func(b: Button) -> bool: return b.get_child(0).get_combined_minimum_size().y > b.size.y)
-	_comprobar(fuera.is_empty(), "y su contenido cabe en la columna (ventana de %s)" % s.size)
+	_comprobar(s.volver.get_global_rect().end.y <= s.size.y, "y todo cabe en la pantalla (ventana de %s)" % s.size)
 	root.size = antes
+	await _prueba_practica_rango(s.practicas)
+
+
+## Cada pantallita: su luz, su enemigo que ataca a su manera, y vuelta a empezar.
+func _prueba_practica_rango(practicas: Array[PracticaRango]) -> void:
+	for i in practicas.size():
+		var p := practicas[i]
+		_comprobar(p.perfil == load("res://escenas/seleccion_rango.gd").PERFILES[i] and p._vision._unidades().size() == p.motores.size() + p.enemigas.size(),
+			"la pantallita de %s lleva su niebla y solo ve sus naves" % p.perfil.nombre)
+	practicas[0]._empezar()
+	practicas[1]._empezar()
+	practicas[1].ordenar(practicas[1].centro + Vector3(-230, 0, 0))
+	await _avanzar(11.0)
+	_comprobar(practicas[1].fase == PracticaRango.Fase.RONDA, "en Staff, quieto o en sigilo no te descubren")
+	practicas[1].ordenar(practicas[1].centro, NAN, GrupoFlota.TODA)
+	await _avanzar(5.0)
+	_comprobar(practicas[1].fase == PracticaRango.Fase.ATAQUE, "a toda máquina te oyen y atacan")
+	practicas[2]._empezar()
+	for p in practicas:
+		await _hasta_fase(p, PracticaRango.Fase.ATAQUE)
+		_comprobar(p.fase == PracticaRango.Fase.ATAQUE, "en %s, el enemigo acaba atacando" % p.perfil.nombre)
+		_comprobar(p.enemigas.all(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).objetivo in p.motores.map(func(o: MotorNave) -> Node3D: return o.nave)), "y dispara a tus naves")
+	await _hasta_fase(practicas[2], PracticaRango.Fase.RONDA)
+	_comprobar(practicas[2].fase == PracticaRango.Fase.RONDA and practicas[2].motores.size() == PracticaRango.NAVES.size(), "y vuelve a empezar")
+
+
+func _hasta_fase(p: PracticaRango, fase: PracticaRango.Fase) -> void:
+	for i in 90:
+		if p.fase == fase:
+			return
+		await _avanzar(0.5)
 
 
 ## El título lleva a cada escena y desde ellas se vuelve.

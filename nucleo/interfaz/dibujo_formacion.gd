@@ -40,15 +40,7 @@ func _draw() -> void:
 	for i in puestos.size():
 		var c := (Vector2(puestos[i].x, puestos[i].z) - caja.get_center()) * escala
 		var t := _punta(i)
-		punta(self, c + Vector2(0, -t), Vector2.UP, t * 2.0, t, COLOR, GROSOR + ficha.naves[i].casco.tonelaje * 1.5)
-
-
-## Una punta de flecha abierta (una nave, o el final de una flecha) con el vértice en
-## `vertice` y mirando a `dir`. Se llama desde el _draw de `lienzo`.
-static func punta(lienzo: CanvasItem, vertice: Vector2, dir: Vector2, largo: float, medio_ancho: float, color: Color, grosor: float) -> void:
-	var base := vertice - dir * largo
-	var lado := dir.orthogonal() * medio_ancho
-	lienzo.draw_polyline(PackedVector2Array([base + lado, vertice, base - lado]), color, grosor, true)
+		draw_polyline(PackedVector2Array([c + Vector2(-t, t), c + Vector2(0, -t), c + Vector2(t, t)]), COLOR, GROSOR + ficha.naves[i].casco.tonelaje * 1.5, true)
 
 
 func _punta(i: int) -> float:

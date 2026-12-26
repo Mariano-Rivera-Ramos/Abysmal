@@ -352,12 +352,14 @@ func _calcular(dt: float) -> void:
 	_tex.update(_img)
 
 
+## Las de su mundo 3D: cada pantallita con mundo propio lleva su niebla.
 func _unidades() -> Array:
 	var lista := get_tree().get_nodes_in_group(GRUPO_UNIDADES)
 	for n in get_tree().get_nodes_in_group(ArmamentoNave.GRUPO):
 		if not n in lista:
 			lista.append(n)
-	return lista
+	var mundo := get_world_3d()
+	return lista.filter(func(n: Node3D) -> bool: return n.get_world_3d() == mundo)
 
 
 ## Marca un círculo como visible, con el borde suave.

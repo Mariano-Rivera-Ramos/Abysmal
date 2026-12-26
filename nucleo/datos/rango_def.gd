@@ -4,7 +4,7 @@
 class_name RangoDef
 extends Resource
 
-## Cuándo ataca el enemigo. Elige el dibujo (DibujoRango).
+## Cuándo ataca el enemigo. Elige lo que se ve en PracticaRango.
 enum Conducta { AL_ENTRAR_EN_ALCANCE, AL_ENTERARSE, BUSCA_Y_DESTRUYE }
 
 ## Regla -> si el juego ya la cumple. Las que no, salen como pendientes.

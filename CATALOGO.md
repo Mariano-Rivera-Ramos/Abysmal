@@ -292,10 +292,6 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Interfaz
 
-**`DibujoFormacion`** · `nucleo/interfaz/dibujo_formacion.gd`
-
-- `punta(lienzo: CanvasItem, vertice: Vector2, dir: Vector2, largo: float, medio_ancho: float, color: Color, grosor: float)`: Una punta de flecha abierta (una nave, o el final de una flecha) con el vértice en `vertice` y mirando a `dir`.
-
 **`HudBatalla`** · `nucleo/interfaz/hud_batalla.gd`
 
 - `vida(arm: ArmamentoNave) -> float`: Casco que queda (0-1) según el daño recibido.
