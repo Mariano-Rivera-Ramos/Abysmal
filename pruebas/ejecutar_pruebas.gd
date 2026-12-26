@@ -312,19 +312,26 @@ func _prueba_seleccion_rango(s: Node) -> void:
 	await _prueba_practica_rango(s.practicas)
 
 
+const DEPRISA := 8.0
+
+
 ## Cada pantallita: su luz, su enemigo que ataca a su manera, y vuelta a empezar.
 func _prueba_practica_rango(practicas: Array[PracticaRango]) -> void:
 	for i in practicas.size():
 		var p := practicas[i]
 		_comprobar(p.perfil == load("res://escenas/seleccion_rango.gd").PERFILES[i] and p._vision._unidades().size() == p.motores.size() + p.enemigas.size(),
 			"la pantallita de %s lleva su niebla y solo ve sus naves" % p.perfil.nombre)
+	# Mismos pasos de física, DEPRISA veces más seguidos.
+	var ritmo := Engine.physics_ticks_per_second
+	Engine.time_scale = DEPRISA
+	Engine.physics_ticks_per_second = int(ritmo * DEPRISA)
 	practicas[0]._empezar()
 	practicas[1]._empezar()
 	practicas[1].ordenar(practicas[1].centro + Vector3(-230, 0, 0))
-	await _avanzar(11.0)
+	await _avanzar(11.0 / DEPRISA)
 	_comprobar(practicas[1].fase == PracticaRango.Fase.RONDA, "en Staff, quieto o en sigilo no te descubren")
 	practicas[1].ordenar(practicas[1].centro, NAN, GrupoFlota.TODA)
-	await _avanzar(5.0)
+	await _avanzar(5.0 / DEPRISA)
 	_comprobar(practicas[1].fase == PracticaRango.Fase.ATAQUE, "a toda máquina te oyen y atacan")
 	practicas[2]._empezar()
 	for p in practicas:
@@ -337,13 +344,15 @@ func _prueba_practica_rango(practicas: Array[PracticaRango]) -> void:
 	for p: PracticaRango in practicas:
 		burbujas.append(p._pantalla.find_children("Rafagas*", "GPUParticles3D", true, false).size())
 	_comprobar(not burbujas.has(0), "cada una con las chispas y burbujas de sus impactos %s" % [burbujas])
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = ritmo
 
 
 func _hasta_fase(p: PracticaRango, fase: PracticaRango.Fase) -> void:
 	for i in 90:
 		if p.fase == fase:
 			return
-		await _avanzar(0.5)
+		await _avanzar(0.5 / DEPRISA)
 
 
 ## El título lleva a cada escena y desde ellas se vuelve.

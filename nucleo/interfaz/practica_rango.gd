@@ -30,8 +30,9 @@ const GUIONES := {
 		"ronda": [Vector3(70, 0, -110), Vector3(210, 0, 110)],
 	},
 	RangoDef.Conducta.AL_ENTERARSE: {
-		"salida": Vector3(-200, 0, 40), "camara": 600.0,
-		"ronda": [Vector3(230, 0, -130), Vector3(230, 0, 130)],
+		# La ronda pasa a más de lo que ve (perfil.radio_vision): sin ruido, no te encuentra.
+		"salida": Vector3(-245, 0, 40), "camara": 640.0,
+		"ronda": [Vector3(250, 0, -130), Vector3(250, 0, 130)],
 	},
 	RangoDef.Conducta.BUSCA_Y_DESTRUYE: {
 		"salida": Vector3(-170, 0, 50), "camara": 540.0,
@@ -154,6 +155,7 @@ func _empezar() -> void:
 	elegir_todas()
 	var ronda: Array = _guion.ronda
 	_colocar(grupo, centro + _guion.salida, MotorNave.rumbo_de(Vector3.RIGHT))
+	grupo.poner_marcha(GrupoFlota.SIGILO)
 	_colocar(grupo_enemigo, centro + ronda[-1], MotorNave.rumbo_de(ronda[0] - ronda[-1]))
 	for m: MotorNave in motores + enemigas:
 		var arm := ArmamentoNave.de(m.nave)
