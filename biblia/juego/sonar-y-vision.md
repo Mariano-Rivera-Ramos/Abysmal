@@ -54,6 +54,7 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 ### La roca amortigua el sonar
 
 - Detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
+- **Se ve en pantalla** *(en prueba)*: una nave que se oye a través de la roca lleva el recuadro con **trazo discontinuo** y «tras la roca» en su información; en el minimapa, el aro partido. Así se sabe que hay una pared en medio. Sale desde la dificultad media; en la más fácil el sonar funciona igual, pero sin esta marca.
 - Un **ping no atraviesa la roca**: no revela lo que hay detrás. Al otro lado sí se capta que alguien lo lanzó, a la mitad de distancia (~1.100 m).
 - Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonar pasa por ella.
 

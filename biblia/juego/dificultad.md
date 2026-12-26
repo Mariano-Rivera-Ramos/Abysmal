@@ -18,6 +18,7 @@ Otros sistemas que escalan igual:
 | --- | --- | --- |
 | Identificación de contactos | Inmediata | Progresiva, por eco de resonancia |
 | Sonar activo | Sin coste | El ping delata tu posición |
+| Marca de lo que se oye tras la roca *(en prueba)* | No | Desde dificultad media (ver [Sonar y visión](sonar-y-vision.md#la-roca-amortigua-el-sonar)) |
 | Gemas | Sin sobrecarga ni daño | Riesgo real |
 | Criaturas | Pasivas | Las que cazan por sonido van hacia lo que capta el sonar |
 | Fuego amigo | No | Desde dificultad media (por ejemplo, el Aliento de Batis daña a las naves propias). Las torretas no disparan con una nave propia en la trayectoria en ninguna dificultad |

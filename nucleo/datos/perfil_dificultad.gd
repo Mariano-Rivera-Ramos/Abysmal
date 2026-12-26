@@ -17,6 +17,9 @@ extends Resource
 @export var criaturas_reaccionan_al_ruido: bool = false
 ## Cada zona del casco (proa, costados, popa...) quita su parte del daño.
 @export var blindaje_por_zonas: bool = false
+## Lo que se oye a través de la roca lleva su marca discontinua. Solo cambia
+## la marca: la roca amortigua igual en todos los niveles.
+@export var marca_tras_roca: bool = false
 ## Penalización de coordinación al perder el Arca (0 = nada, 1 = total).
 @export_range(0.0, 1.0, 0.01) var penalizacion_sin_arca: float = 0.2
 

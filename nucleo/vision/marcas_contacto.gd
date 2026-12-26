@@ -121,7 +121,7 @@ func _triangulo(s: Vector2, d: Vector2, c: Color) -> void:
 ## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en
 ## 5 barridos y dejan ver dirección y velocidad. El contacto actual lleva su
 ## recuadro: [o] sin identificar, [•] con su identidad. El recuadro y su
-## información siguen ahí hasta que se pierde el contacto (5 barridos sin oír
+## información (con trazo discontinuo si se la oye a través de la roca) siguen ahí hasta que se pierde el contacto (5 barridos sin oír
 ## ni ver la nave), y se difuminan un escalón en cada barrido sin oírla; si la nave se veía y se pierde de vista, el recuadro se
 ## queda donde se la vio por última vez.
 func _dibujar_sonar(cam: Camera3D) -> void:
@@ -180,12 +180,17 @@ func _dibujar_sonar(cam: Camera3D) -> void:
 		var conocido: bool = vision.identificadas.has(k.unidad)
 		var base := color if conocido else color_sonar
 		var c := Color(base, base.a * vision.presencia(k.unidad))
-		_esquinas(r, c, 2.0)
+		if k.tras_roca:
+			_recuadro_discontinuo(r, c)
+		else:
+			_esquinas(r, c, 2.0)
 		if conocido:
 			draw_circle(s, 3.5, c)
 		else:
 			draw_arc(s, 4.0, 0.0, TAU, 12, c, 1.5)
 		var texto := _descripcion(k.unidad) if conocido else "sin identificar"
+		if k.tras_roca:
+			texto += " · tras la roca"
 		_etiqueta(r.position + Vector2(0, -5), texto, 12, c)
 
 
@@ -277,6 +282,20 @@ func _esquinas(r: Rect2, c: Color, grosor := 1.5) -> void:
 			[Vector2(a.x, b.y), Vector2(1, 0), Vector2(0, -1)], [b, Vector2(-1, 0), Vector2(0, -1)]]:
 		draw_line(p[0], p[0] + p[1] * l, c, grosor)
 		draw_line(p[0], p[0] + p[2] * l, c, grosor)
+
+
+## El recuadro de lo que se oye a través de la roca.
+func _recuadro_discontinuo(r: Rect2, c: Color) -> void:
+	var puntas := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		draw_dashed_line(puntas[i], puntas[(i + 1) % 4], c, 1.5, maxf(r.size.x / 7.0, 3.0))
+
+
+## Aro partido en cuatro trazos: un contacto oído a través de la roca.
+static func aro_discontinuo(lienzo: CanvasItem, centro: Vector2, radio: float, c: Color, grosor := 1.5) -> void:
+	for i in 4:
+		var desde := TAU * i / 4.0
+		lienzo.draw_arc(centro, radio, desde, desde + TAU / 7.0, 5, c, grosor)
 
 
 ## Escribe una etiqueta; si pisa otra, la baja hasta encontrar sitio.

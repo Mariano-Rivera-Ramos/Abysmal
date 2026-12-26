@@ -899,10 +899,14 @@ func _prueba_niebla() -> void:
 	enemiga.global_position = Vector3(-650, 30, -650)
 	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
+		couch.marca_tras_roca = k == 2
 		enemiga.global_position += Vector3(0, 0, 30)
 		_barrer(v)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
+	_comprobar(v.contactos.map(func(c): return c.tras_roca) == [false, false, true], "la marca de tras la roca sale solo si la dificultad la lleva")
+	var con_marca := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).marca_tras_roca)
+	_comprobar(con_marca == [false, true, true], "y la llevan el nivel medio y el alto, no el más fácil")
 	# Identificada mientras se la sigue (como si un ping la hubiera identificado).
 	v.identificadas[enemiga] = true
 	var ultimo: SistemaVision.Contacto = v.contactos[-1]
@@ -1264,6 +1268,9 @@ func _prueba_roca_batalla() -> void:
 	_comprobar(is_equal_approx(d_libre, 400.0), "sin roca el sonar oye a la distancia real")
 	_comprobar(d_roca > 600.0, "detrás de la roca el sonido llega peor (%.0f m equivalentes)" % d_roca)
 	_comprobar(is_equal_approx(RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250), 600.0), 250.0), "de cerca se oye aunque haya roca")
+	_comprobar(RocaBatalla.tapa_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250)) and not RocaBatalla.tapa_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0)), "y se sabe si se oye a través de la roca")
+	var oye := SistemaVision.escucha([Vector3(0, 0, 0), Vector3(-300, 0, 0)] as Array[Vector3], Vector3(100, 0, 0), 600.0)
+	_comprobar(is_equal_approx(oye[0], 100.0) and oye[1] == Vector3.ZERO, "la escucha dice qué nave la oye mejor (%s)" % str(oye))
 	var suelo := RocaBatalla.altura_suelo(Vector3(-200, 0, 0))
 	var toca = RocaBatalla.corte_suelo(Vector3(-200, suelo + 4.0, 0), Vector3(-196, suelo - 4.0, 0))
 	_comprobar(toca != null and absf(toca.y - suelo) < 0.5 and absf(toca.x + 198.0) < 0.6, "un disparo que cae toca el suelo donde lo cruza (%s)" % str(toca))

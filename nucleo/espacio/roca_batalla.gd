@@ -126,9 +126,12 @@ static func distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> f
 	var d := desde.distance_to(hasta)
 	if d > alcance or d <= alcance * atenuacion_sonar:
 		return d
-	if libre(desde, hasta, 0.0, 0.0, paso * 2.0):
-		return d
-	return d / atenuacion_sonar
+	return d / atenuacion_sonar if tapa_sonar(desde, hasta) else d
+
+
+## ¿Hay roca entre quien escucha y lo que suena?
+static func tapa_sonar(desde: Vector3, hasta: Vector3) -> bool:
+	return not libre(desde, hasta, 0.0, 0.0, paso * 2.0)
 
 
 ## Busca con más precisión el borde de la roca entre un punto libre y uno de roca.

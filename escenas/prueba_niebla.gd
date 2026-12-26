@@ -15,6 +15,7 @@
 ##   Ratón: rueda = zoom, botón central = girar. W S D, flechas o arrastrar con los dos botones = mover cámara (la A es el Aliento).
 ##
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
+## Añade --solo-roca para hacer solo los contactos que se oyen a través de la roca.
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
 ## Tirones:  godot --path . res://escenas/prueba_niebla.tscn -- --medir
 extends "res://escenas/escena_mapa.gd"
@@ -273,6 +274,10 @@ func _capturar(carpeta: String) -> void:
 	if carpeta != "":
 		DirAccess.make_dir_recursive_absolute(carpeta)
 	_texto.visible = false
+	if "--solo-roca" in OS.get_cmdline_user_args():
+		await _capturar_roca(carpeta)
+		get_tree().quit()
+		return
 	var nombres := ["couch", "comandante", "abisal"]
 	await _esperar(1.0)
 	# 1. Cada nivel desde la cámara estratégica, con y sin niebla.
@@ -322,9 +327,7 @@ func _capturar(carpeta: String) -> void:
 	# 6. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
 	# grupo del valle, que en Couch General sí se ve.
 	poner_nivel(1)
-	for arm in _propias:
-		arm.nave.global_position += Vector3(150, 0, -560)
-		_rumbo[arm.nave].destino = arm.nave.global_position
+	_flota_junto_a_la_cresta()
 	_vista(Vector3(-1000, 0, -450), 1700.0, -65.0)
 	await _esperar(2.0)
 	await _foto(carpeta, "08_comandante_cresta_tapa")
@@ -346,3 +349,25 @@ func _capturar(carpeta: String) -> void:
 		for t in _tirones:
 			print("  ", t)
 	get_tree().quit()
+
+
+func _flota_junto_a_la_cresta() -> void:
+	for arm in _propias:
+		arm.nave.global_position += Vector3(150, 0, -560)
+		_rumbo[arm.nave].destino = arm.nave.global_position
+
+
+## Abisal: la flota junto a la cresta oeste oye a través de ella al grupo que
+## se mueve en el valle (discontinuo) y, sin roca, al de campo abierto.
+func _capturar_roca(carpeta: String) -> void:
+	poner_nivel(2)
+	_flota_junto_a_la_cresta()
+	for e in _enemigas:
+		_rumbo[e.nave].destino = e.nave.global_position + Vector3(0, 0, 150)
+	_vista(Vector3(-1000, 0, -350), 1500.0, -65.0)
+	await _esperar(5.0)
+	await _foto(carpeta, "01_tras_la_roca")
+	vision.identificadas[_enemigas[2].nave] = true
+	_vista(_enemigas[2].nave.global_position, 700.0, -65.0)
+	await _esperar(0.5)
+	await _foto(carpeta, "02_tras_la_roca_identificada")

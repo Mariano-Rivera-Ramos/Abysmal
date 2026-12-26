@@ -56,6 +56,9 @@ class Contacto:
 	## como un triángulo que apunta en `direccion`.
 	var torpedo := false
 	var direccion := Vector3.FORWARD
+	## La nave que mejor la oye tiene roca por medio: su marca sale con trazo
+	## discontinuo (según PerfilDificultad.marca_tras_roca).
+	var tras_roca := false
 	## instance_id de la unidad (para agrupar sus contactos).
 	var id := 0
 
@@ -849,10 +852,11 @@ func _sonar(delta: float) -> void:
 		_pos_previa[u] = u.global_position
 		if not (se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa) or _ruido.has(u)):
 			continue
-		var d := distancia_escucha(propias, u.global_position, alcance_escucha, oidos)
-		if d <= alcance_escucha:
+		var oye := escucha(propias, u.global_position, alcance_escucha, oidos)
+		if oye[0] <= alcance_escucha:
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
-			_nuevo_contacto(u, 2.0 * d / alcance_escucha * duracion_onda)
+			var c := _nuevo_contacto(u, 2.0 * oye[0] / alcance_escucha * duracion_onda)
+			c.tras_roca = perfil.marca_tras_roca and RocaBatalla.tapa_sonar(oye[1], u.global_position)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
@@ -887,7 +891,13 @@ static func se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: flo
 ## (RocaBatalla.distancia_sonar). Un oído mejor (`oidos`, uno por nave)
 ## la acorta: se compara siempre con `alcance`.
 static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float:
+	return escucha(propias, pos, alcance, oidos)[0]
+
+
+## [distancia de escucha, posición de la nave propia que mejor oye `pos`].
+static func escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> Array:
 	var d := INF
+	var puesto := Vector3.ZERO
 	# Primero la que mejor oye: si oye sin roca, no hace falta mirar las demás.
 	var orden := []  # [distancia sin roca, factor, posición]
 	for i in propias.size():
@@ -897,8 +907,11 @@ static func distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: fl
 	for o: Array in orden:
 		if o[0] >= d:
 			break
-		d = minf(d, RocaBatalla.distancia_sonar(o[2], pos, alcance * o[1]) / o[1])
-	return d
+		var suya: float = RocaBatalla.distancia_sonar(o[2], pos, alcance * o[1]) / o[1]
+		if suya < d:
+			d = suya
+			puesto = o[2]
+	return [d, puesto]
 
 
 ## Cuánto más lejos oye esa nave por su sonar (1 = lo normal).

@@ -828,16 +828,22 @@ class Minimapa extends Control:
 			var cp := vision.color_ping_propio if p.bando == vision.bando_jugador else vision.color_ping_enemigo
 			draw_arc(_pantalla(p.origen), p.radio / _lado * q.size.x, 0, TAU, 48, Color(cp, 0.9 if p.radio < p.alcance else 0.35), 1.5)
 		# Contactos: aro azul sin identificar, punto naranja identificado, triángulo rojo torpedo.
+		# Aro partido: se le oye a través de la roca.
 		if vision.activa:
 			for c in vision.contactos_actuales():
 				var s := _pantalla(c.posicion)
 				if c.torpedo:
 					var d := Vector2(c.direccion.x, c.direccion.z).normalized() * 5.0
 					draw_colored_polygon(PackedVector2Array([s + d, s - d + d.orthogonal() * 0.7, s - d - d.orthogonal() * 0.7]), HudBatalla.C_ROJO)
-				elif is_instance_valid(c.unidad) and vision.identificadas.has(c.unidad):
-					draw_circle(s, 3.5, HudBatalla.C_NARANJA)
-				else:
-					draw_arc(s, 4.0, 0, TAU, 12, HudBatalla.C_AZUL, 1.5)
+					continue
+				var conocido: bool = vision.identificadas.has(c.unidad)
+				var cc := HudBatalla.C_NARANJA if conocido else HudBatalla.C_AZUL
+				if conocido:
+					draw_circle(s, 2.5 if c.tras_roca else 3.5, cc)
+				if c.tras_roca:
+					MarcasContacto.aro_discontinuo(self, s, 5.5, cc)
+				elif not conocido:
+					draw_arc(s, 4.0, 0, TAU, 12, cc, 1.5)
 		for n in esc.enemigos():
 			if not vision.activa or vision.visibilidad_de(n) > 0.3:
 				draw_rect(Rect2(_pantalla(n.global_position) - Vector2(4, 4), Vector2(8, 8)), HudBatalla.C_NARANJA, false, 1.5)
