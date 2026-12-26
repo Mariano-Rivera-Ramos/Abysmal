@@ -121,9 +121,10 @@ func _triangulo(s: Vector2, d: Vector2, c: Color) -> void:
 ## Contactos de sonar: los puntos de los barridos anteriores se desvanecen en
 ## 5 barridos y dejan ver dirección y velocidad. El contacto actual lleva su
 ## recuadro: [o] sin identificar, [•] con su identidad. El recuadro y su
-## información (con trazo discontinuo si se la oye a través de la roca) siguen ahí hasta que se pierde el contacto (5 barridos sin oír
+## información siguen ahí hasta que se pierde el contacto (5 barridos sin oír
 ## ni ver la nave), y se difuminan un escalón en cada barrido sin oírla; si la nave se veía y se pierde de vista, el recuadro se
-## queda donde se la vio por última vez.
+## queda donde se la vio por última vez. Con trazo discontinuo, se la oye a
+## través de la roca.
 func _dibujar_sonar(cam: Camera3D) -> void:
 	var actuales := vision.contactos_actuales()
 	# Los recuadros ocupan su sitio antes que las etiquetas, para que ningún
