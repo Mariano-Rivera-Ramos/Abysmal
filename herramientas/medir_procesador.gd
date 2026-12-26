@@ -3,7 +3,7 @@
 ## Para no parar nada, agrupa los nodos por script (con la prioridad de proceso)
 ## y pone un cronómetro entre grupo y grupo.
 ##
-## godot --path . res://herramientas/medir_procesador.tscn [-- --segundos=8] [--sin-rafagas]
+## godot --path . res://herramientas/medir_procesador.tscn [-- --segundos=8] [--sin-rafagas] [--faccion=hadal]
 ## --sin-rafagas: un emisor de partículas por estallido, como antes.
 extends "res://herramientas/medidor_batalla.gd"
 
@@ -183,11 +183,11 @@ func _medir_funciones() -> void:
 		"motor._apartarse": func(): m._apartarse(m._otras()),
 		"motor._separar": func(): m._separar(m._otras()),
 		"motor._esquivar_roca": func(): m._esquivar_roca(m.proa() * 10.0),
-		"explosión nueva": func(): EfectosArmas.explosion(_e, _e.POS_ARCA, 20.0, FUEGO, 120.0, 2.5),
-		"fogonazo nuevo": func(): EfectosArmas.fogonazo(_e, _e.POS_ARCA, 2.0, FUEGO, 24.0, 0.12, 24.0, Vector3.UP, 0.0, true),
+		"explosión nueva": func(): _estallido(_e.POS_ARCA, true),
+		"fogonazo nuevo": func(): EfectosArmas.fogonazo(_e, _e.POS_ARCA, 2.0, _color, 24.0, 0.12, 24.0, Vector3.UP, 0.0, true),
 		"torpedo nuevo": func(): _lanzar_torpedo(),
 		"visión._calcular": func(): _e.vision._calcular(0.0),
-		"impacto nuevo": func(): EfectosArmas.impacto(_e, _e.POS_ARCA, 8.0, FUEGO, 60.0, 0.9),
+		"impacto nuevo": func(): _estallido(_e.POS_ARCA, false),
 	}
 	print("\n== por llamada ==")
 	for nombre: String in piezas:
