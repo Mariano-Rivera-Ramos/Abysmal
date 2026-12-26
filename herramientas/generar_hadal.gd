@@ -17,7 +17,7 @@ const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
 ## Daño del flak frente al láser de su tamaño: casi siempre estalla al
 ## lado del casco y no pega entero.
-const DANO_FLAK := 1.15
+const DANO_FLAK := 1.4
 
 ## torretas: arma de cada una, de proa a popa. gema: la del motor.
 const NAVES := {
@@ -78,7 +78,8 @@ func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: P
 	a.proyectil = proyectil
 	a.dano_en_borde = 0.25
 	a.espoleta = true
-	a.error_espoleta = 0.03
+	# La mediana estalla en poco radio: con el error de las demás casi no llegaría al casco.
+	a.error_espoleta = 0.02 if proyectil.radio_explosion < 15.0 else 0.03
 	a.segundos_entre_disparos = 0.0
 	a.escarcha = escarcha
 	# También es la caída del radio de la explosión: de lejos llega medio llena.

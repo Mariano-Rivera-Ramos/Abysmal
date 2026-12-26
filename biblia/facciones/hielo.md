@@ -38,14 +38,14 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 | Torreta | Golpe directo, por disparo | Radio de cerca / a 475 m / a 950 m | Cadencia |
 | --- | --- | --- | --- |
-| Mediana | 3,45 | 12 / 9 / 6 m | cada 3 s |
-| Doble | 4,6 | 18 / 13,5 / 9 m | cada 3,5 s |
-| Doble pesada | 5,75 | 24 / 18 / 12 m | cada 4 s |
+| Mediana | 4,2 | 12 / 9 / 6 m | cada 3 s |
+| Doble | 5,6 | 18 / 13,5 / 9 m | cada 3,5 s |
+| Doble pesada | 7 | 24 / 18 / 12 m | cada 4 s |
 
 - **Explosiones cronometradas**, como el flak antiaéreo de la Segunda Guerra Mundial. Los disparos estallan en el agua justo delante del casco, aunque no toquen nada, y también los que pasan de largo. Si antes topan con un casco, estallan ahí.
-- **Todo estalla a la vez.** Los cañones de una nave tiran juntos, no escalonados como en la Forja: las torretas se esperan, y la que está más cerca del blanco sale un poco después. La espoleta falla hasta 0,03 s, unos 11 m, y eso reparte la nube.
+- **Todo estalla a la vez.** Los cañones de una nave tiran juntos, no escalonados como en la Forja: las torretas se esperan, y la que está más cerca del blanco sale un poco después. La espoleta falla hasta 0,03 s, unos 11 m (0,02 s la mediana, que tiene menos radio), y eso reparte la nube.
 - **Papel:** frente al láser, pega menos de cerca y más seguro de lejos y contra naves pequeñas, porque no necesita acertar.
-- El golpe directo pega **un 15 % más que el láser de la Forja del mismo tamaño**, pero casi ningún disparo llega a tocar el casco. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
+- El golpe directo pega **un 40 % más que el láser de la Forja del mismo tamaño**, pero casi ningún disparo llega a tocar el casco. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
 - La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
