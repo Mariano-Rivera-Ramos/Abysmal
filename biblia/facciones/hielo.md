@@ -50,7 +50,7 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 - La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
 - Con fuego amigo (desde Staff), también daña a las naves propias.
-- El estallido es una **implosión**: el calor de alrededor cae en espiral hacia un círculo con el borde de escarcha, que se rellena girando de fuera hacia dentro, primero índigo y detrás negro; al llenarse se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante, que alumbra como un impacto de la Forja y deja copos. Se ve **hasta donde daña** (la tabla de arriba).
+- El estallido es una **implosión**: el calor de alrededor cae en espiral hacia un círculo con el borde de escarcha, que se rellena girando de fuera hacia dentro, primero índigo y detrás negro; al llenarse se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante, que alumbra como un impacto de la Forja y deja una nube de nieve y copos. Se ve **hasta donde daña** (la tabla de arriba).
 - Las naves alcanzadas se cubren de escarcha blanca, que se quita sola en unos 33 s.
 - La [escarcha](../tecnologia/naves.md#escarcha) que frena está **en espera**: por ahora solo se ve.
 

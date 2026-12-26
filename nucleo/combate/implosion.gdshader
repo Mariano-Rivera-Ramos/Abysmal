@@ -1,8 +1,7 @@
 // Implosión del flak de Hadal, en un cuadro de cara a la cámara. Hebras de frío caen en
 // espiral hacia un círculo con el borde de escarcha, que se rellena de fuera hacia dentro:
-// primero índigo, girando, y detrás negro. Lleno, se desploma con el contorno roto a
-// trazos cayendo detrás, y en `reventon` salta en chispas con un estallido pequeño y muy
-// brillante.
+// primero índigo, girando, y detrás negro. Lleno, se desploma, y en `reventon`
+// salta en chispas con un estallido pequeño y muy brillante que deja una nube de nieve.
 // Las formas salen de una textura de ruido, más barata que calcularlo por píxel.
 shader_type spatial;
 render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
@@ -29,7 +28,6 @@ void vertex() {
 
 // Radio del círculo ya abierto; 1 es el borde del área que daña, hasta donde llegan las hebras.
 const float BORDE = 0.32;
-const float TRAZOS = 13.0;
 const float CHISPAS = 9.0;
 
 float campana(float x, float ancho) {
@@ -74,16 +72,6 @@ vec4 disco(float r, float vuelta, float borde, float llenado, float colapso, flo
 	return vec4(luz, mix(0.75, 1.0, apagado)) * masa * (1.0 - smoothstep(0.9, 1.02, dentro)) * smoothstep(0.0, 0.1, llenado);
 }
 
-// El contorno que deja el disco al desplomarse: trazos sueltos que caen detrás de él.
-vec3 contorno(float r, float vuelta, float colapso, float s) {
-	float celda = vuelta * TRAZOS + s * 7.0;
-	float cual = mod(floor(celda), TRAZOS);
-	float trazo = 1.0 - smoothstep(0.24, 0.32, abs(fract(celda) - 0.5) * mix(0.8, 2.0, azar(cual + 5.0)));
-	float donde = BORDE * mix(1.0, 0.2, pow(colapso, 3.0 + azar(cual + 1.0)));
-	float visible = smoothstep(0.0, 0.15, colapso) * (1.0 - smoothstep(0.8, 1.0, colapso));
-	return mix(color_nucleo, color_escarcha, 0.45) * trazo * campana(r - donde, 0.008) * visible * 1.2;
-}
-
 // Las chispas del final: rayas cortas que salen del punto; `t` va de 0 a 1.
 vec3 chispas(float r, float vuelta, float t, float s) {
 	float celda = vuelta * CHISPAS + s * 5.0;
@@ -104,10 +92,35 @@ vec3 chispas(float r, float vuelta, float t, float s) {
 vec4 estallido(vec2 p, float r, float t, float s) {
 	float abierta = 1.0 - pow(1.0 - t, 4.0);
 	float n = texture(ruido, p * mix(1.3, 0.8, abierta) + vec2(s, s * 1.7)).r;
-	float bola = smoothstep(0.0, 0.5, 1.0 - r / mix(0.1, 0.42, abierta) + (n - 0.5) * 1.2 - t * 1.1);
+	float bola = smoothstep(0.0, 0.5, 1.0 - r / mix(0.1, 0.42, abierta) + (n - 0.5) * 1.2 - t * t * 1.9);
 	float halo = campana(r, 0.28) * pow(1.0 - t, 5.0);
 	vec3 tono = mix(vec3(1.0), color_nucleo, smoothstep(0.0, 0.7, t + (0.5 - n) * 0.5));
 	return vec4(tono * bola * mix(5.0, 0.8, abierta) * (0.4 + n) + mix(color_nucleo, color_escarcha, 0.4) * halo * 1.5, bola * 0.7);
+}
+
+// Copos de una capa: como mucho uno por casilla, y dos de cada cinco casillas vacías.
+float copos(vec2 q, float s) {
+	vec2 casilla = floor(q);
+	vec2 suerte = fract(sin(vec2(dot(casilla, vec2(127.1, 311.7)), dot(casilla, vec2(269.5, 183.3))) + s * 40.0) * 4375.5);
+	float tamano = max(fract(suerte.x * 7.3 + suerte.y * 3.1) - 0.4, 0.0) * 0.27;
+	return smoothstep(tamano, tamano * 0.3, length(fract(q) - mix(vec2(0.16), vec2(0.84), suerte))) * step(0.02, tamano);
+}
+
+// Luz (rgb) y opacidad de la nube de nieve: polvo tenue y dos capas de copos que se abren
+// con el estallido y caen. Va en el mismo cuadro, así no gasta partículas.
+vec4 nieve(vec2 p, float r, float t, float s) {
+	float abierta = 1.0 - pow(1.0 - t, 4.0);
+	vec2 caido = p - vec2(0.0, 0.12 * t * t);
+	vec2 q = caido / mix(0.2, 0.8, abierta);
+	float lejos = length(q);
+	float n = texture(ruido, q * 0.4 + vec2(s, s * 1.7)).r;
+	float apagado = 1.0 - smoothstep(0.3, 1.0, t);
+	float polvo = smoothstep(0.1, 1.1, 1.0 - lejos + (n - 0.5) * 1.1) * n * 0.3 * apagado * apagado;
+	// Las capas van giradas y caen a distinto paso, para que no se note la cuadrícula.
+	vec2 girado = vec2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8);
+	float copo = copos(girado * 9.0 + s * 9.0, s) + copos((q.yx - vec2(t * 0.12, 0.0)) * 14.0 + s * 5.0, s + 0.3) * 0.7;
+	copo *= (1.0 - smoothstep(0.35, 1.1, lejos + (0.5 - n) * 0.8)) * apagado * (1.0 - smoothstep(0.85, 1.0, r));
+	return vec4(color_escarcha * (polvo + copo) + color_nucleo * polvo * 0.6, polvo + copo * 0.5);
 }
 
 void fragment() {
@@ -123,19 +136,19 @@ void fragment() {
 		float llenado = min(progreso / lleno, 1.0);
 		float t = progreso / reventon;
 		float n = remolino(r, vuelta, t, semilla);
-		// Las hebras se quedan fuera del hueco que deja el círculo al desplomarse.
-		c = hebras(r, n, t, BORDE * mix(1.0, 0.2, pow(colapso, 3.5)));
 		float borde = BORDE * mix(0.72, 1.0, smoothstep(0.0, 1.0, llenado)) * mix(1.0, 0.12, colapso * colapso);
+		c = hebras(r, n, t, borde);
 		if (r < borde * 1.02) {
 			vec4 d = disco(r, vuelta, borde, llenado, colapso, semilla);
 			c = d + c * (1.0 - d.a);
 		}
 		float aro = campana(r - borde * (0.9 + 0.25 * n), 0.028) * smoothstep(0.0, 0.12, llenado) * n;
 		c.rgb += mix(color_nucleo, color_escarcha, 0.35) * aro * 3.2;
-		c.rgb += contorno(r, vuelta, colapso, semilla);
 	} else {
 		float t = (progreso - reventon) / (1.0 - reventon);
-		c = estallido(p, r, min(t * 1.4, 1.0), semilla);
+		// El estallido y las chispas se van antes y dejan ver la nieve.
+		vec4 e = estallido(p, r, min(t * 1.4, 1.0), semilla);
+		c = e + nieve(p, r, t, semilla) * (1.0 - e.a);
 		c.rgb += chispas(r, vuelta, min(t * 1.8, 1.0), semilla);
 	}
 	c *= borde_suave(SCREEN_UV, INV_PROJECTION_MATRIX, VERTEX.z, suavizado);
