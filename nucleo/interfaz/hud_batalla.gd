@@ -435,7 +435,7 @@ func _crear_ordenes() -> void:
 	var a := _fila(v, "Armas")
 	for d in [["fuego", "Fuego", "Encendido: las elegidas disparan solas. Apagado: alto el fuego, también al moverse (Espacio)", func(): escena.alternar_fuego()],
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
-			["aliento", "Aliento", "Aliento de Batis del Crisol: carga 15 s y dispara (E)", func(): escena.aliento()],
+			["aliento", "Aliento", "Superarma de proa del Arca: gira, carga 15 s y dispara (E)\nCrisol: Aliento de Batis · Tenebrario: Apagavelas, que deja sin energía a lo que atraviesa", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
 			["bengala", "Bengala", "Pon varias zonas con clic izq. y dispáralas pulsando otra vez (B). Una por nave elegida; recarga 15 s", func(): escena.bengalas.alternar()]]:
 		var b := _boton(d[1], d[2], d[3], 88)
@@ -659,19 +659,21 @@ func _actualizar_botones() -> void:
 	var listos := 0
 	var tubos := 0
 	var aliento := ""
+	var a_oscuras := false
 	for m: MotorNave in escena.motores:
 		var arm := ArmamentoNave.de(m.nave)
 		if m in lista:
 			listos += arm.torpedos_listos()
 			tubos += arm.tubos.size()
 		if arm.estado_aliento != ArmamentoNave.EstadoAliento.SIN_ALIENTO:
-			aliento = ["", "Aliento", "Cargando", "Apagón", "Espera"][arm.estado_aliento]
+			aliento = ["", arm.nombre_superarma(), "Cargando", "Apagón", "Espera"][arm.estado_aliento]
 			if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
 				aliento += " %.0f" % arm.segundos_aliento()
+			a_oscuras = arm.sin_energia()
 	_botones["torpedos"].text = "Torp. %d/%d" % [listos, tubos]
 	_botones["torpedos"].disabled = listos == 0
 	_botones["aliento"].text = aliento if aliento != "" else "Aliento"
-	_botones["aliento"].disabled = aliento == ""
+	_botones["aliento"].disabled = aliento == "" or a_oscuras
 
 
 # --- Tarjeta de una nave -----------------------------------------------------------------
@@ -737,6 +739,10 @@ class Tarjeta extends Control:
 		# Torpedos listos: un punto por tubo.
 		for i in arm.tubos.size():
 			draw_circle(Vector2(10 + i * 9, 97), 3.0, HudBatalla.C_CIAN if i < arm.torpedos_listos() else Color(0.2, 0.26, 0.28))
+		if arm.sin_energia():
+			draw_rect(r, Color(0.0, 0.0, 0.03, 0.65))
+			draw_string(fuente, Vector2(6, 34), "Sin energía", HORIZONTAL_ALIGNMENT_CENTER, size.x - 12, 12, HudBatalla.C_INK)
+			draw_string(fuente, Vector2(6, 50), "%.0f s" % ceilf(arm.segundos_sin_energia()), HORIZONTAL_ALIGNMENT_CENTER, size.x - 12, 12, HudBatalla.C_INK)
 
 	func _barra(y: float, p: float, col: Color, alto: float) -> void:
 		draw_rect(Rect2(8, y, size.x - 16, alto), Color(0.1, 0.15, 0.18))

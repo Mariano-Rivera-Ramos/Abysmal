@@ -168,6 +168,12 @@ func programar_derribo(nave: Node3D, distancia: float) -> void:
 		_derribo_distancia = distancia
 
 
+## Una Apagavelas lo deja sin motor: se pierde sin estallar.
+func apagar() -> void:
+	if not _acabado:
+		_terminar()
+
+
 func velocidad() -> Vector3:
 	return direccion * arma.proyectil.velocidad
 

@@ -164,7 +164,7 @@ func _ve(p: Node3D, pos: Vector3, cuerpo: float) -> bool:
 	elif perfil:
 		radio = perfil.radio_vision
 	var arm := ArmamentoNave.de(p)
-	if perfil and perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+	if perfil and perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.sin_energia():
 		radio *= 0.3
 	if MotorNave.distancia_plana(p.global_position, pos) > radio + cuerpo:
 		return false

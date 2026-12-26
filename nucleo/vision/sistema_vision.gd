@@ -289,7 +289,7 @@ func _calcular(dt: float) -> void:
 			continue
 		var r := float(u.get_meta(META_RADIO)) if u.has_meta(META_RADIO) else perfil.radio_vision
 		var arm := ArmamentoNave.de(u)
-		if perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+		if perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.sin_energia():
 			r *= 0.3  # sin energía, sus luces se apagan
 		if arm:
 			# Nunca menos que la propia nave: el Crisol no se corta a sí mismo.
@@ -667,7 +667,7 @@ func _senal_luz(u: Node3D, e: Dictionary, propias: Array[Vector3]) -> void:
 			d = minf(d, p.distance_to(u.global_position))
 		var k := clampf(1.0 - d / alcance, 0.0, 1.0)
 		fuerza = k * k * (1.0 - e.v)
-		if arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.APAGON:
+		if arm and arm.sin_energia():
 			fuerza = 0.0
 	if fuerza <= 0.01:
 		if is_instance_valid(e.senal):
