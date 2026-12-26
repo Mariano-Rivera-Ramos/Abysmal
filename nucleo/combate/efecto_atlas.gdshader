@@ -36,13 +36,7 @@ instance uniform float adelanto = 0.0;
 
 void vertex() {
 	MODELVIEW_MATRIX = cara_a_camara(MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX);
-	// Se encoge lo mismo que se acerca: en pantalla mide igual.
-	vec3 centro = MODELVIEW_MATRIX[3].xyz;
-	float lejos = max(length(centro), 0.001);
-	float k = 1.0 - min(adelanto, lejos * 0.5) / lejos;
-	MODELVIEW_MATRIX[3].xyz = centro * k;
-	MODELVIEW_MATRIX[0].xyz *= k;
-	MODELVIEW_MATRIX[1].xyz *= k;
+	MODELVIEW_MATRIX = adelantar(MODELVIEW_MATRIX, adelanto);
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 

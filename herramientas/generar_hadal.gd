@@ -15,6 +15,9 @@ const ARMAS := "res://datos/armas/hadal/"
 const PROYECTILES := "res://datos/proyectiles/hadal/"
 const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
+## Daño del flak frente al láser de su tamaño: casi siempre estalla al lado del casco y no
+## pega entero. La doble sube menos para que el Sepulcro siga igualado con el Martillo.
+const DANO_FLAK := {"flak_ligero": 1.4, "flak": 1.25, "flak_pesado": 1.4}
 
 ## torretas: arma de cada una, de proa a popa. gema: la del motor.
 const NAVES := {
@@ -39,10 +42,10 @@ const NAVES := {
 func _init() -> void:
 	for d: String in [CASCOS, ARMAS, PROYECTILES]:
 		DirAccess.make_dir_recursive_absolute(d)
-	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 20.0, 45.0, 4.0, 0.6))
-	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8))
-	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1))
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 12.0, 45.0), 0.08)
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 18.0, 55.0), 0.10)
+	# La de popa del Crisol: cada tubo parte de uno de su triple (Mariano, 2026-12-24).
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 24.0, 70.0), 0.12)
 	_apagavelas()
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
@@ -54,20 +57,19 @@ func _init() -> void:
 	quit()
 
 
-## Pega y vuela como el láser de la Forja del mismo tamaño; cambia cómo estalla.
-func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float, trazo: float, grosor: float) -> ProyectilDef:
+## Vuela y se ve en vuelo como el láser de la Forja del mismo tamaño (el color lo pone
+## la nave); cambia cómo estalla y pega DANO_FLAK[id] veces lo suyo.
+func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float) -> ProyectilDef:
 	var p: ProyectilDef = load("res://datos/proyectiles/forja/%s.tres" % copia).duplicate()
 	p.nombre = nombre
+	p.dano = snappedf(p.dano * DANO_FLAK[id], 0.01)
 	p.radio_explosion = radio
 	p.radio_luz_impacto = luz
 	p.duracion_luz_impacto = 0.8
-	p.largo_trazo = trazo
-	p.grosor = grosor
-	p.burbujas_por_metro = 0.25
 	return Comun.guardar(p, PROYECTILES + id + ".tres")
 
 
-func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: ProyectilDef) -> void:
+func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: ProyectilDef, escarcha: float) -> void:
 	var a: ArmaDef = load(ARMAS_FORJA + copia + ".tres").duplicate()
 	a.nombre = nombre
 	a.municion = "Flak"
@@ -75,10 +77,15 @@ func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: P
 	a.alcance_max = ALCANCE_FLAK
 	a.proyectil = proyectil
 	a.dano_en_borde = 0.25
+	a.espoleta = true
+	# La mediana estalla en poco radio: con el error de las demás casi no llegaría al casco.
+	a.error_espoleta = 0.02 if proyectil.radio_explosion < 15.0 else 0.03
+	a.segundos_entre_disparos = 0.0
+	a.escarcha = escarcha
 	# También es la caída del radio de la explosión: de lejos llega medio llena.
 	a.caida_radio_luz = Comun.curva(1.0, 0.5)
-	a.efecto = "Estalla en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
-	a.lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
+	a.efecto = "Estalla a la distancia del blanco, aunque no lo toque, en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
+	a.lore = "Lanza gemas vaciadas con espoleta de tiempo: todas se rompen a la vez al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
 	Comun.guardar(a, ARMAS + id + ".tres")
 
 

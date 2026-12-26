@@ -27,7 +27,7 @@ const ARMAS := [
 ]
 const BLANCO := preload("res://datos/cascos/forja/diseno_martillo.tres")
 const DISTANCIAS_CASCO := [0.0, 8.0, 25.0, 60.0]
-const DISTANCIAS_TIRO := [0.0, 250.0, 500.0, 750.0]
+const DISTANCIAS_TIRO := [0.0, 250.0, 475.0, 902.0]
 const COLORES := [
 	["fuego", Color(1.0, 0.45, 0.2)],
 	["hielo", Color(0.45, 0.75, 1.0)],
@@ -178,6 +178,73 @@ func _captura(carpeta: String, nombre: String) -> void:
 	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
 
 
+## La implosión paso a paso: tragando, a punto de cerrarse, el reventón y los copos.
+## Una detonación por foto, porque guardar cada una tarda más que el efecto.
+func _capturas_implosion(carpeta: String) -> void:
+	var pasos := {"a": 0.2, "b": 0.5, "c": 0.7, "d": 0.88, "e": 1.1, "f": 2.2}
+	for letra: String in pasos:
+		_detonar()
+		await _esperar(pasos[letra])
+		await _captura(carpeta, "09_flak_%s_%.1fs" % [letra, pasos[letra]])
+		await _esperar(5.0)
+	# Lo que encoge con la distancia de tiro, tragando y reventado.
+	for i in [0, 2, 3]:
+		_i_tiro = i
+		for t: float in [0.2, 1.0]:
+			_detonar()
+			await _esperar(t)
+			await _captura(carpeta, "09_flak_tiro_%03dm_%.1fs" % [DISTANCIAS_TIRO[i], t])
+			await _esperar(5.0)
+	_i_tiro = 0
+
+
+## El láser de la Forja (arriba) y el flak de Hadal (abajo) en vuelo, de lado.
+func _capturas_proyectiles(carpeta: String) -> void:
+	set_process(false)
+	var centro := Vector3(0.0, 400.0, 0.0)
+	_camara.global_position = centro + Vector3(0.0, 0.0, 70.0)
+	_camara.look_at(centro, Vector3.UP)
+	var pareja := [
+		[preload("res://datos/armas/forja/torreta_doble.tres"), COLORES[0][1], 10.0],
+		[preload("res://datos/armas/hadal/flak_doble.tres"), COLORES[2][1], -10.0],
+	]
+	# La primera salva calienta los sombreadores; la foto es de la segunda.
+	for salva in 2:
+		for p: Array in pareja:
+			var d := DisparoArma.new()
+			d.arma = p[0]
+			d.color = p[1]
+			d.direccion = Vector3.RIGHT
+			add_child(d)
+			d.global_position = centro + Vector3(-60.0, p[2], 0.0)
+		await _esperar(0.22)
+		if salva == 1:
+			await _captura(carpeta, "13_proyectiles")
+		await _esperar(6.0)
+
+
+## Un Tenebrario tira al Martillo de costado: toda la salva estalla a la vez por delante
+## del casco. Una salva por foto, porque guardarla tarda más que el efecto.
+func _capturas_salva(carpeta: String) -> void:
+	_blanco.escarcha = 0.0
+	_camara.global_position = Vector3(90.0, 50.0, 130.0)
+	_camara.look_at(Vector3(10.0, 0.0, 0.0), Vector3.UP)
+	var diseno: DisenoNave = preload("res://datos/cascos/hadal/diseno_tenebrario.tres")
+	var n: Node3D = diseno.casco.modelo.instantiate()
+	add_child(n)
+	n.global_position = Vector3(400.0, 0.0, 0.0)
+	var arca := ArmamentoNave.montar(n, diseno, 0)
+	arca.objetivo = _blanco.nave
+	arca.fuego_libre = true
+	for t: float in [0.2, 0.8]:
+		var limite := Time.get_ticks_msec() + 12000
+		while not get_children().any(func(h: Node) -> bool: return h is ImplosionHelada) and Time.get_ticks_msec() < limite:
+			await get_tree().process_frame
+		await _esperar(t)
+		await _captura(carpeta, "14_salva_%.1fs" % t)
+		await _esperar(2.0)
+
+
 ## Cada receta a su momento más vistoso; luego la mina de lejos.
 func _capturas(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
@@ -188,14 +255,19 @@ func _capturas(carpeta: String) -> void:
 		GeneradorExplosiones.detonar(self, Vector3(0.0, -3000.0, 0.0), r)
 	await _esperar(8.0)
 	var nombres := ["golpe_directo", "contacto", "proximidad", "mina", "secundaria", "derribo", "torpedo", "laser", "flak"]
-	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2, 0.5]
+	var momentos := [0.25, 0.35, 0.35, 0.9, 1.4, 0.2, 0.35, 0.2, 0.0]
 	var distancias := [0, 0, 2, 3, 0, 3, 0, 0, 0]
 	for i in nombres.size():
 		_i = i
 		_i_casco = distancias[i]
 		_i_color = 2 if nombres[i] == "flak" else 0
 		_dist_cam = clampf(_receta().radio * 7.0, 60.0, 400.0)
+		if nombres[i] == "flak":
+			_dist_cam = 170.0
 		_camara_orbita()
+		if nombres[i] == "flak":
+			await _capturas_implosion(carpeta)
+			continue
 		_detonar()
 		await _esperar(momentos[i])
 		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
@@ -229,4 +301,13 @@ func _capturas(carpeta: String) -> void:
 	await _esperar(0.2)
 	await _captura(carpeta, "11_contra_roca")
 	await _esperar(3.0)
+	# El Martillo cubierto de escarcha, alumbrado por un fogonazo.
+	_blanco.escarcha = 1.0
+	_dist_cam = 90.0
+	_camara_orbita()
+	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
+	await _esperar(0.1)
+	await _captura(carpeta, "12_escarcha")
+	await _capturas_proyectiles(carpeta)
+	await _capturas_salva(carpeta)
 	get_tree().quit()

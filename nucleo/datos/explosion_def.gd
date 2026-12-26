@@ -5,6 +5,7 @@
 ## Piezas (todas opcionales):
 ##   destello      fogonazo inicial del color del elemento
 ##   pulso         la burbuja de gas que crece y se deshace al comprimirse (atlas de Blender)
+##   implosion     un núcleo negro que traga calor y luz y revienta en escarcha (hielo)
 ##   onda          la cáscara de presión que se abre muy rápido
 ##   metal         chispazo, vapor y gotas de metal fundido contra un casco
 ##   columna       burbujas que suben hasta perderse (delata dónde estalló)
@@ -28,7 +29,7 @@ enum Detonacion {
 	SECUNDARIA,
 	## Torpedo derribado a medio camino por la antiproximidad: un estallido pequeño.
 	DERRIBO,
-	## Flak de Hadal: la gema se rompe y se traga el calor: poca luz y sin brasas.
+	## Flak de Hadal: la gema se rompe y se traga el calor hasta reventar en escarcha.
 	FLAK,
 }
 
@@ -43,6 +44,7 @@ enum Detonacion {
 @export var con_destello: bool = true
 @export var con_pulso: bool = true
 @export var con_onda: bool = true
+@export var con_implosion: bool = false
 ## Chispazo, vapor y metal fundido: solo si estalla contra un casco.
 @export var con_metal: bool = false
 @export var con_brasas: bool = true
@@ -146,9 +148,11 @@ static func preset(tipo: Detonacion, radio_base: float = -1.0) -> ExplosionDef:
 		Detonacion.FLAK:
 			d.nombre = "Flak"
 			d.radio = 30.0
+			d.con_destello = false
+			d.con_pulso = false
+			d.con_implosion = true
 			d.con_brasas = false
 			d.con_columna = false
-			d.escala_duracion = 0.6
 			d.escala_burbujas = 0.5
 			d.luz_por_metro = 1.8
 			d.duracion_luz = 0.8

@@ -38,6 +38,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `color_bando(bando: int) -> Color`
 - `material_aditivo(color: Color, energia: float) -> StandardMaterial3D`: Material que solo suma luz: trazos, destellos y chispas.
 - `malla_atlas(ruta: String, columnas: int, filas: int, color: Color, energia_calor: float, suavizado: float, adelanto: float) -> MeshInstance3D`: Cuadro de un estallido animado con un atlas de Blender (efecto_atlas.gdshader).
+- `cuadro_a_camara(material: Material, suavizado: float, adelanto: float) -> MeshInstance3D`: Cuadro que mira siempre a la cámara, para un sombreador con `suavizado` y `adelanto`.
 - `malla_sin_sombra(malla: Mesh, material: Material) -> MeshInstance3D`: Malla que solo se ve: no da sombra.
 - `nucleo_brillante(color: Color, energia: float) -> MeshInstance3D`: Bolita que brilla: el magnesio de la bengala y su brasa.
 - `luz(color: Color, alcance: float, energia: float, atenuacion := 1.0) -> OmniLight3D`: Luz de un arma o un estallido, sin sombra: abre la niebla de guerra (SistemaVision.luz_reveladora).
@@ -45,6 +46,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `burbujas_estallido(cantidad: int, vida: float, tamano: float, calor: Color, explosividad: float, radio: float, radio_emision: float, empuje: Vector2, freno: Vector2) -> CPUParticles3D`: Burbujas que un estallido de `radio` metros lanza en todas direcciones de una vez.
 - `subida_burbujas(tamano: float) -> Vector3`: Cómo suben, una vez frenado el empujón, las burbujas de un estallido (RafagasParticulas.soltar): aceleración mínima y máxima, y segundos que aceleran antes de seguir a velocidad constante.
 - `chispas(cantidad: int, vida: float, velocidad: float, tamano: float, color: Color) -> CPUParticles3D`: Chispas o brasas que salen disparadas y se apagan enseguida.
+- `copos(cantidad: int, radio: float, color: Color) -> CPUParticles3D`: Copos de escarcha que un estallido de `radio` metros deja en el agua.
 - `explosion(padre: Node, pos: Vector3, radio: float, elemento_color: Color, radio_luz: float, duracion_luz: float, con_brasas: bool = true) -> ExplosionSubmarina`: Una explosión submarina en `pos`.
 - `impacto(padre: Node, pos: Vector3, radio: float, color: Color, radio_luz: float, duracion_luz: float, normal: Vector3 = Vector3.UP, contra_roca: bool = false) -> Node3D`: Un disparo que da en un casco: chispazo, vapor y metal fundido.
 - `destello(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz: float = 4.0, luz_corta := false) -> Destello`: Un destello corto: fogonazo de cañón, chispazo, brillo de carga.
@@ -321,6 +323,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`cara_a_camara.gdshaderinc`** · `nucleo/combate/cara_a_camara.gdshaderinc`
 
 - `cara_a_camara(mat4 modelo, mat4 vista, mat4 inv_vista)`: MODELVIEW_MATRIX de un cuadro que mira siempre a la cámara y conserva su escala.
+- `adelantar(mat4 modelo_vista, float metros)`: Acerca el cuadro `metros` hacia la cámara y lo encoge lo mismo: en pantalla mide igual, pero tapa el casco que atraviesa.
 
 **`chorro_aliento.gdshaderinc`** · `nucleo/combate/chorro_aliento.gdshaderinc`
 
