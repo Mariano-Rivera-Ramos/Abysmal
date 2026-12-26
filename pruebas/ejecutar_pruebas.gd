@@ -64,6 +64,7 @@ func _initialize() -> void:
 	_prueba_efectos_armas()
 	_prueba_bengala()
 	await _prueba_punteria_bengalas()
+	await _prueba_punteria_aliento()
 	await _prueba_controles_batalla()
 	_prueba_generador_explosiones()
 	await _prueba_gestor_luces()
@@ -1585,6 +1586,63 @@ func _prueba_punteria_bengalas() -> void:
 	await process_frame
 
 
+## El botón Aliento sin naves elegidas: pasa de un Arca a otra y se elige a dónde dispara.
+func _prueba_punteria_aliento() -> void:
+	print("Apuntar el Aliento entre Arcas")
+	var pantalla := _pantalla_de_prueba()
+	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	pantalla.add_child(e)
+	await process_frame
+	e.set_process(false)
+	var p: PunteriaAliento = e.punteria_aliento
+	var crisol: MotorNave = e.arcas()[0]
+	var otra: MotorNave = e._nave(e.TENEBRARIO, e.salida() + Vector3(0, 0, 500))
+	e.motores.append(otra)
+	var en_camara := func(m: MotorNave) -> bool: return MotorNave.distancia_plana(e._pivote.position, m.nave.global_position) < 0.1
+	e.seleccion.clear()
+	var vistas := []
+	for i in 3:
+		e.aliento()
+		vistas.append(p.arca)
+		_comprobar(p.activa() and en_camara.call(p.arca), "pulsación %d: apunta con la cámara en %s" % [i + 1, p.arca.nave.name])
+	_comprobar(vistas == [crisol, otra, crisol] and e.seleccion.is_empty(), "pasa de una a otra, vuelve a la primera y no elige nada")
+	var arm := ArmamentoNave.de(crisol.nave)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO, "solo con apuntar no carga")
+	RocaBatalla.mapa = null
+	var enemiga: MotorNave = e.martillo_enemigo
+	for m: MotorNave in e.motores:
+		if m != crisol:
+			m.nave.global_position += Vector3(0, 0, 3000)
+	enemiga.nave.global_position = crisol.nave.global_position + Vector3(0, 0, -800)
+	await _avanzar(0.1)
+	_comprobar(not e._visible(enemiga.nave) and not p.trayecto(Vector3.FORWARD).choca, "el trazo no delata a un enemigo oculto")
+	e.vision.activa = false
+	var t := p.trayecto(Vector3.FORWARD)
+	_comprobar(t.choca and absf(t.hasta.z - enemiga.nave.global_position.z) < 100.0, "y se para en uno a la vista")
+	e.vision.activa = true
+	# A un punto del agua, sin enemigo debajo: la nave gira hacia él y el derecho cancela.
+	var pos := Vector2(960, 850)
+	var punto: Vector3 = e._punto_bajo_raton(pos)
+	arm.objetivo = null
+	_clic(p, pos)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO and not p.activa(), "el clic izquierdo dispara y deja de apuntar")
+	var antes := absf(arm.angulo_a_objetivo())
+	await _avanzar(1.0)
+	_comprobar(arm.punto_objetivo_aliento().is_equal_approx(punto) and absf(arm.angulo_a_objetivo()) < antes - 3.0, "gira hacia el punto elegido (de %.0f° a %.0f°)" % [antes, absf(arm.angulo_a_objetivo())])
+	e.aliento()
+	e.aliento()
+	_comprobar(p.arca == crisol, "se puede volver al Arca que carga")
+	_clic(p, pos, MOUSE_BUTTON_RIGHT)
+	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.LISTO and not arm.orientar and p.activa(), "el derecho cancela la carga y sigue apuntando")
+	_clic(p, pos, MOUSE_BUTTON_RIGHT)
+	_comprobar(not p.activa(), "otro derecho sale")
+	e.aliento()
+	e.seleccion.append(crisol)
+	_comprobar(not p.activa(), "elegir una nave sale")
+	pantalla.queue_free()
+	await process_frame
+
+
 ## Doble Retroceso, la F con y sin nave elegida y el panel de órdenes.
 func _prueba_controles_batalla() -> void:
 	print("Cámara y panel de órdenes")
@@ -1669,7 +1727,8 @@ func _arrastrar_en(pantalla: Viewport, desde: Vector2, hasta: Vector2) -> void:
 	pantalla.push_input(c, true)
 
 
-func _clic(b: PunteriaBengalas, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
+## `b`: PunteriaBengalas o PunteriaAliento.
+func _clic(b: Object, pos: Vector2, boton := MOUSE_BUTTON_LEFT, doble := false) -> void:
 	var c := _evento_clic(pos, boton, doble)
 	b.entrada(c)
 	c.pressed = false

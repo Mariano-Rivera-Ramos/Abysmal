@@ -435,11 +435,11 @@ func _crear_ordenes() -> void:
 	var a := _fila(v, "Armas")
 	for d in [["fuego", "Fuego", "Encendido: las elegidas disparan solas. Apagado: alto el fuego, también al moverse (Espacio)", func(): escena.alternar_fuego()],
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
-			["aliento", "Aliento", "Superarma de proa del Arca: gira, carga 15 s y dispara (E)\nCrisol: Aliento de Batis · Tenebrario: Apagavelas, que deja sin energía a lo que atraviesa", func(): escena.aliento()],
+			["aliento", "Aliento", "Superarma de proa del Arca: gira, carga 15 s y dispara (E)\nCrisol: Aliento de Batis · Tenebrario: Apagavelas, que deja sin energía a lo que atraviesa\nSin naves elegidas: pasa de un Arca a otra para elegir a dónde dispara", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
 			["bengala", "Bengala", "Pon varias zonas con clic izq. y dispáralas pulsando otra vez (B). Una por nave elegida; recarga 15 s", func(): escena.bengalas.alternar()]]:
 		var b := _boton(d[1], d[2], d[3], 88)
-		if d[0] in ["fuego", "bengala"]:
+		if d[0] in ["fuego", "aliento", "bengala"]:
 			b.toggle_mode = true
 		a.add_child(b)
 		_botones[d[0]] = b
@@ -533,7 +533,7 @@ func _process(delta: float) -> void:
 	_actualizar_arca()
 	_actualizar_tarjetas()
 	_actualizar_botones()
-	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else _ayuda_bengalas()
+	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else _ayuda_bengalas() + escena.punteria_aliento.ayuda()
 	_minimapa.queue_redraw()
 
 
@@ -658,22 +658,29 @@ func _actualizar_botones() -> void:
 	_botones["ping"].disabled = espera_ping > 0.0
 	var listos := 0
 	var tubos := 0
-	var aliento := ""
-	var a_oscuras := false
-	for m: MotorNave in escena.motores:
+	for m in lista:
 		var arm := ArmamentoNave.de(m.nave)
-		if m in lista:
-			listos += arm.torpedos_listos()
-			tubos += arm.tubos.size()
-		if arm.estado_aliento != ArmamentoNave.EstadoAliento.SIN_ALIENTO:
-			aliento = ["", arm.nombre_superarma(), "Cargando", "Apagón", "Espera"][arm.estado_aliento]
-			if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
-				aliento += " %.0f" % arm.segundos_aliento()
-			a_oscuras = arm.sin_energia()
+		listos += arm.torpedos_listos()
+		tubos += arm.tubos.size()
 	_botones["torpedos"].text = "Torp. %d/%d" % [listos, tubos]
 	_botones["torpedos"].disabled = listos == 0
-	_botones["aliento"].text = aliento if aliento != "" else "Aliento"
-	_botones["aliento"].disabled = aliento == "" or a_oscuras
+	_actualizar_boton_aliento()
+
+
+func _actualizar_boton_aliento() -> void:
+	var b: Button = _botones["aliento"]
+	b.set_pressed_no_signal(escena.punteria_aliento.activa())
+	var m: MotorNave = escena.arca_del_aliento()
+	if m == null:
+		b.text = "Aliento"
+		b.disabled = true
+		return
+	var arm := ArmamentoNave.de(m.nave)
+	b.text = ["", arm.nombre_superarma(), "Cargando", "Apagón", "Espera"][arm.estado_aliento]
+	if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
+		b.text += " %.0f" % arm.segundos_aliento()
+	# Sin naves elegidas siempre se puede pasar a otra Arca.
+	b.disabled = arm.sin_energia() and not escena.seleccion.is_empty()
 
 
 # --- Tarjeta de una nave -----------------------------------------------------------------
