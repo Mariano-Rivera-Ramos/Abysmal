@@ -20,9 +20,6 @@ extends Node3D
 ## Solo la nave en su dique, sin interfaz ni teclas (el ratón sí mueve la cámara): el
 ## fondo de la pantalla de título.
 @export var solo_fondo := false
-## Ángulos desde los que se ve cada nave al llegar a ella (radianes).
-@export var guinada_base := deg_to_rad(-118.0)
-@export var cabeceo_base := deg_to_rad(24.0)
 ## Vaivén de la cámara alrededor de la nave: cuánto (radianes) y cada cuánto (s).
 @export var vaiven := 0.05
 @export var periodo_vaiven := 42.0
@@ -37,8 +34,8 @@ const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
 const DERECHA := [Tipos.Hueco.DEFENSA, Tipos.Hueco.MOTOR, Tipos.Hueco.UTIL_TRASERA]
 const BOTONES_GIRO := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE
-## Lo que tarda la cámara de una nave a otra (`viajar_a`).
-const SEGUNDOS_VIAJE := 3.2
+## Lo que tarda el zoom al cambiar de nave (`cambiar_con_zoom`).
+const SEGUNDOS_ZOOM := 2.0
 const C_BRONCE := Color(0.52, 0.36, 0.2, 0.75)
 const C_BRASA := Color(1.0, 0.55, 0.25, 1.0)
 const C_CARMESI := Color(0.95, 0.16, 0.1, 1.0)
@@ -57,53 +54,13 @@ class Hueco:
 	var etiqueta_energia: Label
 	var marca: MeshInstance3D
 
-## Una nave en su dique. Al viajar hay dos o más a la vez, a tamaño real.
-class Muelle extends Node3D:
-	var suelo_y := 0.0
-	## Los de las grúas, a estribor.
-	var pilares: Array[Node] = []
-	var _mallas: Array[Node] = []
-	## Luz -> su energía con el dique a la vista.
-	var _luces: Dictionary[Light3D, float] = {}
-	var _visto := Vector2.ONE
-
-	## Se llama con la nave y el dique ya montados.
-	func reunir() -> void:
-		_mallas = find_children("*", "GeometryInstance3D", true, false)
-		for l: Light3D in find_children("*", "Light3D", true, false):
-			_luces[l] = l.light_energy
-
-	## De 0 (nada) a 1 (entero): todo el muelle, y sus pilares además por su cuenta.
-	func mostrar(opacidad: float, opacidad_pilares: float) -> void:
-		var visto := Vector2(opacidad, opacidad_pilares)
-		if visto == _visto:
-			return
-		_visto = visto
-		for m: GeometryInstance3D in _mallas:
-			m.transparency = 1.0 - opacidad
-		for m: GeometryInstance3D in pilares:
-			m.transparency = 1.0 - opacidad * opacidad_pilares
-		for l in _luces:
-			l.light_energy = _luces[l] * opacidad
-
-## De dónde sale la cámara en un viaje, por dónde pasa y cuánto lleva (0 a 1).
-class Viaje:
-	var t := 0.0
-	var mira := Vector3.ZERO
-	var distancia := 0.0
-	var mira_media := Vector3.ZERO
-	var distancia_media := 0.0
-	var guinada := 0.0
-	var cabeceo := 0.0
-	var largo_niebla := 0.0
-
 var _flota: Array[DisenoNave] = []
 var _i_nave := 0
 var _nave: Node3D
 var _caja := AABB()
-var _muelle: Muelle
-## Los que se quitan al terminar el viaje.
-var _muelles_atras: Array[Muelle] = []
+var _dique: Node3D
+## Los de las grúas, a estribor.
+var _pilares: Array[MeshInstance3D] = []
 var _entorno: Environment
 var _scroll_ficha: ScrollContainer
 var _huecos: Array[Hueco] = []
@@ -114,14 +71,11 @@ var _tiempo := 0.0
 # Cámara orbital.
 var _camara: Camera3D
 var _luz_trabajo: DirectionalLight3D
-var _guinada := 0.0
-var _cabeceo := 0.0
+var _guinada := deg_to_rad(-118.0)
+var _cabeceo := deg_to_rad(24.0)
 var _distancia := 10.0
-var _mira := Vector3.ZERO
-var _t_vaiven := 0.0
 var _largo_niebla := 1.0
-## null con la cámara ya en su nave.
-var _viaje: Viaje
+var _zoom: Tween
 
 # Interfaz.
 var volver: Button
@@ -150,8 +104,6 @@ var _grupo_huecos := ButtonGroup.new()
 
 
 func _ready() -> void:
-	_guinada = guinada_base
-	_cabeceo = cabeceo_base
 	if solo_fondo:
 		for d in flota_inicial:
 			_flota.append(d.copiar())
@@ -363,11 +315,15 @@ func _caja_mesh(tam: Vector3, pos: Vector3, mat: Material, padre: Node3D) -> Mes
 ## Dique seco a la medida de la nave: suelo con rejilla, cunas, pórticos con
 ## focos ámbar y nieve marina. Todo apagado salvo los puntos de luz.
 func _construir_dique() -> void:
-	var largo := _largo()
+	if _dique:
+		_dique.queue_free()
+	_dique = Node3D.new()
+	add_child(_dique)
+	var largo := maxf(_caja.size.z, 4.0)
 	var ancho := maxf(_caja.size.x, 2.0)
 	var alto := maxf(_caja.size.y, 1.0)
 	var suelo_y := _caja.position.y - alto * 0.18
-	_muelle.suelo_y = suelo_y
+	_ajustar_niebla(largo)
 	var metal := _metal(Color(0.07, 0.075, 0.08))
 	var bronce := _metal(Color(0.3, 0.2, 0.11), 0.5)
 	var viga := _metal(Color(0.03, 0.032, 0.035), 0.95)
@@ -376,19 +332,20 @@ func _construir_dique() -> void:
 	# Suelo con rejilla tenue.
 	var suelo := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
-	plano.size = Vector2(largo * 4.0, largo * 4.0)
+	# Igual para todas: una nave pequeña vista de lejos no flota sobre un cuadradito.
+	plano.size = Vector2(800.0, 800.0)
 	suelo.mesh = plano
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
 uniform float paso = 1.0;
 uniform vec3 linea : source_color = vec3(0.55, 0.32, 0.12);
-varying vec2 sitio;
-void vertex() { sitio = VERTEX.xz; }
+varying vec3 mundo;
+void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 g = abs(fract(sitio / paso - 0.5) - 0.5) / fwidth(sitio / paso);
+	vec2 g = abs(fract(mundo.xz / paso - 0.5) - 0.5) / fwidth(mundo.xz / paso);
 	float l = 1.0 - min(min(g.x, g.y), 1.0);
-	float lejos = smoothstep(paso * 30.0, paso * 4.0, length(sitio));
+	float lejos = smoothstep(paso * 30.0, paso * 4.0, length(mundo.xz));
 	ALBEDO = vec3(0.025, 0.03, 0.032);
 	METALLIC = 0.8;
 	ROUGHNESS = 0.55;
@@ -400,16 +357,17 @@ void fragment() {
 	mat_suelo.set_shader_parameter("paso", largo / 12.0)
 	suelo.material_override = mat_suelo
 	suelo.position = Vector3(0.0, suelo_y, _caja.get_center().z)
-	_muelle.add_child(suelo)
+	_dique.add_child(suelo)
 
 	# Cunas bajo la quilla.
 	var cz := _caja.get_center().z
 	for i in 5:
 		var z := cz + lerpf(-0.36, 0.36, i / 4.0) * largo
 		var h := _caja.position.y + alto * 0.06 - suelo_y
-		_caja_mesh(Vector3(ancho * 0.55, h, largo * 0.025), Vector3(0.0, suelo_y + h * 0.5, z), bronce, _muelle)
+		_caja_mesh(Vector3(ancho * 0.55, h, largo * 0.025), Vector3(0.0, suelo_y + h * 0.5, z), bronce, _dique)
 
 	# Pórticos con focos.
+	_pilares.clear()
 	var foco_mat := _emisivo(Color(1.0, 0.62, 0.3), 6.0)
 	var alto_portico := alto * 1.9
 	for i in 4:
@@ -417,9 +375,9 @@ void fragment() {
 		var sep := ancho * 1.6
 		var grosor := largo * 0.02
 		# Grúas en voladizo desde el muro de estribor: nada entre la cámara y la nave.
-		var pilar := _caja_mesh(Vector3(grosor, alto_portico, grosor), Vector3(sep, suelo_y + alto_portico * 0.5, z), metal, _muelle)
-		_caja_mesh(Vector3(sep * 1.35, grosor * 1.4, grosor * 1.4), Vector3(sep * 0.33, suelo_y + alto_portico, z), viga, _muelle)
-		_caja_mesh(Vector3(grosor * 1.8, grosor * 0.6, grosor * 1.8), Vector3(0.0, suelo_y + alto_portico - grosor, z), foco_mat, _muelle)
+		_pilares.append(_caja_mesh(Vector3(grosor, alto_portico, grosor), Vector3(sep, suelo_y + alto_portico * 0.5, z), metal, _dique))
+		_caja_mesh(Vector3(sep * 1.35, grosor * 1.4, grosor * 1.4), Vector3(sep * 0.33, suelo_y + alto_portico, z), viga, _dique)
+		_caja_mesh(Vector3(grosor * 1.8, grosor * 0.6, grosor * 1.8), Vector3(0.0, suelo_y + alto_portico - grosor, z), foco_mat, _dique)
 		var foco := SpotLight3D.new()
 		foco.light_color = Color(1.0, 0.68, 0.4)
 		foco.light_energy = 9.0
@@ -430,10 +388,9 @@ void fragment() {
 		foco.shadow_enabled = i == 1
 		foco.position = Vector3(0.0, suelo_y + alto_portico - grosor * 3.0, z)
 		foco.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
-		_muelle.add_child(foco)
+		_dique.add_child(foco)
 		# Piloto rojo en el pilar.
-		var piloto := _caja_mesh(Vector3.ONE * grosor * 0.5, Vector3(sep - grosor, suelo_y + alto_portico * 0.55, z), _emisivo(C_CARMESI, 4.0), _muelle)
-		_muelle.pilares.append_array([pilar, piloto])
+		_pilares.append(_caja_mesh(Vector3.ONE * grosor * 0.5, Vector3(sep - grosor, suelo_y + alto_portico * 0.55, z), _emisivo(C_CARMESI, 4.0), _dique))
 
 	# Muro del dique, de una sola cara: desde el otro lado no tapa la nave al girar.
 	var muro := MeshInstance3D.new()
@@ -443,7 +400,7 @@ void fragment() {
 	muro.material_override = metal
 	muro.position = Vector3(ancho * 2.4, suelo_y + alto_portico * 0.8, cz)
 	muro.rotation.y = -PI / 2.0
-	_muelle.add_child(muro)
+	_dique.add_child(muro)
 
 	# Resplandor de fragua bajo la nave.
 	var brasa := OmniLight3D.new()
@@ -451,14 +408,13 @@ void fragment() {
 	brasa.light_energy = 1.2
 	brasa.omni_range = largo * 0.6
 	brasa.position = Vector3(0.0, suelo_y + alto * 0.1, cz)
-	_muelle.add_child(brasa)
+	_dique.add_child(brasa)
 
 	# Nieve marina.
 	var nieve := GPUParticles3D.new()
 	nieve.amount = 400
 	nieve.lifetime = 14.0
 	nieve.preprocess = 14.0
-	nieve.local_coords = true
 	nieve.visibility_aabb = AABB(Vector3(-largo, -largo, -largo) + Vector3(0, 0, cz), Vector3.ONE * largo * 2.0)
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
@@ -482,96 +438,7 @@ void fragment() {
 	q.material = qm
 	nieve.draw_pass_1 = q
 	nieve.position = Vector3(0.0, _caja.get_center().y + alto * 0.5, cz)
-	_muelle.add_child(nieve)
-
-
-## Cambia de nave de golpe.
-func _mostrar_nave(i: int) -> void:
-	if _muelle:
-		_muelles_atras.append(_muelle)
-	_quitar_muelles_atras()
-	_atracar(i)
-	_viaje = null
-	_mira = _punto_de_mira()
-	_distancia = _distancia_de_encuadre()
-	_ajustar_niebla(_largo())
-
-
-## Lleva la cámara a otra nave, atracada a tamaño real delante de la que se ve: se
-## aparta hasta verlas juntas y se acerca a la nueva. Vale también a mitad de otro viaje.
-func viajar_a(i: int) -> void:
-	_viaje = Viaje.new()
-	_viaje.mira = _mira
-	_viaje.distancia = _distancia
-	_viaje.largo_niebla = _largo_niebla
-	_viaje.cabeceo = _cabeceo
-	# Por el lado corto, aunque se le hayan dado varias vueltas a la nave.
-	_viaje.guinada = guinada_base + wrapf(_guinada + _angulo_vaiven() - guinada_base, -PI, PI)
-	_t_vaiven = 0.0
-	var anterior := _muelle
-	var largo := _largo()
-	var proa_z := anterior.position.z + _caja.position.z
-	var mira_anterior := _punto_de_mira()
-	var popa_z := anterior.position.z + _caja.end.z
-	_muelles_atras.append(anterior)
-	_atracar(i)
-	# Los dos suelos a la misma altura, el pequeño un poco por encima para que se vea.
-	var resalte := minf(largo, _largo()) * 0.01 * signf(largo - _largo())
-	# Tan cerca como se pueda sin que, al llegar, la anterior siga en el cuadro.
-	_muelle.position = Vector3(0.0, anterior.position.y + anterior.suelo_y - _muelle.suelo_y + resalte,
-		popa_z + _distancia_de_encuadre() * 0.65 - _caja.get_center().z)
-	var hilera := _muelle.position.z + _caja.end.z - proa_z
-	_viaje.mira_media = (mira_anterior + _punto_de_mira()) * 0.5
-	# Algo hacia la anterior, que se ve más cerca y se iría bajo el menú.
-	_viaje.mira_media.z = proa_z + hilera * 0.42
-	_viaje.distancia_media = hilera * 1.1
-
-
-func _avanzar_viaje(delta: float) -> void:
-	# Un tirón al cargar la nave no se come el viaje.
-	_viaje.t = minf(_viaje.t + minf(delta, 1.0 / 30.0) / SEGUNDOS_VIAJE, 1.0)
-	var t := _viaje.t
-	if t < 0.5:
-		_mover_entre(_viaje.mira, _viaje.distancia, _viaje.mira_media, _viaje.distancia_media, smoothstep(0.0, 0.5, t))
-	else:
-		_mover_entre(_viaje.mira_media, _viaje.distancia_media, _punto_de_mira(), _distancia_de_encuadre(), smoothstep(0.5, 1.0, t))
-	var k := smoothstep(0.0, 1.0, t)
-	_guinada = lerpf(_viaje.guinada, guinada_base, k)
-	_cabeceo = lerpf(_viaje.cabeceo, cabeceo_base, k)
-	_ajustar_niebla(_viaje.largo_niebla * pow(_largo() / _viaje.largo_niebla, k))
-	if t >= 1.0:
-		_viaje = null
-		_quitar_muelles_atras()
-
-
-## Zoom de ritmo parejo (se multiplica, no se suma). La mirada avanza al compás de la
-## distancia: así la nave a la que se acerca no se sale del cuadro.
-func _mover_entre(mira_a: Vector3, a: float, mira_b: Vector3, b: float, k: float) -> void:
-	_distancia = a * pow(b / a, k)
-	_mira = mira_a.lerp(mira_b, k if is_equal_approx(a, b) else (_distancia - a) / (b - a))
-
-
-func _quitar_muelles_atras() -> void:
-	for m in _muelles_atras:
-		m.queue_free()
-	_muelles_atras.clear()
-
-
-func _largo() -> float:
-	return maxf(_caja.size.z, 4.0)
-
-
-func _distancia_de_encuadre() -> float:
-	return _caja.size.length() * 1.4
-
-
-## Un poco por debajo de la nave: así queda encima de la barra de la flota.
-func _punto_de_mira() -> Vector3:
-	return _muelle.position + _caja.get_center() - Vector3(0.0, _caja.size.y * 0.3, 0.0)
-
-
-func _angulo_vaiven() -> float:
-	return sin(_t_vaiven / periodo_vaiven * TAU) * vaiven
+	_dique.add_child(nieve)
 
 
 ## La niebla escala con la nave: si no, el Crisol desaparece en ella.
@@ -581,15 +448,51 @@ func _ajustar_niebla(largo: float) -> void:
 	_entorno.volumetric_fog_density = 0.25 / largo
 
 
-## Pone la nave `i` en un muelle nuevo, en el origen.
-func _atracar(i: int) -> void:
+## Cambia de nave sin mover la cámara y luego la acerca o la aleja hasta encuadrarla:
+## así se nota cuánto más grande o más pequeña es que la anterior.
+func cambiar_con_zoom(i: int) -> void:
+	var distancia := _distancia
+	var niebla := _largo_niebla
+	_mostrar_nave(i)
+	# Desde muy cerca, la cámara quedaría dentro de una nave más grande.
+	var casco: Variant = _caja.intersects_segment(_mira() + _hacia_camara() * _caja.size.length() * 2.0, _mira())
+	if casco != null:
+		distancia = maxf(distancia, _mira().distance_to(casco) * 1.05)
+	# Se multiplica en vez de sumar: el ritmo se ve parejo de cerca y de lejos.
+	var zoom := func(k: float, distancia_final: float, niebla_final: float) -> void:
+		_distancia = distancia * pow(distancia_final / distancia, k)
+		_ajustar_niebla(niebla * pow(niebla_final / niebla, k))
+	zoom = zoom.bind(_distancia, _largo_niebla)
+	zoom.call(0.0)
+	_zoom = create_tween()
+	_zoom.tween_method(zoom, 0.0, 1.0, SEGUNDOS_ZOOM).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Un poco por debajo de la nave: así queda encima de la barra de la flota.
+func _mira() -> Vector3:
+	return _caja.get_center() - Vector3(0.0, _caja.size.y * 0.3, 0.0)
+
+
+## Dirección de la nave a la cámara, con su vaivén.
+func _hacia_camara() -> Vector3:
+	var guinada := _guinada + sin(_tiempo / periodo_vaiven * TAU) * vaiven
+	return Vector3(cos(_cabeceo) * sin(guinada), sin(_cabeceo), cos(_cabeceo) * cos(guinada))
+
+
+func _parar_zoom() -> void:
+	if _zoom:
+		_zoom.kill()
+
+
+func _mostrar_nave(i: int) -> void:
+	_parar_zoom()
 	_i_nave = i
 	_cerrar_ficha()
-	_muelle = Muelle.new()
-	add_child(_muelle)
+	if _nave:
+		_nave.queue_free()
 	var d := _diseno()
 	_nave = d.casco.modelo.instantiate()
-	_muelle.add_child(_nave)
+	add_child(_nave)
 	_caja = _caja_de(_nave)
 	if d.afinacion:
 		AplicadorGemas.aplicar_a_todas(_nave, d.afinacion, estado_gemas)
@@ -597,11 +500,11 @@ func _atracar(i: int) -> void:
 	LucesNave.fijar(_nave, LucesNave.GRUPO_TOBERAS, 0.25)
 	LucesNave.fijar(_nave, LucesNave.GRUPO_BRASAS, 0.5)
 	_construir_dique()
+	_distancia = _caja.size.length() * 1.4
 	_construir_huecos()
 	_crear_marcas()
 	_rellenar_columnas()
 	_actualizar_cabecera()
-	_muelle.reunir()
 	for j in botones_nave.size():
 		botones_nave[j].set_pressed_no_signal(j == i)
 
@@ -632,22 +535,14 @@ func _crear_marcas() -> void:
 
 func _process(delta: float) -> void:
 	_tiempo += delta
-	if _viaje:
-		_avanzar_viaje(delta)
-	else:
-		_t_vaiven += delta
 	if _camara and _caja.has_volume():
-		var guinada := _guinada + _angulo_vaiven()
-		var dir := Vector3(cos(_cabeceo) * sin(guinada), sin(_cabeceo), cos(_cabeceo) * cos(guinada))
-		_camara.position = _mira + dir * _distancia
-		_camara.look_at(_mira)
+		_camara.position = _mira() + _hacia_camara() * _distancia
+		_camara.look_at(_mira())
 		_camara.h_offset = -_distancia * desvio
 		_camara.far = _distancia * 20.0
 		# Vista desde estribor, los pilares taparían la nave.
-		var pilares := 1.0 - smoothstep(-0.1, 0.3, sin(guinada))
-		_muelle.mostrar(smoothstep(0.0, 0.3, _viaje.t) if _viaje else 1.0, pilares)
-		for m in _muelles_atras:
-			m.mostrar(1.0 - smoothstep(0.7, 1.0, _viaje.t), pilares)
+		for p in _pilares:
+			p.transparency = smoothstep(-0.1, 0.3, _hacia_camara().x)
 	for h in _huecos:
 		if h.marca:
 			var activo := h == _hueco_sel or h == _hueco_encima
@@ -660,14 +555,14 @@ func _process(delta: float) -> void:
 		_lineas.queue_redraw()
 
 
-## Arrastrar gira alrededor de la nave y la rueda acerca. Durante un viaje manda el viaje.
+## Arrastrar gira alrededor de la nave y la rueda acerca.
 func _mover_camara(evento: InputEvent) -> void:
-	if _viaje:
-		return
 	if evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_parar_zoom()
 			_distancia = maxf(_distancia * 0.9, _caja.size.length() * 0.5)
 		elif evento.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_parar_zoom()
 			_distancia = minf(_distancia * 1.1, _caja.size.length() * 2.5)
 	elif evento is InputEventMouseMotion and evento.button_mask & BOTONES_GIRO:
 		_guinada -= evento.relative.x * 0.006

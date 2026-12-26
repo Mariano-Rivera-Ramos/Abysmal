@@ -10,9 +10,9 @@
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás de la Forja y las de Hadal: es
-## solo para mirarlas, no cambia la flota. La cámara viaja de una a otra a tamaño
-## real; arrastrar gira la nave y la rueda la acerca. Desde todas las escenas se
-## vuelve aquí con Esc.
+## solo para mirarlas, no cambia la flota. Al cambiar, la cámara se acerca o se
+## aleja según su tamaño; arrastrar gira la nave y la rueda la acerca. Desde todas las
+## escenas se vuelve aquí con Esc.
 ##
 ## Capturas: godot --path . res://escenas/titulo.tscn -- --capturas=<carpeta>
 extends Node
@@ -62,7 +62,7 @@ func _ready() -> void:
 	_fondo.solo_fondo = true
 	_fondo.flota_inicial = NAVES
 	# La nave a la derecha y casi a oscuras: mandan los focos del dique y las gemas.
-	_fondo.cabeceo_base = deg_to_rad(12.0)
+	_fondo._cabeceo = deg_to_rad(12.0)
 	_fondo.vaiven = 0.3
 	_fondo.periodo_vaiven = 90.0
 	_fondo.desvio = 0.22
@@ -85,7 +85,7 @@ func cambiar_nave(paso: int) -> void:
 		return
 	_i_nave = posmod(_i_nave + paso, NAVES.size())
 	_nombre_nave.text = NAVES[_i_nave].casco.nombre.to_upper()
-	_fondo.viajar_a(_i_nave)
+	_fondo.cambiar_con_zoom(_i_nave)
 
 
 ## Izquierda y derecha, del teclado o del mando. Va en _input para que el menú no
@@ -276,9 +276,9 @@ func _capturar(carpeta: String) -> void:
 	for i in NAVES.size():
 		cambiar_nave(1)
 		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]
-		await get_tree().create_timer(_fondo.SEGUNDOS_VIAJE * 0.5).timeout
-		await _foto(carpeta, nombre + "_a_medio_viaje")
-		await get_tree().create_timer(_fondo.SEGUNDOS_VIAJE).timeout
+		await get_tree().create_timer(0.2).timeout
+		await _foto(carpeta, nombre + "_antes_del_zoom")
+		await get_tree().create_timer(_fondo.SEGUNDOS_ZOOM + 0.5).timeout
 		await _foto(carpeta, nombre)
 	# Girada a estribor, el lado del muro, como si se arrastrara el ratón.
 	var arrastre := InputEventMouseMotion.new()

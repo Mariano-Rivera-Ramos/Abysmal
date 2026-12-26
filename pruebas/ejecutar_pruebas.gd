@@ -264,35 +264,31 @@ func _hasta_escena(ruta: String) -> bool:
 	return false
 
 
-## La cámara del título viaja entre naves a tamaño real, y el ratón la gira y la acerca.
+## Al cambiar de nave la cámara del título hace zoom, y el ratón la gira y la acerca.
 func _prueba_vitrina_titulo(t: Node) -> void:
 	var f: Node = t._fondo
-	_comprobar(await _hasta_llegar(f) and f._muelles_atras.is_empty(), "al llegar solo queda el dique de la nave que se ve")
+	var segundos: float = f.SEGUNDOS_ZOOM + 0.3
+	await create_timer(segundos).timeout
 	var cerca: float = f._distancia
 	t.cambiar_nave(1)
-	_comprobar(f._muelles_atras.size() == 1 and is_equal_approx(f._distancia, cerca), "el viaje empieza donde estaba la cámara, con las dos naves puestas")
-	_comprobar(await _hasta_llegar(f) and f._distancia > cerca * 5.0, "de la Vigilia al Crisol se aleja (de %.0f a %.0f m)" % [cerca, f._distancia])
+	_comprobar(is_equal_approx(f._distancia, cerca), "el Crisol sale con la cámara donde estaba (%.0f m)" % f._distancia)
+	await create_timer(segundos).timeout
 	var lejos: float = f._distancia
+	_comprobar(lejos > cerca * 5.0, "y luego se aleja hasta encuadrarlo (de %.0f a %.0f m)" % [cerca, lejos])
+	t.cambiar_nave(-1)
+	await create_timer(segundos).timeout
+	_comprobar(is_equal_approx(f._distancia, cerca), "al volver a la Vigilia se acerca (%.1f m)" % f._distancia)
+	var guinada: float = f._guinada
 	var arrastre := InputEventMouseMotion.new()
 	arrastre.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	arrastre.relative = Vector2(100, 0)
 	f._unhandled_input(arrastre)
-	_comprobar(not is_equal_approx(f._guinada, f.guinada_base), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
+	_comprobar(not is_equal_approx(f._guinada, guinada), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
 	var rueda := InputEventMouseButton.new()
 	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
 	rueda.pressed = true
 	f._unhandled_input(rueda)
-	_comprobar(f._distancia < lejos, "la rueda la acerca (de %.0f a %.0f m)" % [lejos, f._distancia])
-	t.cambiar_nave(-1)
-	_comprobar(await _hasta_llegar(f) and is_equal_approx(f._distancia, cerca) and is_equal_approx(f._guinada, f.guinada_base), "y al volver a la Vigilia se acerca y recupera el ángulo de siempre (%.1f m, guiñada %.2f)" % [f._distancia, f._guinada])
-
-
-## Espera a que la cámara del dique termine su viaje (tope: 10 s).
-func _hasta_llegar(fondo: Node) -> bool:
-	var fin := Time.get_ticks_msec() + 10000
-	while fondo._viaje != null and Time.get_ticks_msec() < fin:
-		await process_frame
-	return fondo._viaje == null
+	_comprobar(f._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f._distancia])
 
 
 ## El título lleva a cada escena y desde ellas se vuelve.
