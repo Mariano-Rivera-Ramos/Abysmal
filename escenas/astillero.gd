@@ -479,13 +479,9 @@ func _hacia_camara() -> Vector3:
 	return Vector3(cos(_cabeceo) * sin(guinada), sin(_cabeceo), cos(_cabeceo) * cos(guinada))
 
 
-func _parar_zoom() -> void:
+func _mostrar_nave(i: int) -> void:
 	if _zoom:
 		_zoom.kill()
-
-
-func _mostrar_nave(i: int) -> void:
-	_parar_zoom()
 	_i_nave = i
 	_cerrar_ficha()
 	if _nave:
@@ -555,14 +551,15 @@ func _process(delta: float) -> void:
 		_lineas.queue_redraw()
 
 
-## Arrastrar gira alrededor de la nave y la rueda acerca.
+## Arrastrar gira alrededor de la nave y la rueda acerca, salvo durante el zoom de un
+## cambio de nave: la cámara aún está fuera de los topes de la nueva.
 func _mover_camara(evento: InputEvent) -> void:
 	if evento is InputEventMouseButton and evento.pressed:
+		if _zoom and _zoom.is_running():
+			return
 		if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_parar_zoom()
 			_distancia = maxf(_distancia * 0.9, _caja.size.length() * 0.5)
 		elif evento.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_parar_zoom()
 			_distancia = minf(_distancia * 1.1, _caja.size.length() * 2.5)
 	elif evento is InputEventMouseMotion and evento.button_mask & BOTONES_GIRO:
 		_guinada -= evento.relative.x * 0.006

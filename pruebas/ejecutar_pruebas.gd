@@ -267,11 +267,17 @@ func _hasta_escena(ruta: String) -> bool:
 ## Al cambiar de nave la cámara del título hace zoom, y el ratón la gira y la acerca.
 func _prueba_vitrina_titulo(t: Node) -> void:
 	var f: Node = t._fondo
+	f.vaiven = 0.0
 	var segundos: float = f.SEGUNDOS_ZOOM + 0.3
 	await create_timer(segundos).timeout
 	var cerca: float = f._distancia
 	t.cambiar_nave(1)
-	_comprobar(is_equal_approx(f._distancia, cerca), "el Crisol sale con la cámara donde estaba (%.0f m)" % f._distancia)
+	_comprobar(is_equal_approx(f._distancia, cerca), "el Crisol sale con la cámara donde estaba (a %.1f m, y estaba a %.1f)" % [f._distancia, cerca])
+	var rueda := InputEventMouseButton.new()
+	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
+	rueda.pressed = true
+	f._unhandled_input(rueda)
+	_comprobar(is_equal_approx(f._distancia, cerca), "la rueda espera a que acabe el zoom (%.1f m)" % f._distancia)
 	await create_timer(segundos).timeout
 	var lejos: float = f._distancia
 	_comprobar(lejos > cerca * 5.0, "y luego se aleja hasta encuadrarlo (de %.0f a %.0f m)" % [cerca, lejos])
@@ -284,9 +290,6 @@ func _prueba_vitrina_titulo(t: Node) -> void:
 	arrastre.relative = Vector2(100, 0)
 	f._unhandled_input(arrastre)
 	_comprobar(not is_equal_approx(f._guinada, guinada), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
-	var rueda := InputEventMouseButton.new()
-	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
-	rueda.pressed = true
 	f._unhandled_input(rueda)
 	_comprobar(f._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f._distancia])
 
