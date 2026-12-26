@@ -1,5 +1,5 @@
 ## Mide lo que cuestan muchas explosiones a la vez, con y sin focos de luz.
-## Monta la prueba de ataque al Arca (Abisal, flota de 20) y lanza ráfagas
+## Monta la prueba de ataque al Arca (Línea, flota de 20) y lanza ráfagas
 ## iguales alternando focos sí / no. Escribe los tiempos por fotograma en consola.
 ##
 ## godot --path . res://herramientas/medir_focos.tscn -- --sin-circulos [--variante=nombre]

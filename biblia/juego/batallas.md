@@ -84,7 +84,7 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 - **Ratón:** el izquierdo elige naves y, apuntando bengalas, pone cada zona; el derecho da órdenes y, apuntando, quita la última zona. Con los dos a la vez se arrastra el mapa, igual que con `WASD` o las flechas.
 - **Aliento sin naves elegidas** (botón o `E`): cada pulsación pasa a la siguiente de tus Arcas, le centra la cámara y enseña el camino de su superarma hacia el cursor, hasta la roca o la nave a la vista que lo pararía. El clic izquierdo dispara a ese punto (sobre un enemigo a la vista, la proa lo sigue); el derecho sale o, si esa Arca está cargando, cancela la carga. El trazo no delata enemigos ocultos.
 - **Cámara:** `F` va a las naves elegidas y, sin ninguna elegida, a tu Arca (si no llevas, a tu nave más grande). `Retroceso` dos veces vuelve a la vista del principio, sobre tu flota.
-- La batalla se juzga en **Abisal sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
+- La batalla se juzga en **Línea sin círculos de luz**: alumbran gemas, motores, fogonazos y explosiones, sobre una luz general tenue y verde azulada en el fondo marino.
 
 Pendiente de decidir: si se suman piezas de los otros bocetos (el telégrafo de máquinas y el reloj de aguja de la Sala de sonar, el resplandor de bordes de Oscuridad primero, al quedar delatado).
 

@@ -1,6 +1,6 @@
 ## Mide cuánto cuesta cada parte de la iluminación en plena batalla: la apaga un
 ## momento, la compara con el tramo normal de justo antes y repite. Monta la
-## prueba de ataque al Arca (Abisal sin círculos de luz, flota de 20).
+## prueba de ataque al Arca (Línea sin círculos de luz, flota de 20).
 ## También añade luces de más, sin y con sombra, para saber cuántas caben.
 ##
 ## godot --path . res://herramientas/medir_iluminacion.tscn [-- --rondas=3] [--rapido] [--variantes=gestor] [--escenario=explosiones]

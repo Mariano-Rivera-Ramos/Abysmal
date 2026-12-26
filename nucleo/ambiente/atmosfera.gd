@@ -34,7 +34,7 @@ extends Node3D
 		_marcar_cambio()
 ## Cuánta luz general del perfil queda con `solo_luz_natural` (0 = nada, 1 = la
 ## del perfil). Con `color_luz_natural`, medida para que el suelo abierto del
-## Abisal salga verde azulado, RGB (7, 28, 31) en pantalla.
+## Línea salga verde azulado, RGB (7, 28, 31) en pantalla.
 @export_range(0.0, 6.0, 0.01) var luz_general_natural: float = 1.8:
 	set(v):
 		luz_general_natural = v

@@ -3,6 +3,7 @@
 ## izquierda, el menú:
 ##   Atacar     prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
 ##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
+##              (antes de las dos se elige el rango en seleccion_rango.tscn)
 ##   Escaramuza astillero.tscn: eliges los módulos de tus naves, y de ahí
 ##              pasas a las flotas y el mapa (escaramuza.tscn)
 ##   Editor     editor.tscn: colocas naves de los dos bandos y las pruebas
@@ -19,10 +20,12 @@ extends Node
 
 const ASTILLERO := preload("res://escenas/astillero.tscn")
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
+const RANGO := "res://escenas/seleccion_rango.tscn"
+## `batalla`: la que se juega tras elegir el rango.
 const ENTRADAS := [
-	{"texto": "Atacar", "escena": "res://escenas/prueba_ui_batalla.tscn",
+	{"texto": "Atacar", "escena": RANGO, "batalla": "res://escenas/prueba_ui_batalla.tscn",
 		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
-	{"texto": "Defender", "escena": "res://escenas/batalla_defensa.tscn",
+	{"texto": "Defender", "escena": RANGO, "batalla": "res://escenas/batalla_defensa.tscn",
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
 	{"texto": "Escaramuza", "escena": "res://escenas/astillero.tscn",
 		"detalle": "Prepara tus naves en el astillero y elige después\nlas dos flotas y un mapa igual para los dos."},
@@ -242,7 +245,10 @@ func _entrada(e: Dictionary) -> Button:
 	b.focus_entered.connect(pintar.bind(true))
 	b.focus_exited.connect(pintar.bind(false))
 	b.mouse_entered.connect(b.grab_focus)
-	b.pressed.connect(_ir.bind(e.escena))
+	b.pressed.connect(func() -> void:
+		if e.has("batalla"):
+			AjustesBatalla.escena = e.batalla
+		_ir(e.escena))
 	return b
 
 

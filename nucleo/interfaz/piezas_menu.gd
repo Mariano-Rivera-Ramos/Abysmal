@@ -1,4 +1,4 @@
-## Piezas comunes de las pantallas de menú (título, escaramuza y editor de naves):
+## Piezas comunes de las pantallas de menú (título, rango, escaramuza y editor de naves):
 ## los mismos textos, botones y colores en todas.
 class_name PiezasMenu
 extends RefCounted
@@ -21,14 +21,19 @@ static func boton(texto_: String, accion: Callable, ancho := 0.0) -> Button:
 	b.text = texto_
 	b.custom_minimum_size = Vector2(ancho, 44)
 	b.add_theme_font_size_override(&"font_size", 17)
-	# El tema no marca el foco: aquí se maneja también con teclado o mando.
+	marcar_foco(b)
+	b.pressed.connect(accion)
+	return b
+
+
+## Un borde en el botón con el foco: el tema no lo marca, y los menús se manejan
+## también con teclado o mando.
+static func marcar_foco(b: Button) -> void:
 	var foco := StyleBoxFlat.new()
 	foco.draw_center = false
 	foco.border_color = C_BRASA
 	foco.set_border_width_all(2)
 	b.add_theme_stylebox_override(&"focus", foco)
-	b.pressed.connect(accion)
-	return b
 
 
 ## Una fila de botones de los que solo hay uno pulsado. `valores`: valor ->
@@ -53,6 +58,15 @@ static func dificultades(actual: Callable, elegir: Callable, refrescos: Array[Ca
 	for i in perfiles.size():
 		niveles[i] = [perfiles[i].nombre, perfiles[i].descripcion]
 	return opciones(niveles, actual, elegir, refrescos)
+
+
+## El fondo casi negro de las pantallas sin escena detrás.
+static func fondo() -> ColorRect:
+	var f := ColorRect.new()
+	f.color = Color(0.0, 0.012, 0.018)
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return f
 
 
 ## Pantalla negra con el rótulo de carga, oculta hasta que haga falta.

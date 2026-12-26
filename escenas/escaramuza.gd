@@ -128,11 +128,7 @@ func _refrescar() -> void:
 # --- Construcción ---------------------------------------------------------------
 
 func _construir() -> void:
-	var fondo := ColorRect.new()
-	fondo.color = Color(0.0, 0.012, 0.018)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fondo)
+	add_child(PiezasMenu.fondo())
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)

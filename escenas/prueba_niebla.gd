@@ -3,14 +3,14 @@
 ## en el valle al otro lado de la cresta oeste.
 ##
 ## Teclas:
-##   1 Couch General · 2 Comandante · 3 Abisal       nivel de visión
+##   1 Armchair · 2 Staff · 3 Línea   nivel de visión
 ##   Clic derecho   mover la flota             Espacio  fuego libre (a lo que ves)
 ##   X   el enemigo abre fuego (sus fogonazos lo delatan)
 ##   M   el grupo enemigo a campo abierto se mueve (el sonar lo oye)
 ##   B   bengala donde apunta el ratón         A        Aliento de Batis
 ##   N   niebla sí / no (comparar)             L        realce de lectura sí / no
 ##   C   recuadros de contacto sí / no         H        ocultar texto
-##   O   (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
+##   O   (Línea) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##       ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   Ratón: rueda = zoom, botón central = girar. W S D, flechas o arrastrar con los dos botones = mover cámara (la A es el Aliento).
 ##
@@ -238,7 +238,7 @@ func _aliento() -> void:
 func _actualizar_texto() -> void:
 	var p := vision.perfil
 	var vistos := _enemigas.filter(func(e): return vision.visibilidad_de(e.nave) > 0.5).size()
-	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Couch General · 2 Comandante · 3 Abisal · clic derecho mover · Espacio fuego · X el enemigo dispara · M el enemigo se mueve · B bengala · A Aliento · N niebla · L realce · O sin círculos de luz (Abisal) · C recuadros · H texto" % [
+	_texto.text = "%s — %s\nEnemigos a la vista: %d de %d   Fuego libre: %s   Niebla: %s   Realce: %s\n\n1 Armchair · 2 Staff · 3 Línea · clic derecho mover · Espacio fuego · X el enemigo dispara · M el enemigo se mueve · B bengala · A Aliento · N niebla · L realce · O sin círculos de luz (Línea) · C recuadros · H texto" % [
 		p.nombre, p.descripcion, vistos, _enemigas.size(), "sí" if _fuego else "no",
 		"sí" if vision.activa else "no", "sin círculos" if vision.sin_circulos else ("sí" if p.realce_lectura > 0.0 else "no")]
 
@@ -290,7 +290,7 @@ func _capturar(carpeta: String) -> void:
 		poner_nivel(i)
 		await _esperar(1.5)
 		await _foto(carpeta, "%02d_%s" % [i + 1, nombres[i]])
-	# 2. Abisal sin y con realce de lectura, de cerca.
+	# 2. Línea sin y con realce de lectura, de cerca.
 	_vista(Vector3(-1150, 0, 40), 800.0, -45.0)
 	poner_nivel(2)
 	vision.perfil.realce_lectura = 0.0
@@ -299,18 +299,18 @@ func _capturar(carpeta: String) -> void:
 	vision.perfil.realce_lectura = PERFILES[2].realce_lectura
 	await _esperar(0.3)
 	await _foto(carpeta, "05_abisal_con_realce")
-	# 3. Abisal: el enemigo dispara desde la oscuridad y sus fogonazos lo delatan.
+	# 3. Línea: el enemigo dispara desde la oscuridad y sus fogonazos lo delatan.
 	enemigo_abre_fuego()
 	# La foto, en el momento en que un fogonazo deja ver al que dispara.
 	await _hasta(func(): return _enemigas.any(func(e): return vision.visibilidad_de(e.nave) >= 0.8), 10.0)
 	await _foto(carpeta, "06_abisal_fogonazos_delatan")
 	enemigo_abre_fuego()
-	# 4. Abisal: una bengala sobre el grupo enemigo.
+	# 4. Línea: una bengala sobre el grupo enemigo.
 	await _esperar(2.0)
 	await _hasta(lanzar_bengala(Vector3(-800, 30, 180)).encendida, 30.0)
 	await _esperar(3.0)
 	await _foto(carpeta, "07_abisal_bengala")
-	# 5. Abisal: el grupo enemigo se mueve en la oscuridad. El sonar lo oye en
+	# 5. Línea: el grupo enemigo se mueve en la oscuridad. El sonar lo oye en
 	# cada barrido y deja su estela de puntos; la onda sale de todas tus naves.
 	_vista(Vector3(-1100, 0, -100), 1500.0, -60.0)
 	enemigo_avanza()
@@ -324,8 +324,8 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "11_abisal_contactos_sonar")
 	for e in _enemigas.slice(0, 2):
 		_rumbo[e.nave].destino = e.nave.global_position
-	# 6. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
-	# grupo del valle, que en Couch General sí se ve.
+	# 6. Staff: la flota sube junto a la cresta oeste y la cresta tapa al
+	# grupo del valle, que en Armchair sí se ve.
 	poner_nivel(1)
 	_llevar_flota(Vector3(150, 0, -560))
 	_vista(Vector3(-1000, 0, -450), 1700.0, -65.0)
@@ -334,7 +334,7 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(0)
 	await _esperar(1.5)
 	await _foto(carpeta, "09_couch_misma_posicion")
-	# 7. Comandante: la flota a 180 m de una nave enemiga, que tapa lo de detrás.
+	# 7. Staff: la flota a 180 m de una nave enemiga, que tapa lo de detrás.
 	poner_nivel(1)
 	var blanco: Vector3 = _enemigas[0].nave.global_position
 	var salto := blanco + Vector3(-180, 0, 0) - _propias[0].nave.global_position

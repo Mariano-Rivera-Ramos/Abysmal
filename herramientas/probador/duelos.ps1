@@ -14,7 +14,7 @@ param(
 	[switch]$Comparar,
 	[string]$Base = "",        # con -Comparar; por defecto, el punto de main del que sale la rama
 	[string]$Naves = "",       # por defecto, todos los diseno_*.tres de datos/cascos/<faccion>
-	[switch]$SinBlindaje,      # como en Couch General; de serie, con blindaje
+	[switch]$SinBlindaje,      # como en Armchair; de serie, con blindaje
 	[string]$Clon = "C:\Users\maria\Godot\Abysmal",
 	[string]$Godot = "",
 	[int]$TopeTotal = 540

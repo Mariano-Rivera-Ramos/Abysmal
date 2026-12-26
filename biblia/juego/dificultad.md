@@ -4,13 +4,29 @@
 
 La dificultad **no cambia estadísticas: activa sistemas**. Cada nivel suma una capa de reglas, así el jugador aprende el juego poco a poco, y el modo más difícil es el juego completo, no uno inflado.
 
-Los niveles van del más fácil al más difícil:
+Cada nivel es un **rango de almirante** (*Admiral – Select Rank*). Van del más fácil al más difícil, del sillón a la primera línea:
 
 | Nivel | Visión | Qué ve el jugador |
 | --- | --- | --- |
-| **Couch General** (el más fácil) | Niebla de guerra clásica, como Age of Empires II | Cada unidad ve en un radio amplio (700 m); el relieve no tapa y lo explorado queda en el mapa |
-| **Comandante** *(nombre provisional)* (intermedio) | Línea de visión, como Company of Heroes 3 | Se ve menos lejos (354 m por nave) y tapan la vista las paredes de las trincheras, el relieve y las naves que no son aliadas |
-| **Abisal** *(nombre provisional)* (el más difícil) | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos). *En prueba:* sin círculos de luz alrededor de lo que ves, solo la luz del mundo y una luz general tenue y verde azulada (ver [Sonar y visión](sonar-y-vision.md#luz)) |
+| **Armchair** (el más fácil) | Niebla de guerra clásica, como Age of Empires II | Cada unidad ve en un radio amplio (700 m); el relieve no tapa y lo explorado queda en el mapa |
+| **Staff** *(nombre provisional)* (intermedio) | Línea de visión, como Company of Heroes 3 | Se ve menos lejos (354 m por nave) y tapan la vista las paredes de las trincheras, el relieve y las naves que no son aliadas |
+| **Línea** (el más difícil) | Visión casi nula | Solo el sonar, las bengalas, los disparos y la luz propia de las naves (menos cuanto más lejos). *En prueba:* sin círculos de luz alrededor de lo que ves, solo la luz del mundo y una luz general tenue y verde azulada (ver [Sonar y visión](sonar-y-vision.md#luz)) |
+
+## Elegir rango
+
+**Estado: En prueba** (escena `escenas/seleccion_rango.tscn`)
+
+Atacar y Defender pasan antes por esta pantalla: una columna por rango, con sus reglas y una práctica como la del glosario, con la luz de ese rango, donde se ve en bucle cuándo ataca el enemigo: en Armchair, al entrar en su alcance (un aro); en Staff, si te ve o te oye (en sigilo no); en Línea rastrea y va a por ti. Tus naves se pueden mandar. Lo que el juego aún no cumple sale como «pronto». La escaramuza y el editor tienen los mismos rangos en su propia pantalla.
+
+| Rango | Daño | Armadura | Visión | Cuándo ataca el enemigo |
+| --- | --- | --- | --- | --- |
+| Armchair | Simplificado *(pendiente)* | Simplificada | Alta | Al entrar en alcance *(pendiente)* |
+| Staff | Por distancia | Por zona | Media + campo de visión | En cuanto sabe de ti *(pendiente)* |
+| Línea | Por distancia | Por zona, modular *(pendiente)* | Sin visión + campo de visión | Busca y destruye *(pendiente)* |
+
+Hoy el daño baja con la distancia en los tres rangos y la [IA estándar](batallas.md#ia-estándar) se comporta igual en todos.
+
+## Otros sistemas
 
 Otros sistemas que escalan igual:
 

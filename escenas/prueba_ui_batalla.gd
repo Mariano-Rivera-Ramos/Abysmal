@@ -1,6 +1,6 @@
 ## Prueba de la interfaz de batalla "Mando clásico" (boceto A), al estilo
 ## Total War, sobre la prueba de ataque al Arca: el mismo mapa y la misma flota
-## de la Forja, con la niebla en Abisal y otro despliegue enemigo:
+## de la Forja, con la niebla en Línea y otro despliegue enemigo:
 ##   - avanzada (1 Martillo y 2 Ascuas) al oeste de la meseta central, a unos
 ##     750 m de la salida de tu flota
 ##   - armada (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta
@@ -26,13 +26,13 @@
 ##
 ## Tus naves llevan los módulos que elegiste en el astillero (FlotaJugador); las
 ## enemigas, los de fábrica. Empieza con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas; T cambia entre 5, 8,
-## 10 y 20), en Abisal sin círculos de
+## 10 y 20), en la dificultad de AjustesBatalla (Línea si se abre sola), sin círculos de
 ## luz: solo alumbran gemas, motores, fogonazos y explosiones (O los vuelve a
 ## poner; ver prueba_ataque_arca.gd).
 ##
-## Dificultad: tres botones arriba a la derecha (Couch General · Comandante ·
-## Abisal) reinician el escenario con esa dificultad: niebla y luz de ese nivel
-## (en Abisal, sin círculos de luz), flota en su salida, enemigas nuevas en su
+## Dificultad: tres botones arriba a la derecha (Armchair · Staff ·
+## Línea) reinician el escenario con esa dificultad: niebla y luz de ese nivel
+## (en Línea, sin círculos de luz), flota en su salida, enemigas nuevas en su
 ## sitio, memoria de la niebla y contactos borrados, reloj a cero.
 ##
 ## Final: el objetivo es hundir el Crisol enemigo (victoria, aunque queden otras
@@ -116,10 +116,14 @@ func _ready() -> void:
 
 # --- Dificultad -----------------------------------------------------------------------
 
-## Reinicia el escenario con la dificultad `i` (0 Couch General · 1 Comandante ·
-## 2 Abisal): la niebla y la luz de ese nivel, y todo como al empezar.
+func _nivel_inicial() -> int:
+	return AjustesBatalla.dificultad
+
+
+## Reinicia el escenario con la dificultad `i` (0 Armchair · 1 Staff ·
+## 2 Línea): la niebla y la luz de ese nivel, y todo como al empezar.
 func reiniciar_con_dificultad(i: int) -> void:
-	# En Abisal, como al abrir la escena: sin círculos de luz.
+	# En Línea, como al abrir la escena: sin círculos de luz.
 	_solo_luz_natural = true
 	poner_nivel(i)  # cambia el perfil y borra lo explorado
 	vision.activa = true
@@ -523,7 +527,7 @@ func _capturar(carpeta: String) -> void:
 		_vista(_centro_flota().lerp(PATRULLA_CENTRO, 0.5), 1600.0, -60.0)
 		await _esperar(1.0)
 		await _foto(carpeta, "%02d_dificultad_%s" % [5 + i, nombres[i]])
-	# 8. En Couch General, todas atacan al Martillo enemigo mientras se mueve.
+	# 8. En Armchair, todas atacan al Martillo enemigo mientras se mueve.
 	reiniciar_con_dificultad(0)
 	_patrullar_martillo()
 	await _esperar(1.0)
@@ -599,7 +603,7 @@ func _capturar_final(carpeta: String) -> void:
 	await _foto(carpeta, "02_derrota")
 
 
-## Puntería de bengalas con el ratón, en Comandante y en Abisal: tres zonas
+## Puntería de bengalas con el ratón, en Staff y en Línea: tres zonas
 ## puestas y el cursor en una cuarta; luego, la salva encendida.
 func _capturar_bengalas(carpeta: String) -> void:
 	crear_flota(5)
@@ -659,7 +663,7 @@ func _seguir_al_martillo(segundos: float) -> void:
 
 
 ## Toda la flota ataca al Martillo enemigo que patrulla, 40 s sin tiro
-## adelantado y 40 s con él, desde el mismo reinicio en Couch General.
+## adelantado y 40 s con él, desde el mismo reinicio en Armchair.
 ## Imprime impactos, disparos y porcentaje de acierto de cada vuelta.
 func _medir_punteria(carpeta: String) -> void:
 	_texto.visible = false

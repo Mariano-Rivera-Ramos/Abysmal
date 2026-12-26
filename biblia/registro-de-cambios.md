@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-26 | Dificultad: los niveles pasan a ser [rangos de almirante](juego/dificultad.md#elegir-rango): **Armchair** (antes Couch General), **Staff** (antes Comandante; nombre provisional) y **Línea** (antes Abisal). Atacar y Defender pasan antes por la pantalla para elegirlo. Las reglas no cambian. |
 | 2026-12-26 | Sonar: la roca [amortigua la escucha](juego/sonar-y-vision.md#la-roca-amortigua-el-sonar) solo en la dificultad más alta: desde que la toca, la onda avanza a mitad de velocidad, y se ve en el dibujo del barrido. Lo que se oye a través de ella sale con **trazo discontinuo**. En las otras dos el sonar pasivo la atraviesa. |
 | 2026-12-26 | Batallas: sin naves elegidas, el botón [**Aliento**](juego/batallas.md#interfaz-de-batalla) pasa de una de tus Arcas a otra, le centra la cámara y deja elegir a dónde dispara. |
 | 2026-12-26 | Armas: los [arcos de tiro](tecnologia/armas.md#reglas-comunes) pasan a **un solo contorno** por nave, con lo que alcanzan sus cañones principales, sin las líneas de cada torreta. El trazo del Aliento solo sale al apuntarlo. |

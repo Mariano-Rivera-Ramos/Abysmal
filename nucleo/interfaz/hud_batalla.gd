@@ -41,7 +41,6 @@ const COLORES_SONAR := [Color(0.18, 0.44, 0.47), Color(0.82, 0.6, 0.23), Color(1
 const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
 const GLOSARIO := "res://escenas/glosario.tscn"
-const BOTONES_DIFICULTAD := ["Couch General", "Comandante", "Abisal"]
 
 ## La escena de batalla (prueba_ui_batalla.gd o una que la extienda).
 var escena: Node
@@ -212,9 +211,9 @@ func _crear_ayuda_y_dificultad() -> void:
 	var f := HBoxContainer.new()
 	f.add_theme_constant_override(&"separation", 5)
 	v.add_child(f)
-	for i in BOTONES_DIFICULTAD.size():
+	for i in escena.PERFILES.size():
 		var perfil: PerfilDificultad = escena.perfil_de(i)
-		var b := _boton(BOTONES_DIFICULTAD[i], "Reiniciar en %s: %s" % [BOTONES_DIFICULTAD[i], perfil.descripcion],
+		var b := _boton(perfil.nombre, "Reiniciar en %s: %s" % [perfil.nombre, perfil.descripcion],
 				func(): escena.reiniciar_con_dificultad(i), 120)
 		b.toggle_mode = true
 		f.add_child(b)
@@ -636,7 +635,7 @@ func _actualizar_tarjetas() -> void:
 
 
 func _actualizar_botones() -> void:
-	for i in BOTONES_DIFICULTAD.size():
+	for i in escena.PERFILES.size():
 		if _botones.has("dificultad_%d" % i):
 			_botones["dificultad_%d" % i].set_pressed_no_signal(escena._nivel == i)
 	var gs := _grupos_elegidos()

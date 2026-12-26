@@ -149,7 +149,7 @@ enum Paredes { NINGUNA, NORTE_Y_SUR, ESTE_Y_OESTE, NORTE, SUR }
 		pedir_regeneracion()
 ## Crea colisión (HeightMapShape3D) para las naves y los rayos de visión.
 @export var crear_colision: bool = true
-## Las paredes tapan la línea de visión (dificultad Comandante). Capa física.
+## Las paredes tapan la línea de visión (dificultad Staff). Capa física.
 @export_flags_3d_physics var capa_colision: int = 1
 
 ## Resultado de la última generación (navegabilidad, alturas, distancias).

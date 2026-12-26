@@ -316,8 +316,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `texto(t: String, tamano: int, color: Color) -> Label`
 - `boton(texto_: String, accion: Callable, ancho := 0.0) -> Button`
+- `marcar_foco(b: Button)`: Un borde en el botón con el foco: el tema no lo marca, y los menús se manejan también con teclado o mando.
 - `opciones(valores: Dictionary, actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: Una fila de botones de los que solo hay uno pulsado.
 - `dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: La fila de opciones con los tres niveles de dificultad.
+- `fondo() -> ColorRect`: El fondo casi negro de las pantallas sin escena detrás.
 - `telon() -> ColorRect`: Pantalla negra con el rótulo de carga, oculta hasta que haga falta.
 - `ir(telon_: ColorRect, escena: String)`: Cambia de escena.
 

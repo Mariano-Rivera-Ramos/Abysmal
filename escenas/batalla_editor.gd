@@ -18,10 +18,8 @@ func _init() -> void:
 	nombre_objetivo = "Flota enemiga"
 
 
-func _ready() -> void:
-	super()
-	if not _automatico and _nivel != AjustesEditor.dificultad:
-		reiniciar_con_dificultad(AjustesEditor.dificultad)
+func _nivel_inicial() -> int:
+	return AjustesEditor.dificultad
 
 
 func reiniciar_con_dificultad(i: int) -> void:

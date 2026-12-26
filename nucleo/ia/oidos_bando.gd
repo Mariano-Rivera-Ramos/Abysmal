@@ -6,7 +6,7 @@
 ##   Oído   barrido cada 2 s: oye a quien se mueve (no en sigilo) o hace ruido
 ##          con disparos e impactos, a 1.500 m; tras la roca, la mitad (según la dificultad).
 ##   Vista  el radio de visión del perfil de dificultad alrededor de cada nave
-##          (en Comandante tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
+##          (en Staff tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
 ##   Ping   lo que revelan los de su bando (PingSonar) y dónde está quien lanza
 ##          uno enemigo a 2.200 m o menos (si la dificultad dice que delata).
 ##
@@ -18,7 +18,7 @@
 ##   for r in oidos.rastros(): r.posicion, r.velocidad, oidos.fijo(r)
 ##
 ## Diferencia con el jugador: la IA no usa los puntos de luz de las gemas
-## lejanas que en Abisal se distinguen a simple vista.
+## lejanas que en Línea se distinguen a simple vista.
 class_name OidosBando
 extends Node
 

@@ -8,7 +8,7 @@
 ##   1  La Forja de Batis  Ascua, Martillo y Crisol de cerca, y los estados de las gemas
 ##   2  Formaciones        Escolta, Cuña, Línea, Columna y Despliegue
 ##   3  Rutas y cola       tres órdenes encadenadas con Mayús; el camino de cada nave
-##   4  Niebla y sonar     Couch General, Comandante y Abisal (de fácil a difícil); la bengala
+##   4  Niebla y sonar     Armchair, Staff y Línea (de fácil a difícil); la bengala
 ##   5  Ataque al Arca     fuego libre, el Arca responde, torpedos y antiproximidad, Aliento de Batis
 ##   6  Juego libre        todas las teclas de prueba_ataque_arca
 ##
@@ -440,17 +440,17 @@ func _niebla(id: int) -> void:
 	var medio := PUESTO_ATAQUE.lerp(POS_ARCA, 0.5)
 	_niebla_en(0, true, false)
 	_encuadrar(medio, 1250.0, -60.0)
-	_rotulo("Couch General, el nivel más fácil: niebla clásica, como Age of Empires II. Cada nave ve en un radio de 700 m, el relieve no tapa y lo explorado queda en el mapa. El Arca enemiga, a 450 m, se ve.")
+	_rotulo("Armchair, el nivel más fácil: niebla clásica, como Age of Empires II. Cada nave ve en un radio de 700 m, el relieve no tapa y lo explorado queda en el mapa. El Arca enemiga, a 450 m, se ve.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_couch")
 	_niebla_en(1, true, false)
-	_rotulo("Comandante: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 354 m y las paredes, el relieve y las naves enemigas tapan la vista. El Arca, a 450 m, ya no se ve: hay que acercarse.")
+	_rotulo("Staff: línea de visión, como Company of Heroes 3. Tus naves ven en línea recta hasta 354 m y las paredes, el relieve y las naves enemigas tapan la vista. El Arca, a 450 m, ya no se ve: hay que acercarse.")
 	if not await _pausa(5.0, id):
 		return
 	await _foto_si("04_comandante")
 	_niebla_en(2, true, false)
-	# Couch ya lo identificó; en Abisal empieza sin identificar.
+	# Armchair ya lo identificó; en Línea empieza sin identificar.
 	# Se borra cuando el Arca ya se ha fundido en la oscuridad (tarda ~0,3 s),
 	# o volvería a identificarse.
 	if not await _pausa(1.0, id):
@@ -464,7 +464,7 @@ func _niebla(id: int) -> void:
 	var paseo := create_tween()
 	var puesto_arca := nave_arca.global_position
 	paseo.tween_property(nave_arca, "global_position", puesto_arca + avance * 60.0, 9.0)
-	_rotulo("Abisal, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde ha captado algo; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
+	_rotulo("Línea, el más difícil: niebla total. El Arca enemiga está a 450 m y no se ve. Cada 2 s sale un barrido de sonar que marca dónde ha captado algo; los puntos se apagan en 10 s y su estela delata rumbo y velocidad.")
 	if not await _pausa(6.0, id):
 		paseo.kill()
 		nave_arca.global_position = puesto_arca

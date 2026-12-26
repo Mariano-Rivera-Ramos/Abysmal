@@ -48,8 +48,10 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	super()
 	mapa.relieve.relieve_mordido.connect(func(_zona): _roca_mordida = true)
-	if not _automatico and _nivel != AjustesEscaramuza.dificultad:
-		reiniciar_con_dificultad(AjustesEscaramuza.dificultad)
+
+
+func _nivel_inicial() -> int:
+	return AjustesEscaramuza.dificultad
 
 
 func reiniciar_con_dificultad(i: int) -> void:
