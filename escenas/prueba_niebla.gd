@@ -355,6 +355,12 @@ func _llevar_flota(salto: Vector3) -> void:
 		_rumbo[arm.nave].destino = arm.nave.global_position
 
 
+## Hasta que la onda del barrido va por esa fracción de su alcance.
+func _esperar_onda(fraccion: float) -> void:
+	while absf(vision._t_barrido / vision.duracion_onda - fraccion) > 0.05:
+		await get_tree().process_frame
+
+
 ## La flota junto a la cresta oeste oye a través de ella al grupo que se mueve
 ## en el valle. En el nivel medio la roca no cuenta; en el más difícil, su marca
 ## sale discontinua.
@@ -366,9 +372,11 @@ func _capturar_roca(carpeta: String) -> void:
 	_vista(Vector3(-1000, 0, -350), 1500.0, -65.0)
 	poner_nivel(1)
 	await _esperar(5.0)
+	await _esperar_onda(0.55)
 	await _foto(carpeta, "00_nivel_medio")
 	poner_nivel(2)
 	await _esperar(5.0)
+	await _esperar_onda(0.55)
 	await _foto(carpeta, "01_tras_la_roca")
 	print("Contactos tras la roca: %d de %d" % [vision.contactos_actuales().filter(func(c): return c.tras_roca).size(), vision.contactos_actuales().size()])
 	vision.identificadas[_enemigas[2].nave] = true
