@@ -1977,7 +1977,7 @@ func _prueba_rafagas() -> void:
 		"la luz y el foco se van al apagarse, antes que la bola")
 	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
-	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.get_world_3d().get_rid(), true]]
+	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.get_world_3d().scenario, true]]
 	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
 	var suben := true
 	for i in b._siguiente:

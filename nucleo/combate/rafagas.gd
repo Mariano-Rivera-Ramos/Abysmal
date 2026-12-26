@@ -22,7 +22,7 @@ const TAMANO_CHISPAS := [8, 640]
 
 ## Apagar para comparar con un emisor por estallido.
 static var activo := true
-## Los dos emisores de cada mundo 3D: [mundo (RID), ¿burbujas?] -> RafagasParticulas.
+## Los dos emisores de cada mundo 3D: [escenario del mundo, ¿burbujas?] -> RafagasParticulas.
 static var _emisores := {}
 
 var _por_hueco := 20
@@ -51,7 +51,7 @@ static func soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO) -> 
 		g.emitting = true
 		return
 	var es_burbuja := p.material_override is ShaderMaterial
-	var clave := [donde.get_world_3d().get_rid(), es_burbuja]
+	var clave := [donde.get_world_3d().scenario, es_burbuja]
 	var r: RafagasParticulas = null
 	if is_instance_valid(_emisores.get(clave)):
 		r = _emisores[clave]
