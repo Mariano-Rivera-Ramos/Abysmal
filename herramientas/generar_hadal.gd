@@ -15,9 +15,9 @@ const ARMAS := "res://datos/armas/hadal/"
 const PROYECTILES := "res://datos/proyectiles/hadal/"
 const GEMAS := "res://datos/gemas/"
 const ALCANCE_FLAK := 950.0  # biblia, armas.md
-## Daño del flak frente al láser de su tamaño: compensa parte de lo que deja de repartir a
-## las naves de al lado con su radio corto, sin decantar los duelos.
-const DANO_FLAK := 1.03
+## Daño del flak frente al láser de su tamaño: casi siempre estalla al
+## lado del casco y no pega entero.
+const DANO_FLAK := 1.15
 
 ## torretas: arma de cada una, de proa a popa. gema: la del motor.
 const NAVES := {
@@ -77,11 +77,14 @@ func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: P
 	a.alcance_max = ALCANCE_FLAK
 	a.proyectil = proyectil
 	a.dano_en_borde = 0.25
+	a.espoleta = true
+	a.error_espoleta = 0.03
+	a.segundos_entre_disparos = 0.0
 	a.escarcha = escarcha
 	# También es la caída del radio de la explosión: de lejos llega medio llena.
 	a.caida_radio_luz = Comun.curva(1.0, 0.5)
-	a.efecto = "Estalla en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
-	a.lore = "Lanza gemas vaciadas que se rompen al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
+	a.efecto = "Estalla a la distancia del blanco, aunque no lo toque, en un radio de %d m. De lejos, la mitad de radio. %s a %d m." % [int(proyectil.radio_explosion), "Un cañón" if canones == 1 else "Dos cañones", int(ALCANCE_FLAK)]
+	a.lore = "Lanza gemas vaciadas con espoleta de tiempo: todas se rompen a la vez al llegar. De lejos llegan medio llenas y estallan con menos fuerza."
 	Comun.guardar(a, ARMAS + id + ".tres")
 
 

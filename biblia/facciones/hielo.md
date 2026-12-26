@@ -34,15 +34,18 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 ## Flak
 
-**En prueba, números propuestos y ajustables.** La torreta lanza una gema vaciada que se rompe al chocar y se traga el calor de una zona. De lejos llega medio llena: estalla en la mitad de radio y pega un 60 % menos.
+**En prueba, números propuestos y ajustables.** La torreta lanza una gema vaciada que lleva **espoleta de tiempo**: se rompe al llegar a la distancia del blanco y se traga el calor de una zona. De lejos llega medio llena: estalla en la mitad de radio y pega un 60 % menos.
 
 | Torreta | Golpe directo, por disparo | Radio de cerca / a 475 m / a 950 m | Cadencia |
 | --- | --- | --- | --- |
-| Mediana | 3,1 | 12 / 9 / 6 m | cada 3 s |
-| Doble | 4,1 | 18 / 13,5 / 9 m | cada 3,5 s |
-| Doble pesada | 5,2 | 24 / 18 / 12 m | cada 4 s |
+| Mediana | 3,45 | 12 / 9 / 6 m | cada 3 s |
+| Doble | 4,6 | 18 / 13,5 / 9 m | cada 3,5 s |
+| Doble pesada | 5,75 | 24 / 18 / 12 m | cada 4 s |
 
-- El golpe directo pega **un 3 % más que el láser de la Forja del mismo tamaño**: compensa en parte que, con un radio corto, llega menos a las naves de al lado. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
+- **Explosiones cronometradas**, como el flak antiaéreo de la Segunda Guerra Mundial. Los disparos estallan en el agua justo delante del casco, aunque no toquen nada, y también los que pasan de largo. Si antes topan con un casco, estallan ahí.
+- **Todo estalla a la vez.** Los cañones de una nave tiran juntos, no escalonados como en la Forja: las torretas se esperan hasta 1 s, y la que está más cerca del blanco sale un poco después. La espoleta falla hasta 0,03 s, unos 11 m, y eso reparte la nube.
+- **Papel:** frente al láser, pega menos de cerca y más seguro de lejos y contra naves pequeñas, porque no necesita acertar.
+- El golpe directo pega **un 15 % más que el láser de la Forja del mismo tamaño**, pero casi ningún disparo llega a tocar el casco. Las naves de alrededor reciben una parte, del 100 % junto al estallido al 25 % en el borde.
 - En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
 - La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.

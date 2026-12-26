@@ -52,6 +52,12 @@ extends ModuloDef
 ## Escarcha con la que un disparo de cerca cubre el casco (1 = blanco del todo). Solo se
 ## ve, no frena. Solo si daña en área; cae como el daño.
 @export_range(0.0, 1.0, 0.01) var escarcha: float = 0.0
+## Espoleta de tiempo: el disparo estalla al llegar a la distancia del blanco, toque o no
+## algo, y las torretas de la nave tiran juntas para que todo estalle a la vez. Pide
+## `dano_en_borde`. Si antes topa con un casco o con la roca, estalla ahí.
+@export var espoleta: bool = false
+## Error de la espoleta, a cada lado: reparte los estallidos en profundidad.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var error_espoleta: float = 0.0
 @export_group("Caída con la distancia")
 ## Eje X: 0 = al lado, 1 = alcance máximo. Eje Y: multiplicador.
 @export var caida_dano: Curve
@@ -160,6 +166,15 @@ func direccion_tiro(desde: Vector3, hasta: Vector3) -> Vector3:
 	return (plano / d) * cos(ang) + Vector3.UP * sin(ang)
 
 
+## Segundos que tarda en pasar por `hasta` un disparo que sale de `desde`.
+func segundos_de_vuelo(desde: Vector3, hasta: Vector3) -> float:
+	var v := proyectil.velocidad
+	var dir := direccion_tiro(desde, hasta)
+	var horizontal := Vector2(dir.x, dir.z).length() * v
+	var plano := Vector2(hasta.x - desde.x, hasta.z - desde.z).length()
+	return plano / horizontal if horizontal > 0.001 else desde.distance_to(hasta) / v
+
+
 ## Punto al que apuntar para dar a un blanco que ahora está en `punto` y se
 ## mueve a `velocidad_blanco` (m/s): donde estará cuando le llegue el disparo
 ## que sale de `desde`. Cuenta la parábola: el tiempo de vuelo sale de la
@@ -173,9 +188,5 @@ func punto_adelantado(desde: Vector3, punto: Vector3, velocidad_blanco: Vector3)
 	var t_max := alcance_max * 1.5 / v
 	var p := punto
 	for i in 6:
-		var dir := direccion_tiro(desde, p)
-		var horizontal := Vector2(dir.x, dir.z).length() * v
-		var plano := Vector2(p.x - desde.x, p.z - desde.z).length()
-		var t := (plano / horizontal) if horizontal > 0.001 else desde.distance_to(p) / v
-		p = punto + velocidad_blanco * minf(t, t_max)
+		p = punto + velocidad_blanco * minf(segundos_de_vuelo(desde, p), t_max)
 	return p
