@@ -2747,7 +2747,29 @@ func _prueba_arcos_tiro() -> void:
 		for p: Vector3 in lineas.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			cerca = minf(cerca, Vector2(p.x, p.z).length())
 			lejos = maxf(lejos, Vector2(p.x, p.z).length())
-		_comprobar(cerca > 700.0 and lejos < 1000.0, "un solo contorno, sin rectas ni flecha del Aliento (%.0f a %.0f m)" % [cerca, lejos])
+		_comprobar(cerca > 700.0 and lejos < 1000.0, "un solo contorno, sin rectas ni flecha del Aliento (%.0f a %.0f m; se esperan 700 a 1000)" % [cerca, lejos])
+	n.queue_free()
+	# El Ascua, con una torreta de 300°, deja un hueco a popa: el contorno entra
+	# hasta la nave por los dos lados.
+	d = load("res://datos/cascos/forja/diseno_ascua.tres")
+	n = d.casco.modelo.instantiate()
+	root.add_child(n)
+	arm = ArmamentoNave.montar(n, d, 0)
+	ArcosTiro.mostrar(arm, true)
+	lineas = n.get_node_or_null("ArcosTiro/Lineas") as MeshInstance3D
+	_comprobar(lineas != null, "el Ascua enseña su contorno")
+	if lineas:
+		var puntos: PackedVector3Array = lineas.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var al_centro := 0
+		var a_popa := 0
+		for i in range(0, puntos.size(), 2):
+			var p := Vector2(puntos[i].x, puntos[i].z)
+			var q := Vector2(puntos[i + 1].x, puntos[i + 1].z)
+			if (p.length() < 1.0) != (q.length() < 1.0):
+				al_centro += 1
+			if p.y > 700.0:
+				a_popa += 1
+		_comprobar(al_centro == 2 and a_popa == 0, "con el hueco de popa abierto (%d lados y %d puntos a popa; se esperan 2 y 0)" % [al_centro, a_popa])
 	n.queue_free()
 
 

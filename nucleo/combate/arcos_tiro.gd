@@ -209,12 +209,9 @@ static func _relleno(st: SurfaceTool, borde: PackedVector3Array, altura: float, 
 		var p1 := borde[(i + 1) % borde.size()]
 		if p0 == c or p1 == c:
 			continue
-		# Partido a media distancia: el desvanecido junto a la nave va por vértice.
-		var m0 := c.lerp(p0, 0.6)
-		var m1 := c.lerp(p1, 0.6)
-		_tri(st, c, m0, m1, col)
-		_tri(st, m0, p0, p1, col)
-		_tri(st, m0, p1, m1, col)
+		for p in [c, p0, p1]:
+			st.set_color(col)
+			st.add_vertex(p)
 
 
 static func _linea(st: SurfaceTool, a: Vector3, b: Vector3, col: Color) -> void:
@@ -222,9 +219,3 @@ static func _linea(st: SurfaceTool, a: Vector3, b: Vector3, col: Color) -> void:
 	st.add_vertex(a)
 	st.set_color(col)
 	st.add_vertex(b)
-
-
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
-	for p in [a, b, c]:
-		st.set_color(col)
-		st.add_vertex(p)
