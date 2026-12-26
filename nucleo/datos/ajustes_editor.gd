@@ -24,7 +24,7 @@ class NaveColocada extends RefCounted:
 
 
 static var naves: Array[NaveColocada] = _ejemplo()
-## Índice de PERFILES: 0 Couch General, 1 Comandante, 2 Abisal.
+## Índice de PERFILES: 0 Armchair, 1 Staff, 2 Línea.
 static var dificultad := 1
 
 

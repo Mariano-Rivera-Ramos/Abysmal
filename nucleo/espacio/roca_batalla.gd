@@ -4,7 +4,7 @@
 ##
 ## Cuenta como roca todo lo que no es navegable: lo que las naves no pueden
 ## cruzar tampoco lo cruzan los disparos, los torpedos ni las explosiones.
-## La visión por dificultad (Couch no tapa, Comandante sí) va aparte, en
+## La visión por dificultad (Armchair no tapa, Staff sí) va aparte, en
 ## SistemaVision.
 ##
 ##   RocaBatalla.mapa = $Mapa/Relieve        # MapaAbismo lo hace solo al entrar

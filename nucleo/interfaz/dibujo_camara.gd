@@ -46,7 +46,7 @@ func _draw() -> void:
 			_tecla(Vector2(-34, 0), "F")
 			_flecha(Vector2(-10, 0), Vector2(18, 0))
 			var nave := Vector2(42, 0)
-			draw_polyline(PackedVector2Array([nave + Vector2(-9, 9), nave + Vector2(0, -9), nave + Vector2(9, 9)]), COLOR, GROSOR, true)
+			DibujoFormacion.punta(self, nave + Vector2(0, -9), Vector2.UP, 18.0, 9.0, COLOR, GROSOR)
 			draw_arc(nave, 18.0, 0.0, TAU, 32, COLOR_APAGADO, 1.5, true)
 
 
@@ -86,5 +86,4 @@ func _flecha(desde: Vector2, hasta: Vector2) -> void:
 
 
 func _punta(pos: Vector2, dir: Vector2) -> void:
-	var lado := dir.orthogonal() * 6.0
-	draw_polyline(PackedVector2Array([pos - dir * 8.0 + lado, pos, pos - dir * 8.0 - lado]), COLOR, GROSOR, true)
+	DibujoFormacion.punta(self, pos, dir, 8.0, 6.0, COLOR, GROSOR)

@@ -179,7 +179,7 @@ func _cambiar_arca_por_grupo() -> void:
 ## Cada salva se mide mientras arden todas (12 s) con sus brasas cayendo. La
 ## segunda vuelta va al revés, para que el calentamiento no favorezca a ningún caso.
 func _medir_bengalas(casos: Array) -> void:
-	_e.vision.perfil.mostrar_alcance_bengala = true  # en Abisal no se dibuja
+	_e.vision.perfil.mostrar_alcance_bengala = true  # en Línea no se dibuja
 	_e.seleccion = _e.motores.duplicate()
 	_encender_bengalas(20)  # calentar
 	await _espera(4.0)

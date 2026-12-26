@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_4f02g")
-nombre = "Abisal"
+nombre = "Línea"
 descripcion = "Visión casi nula: solo el sonar, las bengalas y los disparos muestran algo."
 vision = 2
 identificacion_progresiva = true

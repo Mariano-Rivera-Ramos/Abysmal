@@ -1,14 +1,14 @@
 ## Niebla de guerra de un jugador. Ver biblia/juego/sonar-y-vision.md y
 ## biblia/juego/dificultad.md. El perfil de dificultad decide el modelo:
 ##
-##   Couch General  niebla clásica: cada nave ve en un radio y lo explorado
-##                  queda en el mapa, en penumbra.
-##   Comandante     línea de visión: las paredes y el relieve más altos que la
-##                  nave tapan la vista, y también los cascos que no son
-##                  aliados: detrás de una nave enemiga no se ve.
-##   Abisal         visión casi nula: cada nave solo ve lo que alumbran sus
-##                  luces; de las naves enemigas que no ves solo se distinguen
-##                  sus gemas, menos cuanto más lejos.
+##   Armchair  niebla clásica: cada nave ve en un radio y lo explorado
+##             queda en el mapa, en penumbra.
+##   Staff     línea de visión: las paredes y el relieve más altos que la
+##             nave tapan la vista, y también los cascos que no son
+##             aliados: detrás de una nave enemiga no se ve.
+##   Línea     visión casi nula: cada nave solo ve lo que alumbran sus
+##             luces; de las naves enemigas que no ves solo se distinguen
+##             sus gemas, menos cuanto más lejos.
 ##
 ## En los tres, toda luz del grupo GRUPO_LUZ (fogonazos, impactos, rayos,
 ## bengalas) abre la niebla mientras brilla, para cualquier bando: disparar
@@ -92,7 +92,7 @@ class Contacto:
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
-## Prueba (Abisal): sin los círculos de lo que ves (ni realce, ni borde, ni
+## Prueba (Línea): sin los círculos de lo que ves (ni realce, ni borde, ni
 ## oscurecer lo de fuera) y sin luz de lectura sobre las naves. La escena se ve
 ## tal cual la alumbran sus propias luces: gemas, motores, fogonazos,
 ## explosiones, bengalas. La lógica de quién ve a quién no cambia: una nave
@@ -655,7 +655,7 @@ func _aplicar_fundido(e: Dictionary, v: float) -> void:
 		g.transparency = 0.0 if v >= 0.99 else 1.0 - v
 
 
-## Abisal: de la nave que no ves solo se distinguen sus gemas, como puntos de
+## Línea: de la nave que no ves solo se distinguen sus gemas, como puntos de
 ## luz que se apagan con la distancia a tus naves.
 func _senal_luz(u: Node3D, e: Dictionary, propias: Array[Vector3]) -> void:
 	var alcance := perfil.alcance_luz_propia if activa else 0.0

@@ -91,7 +91,7 @@ func _capturar(carpeta: String) -> void:
 	for i in [2, 0]:
 		reiniciar_con_dificultad(i)
 		print("--- ", PERFILES[i].nombre)
-		# 1. Tu flota quieta y callada: en Abisal no deben saber nada de ti.
+		# 1. Tu flota quieta y callada: en Línea no deben saber nada de ti.
 		await _esperar(8.0)
 		print("Localizadas con tu flota quieta: ", oidos.rastros().size())
 		_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1800.0, -60.0)

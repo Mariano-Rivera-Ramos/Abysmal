@@ -94,7 +94,7 @@ func _afinaciones() -> Dictionary:
 
 func _dificultades() -> void:
 	var a := PerfilDificultad.new()
-	a.nombre = "Couch General"
+	a.nombre = "Armchair"
 	a.descripcion = "Niebla de guerra clásica: cada unidad ve en un radio y lo explorado queda en el mapa."
 	a.vision = Tipos.Vision.NIEBLA_CLASICA
 	a.penalizacion_sin_arca = 0.2
@@ -103,7 +103,7 @@ func _dificultades() -> void:
 	a.penumbra_sin_explorar = 0.12
 	Comun.guardar(a, "res://datos/dificultad/couch_general.tres")
 	var b := PerfilDificultad.new()
-	b.nombre = "Comandante"
+	b.nombre = "Staff"
 	b.descripcion = "Línea de visión: las paredes de las trincheras y el relieve tapan la vista."
 	b.vision = Tipos.Vision.LINEA_DE_VISION
 	b.identificacion_progresiva = true
@@ -116,7 +116,7 @@ func _dificultades() -> void:
 	b.penumbra_sin_explorar = 0.12
 	Comun.guardar(b, "res://datos/dificultad/comandante.tres")
 	var c := PerfilDificultad.new()
-	c.nombre = "Abisal"
+	c.nombre = "Línea"
 	c.descripcion = "Visión casi nula: solo el sonar, las bengalas y los disparos muestran algo."
 	c.vision = Tipos.Vision.CASI_NULA
 	c.identificacion_progresiva = true

@@ -292,6 +292,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Interfaz
 
+**`DibujoFormacion`** · `nucleo/interfaz/dibujo_formacion.gd`
+
+- `punta(lienzo: CanvasItem, vertice: Vector2, dir: Vector2, largo: float, medio_ancho: float, color: Color, grosor: float)`: Una punta de flecha abierta (una nave, o el final de una flecha) con el vértice en `vertice` y mirando a `dir`.
+
 **`HudBatalla`** · `nucleo/interfaz/hud_batalla.gd`
 
 - `vida(arm: ArmamentoNave) -> float`: Casco que queda (0-1) según el daño recibido.
@@ -309,6 +313,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `texto(t: String, tamano: int, color: Color) -> Label`
 - `boton(texto_: String, accion: Callable, ancho := 0.0) -> Button`
+- `marcar_foco(b: Button)`: Un borde en el botón con el foco: el tema no lo marca, y los menús se manejan también con teclado o mando.
 - `opciones(valores: Dictionary, actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: Una fila de botones de los que solo hay uno pulsado.
 - `dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer`: La fila de opciones con los tres niveles de dificultad.
 - `telon() -> ColorRect`: Pantalla negra con el rótulo de carga, oculta hasta que haga falta.

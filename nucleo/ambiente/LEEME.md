@@ -89,7 +89,7 @@ Otros parámetros:
 - **Paredes**: cómo suben las paredes: casi vertical hasta la primera repisa y después en escalones. Las formaciones usan la misma proporción.
 - **Suelo**: el relieve suave del fondo y el talud al pie de las paredes.
 
-Para el juego, `MapaAbismo` responde `es_navegable(punto)` y `altura_en(punto)`. La colisión sirve para los rayos de línea de visión de la dificultad Comandante.
+Para el juego, `MapaAbismo` responde `es_navegable(punto)` y `altura_en(punto)`. La colisión sirve para los rayos de línea de visión de la dificultad Staff.
 
 Mapa de ejemplo: `escenas/mapas/mapa_prueba.tscn` (5 × 5 km). Despliegues al oeste y al este, una gran meseta central atravesada por un chasmo, una cresta con pasos en cada flanco y campos de agujas en las dos rutas. Se vuelve a generar con:
 

@@ -18,7 +18,7 @@ static var enemigas: Array[int] = [2, 4]
 static var semilla := 1
 static var simetria := MapaAbismo.Simetria.GIRO
 static var lado: float = MapaEscaramuza.TAMANOS["Mediano"]
-## Índice de PERFILES: 0 Couch General, 1 Comandante, 2 Abisal.
+## Índice de PERFILES: 0 Armchair, 1 Staff, 2 Línea.
 static var dificultad := 1
 
 

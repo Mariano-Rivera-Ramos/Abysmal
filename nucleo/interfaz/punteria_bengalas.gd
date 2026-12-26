@@ -12,7 +12,7 @@
 ## disparan.
 ##
 ## Si el nivel lo permite (PerfilDificultad.mostrar_alcance_bengala: todos menos
-## Abisal), un círculo rayado que gira enseña lo que abrirá en la niebla cada
+## Línea), un círculo rayado que gira enseña lo que abrirá en la niebla cada
 ## bengala, bajo el cursor y en cada zona.
 ##
 ## No tiene reglas propias: lee la escena (prueba_ataque_arca.gd o una que la

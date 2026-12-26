@@ -53,7 +53,7 @@ static var anticipar := true
 ## Las naves se hunden al agotar el casco. Se apaga donde los blancos
 ## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
 static var naves_hundibles := true
-## Cada zona del casco quita su parte del daño (Comandante y Abisal). Lo pone la
+## Cada zona del casco quita su parte del daño (Staff y Línea). Lo pone la
 ## escena según PerfilDificultad.blindaje_por_zonas.
 static var blindaje_por_zonas := false
 

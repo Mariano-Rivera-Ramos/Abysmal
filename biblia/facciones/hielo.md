@@ -49,7 +49,7 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 - En vuelo se ve **igual que el láser de la Forja del mismo tamaño**, con su trazo de burbujas, pero en índigo.
 - La caída es suave: a media distancia (475 m) conserva el 75 % del radio y el 70 % del daño; a 950 m, el 50 % y el 40 %.
 - Si falla y da en la roca o en el suelo, estalla allí y alcanza a quien esté cerca.
-- Con fuego amigo (desde Comandante), también daña a las naves propias.
+- Con fuego amigo (desde Staff), también daña a las naves propias.
 - El estallido es una **implosión**: un núcleo negro, como un agujero negro índigo, se traga el calor y la luz de alrededor; al llenarse revienta en una explosión pequeña que deja copos. Se ve **hasta donde daña** (la tabla de arriba).
 - Las naves alcanzadas se cubren de escarcha blanca, que se quita sola en unos 33 s.
 - La [escarcha](../tecnologia/naves.md#escarcha) que frena está **en espera**: por ahora solo se ve.
@@ -64,7 +64,7 @@ Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del
 
 - **Sin energía**, una nave no dispara, no lanza torpedos, no lanza bengalas, no hace ping, no se defiende de torpedos y no gobierna: sigue por inercia y se va parando. Si estaba cargando su propia superarma, pierde la carga. Después sus gemas parpadean y vuelven.
 - Atraviesa todas las naves; solo la **roca** la para, y protege a quien está detrás. Los torpedos que cruza se pierden sin estallar.
-- Con fuego amigo (desde Comandante) también apaga a las naves propias.
+- Con fuego amigo (desde Staff) también apaga a las naves propias.
 - El Tenebrario **no se queda a oscuras** al disparar, al contrario que el Crisol: bebe la energía de los demás en vez de gastar la suya.
 - **Gema:** la gema de titán de su núcleo.
 - **Sonar:** lo capta mientras carga, como al Aliento de Batis. La carga se cancela sin coste.

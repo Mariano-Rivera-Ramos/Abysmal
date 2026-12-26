@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_v2uw7")
+nombre = "Armchair"
 descripcion = "El más fácil. Niebla de guerra clásica, como Age of Empires II: cada unidad ve en un radio amplio, el relieve no tapa y lo explorado queda en el mapa."
 radio_vision = 700.0
 recordar_explorado = true
