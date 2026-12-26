@@ -22,6 +22,7 @@ func _initialize() -> void:
 	await process_frame
 	# La flota guardada de quien pasa las pruebas no se lee ni se toca.
 	FlotaJugador.ruta = "user://prueba_flota.json"
+	AjustesBatalla.ruta = "user://prueba_ajustes.cfg"
 	_borrar_flota_de_prueba()
 	_prueba_diseno_valido()
 	_prueba_diseno_invalido()
@@ -355,6 +356,15 @@ func _hasta_fase(p: PracticaRango, fase: PracticaRango.Fase) -> void:
 		await _avanzar(0.5 / DEPRISA)
 
 
+## Pulsa la entrada del título con ese texto.
+func _entrar(texto: String) -> void:
+	for b: Button in current_scene.botones:
+		if b.text == texto:
+			b.pressed.emit()
+			return
+	_comprobar(false, "el título tiene la entrada %s" % texto)
+
+
 ## El título lleva a cada escena y desde ellas se vuelve.
 func _prueba_titulo() -> void:
 	print("Pantalla de título")
@@ -380,12 +390,29 @@ func _prueba_titulo() -> void:
 		_comprobar(en_dique == nombre and t._nombre_nave.text == nombre.to_upper(), "la derecha enseña %s (en el dique, %s)" % [nombre, en_dique])
 	await _prueba_vitrina_titulo(t)
 	const RANGO := "res://escenas/seleccion_rango.tscn"
-	current_scene.botones[0].pressed.emit()
-	_comprobar(await _hasta_escena(RANGO), "Atacar lleva a elegir rango")
+	const ASTILLERO := "res://escenas/astillero.tscn"
+	_olvidar_dificultad()
+	_entrar("Escenarios")
+	_comprobar(await _hasta_escena(RANGO), "la primera vez, Escenarios pide elegir rango")
 	await process_frame
 	await _prueba_seleccion_rango(current_scene)
+	current_scene.volver.pressed.emit()
+	_comprobar(await _hasta_escena(TITULO) and current_scene.botones.size() == 6, "si se sale sin elegir, se vuelve al menú principal")
+	_entrar("Jugar")
+	_comprobar(await _hasta_escena(RANGO), "y Jugar también lo pide")
 	current_scene.botones[0].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "y de ahí a la batalla de ataque")
+	_comprobar(await _hasta_escena(ASTILLERO), "y al elegirlo sigue al astillero, a preparar tus naves")
+	AjustesBatalla.ruta = AjustesBatalla.ruta
+	_comprobar(AjustesBatalla.elegida() and AjustesBatalla.dificultad == 0, "el rango queda guardado para la próxima vez")
+	change_scene_to_file(TITULO)
+	await _hasta_escena(TITULO)
+	_entrar("Escenarios")
+	_comprobar(current_scene.botones.size() == 3 and current_scene.botones[0].has_focus(), "con rango, Escenarios abre Ataque y Defensa sin preguntar")
+	_entrar("‹  Volver")
+	_comprobar(current_scene.botones.size() == 6 and current_scene.botones[1].has_focus(), "y Volver deja marcada Escenarios")
+	_entrar("Escenarios")
+	_entrar("Ataque")
+	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "Ataque lleva a la batalla de ataque")
 	await process_frame
 	var b := current_scene
 	_comprobar(b._nivel == 0 and not ArmamentoNave.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b._nivel)
@@ -396,25 +423,28 @@ func _prueba_titulo() -> void:
 	b.hud.pausar()
 	b.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO) and not paused, "desde la pausa se vuelve al título, sin dejarlo parado")
-	current_scene.botones[1].pressed.emit()
+	_comprobar(current_scene.botones.size() == 3, "con los escenarios abiertos")
+	_entrar("‹  Volver")
+	_entrar("Dificultad")
 	await _hasta_escena(RANGO)
 	await process_frame
-	_comprobar(current_scene.botones[0].has_focus(), "al volver a elegir rango, está marcado el último")
-	current_scene.volver.pressed.emit()
-	_comprobar(await _hasta_escena(TITULO), "del rango se vuelve al título")
+	_comprobar(current_scene.botones[0].has_focus(), "Dificultad abre los rangos con el último marcado")
 	current_scene.botones[1].pressed.emit()
-	await _hasta_escena(RANGO)
-	current_scene.botones[1].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and current_scene._nivel == 1, "Defender, con el segundo rango, lleva a la defensa en Staff")
-	AjustesBatalla.dificultad = 2
+	_comprobar(await _hasta_escena(TITULO) and AjustesBatalla.dificultad == 1, "y al cambiarlo se vuelve al título")
+	_entrar("Escenarios")
+	_entrar("Defensa")
+	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and current_scene._nivel == 1, "Defensa lleva a la defensa, ya en Staff")
+	current_scene.hud._botones["dificultad_0"].pressed.emit()
+	_comprobar(current_scene._nivel == 0 and AjustesBatalla.dificultad == 0, "y cambiar el rango en la batalla también lo guarda")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
-	current_scene.botones[2].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/astillero.tscn"), "Escaramuza lleva al astillero, a preparar tus naves")
+	_entrar("‹  Volver")
+	_entrar("Jugar")
+	_comprobar(await _hasta_escena(ASTILLERO), "Jugar, con rango, va directo al astillero")
 	current_scene.volver.pressed.emit()
 	_comprobar(await _hasta_escena(TITULO), "del que se vuelve al título")
-	current_scene.botones[2].pressed.emit()
-	await _hasta_escena("res://escenas/astillero.tscn")
+	_entrar("Jugar")
+	await _hasta_escena(ASTILLERO)
 	AjustesEscaramuza.semilla = 7
 	current_scene.siguiente.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn"), "con Siguiente se pasa a elegir las flotas y el mapa")
@@ -430,7 +460,7 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/escaramuza.tscn") and not paused, "desde la pausa se vuelve a elegir mapa y flotas")
 	change_scene_to_file(TITULO)
 	await _hasta_escena(TITULO)
-	current_scene.botones[3].pressed.emit()
+	_entrar("Editor")
 	_comprobar(await _hasta_escena("res://escenas/editor.tscn"), "Editor lleva al editor de naves")
 	current_scene.empezar.pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/batalla_editor.tscn"), "y de ahí a su batalla")
@@ -440,11 +470,12 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/editor.tscn") and not paused, "de la que se vuelve al editor")
 	current_scene._ir(TITULO)
 	_comprobar(await _hasta_escena(TITULO), "y de él al título")
-	current_scene.botones[4].pressed.emit()
+	_entrar("Glosario")
 	_comprobar(await _hasta_escena("res://escenas/glosario.tscn"), "lleva al glosario")
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	unload_current_scene()
+	_olvidar_dificultad()
 	await process_frame
 
 
@@ -2172,7 +2203,7 @@ func _prueba_escaramuza() -> void:
 	await process_frame
 
 	AjustesEscaramuza.enemigas.assign([1, 2])
-	AjustesEscaramuza.dificultad = 1
+	AjustesBatalla.dificultad = 1
 	# Un módulo distinto en cada clase, para reconocer las naves del astillero.
 	var inteligentes := {"Crisol": "torreta_triple_inteligente", "Martillo": "torreta_doble_inteligente", "Ascua": "torreta_mediana_inteligente"}
 	for d in FlotaJugador.naves():
@@ -2231,6 +2262,7 @@ func _prueba_escaramuza() -> void:
 		await _prueba_escaramuza_facciones(bandos[0], bandos[1])
 	FlotaJugador.faccion = &"forja"
 	AjustesEscaramuza.faccion_enemiga = &"forja"
+	_olvidar_dificultad()
 
 
 ## Una escaramuza entre dos facciones: cada bando con sus naves y su color, y la IA
@@ -3717,6 +3749,14 @@ func _prueba_astillero() -> void:
 func _borrar_flota_de_prueba() -> void:
 	if FileAccess.file_exists("user://prueba_flota.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prueba_flota.json"))
+	_olvidar_dificultad()
+
+
+## Como la primera vez que se abre el juego: sin rango elegido.
+func _olvidar_dificultad() -> void:
+	if FileAccess.file_exists(AjustesBatalla.ruta):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(AjustesBatalla.ruta))
+	AjustesBatalla.ruta = AjustesBatalla.ruta
 
 
 ## Un Martillo con esos módulos (anclaje -> archivo) además de los de serie.

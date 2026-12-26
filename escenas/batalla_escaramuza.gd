@@ -1,6 +1,6 @@
 ## Escaramuza: una batalla rápida contra la IA en un mapa generado, igual para los
-## dos bandos (nucleo/ambiente/mapa_escaramuza.gd). El mapa, las flotas y la
-## dificultad salen de AjustesEscaramuza, que se elige en escaramuza.tscn.
+## dos bandos (nucleo/ambiente/mapa_escaramuza.gd). El mapa y las flotas salen de
+## AjustesEscaramuza, que se elige en escaramuza.tscn; la dificultad, de AjustesBatalla.
 ##
 ## Tú sales al oeste y el enemigo al este, cada uno con el Arca de su facción y sus escoltas.
 ## Lo demás es como en batalla_defensa.gd: la IA estándar sabe de dónde sales y
@@ -50,12 +50,7 @@ func _ready() -> void:
 	mapa.relieve.relieve_mordido.connect(func(_zona): _roca_mordida = true)
 
 
-func _nivel_inicial() -> int:
-	return AjustesEscaramuza.dificultad
-
-
 func reiniciar_con_dificultad(i: int) -> void:
-	AjustesEscaramuza.dificultad = i
 	if _roca_mordida:
 		mapa.relieve.regenerar()
 		# La niebla relee las alturas de todo el mapa.

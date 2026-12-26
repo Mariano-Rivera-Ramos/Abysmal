@@ -1,14 +1,16 @@
 ## Pantalla de título: la primera que se ve al arrancar el juego. Detrás, el
 ## Crisol en el dique del astillero (la misma escena, sin su interfaz); a la
 ## izquierda, el menú:
-##   Atacar     prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
-##   Defender   batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
-##              (antes de las dos se elige el rango en seleccion_rango.tscn)
-##   Escaramuza astillero.tscn: eliges los módulos de tus naves, y de ahí
-##              pasas a las flotas y el mapa (escaramuza.tscn)
+##   Jugar      la escaramuza. astillero.tscn: eliges los módulos de tus naves, y
+##              de ahí pasas a las flotas y el mapa (escaramuza.tscn)
+##   Escenarios otro menú aquí mismo:
+##     Ataque   prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
+##     Defensa  batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Editor     editor.tscn: colocas naves de los dos bandos y las pruebas
 ##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
+##   Dificultad seleccion_rango.tscn: cambia el rango
 ##   Salir
+## Jugar y Escenarios pasan antes por el rango, solo hasta que se elige uno.
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás de la Forja y las de Hadal: es
 ## solo para mirarlas, no cambia la flota. Al cambiar, la cámara se acerca o se
@@ -21,19 +23,28 @@ extends Node
 const ASTILLERO := preload("res://escenas/astillero.tscn")
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
 const RANGO := "res://escenas/seleccion_rango.tscn"
-## `batalla`: la que se juega tras elegir el rango.
+const TITULO := "res://escenas/titulo.tscn"
+## `escena`: a dónde lleva ("" cierra el juego; TITULO entra o sale de los escenarios).
+## `pide_rango`: si no hay rango elegido, se elige antes. `principal`: grande y encendida, para verla primero.
 const ENTRADAS := [
-	{"texto": "Atacar", "escena": RANGO, "batalla": "res://escenas/prueba_ui_batalla.tscn",
-		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
-	{"texto": "Defender", "escena": RANGO, "batalla": "res://escenas/batalla_defensa.tscn",
-		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
-	{"texto": "Escaramuza", "escena": "res://escenas/astillero.tscn",
-		"detalle": "Prepara tus naves en el astillero y elige después\nlas dos flotas y un mapa igual para los dos."},
+	{"texto": "Jugar", "escena": "res://escenas/astillero.tscn", "pide_rango": true, "principal": true,
+		"detalle": "Escaramuza: prepara tus naves en el astillero y elige\ndespués las dos flotas y un mapa igual para los dos."},
+	{"texto": "Escenarios", "escena": TITULO, "pide_rango": true,
+		"detalle": "Batallas ya preparadas: ataque y defensa."},
 	{"texto": "Editor", "escena": "res://escenas/editor.tscn",
 		"detalle": "Coloca las naves que quieras, tuyas y enemigas,\ny pruébalas. El enemigo se queda quieto."},
 	{"texto": "Glosario", "escena": "res://escenas/glosario.tscn",
 		"detalle": "Cómo funciona cada cosa, explicada y con naves\npara probarla."},
+	{"texto": "Dificultad", "escena": RANGO,
+		"detalle": "Cambia tu rango para la escaramuza y los escenarios."},
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
+]
+const ESCENARIOS := [
+	{"texto": "Ataque", "escena": "res://escenas/prueba_ui_batalla.tscn",
+		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
+	{"texto": "Defensa", "escena": "res://escenas/batalla_defensa.tscn",
+		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},
+	{"texto": "‹  Volver", "escena": TITULO, "detalle": "Volver al menú (Esc)."},
 ]
 ## Naves que se pueden enseñar en el dique; la primera es la que sale al arrancar.
 const NAVES: Array[DisenoNave] = [
@@ -48,8 +59,17 @@ const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
 const C_BRASA := PiezasMenu.C_BRASA
 const C_CARMESI := Color(0.95, 0.16, 0.1)
+## Ámbar, el complementario del azul verdoso del agua.
+const C_PRINCIPAL := Color(1.0, 0.62, 0.12)
+const C_PRINCIPAL_FOCO := Color(1.0, 0.78, 0.36)
+const C_LETRA_PRINCIPAL := Color(0.08, 0.03, 0.0)
+
+## Si está abierto el menú de escenarios. Se conserva al ir a elegir rango o a una
+## batalla, para volver a él.
+static var en_escenarios := false
 
 var botones: Array[Button] = []
+var _lista: VBoxContainer
 var _fondo: Node3D
 var _i_nave := 0
 var _nombre_nave: Label
@@ -71,8 +91,10 @@ func _ready() -> void:
 	_fondo.desvio = 0.22
 	add_child(_fondo)
 	_fondo._luz_trabajo.light_energy = 0.25
+	# Si se salió del rango sin elegir, se vuelve al menú principal.
+	en_escenarios = en_escenarios and AjustesBatalla.elegida()
 	_crear_menu()
-	botones[0].grab_focus()
+	_mostrar_entradas(0)
 	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
@@ -98,6 +120,9 @@ func _input(e: InputEvent) -> void:
 		if e.is_action_pressed(d[0]):
 			cambiar_nave(d[1])
 			get_viewport().set_input_as_handled()
+	if en_escenarios and not _saliendo and e.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_alternar_escenarios()
 
 
 func _crear_selector(ui: Control) -> void:
@@ -177,11 +202,10 @@ func _crear_menu() -> void:
 	raya.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(raya)
 	col.add_child(PiezasMenu.texto("La oscuridad no es ausencia de mundo.\nEs un mundo que todavía no puedes comprender.", 18, C_TEXTO))
-	col.add_child(_hueco(44))
-	for e in ENTRADAS:
-		var b := _entrada(e)
-		col.add_child(b)
-		botones.append(b)
+	col.add_child(_hueco(28))
+	_lista = VBoxContainer.new()
+	_lista.add_theme_constant_override(&"separation", 6)
+	col.add_child(_lista)
 	col.add_child(_hueco(20))
 	_detalle = PiezasMenu.texto("", 17, C_TEXTO)
 	# Alto de dos líneas: el menú no salta al cambiar de entrada.
@@ -212,6 +236,39 @@ func _hueco(alto: float) -> Control:
 	return c
 
 
+## Pone en la lista el menú que toca y marca la entrada `marcada`.
+func _mostrar_entradas(marcada: int) -> void:
+	for b in botones:
+		b.hide()
+		b.queue_free()
+	botones.clear()
+	for e in ESCENARIOS if en_escenarios else ENTRADAS:
+		var b := _entrada(e)
+		_lista.add_child(b)
+		botones.append(b)
+	botones[marcada].grab_focus()
+
+
+func _alternar_escenarios() -> void:
+	en_escenarios = not en_escenarios
+	# Al volver queda marcada Escenarios, la segunda.
+	_mostrar_entradas(0 if en_escenarios else 1)
+
+
+func _pulsar(e: Dictionary) -> void:
+	if _saliendo:
+		return
+	if e.escena == RANGO or (e.get("pide_rango", false) and not AjustesBatalla.elegida()):
+		# Después del rango se sigue a donde se iba; Escenarios se abre al volver aquí.
+		en_escenarios = e.escena == TITULO
+		AjustesBatalla.escena = TITULO if e.escena == RANGO else e.escena
+		_ir(RANGO)
+	elif e.escena == TITULO:
+		_alternar_escenarios()
+	else:
+		_ir(e.escena)
+
+
 ## Una entrada del menú. El ratón y el teclado comparten la misma marca (el
 ## foco), así nunca hay dos encendidas.
 func _entrada(e: Dictionary) -> Button:
@@ -228,27 +285,34 @@ func _entrada(e: Dictionary) -> Button:
 	encendido.border_color = C_BRASA
 	encendido.border_width_left = 5
 	encendido.content_margin_left = 28
+	var letra := C_LOGO
+	var letra_foco := C_BRASA
+	var principal: bool = e.get("principal", false)
+	if principal:
+		apagado.bg_color = C_PRINCIPAL
+		apagado.border_color = C_PRINCIPAL
+		encendido.bg_color = C_PRINCIPAL_FOCO
+		encendido.border_color = Color.WHITE
+		letra = C_LETRA_PRINCIPAL
+		letra_foco = C_LETRA_PRINCIPAL
 	var b := Button.new()
 	b.text = e.texto
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(360, 0)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.add_theme_font_size_override(&"font_size", 30)
+	b.add_theme_font_size_override(&"font_size", 46 if principal else 30)
 	var pintar := func(con_foco: bool) -> void:
 		for estado in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(estado, encendido if con_foco else apagado)
 		for estado in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color"]:
-			b.add_theme_color_override(estado, C_BRASA if con_foco else C_LOGO)
+			b.add_theme_color_override(estado, letra_foco if con_foco else letra)
 		if con_foco:
 			_detalle.text = e.detalle
 	pintar.call(false)
 	b.focus_entered.connect(pintar.bind(true))
 	b.focus_exited.connect(pintar.bind(false))
 	b.mouse_entered.connect(b.grab_focus)
-	b.pressed.connect(func() -> void:
-		if e.has("batalla"):
-			AjustesBatalla.escena = e.batalla
-		_ir(e.escena))
+	b.pressed.connect(_pulsar.bind(e))
 	return b
 
 
@@ -279,6 +343,14 @@ func _capturar(carpeta: String) -> void:
 		botones[i].grab_focus()
 		await get_tree().create_timer(2.0).timeout
 		await _foto(carpeta, "0%d_titulo_%s" % [i + 1, String(ENTRADAS[i].texto).to_lower()])
+	_alternar_escenarios()
+	await get_tree().create_timer(0.5).timeout
+	await _foto(carpeta, "07_escenarios")
+	_alternar_escenarios()
+	get_window().size = Vector2i(1152, 648)
+	await get_tree().create_timer(0.5).timeout
+	await _foto(carpeta, "07_ventana_pequena")
+	get_window().size = Vector2i(1920, 1080)
 	for i in NAVES.size():
 		cambiar_nave(1)
 		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]

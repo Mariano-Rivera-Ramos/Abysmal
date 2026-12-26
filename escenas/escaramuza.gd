@@ -92,7 +92,7 @@ func _elegir_tamano(lado: float) -> void:
 
 
 func _elegir_dificultad(i: int) -> void:
-	AjustesEscaramuza.dificultad = i
+	AjustesBatalla.dificultad = i
 	_refrescar()
 
 
@@ -254,7 +254,7 @@ func _pie() -> Control:
 	volver = PiezasMenu.boton("‹  Astillero", _ir.bind(ASTILLERO), 150)
 	volver.tooltip_text = "Volver al astillero (Esc). Al regresar sigue lo que has elegido aquí."
 	h.add_child(volver)
-	var dificultad := PiezasMenu.dificultades(func(): return AjustesEscaramuza.dificultad, _elegir_dificultad, _refrescos)
+	var dificultad := PiezasMenu.dificultades(func(): return AjustesBatalla.dificultad, _elegir_dificultad, _refrescos)
 	dificultad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(dificultad)
 	empezar = PiezasMenu.boton("Empezar", _ir.bind(BATALLA), 220)

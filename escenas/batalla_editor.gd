@@ -22,9 +22,8 @@ func _nivel_inicial() -> int:
 	return AjustesEditor.dificultad
 
 
-func reiniciar_con_dificultad(i: int) -> void:
+func _guardar_dificultad(i: int) -> void:
 	AjustesEditor.dificultad = i
-	super(i)
 
 
 func objetivos() -> Array[ArmamentoNave]:

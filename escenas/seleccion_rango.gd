@@ -1,7 +1,7 @@
-## «Admiral – Select Rank»: se elige la dificultad antes de Atacar o Defender. Una
-## columna por rango, con sus reglas arriba y, abajo, una pantallita como la del
+## «Admiral – Select Rank»: se elige la dificultad, la primera vez que se pulsa
+## Jugar o Escenarios en el título, o para cambiarla con Dificultad. Una columna por rango, con sus reglas arriba y, abajo, una pantallita como la del
 ## glosario (PracticaRango) donde se ve cómo ataca el enemigo con la luz de ese rango.
-## Su botón empieza la batalla. Los textos están en datos/rangos/ (RangoDef); lo que el
+## Su botón la guarda y sigue a AjustesBatalla.escena. Los textos están en datos/rangos/ (RangoDef); lo que el
 ## juego aún no cumple sale como «pronto».
 ##
 ## Se maneja con el ratón, las flechas e Intro, o el mando; Esc vuelve al título.
@@ -87,7 +87,7 @@ func _construir() -> void:
 	add_child(_telon)
 
 
-## Una columna: nombre y reglas, la pantallita y el botón que empieza la batalla. El
+## Una columna: nombre y reglas, la pantallita y el botón que lo elige. El
 ## ratón y el teclado comparten la misma marca (el foco), así nunca hay dos encendidas.
 func _columna(i: int) -> PanelContainer:
 	var r := RANGOS[i]
