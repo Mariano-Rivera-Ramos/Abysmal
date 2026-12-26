@@ -327,7 +327,7 @@ func _capturar(carpeta: String) -> void:
 	# 6. Comandante: la flota sube junto a la cresta oeste y la cresta tapa al
 	# grupo del valle, que en Couch General sí se ve.
 	poner_nivel(1)
-	_flota_junto_a_la_cresta()
+	_llevar_flota(Vector3(150, 0, -560))
 	_vista(Vector3(-1000, 0, -450), 1700.0, -65.0)
 	await _esperar(2.0)
 	await _foto(carpeta, "08_comandante_cresta_tapa")
@@ -338,9 +338,7 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(1)
 	var blanco: Vector3 = _enemigas[0].nave.global_position
 	var salto := blanco + Vector3(-180, 0, 0) - _propias[0].nave.global_position
-	for arm in _propias:
-		arm.nave.global_position += salto
-		_rumbo[arm.nave].destino = arm.nave.global_position
+	_llevar_flota(salto)
 	_vista(blanco, 900.0, -75.0)
 	await _esperar(2.0)
 	await _foto(carpeta, "12_comandante_nave_enemiga_tapa")
@@ -351,9 +349,9 @@ func _capturar(carpeta: String) -> void:
 	get_tree().quit()
 
 
-func _flota_junto_a_la_cresta() -> void:
+func _llevar_flota(salto: Vector3) -> void:
 	for arm in _propias:
-		arm.nave.global_position += Vector3(150, 0, -560)
+		arm.nave.global_position += salto
 		_rumbo[arm.nave].destino = arm.nave.global_position
 
 
@@ -361,7 +359,8 @@ func _flota_junto_a_la_cresta() -> void:
 ## en el valle. En el nivel medio la roca no cuenta; en el más difícil, su marca
 ## sale discontinua.
 func _capturar_roca(carpeta: String) -> void:
-	_flota_junto_a_la_cresta()
+	# Al pie de la cresta, sin pisarla: desde encima no hay roca por medio.
+	_llevar_flota(Vector3(20, 0, -560))
 	for e in _enemigas:
 		_rumbo[e.nave].destino = e.nave.global_position + Vector3(0, 0, 300)
 	_vista(Vector3(-1000, 0, -350), 1500.0, -65.0)
@@ -371,6 +370,7 @@ func _capturar_roca(carpeta: String) -> void:
 	poner_nivel(2)
 	await _esperar(5.0)
 	await _foto(carpeta, "01_tras_la_roca")
+	print("Contactos tras la roca: %d de %d" % [vision.contactos_actuales().filter(func(c): return c.tras_roca).size(), vision.contactos_actuales().size()])
 	vision.identificadas[_enemigas[2].nave] = true
 	_vista(_enemigas[2].nave.global_position, 700.0, -65.0)
 	await _esperar(0.5)
