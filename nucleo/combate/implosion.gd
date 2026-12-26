@@ -1,13 +1,14 @@
-## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor y la luz de
-## alrededor (núcleo negro y hebras que caen hacia él); cuando se llena, revienta en
-## una explosión pequeña que deja copos de escarcha.
+## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor de alrededor,
+## que cae en espiral. En el centro, un anillo se rellena de fuera hacia dentro y, lleno,
+## se desploma hasta un punto que salta en chispas y deja copos de escarcha.
 class_name ImplosionHelada
 extends Node3D
 
 const SHADER := preload("res://nucleo/combate/implosion.gdshader")
 const RUTA_RUIDO := "res://datos/efectos/ruido_implosion.tres"
-## Parte de la vida en la que deja de tragar y revienta.
-const REVENTON := 0.55
+## Partes de la vida en las que el disco está lleno y se desploma, y en la que salta en chispas.
+const LLENO := 0.42
+const REVENTON := 0.65
 
 ## Hasta dónde llega el dibujo: el área que daña, sin ESCALA_ESTALLIDOS.
 var radio := 10.0
@@ -45,6 +46,7 @@ static func _material(c: Color) -> ShaderMaterial:
 		m.shader = SHADER
 		m.set_shader_parameter("ruido", EfectosArmas.textura(RUTA_RUIDO))
 		m.set_shader_parameter("color_nucleo", c)
+		m.set_shader_parameter("lleno", LLENO)
 		m.set_shader_parameter("reventon", REVENTON)
 		_materiales[c] = m
 	return _materiales[c]
@@ -60,8 +62,8 @@ func _process(delta: float) -> void:
 	if _t >= duracion_luz and _luz.is_in_group(SistemaVision.GRUPO_LUZ):
 		_luz.remove_from_group(SistemaVision.GRUPO_LUZ)
 	if k < REVENTON:
-		# Se va quedando sin luz según traga.
-		_luz.light_energy = lerpf(3.0, 1.0, k / REVENTON)
+		# Crece según se llena y se apaga al desplomarse.
+		_luz.light_energy = lerpf(1.0, 4.0, k / LLENO) if k < LLENO else lerpf(4.0, 1.5, (k - LLENO) / (REVENTON - LLENO))
 		return
 	if not _reventada:
 		_reventada = true
