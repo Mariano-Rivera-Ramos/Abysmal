@@ -10,8 +10,9 @@
 ##   Salir
 ## Se maneja con el ratón, las flechas e Intro, o el mando. Bajo la nave, dos
 ## flechas (o izquierda y derecha) enseñan las demás de la Forja y las de Hadal: es
-## solo para mirarlas, no cambia la flota. Desde todas las escenas se vuelve aquí
-## con Esc.
+## solo para mirarlas, no cambia la flota. Al cambiar, la cámara se acerca o se
+## aleja según su tamaño; arrastrar gira la nave y la rueda la acerca. Desde todas las
+## escenas se vuelve aquí con Esc.
 ##
 ## Capturas: godot --path . res://escenas/titulo.tscn -- --capturas=<carpeta>
 extends Node
@@ -44,19 +45,12 @@ const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
 const C_BRASA := PiezasMenu.C_BRASA
 const C_CARMESI := Color(0.95, 0.16, 0.1)
-## Vaivén de la cámara alrededor de la nave (radianes) y lo que tarda (s).
-const VAIVEN := 0.3
-const VUELTA := 90.0
 
 var botones: Array[Button] = []
 var _fondo: Node3D
-var _guinada := 0.0
 var _i_nave := 0
 var _nombre_nave: Label
 var _version: Label
-var _velo_nave: ColorRect
-var _cambio: Tween
-var _t := 0.0
 var _detalle: Label
 var _telon: ColorRect
 var _bajando: Label
@@ -67,13 +61,14 @@ func _ready() -> void:
 	_fondo = ASTILLERO.instantiate()
 	_fondo.solo_fondo = true
 	_fondo.flota_inicial = NAVES
-	add_child(_fondo)
 	# La nave a la derecha y casi a oscuras: mandan los focos del dique y las gemas.
-	_guinada = _fondo._guinada
 	_fondo._cabeceo = deg_to_rad(12.0)
+	_fondo.vaiven = 0.3
+	_fondo.periodo_vaiven = 90.0
+	_fondo.desvio = 0.22
+	add_child(_fondo)
 	_fondo._luz_trabajo.light_energy = 0.25
 	_crear_menu()
-	_encuadrar_nave()
 	botones[0].grab_focus()
 	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
 	if carpeta != "":
@@ -82,32 +77,15 @@ func _ready() -> void:
 		get_window().mode = Window.MODE_MAXIMIZED
 
 
-func _process(delta: float) -> void:
-	_t += delta
-	_fondo._guinada = _guinada + sin(_t / VUELTA * TAU) * VAIVEN
-
-
 # --- La nave del dique --------------------------------------------------------------
 
-## Pasa a la nave siguiente (1) o a la anterior (-1), con un fundido corto.
+## Pasa a la nave siguiente (1) o a la anterior (-1).
 func cambiar_nave(paso: int) -> void:
 	if _saliendo:
 		return
 	_i_nave = posmod(_i_nave + paso, NAVES.size())
 	_nombre_nave.text = NAVES[_i_nave].casco.nombre.to_upper()
-	if _cambio:
-		_cambio.kill()
-	_cambio = create_tween()
-	_cambio.tween_property(_velo_nave, "modulate:a", 1.0, 0.15)
-	_cambio.tween_callback(func():
-		_fondo._mostrar_nave(_i_nave)
-		_encuadrar_nave())
-	_cambio.tween_property(_velo_nave, "modulate:a", 0.0, 0.35)
-
-
-## La cámara se aleja según el tamaño de cada nave: el hueco del menú, también.
-func _encuadrar_nave() -> void:
-	_fondo._camara.h_offset = -_fondo._distancia * 0.22
+	_fondo.cambiar_con_zoom(_i_nave)
 
 
 ## Izquierda y derecha, del teclado o del mando. Va en _input para que el menú no
@@ -120,17 +98,23 @@ func _input(e: InputEvent) -> void:
 
 
 func _crear_selector(ui: Control) -> void:
+	var bloque := VBoxContainer.new()
+	# Centrado bajo la nave, que queda a la derecha del menú.
+	bloque.anchor_left = 0.66
+	bloque.anchor_right = 0.66
+	bloque.anchor_top = 1.0
+	bloque.anchor_bottom = 1.0
+	bloque.offset_bottom = -24
+	bloque.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bloque.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ui.add_child(bloque)
 	var fila := HBoxContainer.new()
-	# Centrada bajo la nave, que queda a la derecha del menú.
-	fila.anchor_left = 0.66
-	fila.anchor_right = 0.66
-	fila.anchor_top = 1.0
-	fila.anchor_bottom = 1.0
-	fila.offset_bottom = -48
-	fila.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	fila.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override(&"separation", 12)
-	ui.add_child(fila)
+	bloque.add_child(fila)
+	var ayuda := PiezasMenu.texto("Arrastra para girarla, rueda para acercarla", 15, C_TEXTO)
+	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bloque.add_child(ayuda)
 	_nombre_nave = PiezasMenu.texto(NAVES[0].casco.nombre.to_upper(), 26, C_LOGO)
 	_nombre_nave.custom_minimum_size = Vector2(220, 0)
 	_nombre_nave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -157,14 +141,6 @@ func _crear_menu() -> void:
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(ui)
-
-	# Tapa el dique mientras se cambia de nave; el menú queda por encima.
-	_velo_nave = ColorRect.new()
-	_velo_nave.color = Color(0.0, 0.008, 0.012)
-	_velo_nave.modulate.a = 0.0
-	_velo_nave.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_velo_nave.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(_velo_nave)
 
 	# Sombra que entra por la izquierda, para leer el menú sobre la escena.
 	var sombra := TextureRect.new()
@@ -296,11 +272,24 @@ func _capturar(carpeta: String) -> void:
 	for i in botones.size():
 		botones[i].grab_focus()
 		await get_tree().create_timer(2.0).timeout
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(carpeta.path_join("0%d_titulo_%s.png" % [i + 1, String(ENTRADAS[i].texto).to_lower()]))
-	for i in NAVES.size() - 1:
+		await _foto(carpeta, "0%d_titulo_%s" % [i + 1, String(ENTRADAS[i].texto).to_lower()])
+	for i in NAVES.size():
 		cambiar_nave(1)
-		await get_tree().create_timer(2.0).timeout
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(carpeta.path_join("%02d_nave_%s.png" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]))
+		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]
+		await get_tree().create_timer(0.2).timeout
+		await _foto(carpeta, nombre + "_antes_del_zoom")
+		await get_tree().create_timer(_fondo.SEGUNDOS_ZOOM + 0.5).timeout
+		await _foto(carpeta, nombre)
+	# Girada a estribor, el lado del muro, como si se arrastrara el ratón.
+	var arrastre := InputEventMouseMotion.new()
+	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT
+	arrastre.relative = Vector2(500, 0)
+	_fondo._mover_camara(arrastre)
+	await get_tree().create_timer(0.5).timeout
+	await _foto(carpeta, "%02d_girada" % (botones.size() + NAVES.size() + 1))
 	get_tree().quit()
+
+
+func _foto(carpeta: String, nombre: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

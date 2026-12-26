@@ -264,6 +264,36 @@ func _hasta_escena(ruta: String) -> bool:
 	return false
 
 
+## Al cambiar de nave la cámara del título hace zoom, y el ratón la gira y la acerca.
+func _prueba_vitrina_titulo(t: Node) -> void:
+	var f: Node = t._fondo
+	f.vaiven = 0.0
+	var segundos: float = f.SEGUNDOS_ZOOM + 0.3
+	await create_timer(segundos).timeout
+	var cerca: float = f._distancia
+	t.cambiar_nave(1)
+	_comprobar(is_equal_approx(f._distancia, cerca), "el Crisol sale con la cámara donde estaba (a %.1f m, y estaba a %.1f)" % [f._distancia, cerca])
+	var rueda := InputEventMouseButton.new()
+	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
+	rueda.pressed = true
+	f._unhandled_input(rueda)
+	_comprobar(is_equal_approx(f._distancia, cerca), "la rueda espera a que acabe el zoom (%.1f m)" % f._distancia)
+	await create_timer(segundos).timeout
+	var lejos: float = f._distancia
+	_comprobar(lejos > cerca * 5.0, "y luego se aleja hasta encuadrarlo (de %.0f a %.0f m)" % [cerca, lejos])
+	t.cambiar_nave(-1)
+	await create_timer(segundos).timeout
+	_comprobar(is_equal_approx(f._distancia, cerca), "al volver a la Vigilia se acerca (%.1f m)" % f._distancia)
+	var guinada: float = f._guinada
+	var arrastre := InputEventMouseMotion.new()
+	arrastre.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	arrastre.relative = Vector2(100, 0)
+	f._unhandled_input(arrastre)
+	_comprobar(not is_equal_approx(f._guinada, guinada), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
+	f._unhandled_input(rueda)
+	_comprobar(f._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f._distancia])
+
+
 ## El título lleva a cada escena y desde ellas se vuelve.
 func _prueba_titulo() -> void:
 	print("Pantalla de título")
@@ -281,12 +311,13 @@ func _prueba_titulo() -> void:
 	_comprobar(t._fondo._diseno().casco.nombre == "Vigilia" and t._nombre_nave.text == "VIGILIA", "la flecha izquierda pasa del Crisol a la última, la Vigilia")
 	t.cambiar_nave(1)
 	await create_timer(0.7).timeout
-	_comprobar(t._fondo._diseno().casco.nombre == "Crisol" and is_zero_approx(t._velo_nave.modulate.a), "y la derecha vuelve al Crisol")
+	_comprobar(t._fondo._diseno().casco.nombre == "Crisol", "y la derecha vuelve al Crisol")
 	for nombre in ["Martillo", "Ascua", "Tenebrario", "Sepulcro", "Vigilia"]:
 		t.cambiar_nave(1)
 		await create_timer(0.7).timeout
 		var en_dique: String = t._fondo._diseno().casco.nombre
 		_comprobar(en_dique == nombre and t._nombre_nave.text == nombre.to_upper(), "la derecha enseña %s (en el dique, %s)" % [nombre, en_dique])
+	await _prueba_vitrina_titulo(t)
 	current_scene.botones[0].pressed.emit()
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
 	await process_frame
