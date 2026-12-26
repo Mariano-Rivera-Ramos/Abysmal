@@ -60,6 +60,15 @@ static func dificultades(actual: Callable, elegir: Callable, refrescos: Array[Ca
 	return opciones(niveles, actual, elegir, refrescos)
 
 
+## El fondo casi negro de las pantallas sin escena detrás.
+static func fondo() -> ColorRect:
+	var f := ColorRect.new()
+	f.color = Color(0.0, 0.012, 0.018)
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return f
+
+
 ## Pantalla negra con el rótulo de carga, oculta hasta que haga falta.
 static func telon() -> ColorRect:
 	var t := ColorRect.new()

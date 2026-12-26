@@ -59,11 +59,7 @@ func _ir(escena: String) -> void:
 # --- Construcción ---------------------------------------------------------------
 
 func _construir() -> void:
-	var fondo := ColorRect.new()
-	fondo.color = Color(0.0, 0.012, 0.018)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fondo)
+	add_child(PiezasMenu.fondo())
 	var col := VBoxContainer.new()
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	col.add_theme_constant_override(&"separation", 10)
