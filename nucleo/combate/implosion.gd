@@ -1,6 +1,6 @@
 ## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor de alrededor,
 ## que cae en espiral. En el centro, un anillo se rellena de fuera hacia dentro y, lleno,
-## se desploma hasta un punto que salta en chispas y deja una nube de nieve y copos.
+## se desploma hasta un punto que salta en chispas con un estallido pequeño y brillante, y deja copos.
 class_name ImplosionHelada
 extends Node3D
 
@@ -22,6 +22,7 @@ var escala_burbujas := 1.0
 var _t := 0.0
 var _vida := 1.4
 var _reventada := false
+var _semilla := randf()
 var _cuadro: MeshInstance3D
 var _luz: OmniLight3D
 
@@ -32,7 +33,7 @@ static var _materiales := {}
 func _ready() -> void:
 	_vida = clampf(1.17 + sqrt(radio) * 0.13, 1.3, 2.6) * escala_duracion
 	_cuadro = EfectosArmas.cuadro_a_camara(_material(color), maxf(radio * 0.4, 0.5), radio * 0.4)
-	_cuadro.set_instance_shader_parameter(&"semilla", randf())
+	_cuadro.set_instance_shader_parameter(&"semilla", _semilla)
 	_cuadro.scale = Vector3.ONE * radio * 2.0
 	_cuadro.extra_cull_margin = radio
 	add_child(_cuadro)
@@ -67,9 +68,13 @@ func _process(delta: float) -> void:
 		return
 	if not _reventada:
 		_reventada = true
-		_luz.light_color = color.lerp(Color.WHITE, 0.5)
+		# El mismo foco que un impacto de la Forja (ImpactoCasco): alumbra los cascos igual.
+		FocoLuz.seguir(_luz, 10.0, 2.5, Vector3.UP * clampf(radio, 6.0, 25.0), 2.0)
 		_soltar_particulas()
-	_luz.light_energy = 9.0 * pow(1.0 - (k - REVENTON) / (1.0 - REVENTON), 4.0)
+	var t := _t - _vida * REVENTON
+	var dura := _vida * (1.0 - REVENTON)
+	_luz.light_energy = EfectosArmas.energia_luz(t, dura, 5.0 + minf(radio, 20.0) * 0.2, _semilla)
+	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), t, dura)
 
 
 func _soltar_particulas() -> void:
