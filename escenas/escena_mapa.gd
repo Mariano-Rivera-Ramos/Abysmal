@@ -28,7 +28,7 @@ const RADIO_CLIC := 30.0
 var vision: SistemaVision
 var marcas: MarcasContacto
 var _nivel := 0
-## Prueba: en Abisal, quitar los círculos de luz (realce de lo que ves, luz de
+## Prueba: en Línea, quitar los círculos de luz (realce de lo que ves, luz de
 ## lectura) y dejar las luces del mundo sobre una luz general tenue.
 var _solo_luz_natural := false
 
@@ -66,8 +66,8 @@ func poner_nivel(i: int) -> void:
 	_aplicar_luz_natural()
 
 
-## Couch General y Comandante llevan siempre la luz general tenue; quitar los
-## círculos solo existe en Abisal.
+## Armchair y Staff llevan siempre la luz general tenue; quitar los
+## círculos solo existe en Línea.
 func _aplicar_luz_natural() -> void:
 	var abisal := vision.perfil.vision == Tipos.Vision.CASI_NULA
 	vision.sin_circulos = _solo_luz_natural and abisal

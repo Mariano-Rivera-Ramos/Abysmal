@@ -4,7 +4,7 @@
 class_name PerfilDificultad
 extends Resource
 
-@export var nombre: String = "Couch General"
+@export var nombre: String = "Armchair"
 @export_multiline var descripcion: String = ""
 @export var vision: Tipos.Vision = Tipos.Vision.NIEBLA_CLASICA
 ## Los contactos empiezan como «objeto sumergible no identificado».
@@ -21,7 +21,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var penalizacion_sin_arca: float = 0.2
 
 @export_group("Visión")
-## Metros que ve cada nave por sí misma. En Abisal es solo lo que alumbran sus
+## Metros que ve cada nave por sí misma. En Línea es solo lo que alumbran sus
 ## propias luces; en los otros niveles, su radio de visión.
 @export_range(0.0, 3000.0, 1.0, "suffix:m") var radio_vision: float = 450.0
 ## Lo explorado queda en el mapa, en penumbra.

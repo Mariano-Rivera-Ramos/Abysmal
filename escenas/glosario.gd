@@ -105,10 +105,7 @@ func abrir_ficha(f: FichaGlosario) -> void:
 # --- Construcción ---------------------------------------------------------------
 
 func _construir() -> void:
-	var fondo := ColorRect.new()
-	fondo.color = Color(0.0, 0.012, 0.018)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(fondo)
+	add_child(PiezasMenu.fondo())
 	var fila := HBoxContainer.new()
 	fila.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
 	fila.add_theme_constant_override(&"separation", 16)

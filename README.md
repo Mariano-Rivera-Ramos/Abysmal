@@ -40,8 +40,8 @@ Capturas automáticas: `godot --path . res://escenas/prueba_explosiones.tscn -- 
 Abre `escenas/prueba_ataque_arca.tscn` y pulsa **F6**. Tu flota de la Forja (con el movimiento y las formaciones de
 `prueba_movimiento`) contra un Arca enemiga quieta (un Crisol zafiro), con la niebla de guerra. Cada disparo abre la niebla
 donde brilla. Teclas, además de las del movimiento: `Espacio` alto el fuego de las elegidas sí / no, `Q` torpedos (salen de la formación,
-giran y lanzan), `E` superarma del Arca propia (Aliento de Batis o Apagavelas), `P` purga, `X` el Arca dispara, `V` nivel de niebla (Couch / Comandante / Abisal),
-`N` niebla sí / no, `O` (en Abisal) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
+giran y lanzan), `E` superarma del Arca propia (Aliento de Batis o Apagavelas), `P` purga, `X` el Arca dispara, `V` nivel de niebla (Armchair / Staff / Línea),
+`N` niebla sí / no, `O` (en Línea) sin círculos de luz: sin el realce de lo que ves ni la luz de lectura de las naves;
 alumbran gemas, motores, disparos y explosiones sobre una luz general tenue (`Atmosfera.luz_general_natural`) (`--sin-circulos` en las capturas; `--solo-aliento` saca solo el disparo del Aliento; `--solo-apagavelas`, el de un Tenebrario; `--solo-bengala`, la bengala y la caída de su brasa; `--solo-hundimiento`, tres naves que se hunden), `C` recuadros, `B` apuntar bengalas, `J` enemigos en sigilo, `K` ping (sonar activo) de una de las elegidas, `Z` cámara al Arca, `R` reinicia daño y esperas y repone las naves hundidas, `Y` arcos de tiro de las elegidas sí / no. Una orden de movimiento devuelve
 las naves a la formación.
 
@@ -51,7 +51,7 @@ durante 20 s como mucho; luego el motor se recalienta y hay que esperar a que se
 (el camino se dibuja cian, ámbar o rojo). `J` pone a los enemigos en sigilo, para ver que el sonar deja de oírlos. Órdenes de ataque, como en Age of Empires: **clic derecho sobre un enemigo** (que se vea, o su marca de sonar) y las
 elegidas lo atacan: se acercan hasta tenerlo a tiro, disparan y lo siguen si se mueve (doble clic, a toda máquina). El
 objetivo dura hasta la siguiente orden: un clic de movimiento lo suelta. Sin objetivo marcado, cada nave dispara sola al
-enemigo visible más cercano que tenga a tiro; en Abisal solo se ve lo que alumbra algo, así que no delata a ciegas.
+enemigo visible más cercano que tenga a tiro; en Línea solo se ve lo que alumbra algo, así que no delata a ciegas.
 El **alto el fuego** (`Espacio` o el botón Fuego apagado) calla las torretas y anula los torpedos que esperaban a que la nave
 girara; se mantiene aunque la nave se mueva y se levanta con la misma tecla o con una orden de ataque. La antiproximidad
 sigue defendiendo.
@@ -79,12 +79,12 @@ purga, bengala, ping), en un panel que se arrastra por su cabecera y se pliega c
 siguen igual; `H` oculta la interfaz. **Bengalas** (botón o `B`): salen tantos círculos junto al cursor como bengalas
 cargadas (una por nave elegida, recarga de 15 s); clic izquierdo pone cada zona, derecho quita la última, y otro clic
 izquierdo sobre la última (o en cualquier sitio con todas puestas, o `B`) las dispara. Un doble clic izquierdo sin zonas repite
-la salva anterior y `Esc` sale. Menos en Abisal, un círculo rayado enseña lo que alumbrará cada una. **Aliento sin naves elegidas** (botón o `E`): pasa de un Arca a otra, con la cámara y el camino del
+la salva anterior y `Esc` sale. Menos en Línea, un círculo rayado enseña lo que alumbrará cada una. **Aliento sin naves elegidas** (botón o `E`): pasa de un Arca a otra, con la cámara y el camino del
 disparo; clic izquierdo dispara hacia el cursor, derecho sale o cancela la carga (`--solo-apuntar-aliento` en las capturas).
 El daño baja el casco (= un tercio de la potencia del núcleo; 20 el Ascua); al acabarse, la nave se hunde y su tarjeta desaparece.
-Empieza en Abisal **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
-explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Couch General,
-Comandante, Abisal) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
+Empieza en Línea **sin círculos de luz**, para juzgar cómo se ve la batalla: alumbran gemas, motores, fogonazos y
+explosiones, sobre una luz general tenue y verde azulada; `O` vuelve a poner los círculos. Arriba a la derecha, tres botones de **dificultad** (Armchair,
+Staff, Línea) reinician el escenario con la niebla y la luz de ese nivel: flota en su salida, enemigos sin daño,
 niebla y contactos borrados y reloj a cero. El enemigo espera quieto en dos grupos, y en cuanto disparas
 a una nave responde su grupo entero (`X` los despierta o los duerme a todos): una **avanzada** (1 Martillo y 2 Ascuas) a unos 750 m de la salida, con un Ascua que lanza pings y así se delata, y la
 **armada** (el Crisol y 2 Martillos) en la llanura del este, detrás de la meseta central.
@@ -142,7 +142,7 @@ Prueba automática: `godot --path . res://escenas/prueba_ia.tscn -- --capturas=a
 
 Abre `escenas/demostracion.tscn` y pulsa **F6**. Un recorrido guiado que avanza solo, con rótulos: la portada a oscuras,
 las tres naves de la Forja de cerca y los estados de sus gemas, las cinco formaciones, rutas y órdenes en cola, la niebla
-(Couch General, Comandante y Abisal, de fácil a difícil) con el sonar y la bengala, y el ataque al Arca enemiga (fuego libre, respuesta del
+(Armchair, Staff y Línea, de fácil a difícil) con el sonar y la bengala, y el ataque al Arca enemiga (fuego libre, respuesta del
 Arca, torpedos y antiproximidad, Aliento de Batis). Al final queda en juego libre, con el Arca enemiga patrullando un rombo al oeste de su puesto (para que el sonar deje rastro), con todas las teclas de
 `prueba_ataque_arca`. Teclas del recorrido: `Intro` capítulo siguiente, `Retroceso` anterior, `M` parar o seguir el
 avance automático, `Fin` juego libre, `K` ocultar el rótulo. Mover la cámara suelta la cámara automática.
@@ -152,13 +152,22 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 ## Pantalla de título
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
-`prueba_ui_batalla`, **Defender** el escenario en el que ataca la IA (`batalla_defensa`),
+`prueba_ui_batalla` y **Defender** el escenario en el que ataca la IA (`batalla_defensa`), los dos tras elegir rango (ver [abajo](#elegir-rango));
 **Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo, la Ascua y las tres de Hadal (Tenebrario, Sepulcro y Vigilia), solo para mirarlas. Al cambiar, la cámara se acerca
 o se aleja a velocidad media, para que se note la diferencia de tamaño. Arrastra con cualquier botón del ratón para girar la nave y usa la rueda para acercarla. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` vuelve al título.
 
 Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=arte/renders/titulo`.
+
+## Elegir rango
+
+`escenas/seleccion_rango.tscn`, al pulsar **Atacar** o **Defender** en el título: una columna por dificultad (Armchair, Staff y Línea), con sus reglas
+y una pantallita que enseña en bucle cuándo ataca el enemigo, con la luz de ese rango. Tus naves se mandan ahí como en el glosario, y el enemigo
+responde. **Elegir** empieza la batalla; `Esc` vuelve al título. Los nombres se cambian en
+`datos/dificultad/` (`nombre`) y valen para todas las pantallas; las reglas de cada columna, en `datos/rangos/`: con `false` salen como «pronto».
+
+Capturas automáticas: `godot --path . res://escenas/seleccion_rango.tscn -- --capturas=<carpeta>`.
 
 ## Glosario
 

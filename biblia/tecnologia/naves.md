@@ -135,7 +135,7 @@ Cuando se acaba el casco, la nave **se hunde y se queda en el fondo**:
 
 ## Blindaje
 
-- El blindaje reduce **un porcentaje del daño** que llega al casco. Solo existe en dificultad media y alta (Comandante y Abisal), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
+- El blindaje reduce **un porcentaje del daño** que llega al casco. Solo existe en dificultad media y alta (Staff y Línea), y cada zona tiene el suyo. **En prueba**, igual en las tres naves de la Forja: **50 % en proa, 20 % en costados, 10 % en popa y torre, 5 % en el vientre** (`CascoDef`, grupo Blindaje).
 - **Se paga con lentitud:** más blindaje pesa más, y la nave acelera y gira peor.
 - La **coraza de titán** es una mejora de blindaje pesado (ver [Economía](../civilizacion/economia.md)). Pesa lo mismo que el blindaje normal (la misma lentitud), pero es más resistente: da **más vida al casco** y **resiste algunos efectos de estado genéricos**. *(Cuáles efectos y cuánta vida: pendiente.)*
 

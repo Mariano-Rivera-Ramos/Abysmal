@@ -1,14 +1,14 @@
 ## Niebla de guerra de un jugador. Ver biblia/juego/sonar-y-vision.md y
 ## biblia/juego/dificultad.md. El perfil de dificultad decide el modelo:
 ##
-##   Couch General  niebla clásica: cada nave ve en un radio y lo explorado
-##                  queda en el mapa, en penumbra.
-##   Comandante     línea de visión: las paredes y el relieve más altos que la
-##                  nave tapan la vista, y también los cascos que no son
-##                  aliados: detrás de una nave enemiga no se ve.
-##   Abisal         visión casi nula: cada nave solo ve lo que alumbran sus
-##                  luces; de las naves enemigas que no ves solo se distinguen
-##                  sus gemas, menos cuanto más lejos.
+##   Armchair  niebla clásica: cada nave ve en un radio y lo explorado
+##             queda en el mapa, en penumbra.
+##   Staff     línea de visión: las paredes y el relieve más altos que la
+##             nave tapan la vista, y también los cascos que no son
+##             aliados: detrás de una nave enemiga no se ve.
+##   Línea     visión casi nula: cada nave solo ve lo que alumbran sus
+##             luces; de las naves enemigas que no ves solo se distinguen
+##             sus gemas, menos cuanto más lejos.
 ##
 ## En los tres, toda luz del grupo GRUPO_LUZ (fogonazos, impactos, rayos,
 ## bengalas) abre la niebla mientras brilla, para cualquier bando: disparar
@@ -92,7 +92,7 @@ class Contacto:
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
-## Prueba (Abisal): sin los círculos de lo que ves (ni realce, ni borde, ni
+## Prueba (Línea): sin los círculos de lo que ves (ni realce, ni borde, ni
 ## oscurecer lo de fuera) y sin luz de lectura sobre las naves. La escena se ve
 ## tal cual la alumbran sus propias luces: gemas, motores, fogonazos,
 ## explosiones, bengalas. La lógica de quién ve a quién no cambia: una nave
@@ -230,6 +230,18 @@ func _reiniciar_memoria() -> void:
 			_datos[i * 2 + 1] = 0
 
 
+## Como al empezar: sin contactos ni nada explorado. Para recolocar las naves sin que
+## se sepa dónde han quedado las enemigas.
+func olvidar_todo() -> void:
+	for u in _enemigos.keys():
+		_olvidar(u)
+	contactos.clear()
+	identificadas.clear()
+	_pos_previa.clear()
+	_ruido.clear()
+	_reiniciar_memoria()
+
+
 # --- Consultas ----------------------------------------------------------------
 
 ## 0..1: cuánto ve el jugador ahora en ese punto.
@@ -357,7 +369,13 @@ func _unidades() -> Array:
 	for n in get_tree().get_nodes_in_group(ArmamentoNave.GRUPO):
 		if not n in lista:
 			lista.append(n)
-	return lista
+	return _de_este_mundo(lista)
+
+
+## Cada pantallita con mundo 3D propio lleva su niebla: lo de las demás no cuenta.
+func _de_este_mundo(nodos: Array) -> Array:
+	var mundo := get_world_3d()
+	return nodos.filter(func(n: Node3D) -> bool: return n.get_world_3d() == mundo)
 
 
 ## Marca un círculo como visible, con el borde suave.
@@ -594,7 +612,7 @@ func _actualizar_enemigos(delta: float) -> void:
 		elif _enemigos.has(u):
 			_luz_lectura(u, _enemigos[u].v)
 	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
-	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+	for t in _de_este_mundo(get_tree().get_nodes_in_group(Torpedo.GRUPO)):
 		if t.bando != bando_jugador:
 			t.visible = torpedo_a_la_vista(t)
 
@@ -655,7 +673,7 @@ func _aplicar_fundido(e: Dictionary, v: float) -> void:
 		g.transparency = 0.0 if v >= 0.99 else 1.0 - v
 
 
-## Abisal: de la nave que no ves solo se distinguen sus gemas, como puntos de
+## Línea: de la nave que no ves solo se distinguen sus gemas, como puntos de
 ## luz que se apagan con la distancia a tus naves.
 func _senal_luz(u: Node3D, e: Dictionary, propias: Array[Vector3]) -> void:
 	var alcance := perfil.alcance_luz_propia if activa else 0.0
@@ -857,7 +875,7 @@ func _sonar(delta: float) -> void:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
 	# mientras alguna nave propia esté a distancia de escucha.
-	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+	for t in _de_este_mundo(get_tree().get_nodes_in_group(Torpedo.GRUPO)):
 		var nt := t as Node3D
 		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
 			continue

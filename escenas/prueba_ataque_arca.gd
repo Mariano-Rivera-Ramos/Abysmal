@@ -14,7 +14,7 @@
 ##   lo siguen. Doble clic: van a toda máquina. El objetivo dura hasta la
 ##   siguiente orden: un clic de movimiento lo suelta.
 ##   Sin objetivo marcado, cada nave dispara sola al enemigo visible más cercano
-##   que tenga a tiro (en Abisal, solo a lo que alumbra algo: no delata a ciegas).
+##   que tenga a tiro (en Línea, solo a lo que alumbra algo: no delata a ciegas).
 ##
 ## Teclas (además de las de la prueba de movimiento):
 ##   Espacio   fuego libre de las elegidas contra el Arca
@@ -25,9 +25,9 @@
 ##             (nucleo/interfaz/punteria_aliento.gd)
 ##   P         purgar las torretas de las elegidas
 ##   X         el Arca enemiga abre fuego / deja de disparar
-##   V         nivel de niebla: Couch General · Comandante · Abisal
+##   V         nivel de niebla: Armchair · Staff · Línea
 ##   N         niebla sí / no        C  recuadros de contacto sí / no
-##   O         (Abisal) sin círculos de luz: sin realce ni luz de lectura ni luz
+##   O         (Línea) sin círculos de luz: sin realce ni luz de lectura ni luz
 ##             ambiente; solo alumbran gemas, motores, disparos y explosiones
 ##   (las naves sin casco se hunden y quedan en el fondo; R las repone)
 ##   B         apuntar bengalas: clic izq. pone zonas (una por nave elegida con
@@ -90,7 +90,7 @@ var _mat_objetivo: StandardMaterial3D
 
 func _ready() -> void:
 	_crear_arca()
-	_montar_vision(2)
+	_montar_vision(_nivel_inicial())
 	$Interfaz.move_child(marcas, 0)
 	bengalas = PunteriaBengalas.new()
 	bengalas.name = "PunteriaBengalas"
@@ -101,6 +101,11 @@ func _ready() -> void:
 	super()
 	# En el abismo no hay luz de trabajo: lo que se ve lo alumbran las armas.
 	_luz.visible = false
+
+
+## Índice de PERFILES con el que se abre la escena.
+func _nivel_inicial() -> int:
+	return 2
 
 
 ## Dónde está el Arca enemiga (otras escenas la ponen en otro sitio).
@@ -756,7 +761,7 @@ func _actualizar_texto() -> void:
 	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
 	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
 	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengalas · C recuadros · K ping · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
-		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Abisal")),
+		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Línea")),
 		"sí" if enemigos_en_sigilo() else "no"])
 	lineas.append_array(_registro)
 	_texto.text += "\n".join(lineas)
@@ -899,7 +904,7 @@ func _capturar(carpeta: String) -> void:
 	var g := grupos[0]
 	var medio := _centro_flota().lerp(POS_ARCA, 0.5)
 	await _esperar(1.5)
-	# 1. Antes de disparar: en Abisal el Arca no se ve; sin niebla, sí.
+	# 1. Antes de disparar: en Línea el Arca no se ve; sin niebla, sí.
 	_vista(medio, 1300.0, -60.0)
 	vision.activa = false
 	await _esperar(0.6)
@@ -971,7 +976,7 @@ func _capturar(carpeta: String) -> void:
 	await _foto(carpeta, "14_abisal_aliento_explosion")
 	await _esperar(2.0)
 	await _foto(carpeta, "15_abisal_aliento_ilumina")
-	# 8. Comandante y Couch General: el mismo fuego libre en las otras nieblas.
+	# 8. Staff y Armchair: el mismo fuego libre en las otras nieblas.
 	# Antes, la flota se acerca a unos 450 m para que todas las torretas lleguen
 	# (la mediana del Ascua alcanza 750 m y las del flanco lejano quedaban fuera).
 	var hacia := _centro_flota() - POS_ARCA
@@ -990,7 +995,7 @@ func _capturar(carpeta: String) -> void:
 	await _hasta_varios_disparando(3, 10.0)
 	await _foto(carpeta, "17_couch_fuego_libre")
 	print("Impactos por nave en las capturas 16 y 17: ", _impactos)
-	# 9. Abisal, bengala sobre el Arca.
+	# 9. Línea, bengala sobre el Arca.
 	fuego_libre(false)
 	poner_nivel(2)
 	await _esperar(4.0)

@@ -23,6 +23,9 @@ const ZOOM := Vector2(80.0, 900.0)
 ## La cámara no se aleja más del centro (m): fuera no hay nada que ver.
 const RADIO_CAMARA := 400.0
 
+## Dónde está el agua de esta pantallita. Las naves de todas comparten la rejilla de
+## vecinos y los grupos: si hay varias a la vez, cada una va lejos de las demás.
+var centro := Vector3.ZERO
 var motores: Array[MotorNave] = []
 ## Nunca vacía: un clic o un recuadro en el agua no la cambian.
 var seleccion: Array[MotorNave] = []
@@ -62,6 +65,16 @@ func _init() -> void:
 
 
 func _crear_mundo() -> void:
+	_crear_luz()
+	_crear_suelo()
+	_camara.fov = 45.0
+	_brazo.add_child(_camara)
+	_pivote.add_child(_brazo)
+	_pantalla.add_child(_pivote)
+	encuadrar()
+
+
+func _crear_luz() -> void:
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.004, 0.02, 0.028)
@@ -85,6 +98,9 @@ func _crear_mundo() -> void:
 	luz.light_color = Color(0.8, 0.9, 1.0)
 	luz.light_energy = 2.4
 	_pantalla.add_child(luz)
+
+
+func _crear_suelo() -> void:
 	# Arena con manchas: sin ellas no se nota que las naves avanzan.
 	var ruido := NoiseTexture2D.new()
 	ruido.seamless = true
@@ -100,13 +116,8 @@ func _crear_mundo() -> void:
 	plano.size = Vector2(4000.0, 4000.0)
 	plano.material = arena
 	var suelo := EfectosArmas.malla_sin_sombra(plano, null)
-	suelo.position.y = FONDO
+	suelo.position = centro + Vector3(0.0, FONDO, 0.0)
 	_pantalla.add_child(suelo)
-	_camara.fov = 45.0
-	_brazo.add_child(_camara)
-	_pivote.add_child(_brazo)
-	_pantalla.add_child(_pivote)
-	encuadrar()
 
 
 ## Vuelve a la vista de siempre, con la flota en el centro.
@@ -135,20 +146,41 @@ func _crear_flota(ficha: FichaGlosario) -> void:
 	for d in _naves:
 		motores.append(_nave(d))
 	_formar(ficha.formacion, ficha.separacion)
-	grupo.centro = Vector3.ZERO
-	grupo.destino = Vector3.ZERO
-	var puestos := grupo.puestos_mundo()
+	_colocar(grupo, centro, 0.0)
+
+
+## Deja las naves de `g` quietas y ya formadas en `punto`.
+func _colocar(g: GrupoFlota, punto: Vector3, rumbo: float) -> void:
+	g.centro = punto
+	g.destino = punto
+	g.rumbo = rumbo
+	g.rumbo_final = rumbo
+	g.velocidad = 0.0
+	g.moviendo = false
+	var puestos := g.puestos_mundo()
 	for i in puestos.size():
-		grupo.motores[i].nave.global_position = puestos[i]
+		var m := g.motores[i]
+		m.nave.global_position = puestos[i]
+		m.nave.rotation.y = rumbo
+		m.parar()
+		m.velocidad = 0.0
 
 
-func _nave(d: DisenoNave) -> MotorNave:
+## Una nave en el agua, con sus armas y su motor.
+func _botar(d: DisenoNave, bando: int, afinacion: Afinacion = null) -> MotorNave:
 	var n: Node3D = d.casco.modelo.instantiate()
 	_pantalla.add_child(n)
+	ArmamentoNave.montar(n, d, bando, afinacion)
+	return MotorNave.montar(n, d.casco)
+
+
+## Una de las que se mandan, con su aro y su nombre.
+func _nave(d: DisenoNave) -> MotorNave:
+	var m := _botar(d, 0)
+	var n := m.nave
 	# Las armas, quietas: con una batalla en pausa detrás del glosario, su
 	# antiproximidad derribaría los torpedos de esa batalla.
-	ArmamentoNave.montar(n, d, 0).set_physics_process(false)
-	var m := MotorNave.montar(n, d.casco)
+	ArmamentoNave.de(n).set_physics_process(false)
 	var aro := DibujoOrdenes.aro(m.radio * 1.05, maxf(1.5, m.radio * 0.06), _mat_aro)
 	aro.position.y = _dibujo.altura
 	n.add_child(aro)
@@ -196,7 +228,11 @@ func _grupo_de_seleccion() -> GrupoFlota:
 
 ## Manda lo elegido a `punto`, en formación.
 func ordenar(punto: Vector3, rumbo := NAN, marcha := GrupoFlota.SIGILO) -> void:
-	_grupo_de_seleccion().mover_a(punto.limit_length(RADIO_AGUA), rumbo, marcha)
+	_grupo_de_seleccion().mover_a(_en_el_agua(punto), rumbo, marcha)
+
+
+func _en_el_agua(punto: Vector3) -> Vector3:
+	return centro + (punto - centro).limit_length(RADIO_AGUA)
 
 
 ## Doble clic: la orden que acaba de dar el primer clic pasa a toda máquina.
@@ -211,7 +247,7 @@ func _process(delta: float) -> void:
 		return
 	if has_focus():
 		MandoCamara.teclas(_camara, delta, _camara.position.z)
-	_pivote.position = _pivote.position.limit_length(RADIO_CAMARA)
+	_pivote.position = centro + (_pivote.position - centro).limit_length(RADIO_CAMARA)
 	for m in motores:
 		_aros[m].visible = m in seleccion
 	for g in grupos:
@@ -273,10 +309,10 @@ func _vista_arrastre(pos: Vector2) -> Dictionary:
 	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
 	var vista := FormacionFlota.frente(grupo.tipo, _der_desde, hasta - _der_desde, FormacionFlota.medidas_de(ordenadas), grupo.separacion, SEPARACIONES)
 	# Como en `ordenar`: las sombras salen donde las naves llegarán de verdad.
-	var centro: Vector3 = vista.centro
-	vista.centro = centro.limit_length(RADIO_AGUA)
+	var pedido: Vector3 = vista.centro
+	vista.centro = _en_el_agua(pedido)
 	for i in ordenadas.size():
-		vista.puestos[i] += vista.centro - centro
+		vista.puestos[i] += vista.centro - pedido
 	vista.motores = ordenadas
 	return vista
 

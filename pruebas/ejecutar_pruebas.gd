@@ -294,6 +294,67 @@ func _prueba_vitrina_titulo(t: Node) -> void:
 	_comprobar(f._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f._distancia])
 
 
+## Un rango por nivel de dificultad, y los pendientes a la vista.
+func _prueba_seleccion_rango(s: Node) -> void:
+	_comprobar(s.botones.size() == s.PERFILES.size() and s.botones[2].has_focus(), "un rango por dificultad, con Línea marcado la primera vez")
+	for i in s.RANGOS.size():
+		var r: RangoDef = s.RANGOS[i]
+		var pendientes: int = r.reglas.values().count(false) + int(not r.conducta_lista)
+		var textos := _textos(s.columnas[i])
+		_comprobar(textos.contains(s.PERFILES[i].nombre) and textos.count(s.PRONTO) == pendientes, "%s avisa de lo que falta (%d)" % [s.PERFILES[i].nombre, pendientes])
+	# Sin pantalla, la ventana mide 64 px: se mide con la más pequeña del juego.
+	var antes := root.size
+	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	await process_frame
+	await process_frame
+	_comprobar(s.volver.get_global_rect().end.y <= s.size.y, "y todo cabe en la pantalla (ventana de %s)" % s.size)
+	root.size = antes
+	await _prueba_practica_rango(s.practicas)
+
+
+const DEPRISA := 8.0
+
+
+## Cada pantallita: su luz, su enemigo que ataca a su manera, y vuelta a empezar.
+func _prueba_practica_rango(practicas: Array[PracticaRango]) -> void:
+	for i in practicas.size():
+		var p := practicas[i]
+		_comprobar(p.perfil == load("res://escenas/seleccion_rango.gd").PERFILES[i] and p._vision._unidades().size() == p.motores.size() + p.enemigas.size(),
+			"la pantallita de %s lleva su niebla y solo ve sus naves" % p.perfil.nombre)
+	# Mismos pasos de física, DEPRISA veces más seguidos.
+	var ritmo := Engine.physics_ticks_per_second
+	Engine.time_scale = DEPRISA
+	Engine.physics_ticks_per_second = int(ritmo * DEPRISA)
+	practicas[0]._empezar()
+	practicas[1]._empezar()
+	practicas[1].ordenar(practicas[1].centro + Vector3(-230, 0, 0))
+	await _avanzar(11.0 / DEPRISA)
+	_comprobar(practicas[1].fase == PracticaRango.Fase.RONDA, "en Staff, quieto o en sigilo no te descubren")
+	practicas[1].ordenar(practicas[1].centro, NAN, GrupoFlota.TODA)
+	await _avanzar(5.0 / DEPRISA)
+	_comprobar(practicas[1].fase == PracticaRango.Fase.ATAQUE, "a toda máquina te oyen y atacan")
+	practicas[2]._empezar()
+	for p in practicas:
+		await _hasta_fase(p, PracticaRango.Fase.ATAQUE)
+		_comprobar(p.fase == PracticaRango.Fase.ATAQUE, "en %s, el enemigo acaba atacando" % p.perfil.nombre)
+		_comprobar(p.enemigas.all(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).objetivo in p.motores.map(func(o: MotorNave) -> Node3D: return o.nave)), "y dispara a tus naves")
+	await _hasta_fase(practicas[2], PracticaRango.Fase.RONDA)
+	_comprobar(practicas[2].fase == PracticaRango.Fase.RONDA and practicas[2].motores.size() == PracticaRango.NAVES.size(), "y vuelve a empezar")
+	var burbujas: Array = []
+	for p: PracticaRango in practicas:
+		burbujas.append(p._pantalla.find_children("Rafagas*", "GPUParticles3D", true, false).size())
+	_comprobar(not burbujas.has(0), "cada una con las chispas y burbujas de sus impactos %s" % [burbujas])
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = ritmo
+
+
+func _hasta_fase(p: PracticaRango, fase: PracticaRango.Fase) -> void:
+	for i in 90:
+		if p.fase == fase:
+			return
+		await _avanzar(0.5 / DEPRISA)
+
+
 ## El título lleva a cada escena y desde ellas se vuelve.
 func _prueba_titulo() -> void:
 	print("Pantalla de título")
@@ -318,10 +379,16 @@ func _prueba_titulo() -> void:
 		var en_dique: String = t._fondo._diseno().casco.nombre
 		_comprobar(en_dique == nombre and t._nombre_nave.text == nombre.to_upper(), "la derecha enseña %s (en el dique, %s)" % [nombre, en_dique])
 	await _prueba_vitrina_titulo(t)
+	const RANGO := "res://escenas/seleccion_rango.tscn"
 	current_scene.botones[0].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "lleva a la batalla de ataque")
+	_comprobar(await _hasta_escena(RANGO), "Atacar lleva a elegir rango")
+	await process_frame
+	await _prueba_seleccion_rango(current_scene)
+	current_scene.botones[0].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "y de ahí a la batalla de ataque")
 	await process_frame
 	var b := current_scene
+	_comprobar(b._nivel == 0 and not ArmamentoNave.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b._nivel)
 	b.hud.pausar()
 	_comprobar(paused and b.hud._pausa.can_process(), "Esc para la batalla y su panel sigue vivo")
 	b.hud.reanudar()
@@ -330,7 +397,16 @@ func _prueba_titulo() -> void:
 	b.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO) and not paused, "desde la pausa se vuelve al título, sin dejarlo parado")
 	current_scene.botones[1].pressed.emit()
-	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn"), "lleva a la batalla de defensa")
+	await _hasta_escena(RANGO)
+	await process_frame
+	_comprobar(current_scene.botones[0].has_focus(), "al volver a elegir rango, está marcado el último")
+	current_scene.volver.pressed.emit()
+	_comprobar(await _hasta_escena(TITULO), "del rango se vuelve al título")
+	current_scene.botones[1].pressed.emit()
+	await _hasta_escena(RANGO)
+	current_scene.botones[1].pressed.emit()
+	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and current_scene._nivel == 1, "Defender, con el segundo rango, lleva a la defensa en Staff")
+	AjustesBatalla.dificultad = 2
 	current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	current_scene.botones[2].pressed.emit()
@@ -799,10 +875,10 @@ func _prueba_perfiles() -> void:
 	print("Perfiles de dificultad")
 	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres")
 	var abisal: PerfilDificultad = load("res://datos/dificultad/abisal.tres")
-	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Couch General: niebla clásica y sin castigo por ping")
-	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Abisal: visión casi nula y todos los sistemas activos")
+	_comprobar(couch.vision == Tipos.Vision.NIEBLA_CLASICA and not couch.ping_delata, "Armchair: niebla clásica y sin castigo por ping")
+	_comprobar(abisal.vision == Tipos.Vision.CASI_NULA and abisal.criaturas_reaccionan_al_ruido, "Línea: visión casi nula y todos los sistemas activos")
 	var comandante: PerfilDificultad = load("res://datos/dificultad/comandante.tres")
-	_comprobar(couch.realce_lectura == 0.0 and comandante.realce_lectura == 0.0, "Couch General y Comandante no aclaran el fondo")
+	_comprobar(couch.realce_lectura == 0.0 and comandante.realce_lectura == 0.0, "Armchair y Staff no aclaran el fondo")
 
 
 func _prueba_niebla() -> void:
@@ -817,12 +893,12 @@ func _prueba_niebla() -> void:
 	SistemaVision.registrar(propia, 0)
 	var enemiga := Node3D.new()
 	root.add_child(enemiga)
-	# A 900 m: fuera del radio de Couch General (700 m) y de Comandante (354 m).
+	# A 900 m: fuera del radio de Armchair (700 m) y de Staff (354 m).
 	enemiga.global_position = Vector3(-400, 30, -650)
 	SistemaVision.registrar(enemiga, 1)
 	var v := SistemaVision.new()
 	# Radio fijo: la prueba mide la geometría de la niebla, no el balance (el
-	# radio de Couch General puede cambiar sin romperla).
+	# radio de Armchair puede cambiar sin romperla).
 	var couch: PerfilDificultad = load("res://datos/dificultad/couch_general.tres").duplicate()
 	couch.radio_vision = 700.0
 	v.perfil = couch
@@ -831,17 +907,17 @@ func _prueba_niebla() -> void:
 	v.velocidad_desvanecer = 1000.0
 	root.add_child(v)
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Couch General: la nave ve a su alrededor")
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -500)) > 0.9, "Armchair: la nave ve a su alrededor")
 	# El borde del radio se difumina en su último 15 %: a 550 m aún se ve pleno.
-	_comprobar(v.visibilidad_en(Vector3(-750, 0, -650)) > 0.9, "Couch General: a 550 m ve y el relieve no tapa")
-	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) < 0.1, "Couch General: a 900 m no ve")
+	_comprobar(v.visibilidad_en(Vector3(-750, 0, -650)) > 0.9, "Armchair: a 550 m ve y el relieve no tapa")
+	_comprobar(v.visibilidad_en(Vector3(-400, 0, -650)) < 0.1, "Armchair: a 900 m no ve")
 	# Mismo radio fijo: así solo la cresta puede tapar el valle, a 600 m.
 	var comandante: PerfilDificultad = load("res://datos/dificultad/comandante.tres").duplicate()
 	comandante.radio_vision = 800.0
 	v.perfil = comandante
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Comandante: ve a campo abierto")
-	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Comandante: la cresta oeste tapa el valle")
+	_comprobar(v.visibilidad_en(Vector3(-1300, 0, -300)) > 0.9, "Staff: ve a campo abierto")
+	_comprobar(v.visibilidad_en(Vector3(-700, 0, -650)) < 0.1, "Staff: la cresta oeste tapa el valle")
 	# Un casco que no es aliado tapa como un muro; uno aliado, no.
 	var detras := Vector3(-1300, 0, -300)
 	var ascua: DisenoNave = load("res://datos/cascos/forja/diseno_ascua.tres")
@@ -852,18 +928,18 @@ func _prueba_niebla() -> void:
 	var arm_muro := ArmamentoNave.montar(muro, ascua, 1)
 	arm_muro.set_physics_process(false)
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(detras) < 0.1, "Comandante: detrás de una nave enemiga no se ve")
+	_comprobar(v.visibilidad_en(detras) < 0.1, "Staff: detrás de una nave enemiga no se ve")
 	_comprobar(v._muestra(muro) > 0.9, "pero la nave que tapa sí se ve")
 	_comprobar(v.visibilidad_en(Vector3(-1450, 0, -500)) > 0.9, "y a su lado también")
 	_comprobar(SistemaVision.casco_tapa(arm_muro, propia.global_position, detras), "la IA usa la misma regla: el casco corta la línea")
 	_comprobar(not SistemaVision.casco_tapa(arm_muro, propia.global_position, Vector3(-1500, 0, -500)), "y no corta la que pasa de largo")
 	v.perfil = couch
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(detras) > 0.9, "Couch General: las naves no tapan la vista")
+	_comprobar(v.visibilidad_en(detras) > 0.9, "Armchair: las naves no tapan la vista")
 	v.perfil = comandante
 	arm_muro.bando = 0
 	v._calcular(1.0)
-	_comprobar(v.visibilidad_en(detras) > 0.9, "Comandante: una nave aliada no tapa la vista")
+	_comprobar(v.visibilidad_en(detras) > 0.9, "Staff: una nave aliada no tapa la vista")
 	muro.free()
 	couch.radio_vision = 450.0
 	v.perfil = couch
@@ -1055,7 +1131,7 @@ func _prueba_ping() -> void:
 	oidos.perfil = load("res://datos/dificultad/couch_general.tres")
 	p = PingSonar.lanzar(mia)
 	correr.call(p)
-	_comprobar(oidos.rastros().is_empty(), "Couch General: el ping no delata")
+	_comprobar(oidos.rastros().is_empty(), "Armchair: el ping no delata")
 	p.paso(PingSonar.ESPERA)
 	oidos.perfil = abisal
 	# Ping enemigo.
@@ -1612,7 +1688,7 @@ func _prueba_punteria_bengalas() -> void:
 	b.alternar()
 	_clic(b, donde[0], MOUSE_BUTTON_RIGHT)
 	_comprobar(not b.activa and en_agua.call() == 8, "el derecho sin zonas sale sin disparar")
-	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Abisal")
+	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Línea")
 	e.queue_free()
 	await process_frame
 
@@ -1901,7 +1977,7 @@ func _prueba_rafagas() -> void:
 		"la luz y el foco se van al apagarse, antes que la bola")
 	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
-	var b := RafagasParticulas._burbujas
+	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.get_world_3d().scenario, true]]
 	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
 	var suben := true
 	for i in b._siguiente:
@@ -2401,11 +2477,11 @@ func _prueba_zonas_forja() -> void:
 	_comprobar(chim.size() == 2, "crisol: las chimeneas grandes están en la torre")
 
 
-## El blindaje depende de la zona golpeada y solo existe desde Comandante.
+## El blindaje depende de la zona golpeada y solo existe desde Staff.
 func _prueba_blindaje() -> void:
 	print("Blindaje por zonas")
 	var perfiles := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).blindaje_por_zonas)
-	_comprobar(perfiles == [false, true, true], "activo en Comandante y Abisal, no en Couch General")
+	_comprobar(perfiles == [false, true, true], "activo en Staff y Línea, no en Armchair")
 	var antes := ArmamentoNave.blindaje_por_zonas
 	ArmamentoNave.blindaje_por_zonas = true
 	for nombre in ["ascua", "martillo", "crisol"]:
@@ -2434,7 +2510,7 @@ func _prueba_blindaje() -> void:
 		arm._herir(nave, 10.0, 0.0, "", t * golpes.proa)
 		_comprobar(is_equal_approx(arm.dano_recibido, 10.0 * (1.0 - de_proa)), "%s: el blindaje cuenta desde el primer golpe" % nombre)
 		ArmamentoNave.blindaje_por_zonas = false
-		_comprobar(arm.blindaje_en(t * golpes.proa) == 0.0, "%s: en Couch General no hay blindaje" % nombre)
+		_comprobar(arm.blindaje_en(t * golpes.proa) == 0.0, "%s: en Armchair no hay blindaje" % nombre)
 		ArmamentoNave.blindaje_por_zonas = true
 		var t0 := Time.get_ticks_usec()
 		for i in 10000:
