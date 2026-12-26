@@ -53,9 +53,12 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 
 ### La roca amortigua el sonar
 
-- Detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
-- **Se ve en pantalla** *(en prueba)*: una nave que se oye a través de la roca lleva el recuadro con **trazo discontinuo** y «tras la roca» en su información; en el minimapa, el aro partido. Cuenta la nave tuya que mejor la oye: si la tapa una pared, sale la marca. Los pings y los torpedos enemigos no la llevan. Sale desde la dificultad media; en la más fácil el sonar funciona igual, pero sin esta marca.
-- Un **ping no atraviesa la roca**: no revela lo que hay detrás. Al otro lado sí se capta que alguien lo lanzó, a la mitad de distancia (~1.100 m).
+Depende de la [dificultad](dificultad.md), igual para los dos bandos:
+
+- En los **dos niveles más fáciles** el sonar pasivo **atraviesa la roca**: 1.500 m siempre, y un ping se oye a 2.200 m.
+- En el **más difícil**, detrás de una pared de roca la escucha pasiva llega a **la mitad de su alcance** (~750 m), y un ping se oye a la mitad de distancia (~1.100 m): la roca da escondite a quien embosca. Lo que está más cerca que eso se oye igual.
+- **Se ve en pantalla** *(en prueba)*: en el nivel más difícil, una nave que se oye a través de la roca lleva el recuadro con **trazo discontinuo** y «tras la roca» en su información; en el minimapa, el aro partido. Cuenta la nave tuya que mejor la oye: si la tapa una pared, sale la marca. Los pings y los torpedos enemigos no la llevan.
+- Un **ping no revela lo que hay detrás de la roca** en ninguna dificultad.
 - Si se abre una brecha en la pared (ver [Armas](../tecnologia/armas.md#reglas-comunes)), el sonar pasa por ella.
 
 ## Luz

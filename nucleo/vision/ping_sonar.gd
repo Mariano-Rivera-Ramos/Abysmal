@@ -5,7 +5,7 @@
 ##   - hace resonar a las naves del otro bando a su alcance (1.000 m; 1.300 el
 ##     Ascua, CascoDef.alcance_ping, más lo que sume su sonar) y las revela e identifica para quien lanza;
 ##     no atraviesa la roca
-##   - la oyen las naves del otro bando a 2.200 m (tras la roca, la mitad), y su
+##   - la oyen las naves del otro bando a 2.200 m (tras la roca, la mitad, según la dificultad), y su
 ##     bando sabe dónde está quien la lanzó
 ##
 ## Uso:

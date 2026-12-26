@@ -57,7 +57,7 @@ class Contacto:
 	var torpedo := false
 	var direccion := Vector3.FORWARD
 	## La nave que mejor la oye tiene roca por medio: su marca sale con trazo
-	## discontinuo (según PerfilDificultad.marca_tras_roca).
+	## discontinuo. Nunca si la roca no amortigua (RocaBatalla.amortigua_sonar).
 	var tras_roca := false
 	## instance_id de la unidad (para agrupar sus contactos).
 	var id := 0
@@ -856,7 +856,7 @@ func _sonar(delta: float) -> void:
 		if oye[0] <= alcance_escucha:
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
 			var c := _nuevo_contacto(u, 2.0 * oye[0] / alcance_escucha * duracion_onda)
-			c.tras_roca = perfil.marca_tras_roca and RocaBatalla.tapa_sonar(oye[1], u.global_position)
+			c.tras_roca = RocaBatalla.amortigua_sonar and RocaBatalla.tapa_sonar(oye[1], u.global_position)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido

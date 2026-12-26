@@ -4,7 +4,7 @@
 ## biblia/juego/sonar-y-vision.md y biblia/juego/batallas.md#ia-estándar.
 ##
 ##   Oído   barrido cada 2 s: oye a quien se mueve (no en sigilo) o hace ruido
-##          con disparos e impactos, a 1.500 m; tras la roca, la mitad.
+##          con disparos e impactos, a 1.500 m; tras la roca, la mitad (según la dificultad).
 ##   Vista  el radio de visión del perfil de dificultad alrededor de cada nave
 ##          (en Comandante tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
 ##   Ping   lo que revelan los de su bando (PingSonar) y dónde está quien lanza

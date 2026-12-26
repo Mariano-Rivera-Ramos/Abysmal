@@ -109,7 +109,6 @@ func _dificultades() -> void:
 	b.identificacion_progresiva = true
 	b.ping_delata = true
 	b.blindaje_por_zonas = true
-	b.marca_tras_roca = true
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 354.0
 	b.luz_lectura_naves = 0.94
@@ -125,7 +124,7 @@ func _dificultades() -> void:
 	c.gemas_pueden_fracturarse = true
 	c.criaturas_reaccionan_al_ruido = true
 	c.blindaje_por_zonas = true
-	c.marca_tras_roca = true
+	c.roca_amortigua_sonar = true
 	c.penalizacion_sin_arca = 1.0
 	# Visión casi nula: cada nave ve lo que alumbran sus luces; nada se recuerda.
 	c.radio_vision = 90.0

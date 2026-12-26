@@ -22,6 +22,9 @@ static var mapa: MapaAbismo
 static var paso := 5.0
 ## Detrás de la roca el sonido llega a esta fracción del alcance de escucha.
 static var atenuacion_sonar := 0.5
+## Si no, el sonido la atraviesa. Lo pone cada escena según
+## PerfilDificultad.roca_amortigua_sonar.
+static var amortigua_sonar := true
 
 
 static func hay_mapa() -> bool:
@@ -124,7 +127,7 @@ static func libre(a: Vector3, b: Vector3, margen_inicio := 0.0, margen_fin := 0.
 ## así que la distancia cuenta como si fuera más larga.
 static func distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float:
 	var d := desde.distance_to(hasta)
-	if d > alcance or d <= alcance * atenuacion_sonar:
+	if not amortigua_sonar or d > alcance or d <= alcance * atenuacion_sonar:
 		return d
 	return d / atenuacion_sonar if tapa_sonar(desde, hasta) else d
 

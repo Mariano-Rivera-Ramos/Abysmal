@@ -895,19 +895,25 @@ func _prueba_niebla() -> void:
 	enemiga.global_position += Vector3(0, 0, 30)
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: tras la cresta, a 900 m, la roca tapa a la que se mueve")
+	RocaBatalla.amortigua_sonar = false
+	enemiga.global_position += Vector3(0, 0, 30)
+	_barrer(v)
+	RocaBatalla.amortigua_sonar = true
+	_comprobar(v.contactos.size() == 1, "sonar: si la roca no amortigua, a 900 m se la oye a través (%d)" % v.contactos.size())
+	v.contactos.clear()
 	# Más cerca (650 m) se oye aunque haya roca en medio.
 	enemiga.global_position = Vector3(-650, 30, -650)
 	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
-		couch.marca_tras_roca = k == 2
+		RocaBatalla.amortigua_sonar = k == 2
 		enemiga.global_position += Vector3(0, 0, 30)
 		_barrer(v)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())
 	_comprobar(v.contactos_actuales().size() == 1, "y un solo contacto actual")
 	var marcas := v.contactos.map(func(c): return c.tras_roca)
-	_comprobar(marcas == [false, false, true], "la marca de tras la roca sale solo si la dificultad la lleva (%s)" % str(marcas))
-	var con_marca := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).marca_tras_roca)
-	_comprobar(con_marca == [false, true, true], "y la llevan el nivel medio y el alto, no el más fácil (%s)" % str(con_marca))
+	_comprobar(marcas == [false, false, true], "la marca de tras la roca sale solo si la roca amortigua (%s)" % str(marcas))
+	var amortigua := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).roca_amortigua_sonar)
+	_comprobar(amortigua == [false, false, true], "la roca amortigua solo en el nivel más difícil (%s)" % str(amortigua))
 	# Identificada mientras se la sigue (como si un ping la hubiera identificado).
 	v.identificadas[enemiga] = true
 	var ultimo: SistemaVision.Contacto = v.contactos[-1]
