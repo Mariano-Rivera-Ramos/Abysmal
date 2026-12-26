@@ -133,7 +133,9 @@ func _mirar() -> void:
 	var ahora := Time.get_ticks_msec()
 	for d in SistemaVision._destellos:
 		if d[2] >= ahora:
-			luces.append([d[0], maxf(float(d[1]) * factor_luz, radio_minimo_luz)])
+			# La que no le abre la niebla a este bando sigue haciendo ruido.
+			var radio := -INF if d[3] == bando else maxf(float(d[1]) * factor_luz, radio_minimo_luz)
+			luces.append([d[0], radio])
 	var cascos: Array[ArmamentoNave] = []
 	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
 		cascos = SistemaVision.cascos_que_tapan(bandos[1], bando)

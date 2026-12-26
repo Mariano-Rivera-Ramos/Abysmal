@@ -181,7 +181,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `registrar(nodo: Node3D, bando: int, radio := -1.0, capa: int = RejillaEspacial.Capa.NAVE, tamano := 10.0)`: `capa` y `tamano` la apuntan en la rejilla de vecinos (así hace ruido al disparar cerca de ella y los disparos la encuentran).
 - `luz_reveladora(luz: Light3D) -> Light3D`: Una luz que abre la niebla mientras brilla (fogonazo, impacto, bengala...).
-- `destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3)`: Un destello abre la niebla con toda su fuerza durante al menos `segundos`, aunque su luz se apague antes.
+- `destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3, salvo_bando := -1)`: Un destello abre la niebla con toda su fuerza durante al menos `segundos`, aunque su luz se apague antes.
 - `bando_de(n: Node) -> int`
 - `cascos_que_tapan(unidades: Array, bando: int) -> Array[ArmamentoNave]`: Naves con casco que tapan la vista a `bando`: las que no son suyas.
 - `casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool`: ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.

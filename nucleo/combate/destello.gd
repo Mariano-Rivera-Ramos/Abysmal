@@ -24,6 +24,8 @@ var foco := 0.0
 ## las primeras que el GestorLuces apaga si no caben todas. La niebla la abre
 ## `destello_revelador` con `alcance_luz`. Se fija antes de entrar al árbol.
 var luz_corta := false
+## Bando al que no le abre la niebla (-1 = se la abre a todos).
+var salvo_bando := -1
 ## Alcance de esa luz, en veces `alcance_luz`, y metros que se separa: hacia
 ## fuera (`direccion`) y hacia arriba, para que dé de lleno en el costado.
 const ALCANCE_CORTA := 2.0
@@ -73,7 +75,7 @@ func _process(delta: float) -> void:
 		# Disparar delata: aunque el fogonazo se apague antes del siguiente
 		# cálculo de visión, su zona se abre igual. Aquí y no en _ready, que
 		# corre antes de que se le dé su posición.
-		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3))
+		SistemaVision.destello_revelador(global_position, alcance_luz, maxf(duracion, 0.3), salvo_bando)
 		if efecto_effekseer != "":
 			EfectosEffekseer.lanzar(get_parent(), efecto_effekseer, global_position, tamano, color, direccion)
 	_t += delta

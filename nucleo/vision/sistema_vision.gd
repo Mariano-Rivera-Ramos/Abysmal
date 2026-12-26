@@ -92,7 +92,7 @@ class Contacto:
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
-## Prueba (Abisal): sin los círculos de lo que ves (ni realce ni
+## Prueba (Abisal): sin los círculos de lo que ves (ni realce, ni borde, ni
 ## oscurecer lo de fuera) y sin luz de lectura sobre las naves. La escena se ve
 ## tal cual la alumbran sus propias luces: gemas, motores, fogonazos,
 ## explosiones, bengalas. La lógica de quién ve a quién no cambia: una nave
@@ -169,20 +169,21 @@ static func luz_reveladora(luz: Light3D) -> Light3D:
 	return luz
 
 
-## Destellos recientes: [posición, alcance de su luz, msec hasta el que cuentan].
+## Destellos recientes: [posición, alcance de su luz, msec hasta el que cuentan,
+## bando al que no le abre la niebla].
 ## Un fogonazo corto (la antiproximidad dura 0,1 s) puede nacer y apagarse
 ## entre dos cálculos de visión; así abre la niebla al menos una vez.
 static var _destellos: Array = []
 
 
 ## Un destello abre la niebla con toda su fuerza durante al menos `segundos`,
-## aunque su luz se apague antes.
-static func destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3) -> void:
+## aunque su luz se apague antes. A `salvo_bando` no se la abre (-1 = a todos).
+static func destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3, salvo_bando := -1) -> void:
 	var ahora := Time.get_ticks_msec()
 	if _destellos.size() > 256:
 		# Sin niebla en la escena nadie los consume: se tiran los caducados.
 		_destellos = _destellos.filter(func(d): return d[2] >= ahora)
-	_destellos.append([pos, alcance_luz, ahora + int(segundos * 1000.0)])
+	_destellos.append([pos, alcance_luz, ahora + int(segundos * 1000.0), salvo_bando])
 
 
 static func bando_de(n: Node) -> int:
@@ -315,6 +316,8 @@ func _calcular(dt: float) -> void:
 			continue
 		vivos.append(d)
 		_ruido_cerca(d[0])
+		if d[3] == bando_jugador:
+			continue
 		_sellar_disco(d[0], maxf(float(d[1]) * perfil.revelado_por_luz, radio_minimo_luz), 1.0)
 	_destellos = vivos
 	# Mezcla con lo anterior: aparece rápido y se desvanece despacio.

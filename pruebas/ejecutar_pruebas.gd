@@ -928,6 +928,15 @@ func _prueba_niebla() -> void:
 	SistemaVision.destello_revelador(punto, 24.0, -1.0)
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(punto) < 0.1 and SistemaVision._destellos.is_empty(), "y al caducar deja de abrirla")
+	SistemaVision.destello_revelador(punto, 24.0, 0.3, v.bando_jugador)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) < 0.1, "la antiproximidad propia no ensancha lo que ves")
+	SistemaVision._destellos.clear()
+	SistemaVision.destello_revelador(punto, 24.0, 0.3, 1 - v.bando_jugador)
+	v._calcular(1.0)
+	_comprobar(v.visibilidad_en(punto) > 0.9, "pero la enemiga se delata al disparar")
+	SistemaVision._destellos.clear()
+	v._calcular(1.0)
 	# Torpedos en el radar: los propios, en su sitio; los enemigos pitan en el
 	# sonar como las naves, si se les oye.
 	var tor := Node3D.new()
