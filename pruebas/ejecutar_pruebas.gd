@@ -1278,8 +1278,31 @@ func _prueba_roca_batalla() -> void:
 	var d_libre := RocaBatalla.distancia_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0), 600.0)
 	var d_roca := RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 400), 600.0)
 	_comprobar(is_equal_approx(d_libre, 400.0), "sin roca el sonar oye a la distancia real")
-	_comprobar(d_roca > 600.0, "detrás de la roca el sonido llega peor (%.0f m equivalentes)" % d_roca)
-	_comprobar(is_equal_approx(RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250), 600.0), 250.0), "de cerca se oye aunque haya roca")
+	var hasta_roca := RocaBatalla.metros_hasta_roca(Vector3(0, 0, 0), Vector3(0, 0, 400))
+	_comprobar(absf(hasta_roca - corte.z) <= 10.0, "los metros hasta la roca son los del corte (%.0f y %.0f m)" % [hasta_roca, corte.z])
+	_comprobar(is_equal_approx(d_roca, hasta_roca + (400.0 - hasta_roca) * 2.0), "desde la roca, cada metro cuesta el doble (%.0f m equivalentes)" % d_roca)
+	var d_cerca := RocaBatalla.distancia_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250), 600.0)
+	_comprobar(d_cerca > 250.0 and d_cerca <= 600.0, "de cerca se oye aunque haya roca (%.0f m equivalentes)" % d_cerca)
+	var peor := 0.0
+	for k in 72:
+		var fin := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 72.0) * 500.0
+		var fino = RocaBatalla.corte(Vector3.ZERO, fin)
+		var rapido := RocaBatalla.metros_hasta_roca(Vector3.ZERO, fin)
+		if fino == null or rapido == INF:
+			peor = maxf(peor, 0.0 if fino == null and rapido == INF else INF)
+		else:
+			peor = maxf(peor, absf(rapido - (fino as Vector3).length()))
+	_comprobar(peor <= 15.0, "y saltar el agua libre no se come la roca en ninguna dirección (%.0f m de diferencia)" % peor)
+	var oyente := Node3D.new()
+	root.add_child(oyente)
+	var perfil := PerfilRocaSonar.new(2, 600.0)
+	perfil.actualizar([oyente] as Array[Node3D], 0.1)
+	var fila := perfil.textura.get_image()
+	@warning_ignore("integer_division")
+	var al_norte := fila.get_pixel(PerfilRocaSonar.DIRECCIONES / 4, 0).r
+	var a_lo_largo := fila.get_pixel(0, 0).r
+	_comprobar(absf(al_norte - hasta_roca) <= 15.0 and a_lo_largo > 500.0, "la onda se dibuja con la misma roca que se oye (%.0f y %.0f m)" % [al_norte, a_lo_largo])
+	oyente.free()
 	_comprobar(RocaBatalla.tapa_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250)) and not RocaBatalla.tapa_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0)), "y se sabe si se oye a través de la roca")
 	var oye := SistemaVision.escucha([Vector3(0, 0, 0), Vector3(-300, 0, 0)] as Array[Vector3], Vector3(100, 0, 0), 600.0)
 	_comprobar(is_equal_approx(oye[0], 100.0) and oye[1] == Vector3.ZERO, "la escucha dice qué nave la oye mejor (%s)" % str(oye))

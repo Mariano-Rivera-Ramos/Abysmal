@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-26 | Sonar: la roca [amortigua la escucha](juego/sonar-y-vision.md#la-roca-amortigua-el-sonar) solo en la dificultad más alta, y ahí lo que se oye a través de ella sale con **trazo discontinuo**. En las otras dos el sonar pasivo la atraviesa. |
+| 2026-12-26 | Sonar: la roca [amortigua la escucha](juego/sonar-y-vision.md#la-roca-amortigua-el-sonar) solo en la dificultad más alta: desde que la toca, la onda avanza a mitad de velocidad, y se ve en el dibujo del barrido. Lo que se oye a través de ella sale con **trazo discontinuo**. En las otras dos el sonar pasivo la atraviesa. |
 | 2026-12-26 | Batallas: sin naves elegidas, el botón [**Aliento**](juego/batallas.md#interfaz-de-batalla) pasa de una de tus Arcas a otra, le centra la cámara y deja elegir a dónde dispara. |
 | 2026-12-26 | Armas: los [arcos de tiro](tecnologia/armas.md#reglas-comunes) pasan a **un solo contorno** por nave, con lo que alcanzan sus cañones principales, sin las líneas de cada torreta. El trazo del Aliento solo sale al apuntarlo. |
 | 2026-12-26 | Hielo: el [flak](facciones/hielo.md#flak) lleva **espoleta de tiempo**: estalla a la distancia del blanco, lo toque o no, y todos los cañones de la nave tiran juntos para que estalle a la vez. El golpe directo sube un 40 % (4,2 la mediana y 7 la doble pesada) o un 25 % (5 la doble), porque casi siempre estalla al lado del casco. |

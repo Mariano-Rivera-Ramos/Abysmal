@@ -508,6 +508,18 @@ func es_navegable(punto_mundo: Vector3) -> bool:
 	return relieve.es_navegable(Vector2(l.x, l.z))
 
 
+## Metros alrededor de un punto en los que seguro que no hay roca (0 = no se
+## sabe). Se queda corta: las distancias del relieve son aproximadas, y una brecha
+## abierta después solo añade agua.
+func agua_libre(punto_mundo: Vector3) -> float:
+	if _usa_terreno() or relieve == null:
+		return 0.0
+	var l := global_transform.affine_inverse() * punto_mundo
+	var p := relieve.punto_de(Vector2(l.x, l.z))
+	# El chaflán mide hasta un 8 % de más, y cada punto vale por su celda.
+	return maxf(relieve.dist_a_roca[relieve.indice(p.x, p.y)] * 0.92 - relieve.resolucion * 1.5, 0.0)
+
+
 ## Altura del relieve bajo un punto del mundo.
 func altura_en(punto_mundo: Vector3) -> float:
 	if _usa_terreno():

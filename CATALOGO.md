@@ -125,8 +125,9 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `corte_suelo(a: Vector3, b: Vector3) -> Variant`: Punto donde un proyectil que cae de `a` a `b` toca el suelo del mapa, o null si sigue en el agua.
 - `morder(punto: Vector3, arma: ArmaDef) -> bool`: Un impacto muerde la roca del mapa (si el arma muerde y hay mapa).
 - `libre(a: Vector3, b: Vector3, margen_inicio := 0.0, margen_fin := 0.0, paso_m := -1.0) -> bool`: ¿Línea libre de roca entre a y b?
-- `distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float`: Distancia de escucha equivalente: detrás de la roca el sonido llega peor, así que la distancia cuenta como si fuera más larga.
+- `distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float`: Distancia de escucha equivalente: desde la roca el sonido avanza más despacio (atenuacion_sonar), así que lo que queda detrás cuenta como más lejos.
 - `tapa_sonar(desde: Vector3, hasta: Vector3) -> bool`: ¿Hay roca entre quien escucha y lo que suena?
+- `metros_hasta_roca(desde: Vector3, hasta: Vector3) -> float`: Metros desde `desde` hasta la primera roca en el camino a `hasta`, o INF.
 
 ## Movimiento
 

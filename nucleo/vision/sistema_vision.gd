@@ -33,6 +33,8 @@ const SECTORES := 240
 const SHADER := preload("res://nucleo/vision/niebla.gdshader")
 ## Ondas de ping que se dibujan a la vez (MAX_PINGS en niebla.gdshader).
 const MAX_PINGS := 4
+## Naves de las que sale la onda del barrido (MAX_NAVES en niebla.gdshader).
+const MAX_ONDAS := 32
 
 ## Una unidad enemiga entra o sale de la vista del jugador.
 signal visibilidad_cambiada(unidad: Node3D, visible: bool)
@@ -137,6 +139,7 @@ var _img: Image
 var _tex: ImageTexture
 var _quad: MeshInstance3D
 var _mat: ShaderMaterial
+var _perfil_roca: PerfilRocaSonar
 var _reloj := 0.0
 var _listo := false
 ## nodo -> {geos: Array[GeometryInstance3D], gemas: Array, v: float, visible: bool, senal: Node3D}
@@ -277,7 +280,7 @@ func _process(delta: float) -> void:
 	_actualizar_enemigos(delta)
 	_olvidar_torpedos_acabados()
 	_sonar(delta)
-	_actualizar_capa()
+	_actualizar_capa(delta)
 
 
 func _calcular(dt: float) -> void:
@@ -721,6 +724,8 @@ func _crear_senal(n: int, color: Color) -> Node3D:
 func _crear_capa() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
+	_perfil_roca = PerfilRocaSonar.new(MAX_ONDAS, alcance_escucha)
+	_mat.set_shader_parameter("perfil_roca", _perfil_roca.textura)
 	# Antes que cualquier otro transparente: los efectos de luz quedan encima.
 	_mat.render_priority = Material.RENDER_PRIORITY_MIN
 	var q := QuadMesh.new()
@@ -736,7 +741,7 @@ func _crear_capa() -> void:
 	add_child(_quad)
 
 
-func _actualizar_capa() -> void:
+func _actualizar_capa(delta: float) -> void:
 	_mat.set_shader_parameter("vision", _tex)
 	_mat.set_shader_parameter("zona", Vector4(zona.position.x, zona.position.y, zona.size.x, zona.size.y))
 	_mat.set_shader_parameter("penumbra_explorado", perfil.penumbra_explorado if perfil.recordar_explorado else perfil.penumbra_sin_explorar)
@@ -745,13 +750,18 @@ func _actualizar_capa() -> void:
 	_mat.set_shader_parameter("sin_circulos", sin_circulos)
 	# La onda del barrido sale de todas tus naves a la vez.
 	var naves := PackedVector4Array()
+	var oyentes: Array[Node3D] = []
 	for u: Node3D in _unidades():
-		if bando_de(u) == bando_jugador and naves.size() < 32:
+		if bando_de(u) == bando_jugador and naves.size() < MAX_ONDAS:
+			oyentes.append(u)
 			naves.append(Vector4(u.global_position.x, u.global_position.z, 0.0, 1.0))
 	var cantidad := naves.size()
-	naves.resize(32)
+	naves.resize(MAX_ONDAS)
 	_mat.set_shader_parameter("naves", naves)
 	_mat.set_shader_parameter("cantidad_naves", cantidad)
+	_mat.set_shader_parameter("freno_roca", RocaBatalla.atenuacion_sonar if RocaBatalla.amortigua_sonar else 1.0)
+	if RocaBatalla.amortigua_sonar and activa and cantidad > 0:
+		_perfil_roca.actualizar(oyentes, delta / periodo_barrido)
 	var t := _t_barrido / duracion_onda
 	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
 	_mat.set_shader_parameter("alcance_pulso", alcance_escucha)
