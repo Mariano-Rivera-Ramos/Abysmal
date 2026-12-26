@@ -43,6 +43,7 @@
 ## Capturas: godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=<carpeta>
 ## Añade --solo-final para hacer solo los paneles de victoria y de derrota.
 ## Añade --solo-bengalas para hacer solo la puntería de bengalas en cada nivel.
+## Añade --solo-apuntar-aliento para hacer solo el apuntado del Aliento con dos Arcas.
 ## Añade --solo-ayuda para hacer solo el glosario abierto sobre la batalla.
 ## Añade --solo-ping para hacer solo un ping tuyo y otro del enemigo.
 ## Puntería contra el Martillo de la avanzada, que en esta medición patrulla en
@@ -438,8 +439,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				_alternar_enemigas()
 				get_viewport().set_input_as_handled()
 				return
-			# Apuntando bengalas, Esc solo deja de apuntar (lo atiende super).
-			if e.keycode == KEY_ESCAPE and not bengalas.activa:
+			# Apuntando bengalas o el Aliento, Esc solo deja de apuntar (lo atiende super).
+			if e.keycode == KEY_ESCAPE and not bengalas.activa and not punteria_aliento.activa():
 				hud.pausar()
 				get_viewport().set_input_as_handled()
 				return
@@ -458,6 +459,10 @@ func _capturar(carpeta: String) -> void:
 		return
 	if "--solo-bengalas" in OS.get_cmdline_user_args():
 		await _capturar_bengalas(carpeta)
+		get_tree().quit()
+		return
+	if "--solo-apuntar-aliento" in OS.get_cmdline_user_args():
+		await _capturar_apuntar_aliento(carpeta)
 		get_tree().quit()
 		return
 	if "--solo-ayuda" in OS.get_cmdline_user_args():
@@ -616,6 +621,25 @@ func _capturar_bengalas(carpeta: String) -> void:
 		await _hasta(encendidas, 30.0)
 		await _esperar(1.0)
 		await _foto(carpeta, "bengalas_%s_2_encendidas" % nombre)
+
+
+## Pasa por dos Arcas, un Crisol y un Tenebrario, y dispara el Crisol a un punto.
+func _capturar_apuntar_aliento(carpeta: String) -> void:
+	crear_flota(5)
+	motores.append(_nave(TENEBRARIO, salida() + Vector3(0, 0, 500)))
+	seleccion.clear()
+	_vista(_centro_flota(), 1300.0, -60.0)
+	await _esperar(2.0)
+	var mover := InputEventMouseMotion.new()
+	for nombre in ["1_crisol", "2_tenebrario", "3_crisol_otra_vez"]:
+		punteria_aliento.siguiente()
+		mover.position = Vector2(1350, 330)
+		punteria_aliento.entrada(mover)
+		await _esperar(0.5)
+		await _foto(carpeta, "apuntar_%s" % nombre)
+	disparar_aliento(punteria_aliento.arca, _punto_bajo_raton(mover.position))
+	await _esperar(6.0)
+	await _foto(carpeta, "apuntar_4_cargando")
 
 
 func _clic_bengala(pos: Vector2) -> void:

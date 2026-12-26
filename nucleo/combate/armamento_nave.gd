@@ -111,6 +111,8 @@ var _t_apagada := 0.0
 ## Segundos que faltan para poder lanzar otra bengala (la lanza la escena).
 var espera_bengala := 0.0
 var _punto_aliento := Vector3.ZERO
+## Mientras carga, la proa busca `_punto_aliento` y no al objetivo.
+var _proa_al_punto := false
 var _carga_luz: OmniLight3D
 var _carga_chispas: CPUParticles3D
 var _gemas: Array[MeshInstance3D] = []
@@ -172,11 +174,10 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 		var arm := de(n)
 		if arm == null or (arm.bando == bando_ and not fuego_amigo):
 			continue
-		var inv: Transform3D = (n as Node3D).global_transform.affine_inverse()
-		var corte = arm.caja.grow(margen).intersects_segment(inv * a, inv * b)
+		var corte = arm.corte_caja(a, b, margen)
 		if corte == null:
 			continue
-		var punto: Vector3 = (n as Node3D).global_transform * (corte as Vector3)
+		var punto: Vector3 = corte
 		var d := a.distance_to(punto)
 		if d < mejor_d:
 			mejor_d = d
@@ -189,6 +190,13 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 			mejor.punto = sup.punto
 			mejor.normal = sup.normal
 	return mejor
+
+
+## Dónde entra el segmento a-b en la caja del casco, agrandada `margen` metros, o null.
+func corte_caja(a: Vector3, b: Vector3, margen := 0.0) -> Variant:
+	var inv := nave.global_transform.affine_inverse()
+	var corte = caja.grow(margen).intersects_segment(inv * a, inv * b)
+	return null if corte == null else nave.global_transform * (corte as Vector3)
 
 
 ## Punto de la superficie real del casco que toca un disparo que entra en la
@@ -400,7 +408,7 @@ func _proceso_apagada(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if objetivo != null and not viva(objetivo):
 		objetivo = null
-		orientar = false
+		orientar = orientar and _proa_al_punto
 		_torpedos_al_apuntar = false
 	if _t_salva > 0.0:
 		_t_salva -= delta
@@ -408,7 +416,7 @@ func _physics_process(delta: float) -> void:
 			_dejar_de_apuntar_proa()
 	# Una vez por nave y no en cada torreta.
 	var a_oscuras := sin_energia()
-	if orientar and objetivo and not a_oscuras:
+	if orientar and (objetivo or _proa_al_punto) and not a_oscuras:
 		_girar_nave(delta)
 	for t in torretas:
 		_torreta(t, delta, a_oscuras)
@@ -437,8 +445,9 @@ func _girar_nave(delta: float) -> void:
 ## mirar de frente. Sin motor (polígono de tiro) nadie la giraría: sigue igual.
 func _dejar_de_apuntar_proa() -> void:
 	_soltar_proa = false
-	if se_angula and MotorNave.de(nave):
+	if _proa_al_punto or (se_angula and MotorNave.de(nave)):
 		orientar = false
+	_proa_al_punto = false
 
 
 ## Rumbo (como rotation.y) con el que todas las torretas tienen el objetivo en
@@ -492,9 +501,10 @@ static func _frente_plano(t: Transform3D) -> Vector3:
 	return f.normalized()
 
 
-## Grados que le faltan a la proa para mirar al objetivo (+ a babor).
+## Grados que le faltan a la proa para mirar al objetivo, o al punto elegido para
+## el Aliento (+ a babor).
 func angulo_a_objetivo() -> float:
-	if objetivo == null:
+	if objetivo == null and not _proa_al_punto:
 		return 0.0
 	var proa := -nave.global_basis.z
 	var hacia := _punto_proa() - nave.global_position
@@ -524,6 +534,8 @@ static func velocidad_de(n: Node3D) -> Vector3:
 ## Adonde mira la proa: el objetivo, adelantado lo que avanza mientras llega
 ## un torpedo (sale recto por la proa y no se guía).
 func _punto_proa() -> Vector3:
+	if _proa_al_punto:
+		return _punto_aliento
 	var c := centro_global_de(objetivo)
 	if tubos.is_empty():
 		return c
@@ -1038,11 +1050,19 @@ func nombre_superarma() -> String:
 	return "" if _aliento.is_empty() else _aliento.arma.nombre_corto
 
 
+## ¿Puede empezar a cargar ahora?
+func aliento_listo() -> bool:
+	return estado_aliento == EstadoAliento.LISTO and not sin_energia()
+
+
 ## Empieza a cargar contra `punto`. El disparo irá recto por la proa hasta topar con
-## algo, esté antes o después de `punto`.
-func cargar_aliento(punto: Vector3) -> bool:
-	if estado_aliento != EstadoAliento.LISTO or sin_energia():
+## algo, esté antes o después de `punto`. Con `girar`, la proa busca `punto` mientras
+## carga; sin él, la gira quien llama (`orientar`, hacia el objetivo).
+func cargar_aliento(punto: Vector3, girar := false) -> bool:
+	if not aliento_listo():
 		return false
+	_proa_al_punto = girar
+	orientar = orientar or girar
 	estado_aliento = EstadoAliento.CARGANDO
 	_t_aliento = 0.0
 	_punto_aliento = punto
