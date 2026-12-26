@@ -102,12 +102,9 @@ func _columna(i: int) -> PanelContainer:
 	var conducta := _linea(r.conducta_texto, r.conducta_lista)
 	conducta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	textos.add_child(conducta)
-	# Ocupan lo mismo en las tres columnas para que las pantallitas queden a la par.
-	textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var practica := PracticaRango.new(r.conducta, PERFILES[i])
 	practica.custom_minimum_size.y = 160.0
 	practica.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	practica.size_flags_stretch_ratio = 2.0
 	practicas.append(practica)
 	var b := PiezasMenu.boton("Elegir " + PERFILES[i].nombre, elegir.bind(i))
 	botones.append(b)

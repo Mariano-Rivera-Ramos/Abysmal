@@ -23,19 +23,19 @@ const SEPARACION := 60.0
 const ENTRE_PANTALLAS := 10000.0
 const LADO_NIEBLA := 1600.0
 ## salida: donde empieza tu flota. ronda: por dónde anda el enemigo, desde el último
-## punto. camara: metros de zoom.
+## punto. ancho: metros de agua que se ven de lado a lado.
 const GUIONES := {
 	RangoDef.Conducta.AL_ENTRAR_EN_ALCANCE: {
-		"salida": Vector3(-130, 0, 30), "camara": 480.0,
+		"salida": Vector3(-130, 0, 30), "ancho": 560.0,
 		"ronda": [Vector3(70, 0, -110), Vector3(210, 0, 110)],
 	},
 	RangoDef.Conducta.AL_ENTERARSE: {
 		# La ronda pasa a más de lo que ve (perfil.radio_vision): sin ruido, no te encuentra.
-		"salida": Vector3(-245, 0, 40), "camara": 640.0,
+		"salida": Vector3(-245, 0, 40), "ancho": 700.0,
 		"ronda": [Vector3(250, 0, -130), Vector3(250, 0, 130)],
 	},
 	RangoDef.Conducta.BUSCA_Y_DESTRUYE: {
-		"salida": Vector3(-170, 0, 50), "camara": 540.0,
+		"salida": Vector3(-170, 0, 50), "ancho": 640.0,
 		"ronda": [Vector3(170, 0, 70), Vector3(110, 0, -60), Vector3(230, 0, -150)],
 	},
 }
@@ -80,6 +80,7 @@ func _init(conducta_: RangoDef.Conducta, perfil_: PerfilDificultad) -> void:
 	super()
 	# Coge el foco al pasar el ratón, pero las flechas del menú no se paran aquí.
 	focus_mode = Control.FOCUS_CLICK
+	resized.connect(encuadrar)
 	_pantalla.add_child(grupo_enemigo)
 	if conducta == RangoDef.Conducta.AL_ENTRAR_EN_ALCANCE:
 		_aro_alcance = DibujoOrdenes.aro(ALCANCE, 2.0, DibujoOrdenes.material(Color(EfectosArmas.COLOR_ENEMIGO, 0.5)))
@@ -135,8 +136,10 @@ func _nave(d: DisenoNave) -> MotorNave:
 	return m
 
 
+## Caben las dos flotas sea cual sea la forma de la columna.
 func encuadrar() -> void:
-	MandoCamara.encuadrar(_camara, centro, _guion.camara, -58.0)
+	var alto: float = _guion.ancho * (size.y / size.x if size.x > 0.0 else 1.0)
+	MandoCamara.encuadrar(_camara, centro, alto * 0.5 / tan(deg_to_rad(_camara.fov) * 0.5), -58.0)
 
 
 func ordenar(punto: Vector3, rumbo := NAN, marcha := GrupoFlota.SIGILO) -> void:
