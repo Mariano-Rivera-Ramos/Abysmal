@@ -217,6 +217,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Datos
 
+**`AjustesBatalla`** · `nucleo/datos/ajustes_batalla.gd`
+
+- `elegida() -> bool`: Si el jugador ya eligió rango, en esta partida o en otra anterior.
+
 **`AjustesEditor`** · `nucleo/datos/ajustes_editor.gd`
 
 - `catalogo() -> Dictionary[String, Array]`: Los diseños que se pueden colocar: facción -> diseños, del más grande al más chico.

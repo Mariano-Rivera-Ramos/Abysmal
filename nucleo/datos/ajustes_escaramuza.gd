@@ -1,6 +1,6 @@
-## Lo elegido para la escaramuza: las dos flotas, la facción enemiga, el mapa y la
-## dificultad. Tu facción se elige en el astillero (FlotaJugador.faccion). Lo
-## escribe la pantalla de escaramuza y lo lee la batalla. Dura mientras el juego
+## Lo elegido para la escaramuza: las dos flotas, la facción enemiga y el mapa. Tu
+## facción se elige en el astillero (FlotaJugador.faccion); la dificultad es la de
+## AjustesBatalla. Lo escribe la pantalla de escaramuza y lo lee la batalla. Dura mientras el juego
 ## está abierto: al volver a la pantalla sigue lo último que se eligió.
 class_name AjustesEscaramuza
 extends RefCounted
@@ -18,8 +18,6 @@ static var enemigas: Array[int] = [2, 4]
 static var semilla := 1
 static var simetria := MapaAbismo.Simetria.GIRO
 static var lado: float = MapaEscaramuza.TAMANOS["Mediano"]
-## Índice de PERFILES: 0 Armchair, 1 Staff, 2 Línea.
-static var dificultad := 1
 
 
 static func total(cuenta: Array[int]) -> int:

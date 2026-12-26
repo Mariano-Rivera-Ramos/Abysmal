@@ -151,9 +151,9 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 
 ## Pantalla de título
 
-`escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Atacar** abre
-`prueba_ui_batalla` y **Defender** el escenario en el que ataca la IA (`batalla_defensa`), los dos tras elegir rango (ver [abajo](#elegir-rango));
-**Escaramuza** el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
+`escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Jugar** es la escaramuza: abre
+el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Escenarios** abre ahí mismo **Ataque** (`prueba_ui_batalla`) y **Defensa**, en el que ataca la IA (`batalla_defensa`);
+**Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica; **Dificultad**, cambiar de rango; y **Salir**. Jugar y Escenarios piden elegir [rango](#elegir-rango) solo la primera vez. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo, la Ascua y las tres de Hadal (Tenebrario, Sepulcro y Vigilia), solo para mirarlas. Al cambiar, la cámara se acerca
 o se aleja a velocidad media, para que se note la diferencia de tamaño. Arrastra con cualquier botón del ratón para girar la nave y usa la rueda para acercarla. Para volver: `Esc` en la batalla la para
 y ofrece seguir, repetir o volver al título; en el astillero, `Esc` vuelve al título.
@@ -162,9 +162,9 @@ Capturas automáticas: `godot --path . res://escenas/titulo.tscn -- --capturas=a
 
 ## Elegir rango
 
-`escenas/seleccion_rango.tscn`, al pulsar **Atacar** o **Defender** en el título: una columna por dificultad (Armchair, Staff y Línea), con sus reglas
+`escenas/seleccion_rango.tscn`, la primera vez que se pulsa **Jugar** o **Escenarios** en el título, y siempre con **Dificultad**: una columna por dificultad (Armchair, Staff y Línea), con sus reglas
 y una pantallita que enseña en bucle cuándo ataca el enemigo, con la luz de ese rango. Tus naves se mandan ahí como en el glosario, y el enemigo
-responde. **Elegir** empieza la batalla; `Esc` vuelve al título. Los nombres se cambian en
+responde. **Elegir** lo guarda en `user://ajustes.cfg` y sigue a donde ibas; `Esc` vuelve al título. Los nombres se cambian en
 `datos/dificultad/` (`nombre`) y valen para todas las pantallas; las reglas de cada columna, en `datos/rangos/`: con `false` salen como «pronto».
 
 Capturas automáticas: `godot --path . res://escenas/seleccion_rango.tscn -- --capturas=<carpeta>`.
@@ -185,7 +185,7 @@ Capturas automáticas: `godot --path . res://escenas/glosario.tscn -- --capturas
 
 ## Astillero (plantillas y módulos)
 
-Entra desde el título con **Escaramuza**, o abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
+Entra desde el título con **Jugar**, o abre `escenas/astillero.tscn` y pulsa **F6**. La nave elegida en un dique seco, con un recuadro por hueco alrededor
 (torretas, utilidad delantera y sensor a la izquierda; defensa, motor y utilidad trasera a la derecha) y una línea a su
 sitio en el casco. Arriba a la izquierda, la
 facción (**Forja** o **Hadal**): cambia las naves y sus módulos, y se conserva para la escaramuza y la próxima vez que abras el
@@ -198,7 +198,7 @@ Teclas: `Tab` siguiente clase, `1`-`3` nivel de tecnología, `Esc` cierra la fic
 rueda para acercarla. Los módulos están en `datos/astillero/`, un catálogo por
 facción.
 
-Los módulos de una clase los llevan todas tus naves de esa clase, también en **Atacar** y **Defender**. Cada cambio se
+Los módulos de una clase los llevan todas tus naves de esa clase, también en **Ataque** y **Defensa**. Cada cambio se
 guarda en `user://flota.json`; **De fábrica** devuelve la clase a los de serie. En las torretas de la Forja se elige la munición:
 normal, o inteligente (la mitad de dispersión, pero dispara un 15 % más despacio); las de Hadal solo llevan flak por ahora. En batalla, deja el ratón sobre la tarjeta de una
 nave para ver qué lleva montado. Las naves enemigas van siempre de fábrica.
