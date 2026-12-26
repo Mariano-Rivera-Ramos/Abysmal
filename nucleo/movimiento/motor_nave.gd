@@ -325,6 +325,12 @@ func paso(delta: float) -> void:
 		if not is_nan(quieta):
 			_en_reversa = false
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
+	# Sin energía el motor no empuja ni gobierna: la nave se va parando.
+	var arm := ArmamentoNave.de(nave)
+	var a_oscuras := arm != null and arm.sin_energia()
+	if a_oscuras:
+		giro = 0.0
+		objetivo_vel = 0.0
 	var max_giro := deg_to_rad(giro_grados_s) * delta
 	var giro_paso := clampf(giro, -max_giro, max_giro)
 	# No gira si con el giro la proa o la popa entran en la roca.
@@ -336,7 +342,7 @@ func paso(delta: float) -> void:
 			giro_paso = 0.0
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
-	var acel := aceleracion * (FRENO if frena else 1.0)
+	var acel := aceleracion * (FRENO if frena and not a_oscuras else 1.0)
 	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max * maxf(factor(), 1.0)), acel * delta)
 	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta
@@ -355,7 +361,7 @@ func paso(delta: float) -> void:
 		if sentido > 0.0:
 			_atascada = 0.0
 	_separar(otras)
-	_luces_motor()
+	_luces_motor(a_oscuras)
 
 
 ## Hacia dónde mira la nave parada en su sitio: si dispara, en el ángulo que
@@ -617,8 +623,8 @@ func _rayo_libre(desde: Vector3, dir: Vector3, alcance: float) -> float:
 
 
 ## Las toberas brillan con el empuje.
-func _luces_motor() -> void:
-	var f := 0.35 + 0.65 * absf(velocidad) / maxf(velocidad_max, 0.1)
+func _luces_motor(a_oscuras: bool) -> void:
+	var f := 0.0 if a_oscuras else 0.35 + 0.65 * absf(velocidad) / maxf(velocidad_max, 0.1)
 	if absf(f - _toberas) > 0.05:
 		_toberas = f
 		LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, f)

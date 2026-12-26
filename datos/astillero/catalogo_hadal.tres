@@ -16,8 +16,9 @@
 [ext_resource type="Resource" path="res://datos/modulos/hadal/sonar_hadal.tres" id="m11"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/refuerzo_motor.tres" id="m12"]
 [ext_resource type="Resource" path="res://datos/modulos/forja/refuerzo_casco.tres" id="m13"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/apagavelas.tres" id="m14"]
 
 [resource]
 script = ExtResource("1_cat")
 faccion = "El Coro de Hadal"
-modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13")])
+modulos = Array[ExtResource("2_mod")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7"), ExtResource("m8"), ExtResource("m9"), ExtResource("m10"), ExtResource("m11"), ExtResource("m12"), ExtResource("m13"), ExtResource("m14")])

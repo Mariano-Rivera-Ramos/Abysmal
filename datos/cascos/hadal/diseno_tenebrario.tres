@@ -10,11 +10,18 @@
 [ext_resource type="Resource" path="res://datos/armas/forja/antiproximidad.tres" id="8_dbvbq"]
 [ext_resource type="Resource" path="res://datos/cascos/hadal/tenebrario.tres" id="9_q1hn2"]
 [ext_resource type="Script" path="res://nucleo/datos/diseno_nave.gd" id="10_jt1e1"]
+[ext_resource type="Resource" path="res://datos/armas/hadal/apagavelas.tres" id="11_apagv"]
 
 [sub_resource type="Resource" id="Resource_ry5gl"]
 script = ExtResource("2_mjspb")
 anclaje_id = "anc_motor_01"
 modulo = ExtResource("4_y8qwc")
+gema = ExtResource("3_u4qcr")
+
+[sub_resource type="Resource" id="Resource_apagv"]
+script = ExtResource("2_mjspb")
+anclaje_id = "anc_aliento_01"
+modulo = ExtResource("11_apagv")
 gema = ExtResource("3_u4qcr")
 
 [sub_resource type="Resource" id="Resource_iuwc2"]
@@ -94,4 +101,4 @@ script = ExtResource("10_jt1e1")
 nombre = "Tenebrario de Hadal"
 casco = ExtResource("9_q1hn2")
 afinacion = ExtResource("1_irhwf")
-asignaciones = Array[ExtResource("2_mjspb")]([SubResource("Resource_ry5gl"), SubResource("Resource_iuwc2"), SubResource("Resource_w50jw"), SubResource("Resource_0wimb"), SubResource("Resource_xnarf"), SubResource("Resource_tfi4o"), SubResource("Resource_gty22"), SubResource("Resource_8ucaj"), SubResource("Resource_7afit"), SubResource("Resource_j4gqo"), SubResource("Resource_qarik"), SubResource("Resource_xgghd"), SubResource("Resource_l07ng")])
+asignaciones = Array[ExtResource("2_mjspb")]([SubResource("Resource_ry5gl"), SubResource("Resource_apagv"), SubResource("Resource_iuwc2"), SubResource("Resource_w50jw"), SubResource("Resource_0wimb"), SubResource("Resource_xnarf"), SubResource("Resource_tfi4o"), SubResource("Resource_gty22"), SubResource("Resource_8ucaj"), SubResource("Resource_7afit"), SubResource("Resource_j4gqo"), SubResource("Resource_qarik"), SubResource("Resource_xgghd"), SubResource("Resource_l07ng")])

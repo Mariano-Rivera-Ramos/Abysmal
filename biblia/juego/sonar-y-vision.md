@@ -10,7 +10,7 @@ El sonar pasivo capta a una nave enemiga a su alcance si hace algo de esto:
 
 - **Se mueve más rápido que en sigilo.** Da igual cuánto: toda máquina y sobremarcha se captan a la misma distancia.
 - **Dispara**, también con la antiproximidad.
-- **Carga el Aliento de Batis** o la superarma de su facción.
+- **Carga el Aliento de Batis** o la superarma de su facción (la [Apagavelas](../facciones/hielo.md#apagavelas) en el Coro de Hadal).
 
 Un **ping** se capta desde más lejos que todo lo demás, y los **torpedos** en marcha se captan siempre. Quieta o en sigilo y sin hacer nada de lo anterior, una nave solo se descubre con un ping o a la vista. El blindaje, la purga y los módulos no cambian nada de esto; hay módulos que mejoran el alcance de **tu** sonar.
 

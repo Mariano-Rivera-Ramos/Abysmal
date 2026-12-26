@@ -314,6 +314,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Sombreadores comunes
 
+**`borde_suave.gdshaderinc`** · `nucleo/combate/borde_suave.gdshaderinc`
+
+- `borde_suave(vec2 en_pantalla, mat4 inv_proyeccion, float z_vista, float metros)`
+
 **`cara_a_camara.gdshaderinc`** · `nucleo/combate/cara_a_camara.gdshaderinc`
 
 - `cara_a_camara(mat4 modelo, mat4 vista, mat4 inv_vista)`: MODELVIEW_MATRIX de un cuadro que mira siempre a la cámara y conserva su escala.

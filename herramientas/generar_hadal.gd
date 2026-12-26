@@ -4,7 +4,7 @@
 ## Ejecutar después de importar los GLB y de generar_armas_forja y generar_cascos_forja:
 ##   godot --headless --path . -s res://herramientas/generar_hadal.gd
 ##
-## Faltan la escarcha y la Apagavelas, que aún no existen en el código.
+## La escarcha del flak está aparcada (MAPA.md).
 extends SceneTree
 
 const Comun := preload("res://herramientas/datos_comun.gd")
@@ -29,7 +29,7 @@ const NAVES := {
 		"lore": "Nave de línea del Coro de Hadal. Su proa en cruz es la lápida que cada tripulación talla para sí antes de zarpar.",
 	},
 	"tenebrario": {
-		"nombre": "Tenebrario", "copia": "crisol", "torretas": ["flak_doble_pesado", "flak_doble_pesado"], "tubos": 0, "antiprox": 10, "gema": "gema_titan",
+		"nombre": "Tenebrario", "copia": "crisol", "torretas": ["flak_doble_pesado", "flak_doble_pesado"], "tubos": 0, "antiprox": 10, "gema": "gema_titan", "aliento": "apagavelas",
 		"huella": ["casco colosal", "basílica con torres", "faroles en alto", "tonelaje insignia"],
 		"lore": "Arca del Coro de Hadal, una basílica con casco. Sus faroles se apagan uno a uno durante el oficio, como las velas del candelabro que le da el nombre.",
 	},
@@ -43,6 +43,7 @@ func _init() -> void:
 	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 30.0, 55.0, 5.0, 0.8))
 	# La de popa del Crisol: cada tubo, igual a uno de su triple (Mariano, 2026-12-24).
 	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 40.0, 70.0, 6.0, 1.1))
+	_apagavelas()
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
 			push_error("Falta el modelo de %s: ejecuta antes hadal_juego.py y la importación." % id)
@@ -81,6 +82,34 @@ func _flak(id: String, nombre: String, copia: String, canones: int, proyectil: P
 	Comun.guardar(a, ARMAS + id + ".tres")
 
 
+## La superarma del Tenebrario: no hace daño, deja sin energía.
+func _apagavelas() -> void:
+	var p := ProyectilDef.new()
+	p.nombre = "Pulso de Apagavelas"
+	p.velocidad = 600.0
+	p.dano = 0.0
+	p.radio_luz_impacto = 0.0
+	p.duracion_luz_impacto = 0.0
+	p.radio_explosion = 0.0
+	Comun.guardar(p, PROYECTILES + "apagavelas.tres")
+	var a := ApagavelasDef.new()
+	a.nombre = "Apagavelas"
+	a.tamano = 5
+	a.grado_gema_minimo = Tipos.GradoGema.GEMA_TITAN
+	a.tonelaje_minimo = Tipos.Tonelaje.INSIGNIA
+	a.energia = 500.0
+	a.alcance_max = 1800.0
+	a.cadencia = 1.0
+	a.proyectil = p
+	a.ruido_disparo = 150.0
+	a.luz_fogonazo = 40.0
+	a.dispersion_grados = 0.0
+	a.caida_dano = Comun.curva(1.0, 0.5)
+	a.efecto = "Superarma del Arca. Pulso que se ensancha hasta %d m de radio y deja sin energía a las naves que atraviesa: %.0f s de cerca, la mitad a %d m. Sin daño. Lo para la roca." % [int(a.radio_final), a.segundos_apagado, int(a.alcance_max)]
+	a.lore = "Mientras carga, los faroles del Tenebrario se apagan uno a uno, como las velas del oficio. La última que se apaga es la del enemigo."
+	Comun.guardar(a, ARMAS + "apagavelas.tres")
+
+
 func _nave(id: String, n: Dictionary) -> void:
 	var c: CascoDef = load(FORJA + n.copia + ".tres").duplicate()
 	var tamano := c.buscar_anclaje("anc_torreta_01").tamano_maximo
@@ -109,6 +138,8 @@ func _nave(id: String, n: Dictionary) -> void:
 	var gema: GemaDef = load(GEMAS + "gema_fumarola.tres")
 	var esquirla: GemaDef = load(GEMAS + "esquirla_fumarola.tres")
 	var lista: Array[AsignacionModulo] = [Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + n.gema + ".tres"))]
+	if n.has("aliento"):
+		lista.append(Comun.asignacion("anc_aliento_01", load(ARMAS + n.aliento + ".tres"), load(GEMAS + n.gema + ".tres")))
 	for i in n.torretas.size():
 		lista.append(Comun.asignacion("anc_torreta_%02d" % (i + 1), load(ARMAS + n.torretas[i] + ".tres"), gema))
 	for i in n.tubos:

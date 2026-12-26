@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ProyectilDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_apagv"]
+
+[resource]
+script = ExtResource("1_apagv")
+nombre = "Pulso de Apagavelas"
+velocidad = 600.0
+dano = 0.0
+radio_luz_impacto = 0.0
+duracion_luz_impacto = 0.0
+radio_explosion = 0.0
