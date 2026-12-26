@@ -15,6 +15,7 @@
 ##   Ratón: rueda = zoom, botón central = girar. W S D, flechas o arrastrar con los dos botones = mover cámara (la A es el Aliento).
 ##
 ## Capturas: godot --path . res://escenas/prueba_niebla.tscn -- --capturas=<carpeta>
+## Añade --solo-roca para hacer solo los contactos que se oyen a través de la roca.
 ## Añade --sin-circulos para hacerlas sin círculos de luz.
 ## Tirones:  godot --path . res://escenas/prueba_niebla.tscn -- --medir
 extends "res://escenas/escena_mapa.gd"
@@ -273,6 +274,10 @@ func _capturar(carpeta: String) -> void:
 	if carpeta != "":
 		DirAccess.make_dir_recursive_absolute(carpeta)
 	_texto.visible = false
+	if "--solo-roca" in OS.get_cmdline_user_args():
+		await _capturar_roca(carpeta)
+		get_tree().quit()
+		return
 	var nombres := ["couch", "comandante", "abisal"]
 	await _esperar(1.0)
 	# 1. Cada nivel desde la cámara estratégica, con y sin niebla.
@@ -322,9 +327,7 @@ func _capturar(carpeta: String) -> void:
 	# 6. Staff: la flota sube junto a la cresta oeste y la cresta tapa al
 	# grupo del valle, que en Armchair sí se ve.
 	poner_nivel(1)
-	for arm in _propias:
-		arm.nave.global_position += Vector3(150, 0, -560)
-		_rumbo[arm.nave].destino = arm.nave.global_position
+	_llevar_flota(Vector3(150, 0, -560))
 	_vista(Vector3(-1000, 0, -450), 1700.0, -65.0)
 	await _esperar(2.0)
 	await _foto(carpeta, "08_comandante_cresta_tapa")
@@ -335,9 +338,7 @@ func _capturar(carpeta: String) -> void:
 	poner_nivel(1)
 	var blanco: Vector3 = _enemigas[0].nave.global_position
 	var salto := blanco + Vector3(-180, 0, 0) - _propias[0].nave.global_position
-	for arm in _propias:
-		arm.nave.global_position += salto
-		_rumbo[arm.nave].destino = arm.nave.global_position
+	_llevar_flota(salto)
 	_vista(blanco, 900.0, -75.0)
 	await _esperar(2.0)
 	await _foto(carpeta, "12_comandante_nave_enemiga_tapa")
@@ -346,3 +347,39 @@ func _capturar(carpeta: String) -> void:
 		for t in _tirones:
 			print("  ", t)
 	get_tree().quit()
+
+
+func _llevar_flota(salto: Vector3) -> void:
+	for arm in _propias:
+		arm.nave.global_position += salto
+		_rumbo[arm.nave].destino = arm.nave.global_position
+
+
+## Hasta que la onda del barrido va por esa fracción de su alcance.
+func _esperar_onda(fraccion: float) -> void:
+	while absf(vision._t_barrido / vision.duracion_onda - fraccion) > 0.05:
+		await get_tree().process_frame
+
+
+## La flota junto a la cresta oeste oye a través de ella al grupo que se mueve
+## en el valle. En el nivel medio la roca no cuenta; en el más difícil, su marca
+## sale discontinua.
+func _capturar_roca(carpeta: String) -> void:
+	# Al pie de la cresta, sin pisarla: desde encima no hay roca por medio.
+	_llevar_flota(Vector3(20, 0, -560))
+	for e in _enemigas:
+		_rumbo[e.nave].destino = e.nave.global_position + Vector3(0, 0, 300)
+	_vista(Vector3(-1000, 0, -350), 1500.0, -65.0)
+	poner_nivel(1)
+	await _esperar(5.0)
+	await _esperar_onda(0.55)
+	await _foto(carpeta, "00_nivel_medio")
+	poner_nivel(2)
+	await _esperar(5.0)
+	await _esperar_onda(0.55)
+	await _foto(carpeta, "01_tras_la_roca")
+	print("Contactos tras la roca: %d de %d" % [vision.contactos_actuales().filter(func(c): return c.tras_roca).size(), vision.contactos_actuales().size()])
+	vision.identificadas[_enemigas[2].nave] = true
+	_vista(_enemigas[2].nave.global_position, 700.0, -65.0)
+	await _esperar(0.5)
+	await _foto(carpeta, "02_tras_la_roca_identificada")

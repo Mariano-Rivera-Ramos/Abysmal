@@ -20,8 +20,11 @@ static var mapa: MapaAbismo
 ## Metros entre muestras a lo largo de una línea. Conviene que sea como la
 ## mitad de la resolución del relieve para no saltarse agujas finas.
 static var paso := 5.0
-## Detrás de la roca el sonido llega a esta fracción del alcance de escucha.
+## Desde la roca, el sonido avanza a esta fracción de su velocidad.
 static var atenuacion_sonar := 0.5
+## Si no, el sonido la atraviesa. Lo pone cada escena según
+## PerfilDificultad.roca_amortigua_sonar.
+static var amortigua_sonar := true
 
 
 static func hay_mapa() -> bool:
@@ -120,15 +123,29 @@ static func libre(a: Vector3, b: Vector3, margen_inicio := 0.0, margen_fin := 0.
 	return corte(a, b, margen_inicio, margen_fin, paso_m) == null
 
 
-## Distancia de escucha equivalente: detrás de la roca el sonido llega peor,
-## así que la distancia cuenta como si fuera más larga.
+## Distancia de escucha equivalente: desde la roca el sonido avanza más despacio
+## (atenuacion_sonar), así que lo que queda detrás cuenta como más lejos.
 static func distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float:
 	var d := desde.distance_to(hasta)
-	if d > alcance or d <= alcance * atenuacion_sonar:
+	if not amortigua_sonar or d > alcance:
 		return d
-	if libre(desde, hasta, 0.0, 0.0, paso * 2.0):
-		return d
-	return d / atenuacion_sonar
+	var s := metros_hasta_roca(desde, hasta)
+	return d if s == INF else s + (d - s) / atenuacion_sonar
+
+
+## ¿Hay roca entre quien escucha y lo que suena?
+static func tapa_sonar(desde: Vector3, hasta: Vector3) -> bool:
+	return metros_hasta_roca(desde, hasta) != INF
+
+
+## Metros desde `desde` hasta la primera roca en el camino a `hasta`, o INF. Si
+## `desde` ya está en la roca, cuenta la siguiente. Más rápida que `corte` y menos
+## fina.
+static func metros_hasta_roca(desde: Vector3, hasta: Vector3) -> float:
+	if hay_mapa() and mapa.mide_roca():
+		return mapa.metros_hasta_roca(desde, hasta, paso * 2.0)
+	var p: Variant = corte(desde, hasta, 0.0, 0.0, paso * 2.0)
+	return INF if p == null else desde.distance_to(p)
 
 
 ## Busca con más precisión el borde de la roca entre un punto libre y uno de roca.

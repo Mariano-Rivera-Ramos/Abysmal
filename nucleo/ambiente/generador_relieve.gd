@@ -308,6 +308,35 @@ func es_navegable(pos: Vector2) -> bool:
 	return abierto[indice(p.x, p.y)] == 1
 
 
+## Parte del camino de `desde` a `hasta` (X, Z del mapa) que hay hasta la primera
+## roca, o INF. Si `desde` ya está en la roca, cuenta la siguiente. Salta de golpe
+## el agua que `dist_a_roca` da por libre. Se llama miles de veces por segundo:
+## recorre la rejilla aquí mismo en vez de llamar a `es_navegable` en cada paso.
+func parte_hasta_roca(desde: Vector2, hasta: Vector2, paso_min: float) -> float:
+	var largo := desde.distance_to(hasta)
+	var c := (desde - origen) / resolucion
+	var dir := desde.direction_to(hasta) / resolucion
+	var ancho := puntos.x
+	var alto := puntos.y
+	# El chaflán mide hasta un 8 % de más, y cada punto vale por su celda.
+	var margen := resolucion * 1.5
+	var fuera := false
+	var t := 0.0
+	while true:
+		var x := roundi(c.x + dir.x * t)
+		var y := roundi(c.y + dir.y * t)
+		var salto := paso_min
+		if x >= 0 and y >= 0 and x < ancho and y < alto and abierto[y * ancho + x] == 1:
+			fuera = true
+			salto = maxf(paso_min, dist_a_roca[y * ancho + x] * 0.92 - margen)
+		elif fuera:
+			return t / largo
+		if t >= largo:
+			break
+		t = minf(t + salto, largo)
+	return INF
+
+
 ## Altura interpolada en una posición (X, Z) del mapa.
 func altura_en(pos: Vector2) -> float:
 	var c := (pos - origen) / resolucion

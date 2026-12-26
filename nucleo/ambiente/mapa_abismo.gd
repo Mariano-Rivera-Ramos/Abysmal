@@ -508,6 +508,20 @@ func es_navegable(punto_mundo: Vector3) -> bool:
 	return relieve.es_navegable(Vector2(l.x, l.z))
 
 
+## Metros de `desde` a la primera roca camino de `hasta`, o INF si no hay. Solo
+## con relieve propio (`mide_roca`); Terrain3D no guarda las distancias.
+func metros_hasta_roca(desde: Vector3, hasta: Vector3, paso_min: float) -> float:
+	var al_mapa := global_transform.affine_inverse()
+	var a := al_mapa * desde
+	var b := al_mapa * hasta
+	var parte := relieve.parte_hasta_roca(Vector2(a.x, a.z), Vector2(b.x, b.z), paso_min)
+	return INF if parte == INF else parte * desde.distance_to(hasta)
+
+
+func mide_roca() -> bool:
+	return relieve != null and not _usa_terreno()
+
+
 ## Altura del relieve bajo un punto del mundo.
 func altura_en(punto_mundo: Vector3) -> float:
 	if _usa_terreno():

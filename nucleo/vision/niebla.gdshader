@@ -52,6 +52,10 @@ uniform float alcance_pulso = 1500.0;
 uniform float ancho_pulso = 25.0;
 uniform vec3 color_pulso = vec3(0.3, 0.95, 0.85);
 uniform float intensidad_pulso = 1.0;
+// Metros hasta la roca: una fila por nave y una columna por dirección
+// (PerfilRocaSonar). Tras ella la onda avanza a `freno_roca` de su velocidad.
+uniform sampler2D perfil_roca : filter_nearest, repeat_enable;
+uniform float freno_roca = 1.0;
 // Pings: origen (x, z), radio de la onda y hasta dónde revela, en metros.
 uniform vec4 pings[MAX_PINGS];
 // Color de cada onda (rgb) y metros a los que se apaga (a).
@@ -119,7 +123,15 @@ void fragment() {
 			if (i >= cantidad_naves) {
 				break;
 			}
-			d = min(d, distance(mundo.xz, naves[i].xy));
+			vec2 hacia = mundo.xz - naves[i].xy;
+			float suya = length(hacia);
+			// La roca solo aleja: si ya pierde o no llega, no hace falta mirarla.
+			if (freno_roca < 1.0 && suya < min(d, alcance_pulso)) {
+				vec2 celda = vec2(atan(hacia.y, hacia.x) / TAU, (float(i) + 0.5) / float(MAX_NAVES));
+				float roca = textureLod(perfil_roca, celda, 0.0).r;
+				suya += max(suya - roca, 0.0) * (1.0 / freno_roca - 1.0);
+			}
+			d = min(d, suya);
 		}
 		float frente = 1.0 - smoothstep(0.0, ancho_pulso, abs(d - radio_pulso));
 		// Una estela suave detrás del frente.

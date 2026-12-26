@@ -125,7 +125,9 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `corte_suelo(a: Vector3, b: Vector3) -> Variant`: Punto donde un proyectil que cae de `a` a `b` toca el suelo del mapa, o null si sigue en el agua.
 - `morder(punto: Vector3, arma: ArmaDef) -> bool`: Un impacto muerde la roca del mapa (si el arma muerde y hay mapa).
 - `libre(a: Vector3, b: Vector3, margen_inicio := 0.0, margen_fin := 0.0, paso_m := -1.0) -> bool`: ¿Línea libre de roca entre a y b?
-- `distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float`: Distancia de escucha equivalente: detrás de la roca el sonido llega peor, así que la distancia cuenta como si fuera más larga.
+- `distancia_sonar(desde: Vector3, hasta: Vector3, alcance: float) -> float`: Distancia de escucha equivalente: desde la roca el sonido avanza más despacio (atenuacion_sonar), así que lo que queda detrás cuenta como más lejos.
+- `tapa_sonar(desde: Vector3, hasta: Vector3) -> bool`: ¿Hay roca entre quien escucha y lo que suena?
+- `metros_hasta_roca(desde: Vector3, hasta: Vector3) -> float`: Metros desde `desde` hasta la primera roca en el camino a `hasta`, o INF.
 
 ## Movimiento
 
@@ -169,6 +171,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 ## Sonar y visión
 
+**`MarcasContacto`** · `nucleo/vision/marcas_contacto.gd`
+
+- `aro_discontinuo(lienzo: CanvasItem, centro: Vector2, radio: float, c: Color, grosor := 1.5)`: Aro partido en cuatro trazos: un contacto oído a través de la roca.
+
 **`PingSonar`** · `nucleo/vision/ping_sonar.gd`
 
 - `lanzar(nave: Node3D) -> PingSonar`: La nave hace ping.
@@ -187,6 +193,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool`: ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.
 - `se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: float) -> bool`: ¿El sonar pasivo la oye moverse? `previa`: dónde estaba en el barrido anterior.
 - `distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float`: Distancia de escucha desde la nave propia que mejor oye `pos`.
+- `escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> Array`: [distancia de escucha, posición de la nave propia que mejor oye `pos`].
 - `oido_de(u: Node3D) -> float`: Cuánto más lejos oye esa nave por su sonar (1 = lo normal).
 - `bando_torpedo(n: Node) -> int`
 

@@ -124,6 +124,7 @@ func _dificultades() -> void:
 	c.gemas_pueden_fracturarse = true
 	c.criaturas_reaccionan_al_ruido = true
 	c.blindaje_por_zonas = true
+	c.roca_amortigua_sonar = true
 	c.penalizacion_sin_arca = 1.0
 	# Visión casi nula: cada nave ve lo que alumbran sus luces; nada se recuerda.
 	c.radio_vision = 90.0
