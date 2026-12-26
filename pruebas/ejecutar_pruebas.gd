@@ -333,6 +333,10 @@ func _prueba_practica_rango(practicas: Array[PracticaRango]) -> void:
 		_comprobar(p.enemigas.all(func(m: MotorNave) -> bool: return ArmamentoNave.de(m.nave).objetivo in p.motores.map(func(o: MotorNave) -> Node3D: return o.nave)), "y dispara a tus naves")
 	await _hasta_fase(practicas[2], PracticaRango.Fase.RONDA)
 	_comprobar(practicas[2].fase == PracticaRango.Fase.RONDA and practicas[2].motores.size() == PracticaRango.NAVES.size(), "y vuelve a empezar")
+	var burbujas: Array = []
+	for p: PracticaRango in practicas:
+		burbujas.append(p._pantalla.find_children("Rafagas*", "GPUParticles3D", true, false).size())
+	_comprobar(not burbujas.has(0), "cada una con las chispas y burbujas de sus impactos %s" % [burbujas])
 
 
 func _hasta_fase(p: PracticaRango, fase: PracticaRango.Fase) -> void:
@@ -1964,7 +1968,7 @@ func _prueba_rafagas() -> void:
 		"la luz y el foco se van al apagarse, antes que la bola")
 	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
-	var b := RafagasParticulas._burbujas
+	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.get_world_3d().get_rid(), true]]
 	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
 	var suben := true
 	for i in b._siguiente:

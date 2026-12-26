@@ -94,7 +94,8 @@ func _init(conducta_: RangoDef.Conducta, perfil_: PerfilDificultad) -> void:
 	add_child(_velo)
 
 
-## La misma luz y la misma niebla que en la batalla de ese nivel.
+## La luz y la niebla de la batalla de ese nivel, pero en fondo llano: sin relieve no
+## hay nada que tape la vista.
 func _crear_luz() -> void:
 	var atmosfera := Atmosfera.new()
 	atmosfera.perfil_forzado = ATMOSFERA
@@ -159,6 +160,7 @@ func _empezar() -> void:
 		arm.objetivo = null
 		arm.fuego_libre = false
 		arm.dano_recibido = 0.0
+	_vision.olvidar_todo()
 	fase = Fase.RONDA
 	_t = 0.0
 	_t_oida = 0.0

@@ -78,8 +78,11 @@ func _construir() -> void:
 		fila.add_child(columnas[i])
 	volver = PiezasMenu.boton("‹  Título", _ir.bind(TITULO), 150)
 	volver.tooltip_text = "Volver a la pantalla de título (Esc)"
-	volver.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(volver)
+	var pie := HBoxContainer.new()
+	pie.add_theme_constant_override(&"separation", 24)
+	pie.add_child(volver)
+	pie.add_child(PiezasMenu.texto("Las naves de la izquierda son tuyas: clic derecho para moverlas en sigilo, doble para ir a toda máquina.", 17, C_TEXTO))
+	col.add_child(pie)
 	_telon = PiezasMenu.telon()
 	add_child(_telon)
 
@@ -105,7 +108,6 @@ func _columna(i: int) -> PanelContainer:
 	practica.custom_minimum_size.y = 160.0
 	practica.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	practica.size_flags_stretch_ratio = 2.0
-	practica.tooltip_text = "Tus naves son las de la izquierda: clic derecho para moverlas, doble para ir a toda máquina."
 	practicas.append(practica)
 	var b := PiezasMenu.boton("Elegir " + PERFILES[i].nombre, elegir.bind(i))
 	botones.append(b)
@@ -138,11 +140,12 @@ func _linea(texto: String, lista: bool) -> Label:
 func _capturar(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	get_window().size = Vector2i(1920, 1080)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	for i in botones.size():
 		botones[i].grab_focus()
 		await _foto(carpeta, "%d_%s" % [i + 1, PERFILES[i].nombre.to_snake_case()], 6.0)
 	get_window().size = Vector2i(1152, 648)
-	await _foto(carpeta, "4_ventana_pequena", 0.5)
+	await _foto(carpeta, "4_ventana_pequena", 2.5)
 	get_tree().quit()
 
 

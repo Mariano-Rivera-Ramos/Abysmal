@@ -230,6 +230,18 @@ func _reiniciar_memoria() -> void:
 			_datos[i * 2 + 1] = 0
 
 
+## Como al empezar: sin contactos ni nada explorado. Para recolocar las naves sin que
+## se sepa dónde han quedado las enemigas.
+func olvidar_todo() -> void:
+	for u in _enemigos.keys():
+		_olvidar(u)
+	contactos.clear()
+	identificadas.clear()
+	_pos_previa.clear()
+	_ruido.clear()
+	_reiniciar_memoria()
+
+
 # --- Consultas ----------------------------------------------------------------
 
 ## 0..1: cuánto ve el jugador ahora en ese punto.
@@ -352,14 +364,18 @@ func _calcular(dt: float) -> void:
 	_tex.update(_img)
 
 
-## Las de su mundo 3D: cada pantallita con mundo propio lleva su niebla.
 func _unidades() -> Array:
 	var lista := get_tree().get_nodes_in_group(GRUPO_UNIDADES)
 	for n in get_tree().get_nodes_in_group(ArmamentoNave.GRUPO):
 		if not n in lista:
 			lista.append(n)
+	return _de_este_mundo(lista)
+
+
+## Cada pantallita con mundo 3D propio lleva su niebla: lo de las demás no cuenta.
+func _de_este_mundo(nodos: Array) -> Array:
 	var mundo := get_world_3d()
-	return lista.filter(func(n: Node3D) -> bool: return n.get_world_3d() == mundo)
+	return nodos.filter(func(n: Node3D) -> bool: return n.get_world_3d() == mundo)
 
 
 ## Marca un círculo como visible, con el borde suave.
@@ -596,7 +612,7 @@ func _actualizar_enemigos(delta: float) -> void:
 		elif _enemigos.has(u):
 			_luz_lectura(u, _enemigos[u].v)
 	# Torpedos enemigos: no llevan luz, solo se ven donde ya se ve.
-	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+	for t in _de_este_mundo(get_tree().get_nodes_in_group(Torpedo.GRUPO)):
 		if t.bando != bando_jugador:
 			t.visible = torpedo_a_la_vista(t)
 
@@ -859,7 +875,7 @@ func _sonar(delta: float) -> void:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido
 	# mientras alguna nave propia esté a distancia de escucha.
-	for t in get_tree().get_nodes_in_group(Torpedo.GRUPO):
+	for t in _de_este_mundo(get_tree().get_nodes_in_group(Torpedo.GRUPO)):
 		var nt := t as Node3D
 		if nt == null or not is_instance_valid(nt) or bando_torpedo(nt) == bando_jugador:
 			continue
