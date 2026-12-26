@@ -1,12 +1,12 @@
 ## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor de alrededor,
-## que cae en espiral. En el centro, un anillo se rellena de fuera hacia dentro y, lleno,
-## se desploma hasta un punto que salta en chispas con un estallido pequeño y brillante, y deja copos.
+## que cae en espiral. En el centro, un círculo se rellena de fuera hacia dentro, primero
+## índigo y detrás negro, y se desploma hasta un punto que salta en chispas con un estallido pequeño y brillante, y deja copos.
 class_name ImplosionHelada
 extends Node3D
 
 const SHADER := preload("res://nucleo/combate/implosion.gdshader")
 const RUTA_RUIDO := "res://datos/efectos/ruido_implosion.tres"
-## Partes de la vida en las que el disco está lleno y se desploma, y en la que salta en chispas.
+## Partes de la vida en las que el círculo está lleno y se desploma, y en la que salta en chispas.
 const LLENO := 0.32
 const REVENTON := 0.5
 
@@ -63,8 +63,8 @@ func _process(delta: float) -> void:
 	if _t >= duracion_luz and _luz.is_in_group(SistemaVision.GRUPO_LUZ):
 		_luz.remove_from_group(SistemaVision.GRUPO_LUZ)
 	if k < REVENTON:
-		# Crece según se llena y se apaga al desplomarse.
-		_luz.light_energy = lerpf(1.0, 4.0, k / LLENO) if k < LLENO else lerpf(4.0, 1.5, (k - LLENO) / (REVENTON - LLENO))
+		# Se va quedando sin luz según traga.
+		_luz.light_energy = lerpf(3.0, 1.0, k / REVENTON)
 		return
 	if not _reventada:
 		_reventada = true

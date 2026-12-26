@@ -1,7 +1,8 @@
 // Implosión del flak de Hadal, en un cuadro de cara a la cámara. Hebras de frío caen en
-// espiral hacia un anillo que se rellena de fuera hacia dentro hasta ser un disco macizo;
-// entonces se desploma, con el contorno roto a trazos cayendo detrás, y en `reventon`
-// salta en chispas con un estallido pequeño y muy brillante.
+// espiral hacia un círculo con el borde de escarcha, que se rellena de fuera hacia dentro:
+// primero índigo, girando, y detrás negro. Lleno, se desploma con el contorno roto a
+// trazos cayendo detrás, y en `reventon` salta en chispas con un estallido pequeño y muy
+// brillante.
 // Las formas salen de una textura de ruido, más barata que calcularlo por píxel.
 shader_type spatial;
 render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
@@ -26,8 +27,8 @@ void vertex() {
 	MODELVIEW_MATRIX = adelantar(cara_a_camara(MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX), adelanto);
 }
 
-// Radio del anillo ya abierto; 1 es el borde del área que daña, hasta donde llegan las hebras.
-const float BORDE = 0.34;
+// Radio del círculo ya abierto; 1 es el borde del área que daña, hasta donde llegan las hebras.
+const float BORDE = 0.32;
 const float TRAZOS = 13.0;
 const float CHISPAS = 9.0;
 
@@ -39,15 +40,16 @@ float azar(float n) {
 	return fract(sin(n * 91.7) * 4375.5);
 }
 
-// Luz (rgb) y opacidad de las hebras que caen hacia el centro, sin entrar en `nucleo`;
-// `t` va de 0 a 1 hasta el reventón.
-vec4 hebras(float r, float vuelta, float t, float nucleo, float s) {
-	float ancho = mix(1.0, 0.45, t * t * t);
-	// Ruido en polares: al avanzar `t` las hebras se acercan al centro girando. Las
-	// vueltas son enteras para que cierren; sin mipmaps, o se vería la costura.
+// Ruido en polares: al avanzar `t` las vetas se acercan al centro girando. Las vueltas son
+// enteras para que cierren; sin mipmaps, o se vería la costura.
+float remolino(float r, float vuelta, float t, float s) {
 	float giro = vuelta + (1.0 - r) * 0.35 + t * 0.25;
-	float hondo = log(max(r, 0.02)) * 0.22 + t * 0.5;
-	float n = textureLod(ruido, vec2(giro * 3.0 + s, hondo + s * 1.7), 0.0).r;
+	return textureLod(ruido, vec2(giro * 3.0 + s, log(max(r, 0.02)) * 0.22 + t * 0.5 + s * 1.7), 0.0).r;
+}
+
+// Luz (rgb) y opacidad de las hebras que caen hacia el centro, sin entrar en `nucleo`.
+vec4 hebras(float r, float n, float t, float nucleo) {
+	float ancho = mix(1.0, 0.45, t * t * t);
 	float dentro = 1.0 - smoothstep(ancho * 0.55, ancho, r);
 	float hebra = smoothstep(0.56, 0.88, n) * dentro * smoothstep(nucleo, nucleo + 0.05, r) * smoothstep(0.0, 0.25, t);
 	float cerca = 1.0 - smoothstep(nucleo, ancho, r);
@@ -55,28 +57,21 @@ vec4 hebras(float r, float vuelta, float t, float nucleo, float s) {
 	return vec4(mix(color_escarcha * 0.35, color_nucleo * 1.4, cerca) * hebra, max(sombra, hebra * 0.5));
 }
 
-// Luz (rgb) y opacidad del disco. `llenado` y `colapso` van de 0 a 1, uno tras otro.
-vec4 disco(float r, float vuelta, float llenado, float colapso, float s) {
-	float caida = colapso * colapso;
-	float borde = BORDE * mix(0.72, 1.0, smoothstep(0.0, 1.0, llenado)) * mix(1.0, 0.12, caida);
-	// El filo es algo irregular, para que parezca agua y no un círculo dibujado.
-	float mella = textureLod(ruido, vec2(vuelta * 2.0 + s, progreso * 0.6 + s), 0.0).r - 0.5;
-	float dentro = r / (borde * (0.96 + mella * 0.12));
-	// Vetas que siguen cayendo hacia el centro, con el mismo truco que las hebras.
-	float giro = vuelta + (1.0 - dentro) * 0.3 + llenado * 0.12 + colapso * 0.2;
-	float hondo = log(max(dentro, 0.03)) * 0.2 + llenado * 0.45 + colapso * 0.5;
-	float n = textureLod(ruido, vec2(giro * 3.0 + s, hondo + s * 1.7), 0.0).r;
-	// El hueco del centro, que se cierra. Al final baja de cero para no dejar un punto.
-	float hueco = mix(0.84, -0.25, llenado) + (n - 0.5) * 0.3 * smoothstep(0.0, 0.3, llenado);
-	float masa = smoothstep(hueco - 0.05, hueco + 0.05, dentro) * (1.0 - smoothstep(0.96, 1.0, dentro));
-	float frente = campana(dentro - hueco - 0.04, 0.07) * (1.0 - smoothstep(0.85, 1.0, llenado));
-	float aro = campana(dentro - 0.94, 0.045) * (0.45 + 0.9 * n);
-	float vetas = smoothstep(0.42, 0.85, n);
-	// Cuanto más se comprime, más brilla.
-	float apretado = caida * caida * (1.0 - 0.7 * dentro);
-	vec3 luz = color_nucleo * (0.22 + 1.1 * vetas) + mix(color_nucleo, color_escarcha, 0.4) * (frente * 1.1 + aro * 1.5)
-			+ mix(color_nucleo, color_escarcha, 0.7) * apretado * 2.5;
-	return vec4(luz * (1.0 + caida * 0.6), 0.8) * masa * smoothstep(0.0, 0.12, llenado);
+// Luz (rgb) y opacidad del círculo de radio `borde`. Dos frentes van del borde al centro:
+// el índigo y, detrás, el negro. `llenado` y `colapso` van de 0 a 1, uno tras otro.
+vec4 disco(float r, float vuelta, float borde, float llenado, float colapso, float s) {
+	float dentro = r / borde;
+	float n = remolino(dentro, vuelta, llenado * 1.2 + colapso, s);
+	float mella = (n - 0.5) * 0.5;
+	// Acaban por debajo de cero para no dejar un punto en el centro.
+	float indigo = mix(0.9, -0.3, smoothstep(0.0, 0.6, llenado)) + mella * smoothstep(0.0, 0.2, llenado);
+	float negro = mix(1.25, -0.35, smoothstep(0.25, 1.0, llenado)) + mella;
+	float masa = smoothstep(indigo - 0.06, indigo + 0.06, dentro);
+	float apagado = smoothstep(negro - 0.12, negro + 0.12, dentro);
+	vec3 luz = color_nucleo * (0.3 + 1.6 * smoothstep(0.4, 0.85, n)) * (1.0 - apagado);
+	// Al final, comprimido, se enciende: es el punto que va a saltar.
+	luz += mix(color_nucleo, color_escarcha, 0.7) * smoothstep(0.75, 1.0, colapso) * 3.0;
+	return vec4(luz, mix(0.75, 1.0, apagado)) * masa * (1.0 - smoothstep(0.9, 1.02, dentro)) * smoothstep(0.0, 0.1, llenado);
 }
 
 // El contorno que deja el disco al desplomarse: trazos sueltos que caen detrás de él.
@@ -125,10 +120,18 @@ void fragment() {
 	vec4 c;
 	if (progreso < reventon) {
 		float colapso = clamp((progreso - lleno) / (reventon - lleno), 0.0, 1.0);
-		// Las hebras se quedan fuera del hueco que deja el disco al desplomarse.
-		c = hebras(r, vuelta, progreso / reventon, BORDE * mix(1.0, 0.2, pow(colapso, 3.5)), semilla);
-		vec4 d = disco(r, vuelta, min(progreso / lleno, 1.0), colapso, semilla);
-		c = d + c * (1.0 - d.a);
+		float llenado = min(progreso / lleno, 1.0);
+		float t = progreso / reventon;
+		float n = remolino(r, vuelta, t, semilla);
+		// Las hebras se quedan fuera del hueco que deja el círculo al desplomarse.
+		c = hebras(r, n, t, BORDE * mix(1.0, 0.2, pow(colapso, 3.5)));
+		float borde = BORDE * mix(0.72, 1.0, smoothstep(0.0, 1.0, llenado)) * mix(1.0, 0.12, colapso * colapso);
+		if (r < borde * 1.02) {
+			vec4 d = disco(r, vuelta, borde, llenado, colapso, semilla);
+			c = d + c * (1.0 - d.a);
+		}
+		float aro = campana(r - borde * (0.9 + 0.25 * n), 0.028) * smoothstep(0.0, 0.12, llenado) * n;
+		c.rgb += mix(color_nucleo, color_escarcha, 0.35) * aro * 3.2;
 		c.rgb += contorno(r, vuelta, colapso, semilla);
 	} else {
 		float t = (progreso - reventon) / (1.0 - reventon);
