@@ -3596,25 +3596,28 @@ func _prueba_espoleta(arma: ArmaDef, tirador: ArmamentoNave, blanco: ArmamentoNa
 				d._physics_process(1.0 / 60.0)
 		_comprobar(donde.size() == 1 and donde[0].distance_to(punto) < 1.0, "tiro %s: estalla donde toca (%s de %s)" % [caso[0], donde, punto])
 		_comprobar(blanco.dano_recibido > 0.0 and blanco.dano_recibido < arma.proyectil.dano, "y daña sin tocar (%.1f de %.1f)" % [blanco.dano_recibido, arma.proyectil.dano])
-	# Dos torretas a distinta distancia del blanco, cada una con su retraso.
+	# Dos torretas a distinta distancia del blanco, cada una con su retraso. La segunda
+	# salva, con una de ellas desfasada, también sale junta.
 	var antes := {}
 	for d in tirador._mundo().get_children():
 		antes[d] = true
 	tirador.objetivo = blanco.nave
 	tirador.fuego_libre = true
-	var estallan := []
-	for i in 900:
-		tirador._physics_process(1.0 / 60.0)
-		for d in tirador._mundo().get_children():
-			if d is DisparoArma and not antes.has(d):
-				antes[d] = true
-				d.set_physics_process(false)
-				estallan.append(i / 60.0 + d.espoleta)
-		if estallan.size() >= 4:
-			break
-	_comprobar(estallan.size() == 4, "los cuatro cañones tiran en la misma salva (%d)" % estallan.size())
-	if estallan.size() == 4:
-		_comprobar(estallan.max() - estallan.min() < 0.1, "y todo estalla en %.2f s" % (estallan.max() - estallan.min()))
+	for salva: String in ["primera salva", "con una torreta desfasada 1,5 s"]:
+		if salva != "primera salva":
+			tirador.torretas[1].espera += 1.5
+		var estallan := []
+		for i in 900:
+			tirador._physics_process(1.0 / 60.0)
+			for d in tirador._mundo().get_children():
+				if d is DisparoArma and not antes.has(d):
+					antes[d] = true
+					d.set_physics_process(false)
+					estallan.append(i / 60.0 + d.espoleta)
+			if estallan.size() >= 4:
+				break
+		var abanico: float = estallan.max() - estallan.min() if estallan.size() == 4 else INF
+		_comprobar(abanico < 0.1, "%s: los cuatro cañones estallan a la vez (%d disparos, en %.2f s)" % [salva, estallan.size(), abanico])
 	tirador.objetivo = null
 	for d in antes:
 		if is_instance_valid(d) and d is DisparoArma:

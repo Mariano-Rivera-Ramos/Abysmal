@@ -17,13 +17,13 @@ extends ModuloDef
 ## Luz del fogonazo en el lugar de disparo. Siempre igual de grande.
 @export_range(0.0, 1000.0, 0.1) var luz_fogonazo: float = 30.0
 @export_group("Andanada")
-## Cañones de la torreta (torreta doble = 2). En una andanada no disparan a la
-## vez: salen uno tras otro, escalonados.
+## Cañones de la torreta (torreta doble = 2). En una andanada salen uno tras otro,
+## cada `segundos_entre_disparos`.
 @export_range(1, 8) var canones: int = 1
 ## Disparos de cada cañón en una andanada (la Forja: 1).
 @export_range(1, 30) var disparos_por_rafaga: int = 1
 ## Segundos entre un disparo de la andanada y el siguiente (de un cañón al
-## de al lado).
+## de al lado). 0 = todos a la vez.
 @export_range(0.0, 2.0, 0.01) var segundos_entre_disparos: float = 0.15
 ## Desvío aleatorio de cada disparo, en grados: hasta esto a cada lado y arriba
 ## o abajo. Los de la Forja salen de la puntería que pide la biblia a su alcance

@@ -33,7 +33,7 @@ const PASO_RUMBO := 5.0
 const DESHIELO := 0.03
 ## Segundos entre un torpedo de la salva y el siguiente.
 const ENTRE_TORPEDOS := 0.35
-## Segundos que una torreta con espoleta, ya lista, espera a las demás para tirar juntas.
+## Segundos que las torretas con espoleta ya listas esperan a que otra acabe de apuntar.
 const ESPERA_BATERIA := 1.0
 ## Parte del radio de la explosión a la que salta la espoleta por delante del casco.
 const ANTES_DEL_CASCO := 0.25
@@ -121,7 +121,9 @@ var _purgas: Array[Node3D] = []
 var _torpedos_al_apuntar := false
 ## Segundos que le quedan a la salva de torpedos por salir: la proa no se mueve.
 var _t_salva := 0.0
-## Lo que llevan esperando las torretas con espoleta que ya están listas.
+## Hay torretas con espoleta listas que esperan a las demás.
+var _bateria_espera := false
+## Lo que llevan esperando a que otra apunte.
 var _t_bateria := 0.0
 ## Al acabar la salva deja de mirar de proa al blanco.
 var _soltar_proa := false
@@ -566,7 +568,7 @@ func _torreta(t: Dictionary, delta: float, a_oscuras: bool) -> void:
 	# El punto del casco se elige al empezar cada andanada y se guarda en
 	# coordenadas del blanco: así sigue al blanco si se mueve o gira. Mientras la
 	# batería espera no se cambia, o las torretas no acabarían de apuntar.
-	if (t.pendientes == 0 and t.espera <= 0.0 and _t_bateria == 0.0) or t.get("blanco_punto") != objetivo:
+	if (t.pendientes == 0 and t.espera <= 0.0 and not _bateria_espera) or t.get("blanco_punto") != objetivo:
 		var arm_obj := de(objetivo)
 		var p := arm_obj.punto_en_casco() if arm_obj else objetivo.global_position
 		if arma.espoleta and arm_obj:
@@ -606,22 +608,27 @@ func _empezar_andanada(t: Dictionary, retraso: float) -> void:
 
 
 ## Las torretas con espoleta tiran cuando están listas todas las que tienen el blanco a
-## tiro. La que está más cerca del blanco sale después, y todo estalla a la vez.
+## tiro. A la que recarga se la espera siempre: tirar sin ella las dejaría desfasadas. La
+## que está más cerca del blanco sale después, y todo estalla a la vez.
 func _tirar_en_bateria(delta: float) -> void:
 	var ultimo := -1.0
-	var falta := false
+	var recarga := false
+	var apunta := false
 	for t in torretas:
 		if t.bateria == Bateria.LISTA:
 			ultimo = maxf(ultimo, t.vuelo)
 		elif t.bateria == Bateria.PREPARANDO:
-			falta = true
-	if ultimo < 0.0:
+			if t.espera > 0.0 or t.pendientes > 0:
+				recarga = true
+			else:
+				apunta = true
+	_bateria_espera = ultimo >= 0.0 and (recarga or (apunta and _t_bateria < ESPERA_BATERIA))
+	if _bateria_espera and not recarga:
+		_t_bateria += delta
+	elif not _bateria_espera:
 		_t_bateria = 0.0
+	if _bateria_espera or ultimo < 0.0:
 		return
-	_t_bateria += delta
-	if falta and _t_bateria < ESPERA_BATERIA:
-		return
-	_t_bateria = 0.0
 	for t in torretas:
 		if t.bateria == Bateria.LISTA:
 			_empezar_andanada(t, ultimo - t.vuelo)
