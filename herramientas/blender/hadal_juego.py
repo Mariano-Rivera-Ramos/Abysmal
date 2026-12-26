@@ -15,7 +15,7 @@ _AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_AQUI, os.path.join(_AQUI, "concepto")]
 import bpy
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 import kit_forja as K
 import hadal_piezas as P
@@ -101,7 +101,7 @@ def aligerar(nombre):
                 o.hide_render = True
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
-    grupos, pivotes, faroles = {}, {}, 0
+    grupos, pivotes, rumbos, faroles = {}, {}, {}, 0
     sobrantes = [o for o in K._COL.objects if o.type != "EMPTY"]
     for o in sobrantes:
         if o.type == "LIGHT" or o.hide_render:
@@ -129,12 +129,14 @@ def aligerar(nombre):
         if o.type == "EMPTY":
             o.location = a_metros @ o.location
             pivotes[o.name.replace("anc_", "mov_")] = o.location.copy()
+            rumbos[o.name.replace("anc_", "mov_")] = o.rotation_euler.copy()
     for o in sobrantes:
         bpy.data.objects.remove(o)
     raiz = None
     for clave, (bm, mats) in sorted(grupos.items(), key=lambda g: g[0] != "casco"):
         origen = pivotes.get(clave, Vector())
-        bmesh.ops.translate(bm, vec=-origen, verts=bm.verts)
+        rumbo = rumbos.get(clave, Euler())  # Godot apunta el frente de la pieza: tiene que ser el de sus cañones
+        bm.transform(rumbo.to_matrix().to_4x4().inverted() @ Matrix.Translation(-origen))
         capa = bm.edges.layers.float.get("bevel_weight_edge")
         if capa:  # los cantos los pinta el mapa horneado, sin gastar caras en biseles
             bm.edges.layers.float.remove(capa)
@@ -145,7 +147,7 @@ def aligerar(nombre):
             me.materials.append(material(m))
         o = bpy.data.objects.new(nombre.capitalize() if clave == "casco" else clave, me)
         K._COL.objects.link(o)
-        o.location = origen
+        o.location, o.rotation_euler = origen, rumbo
         raiz = raiz or o
     K.vacio("anc_motor_01", a_metros @ Vector(d["motor"]), rot=(K.math.pi / 2, 0, 0))
     K.vacio("anc_nucleo_01", (0, 0, 0))
