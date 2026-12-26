@@ -24,7 +24,7 @@ uniform sampler2D vision : filter_linear, repeat_disable;
 // Rectángulo del mapa en XZ: origen (x, z) y tamaño (ancho, fondo).
 uniform vec4 zona = vec4(-2500.0, -2500.0, 5000.0, 5000.0);
 uniform float realce = 1.0;
-// Prueba: la escena tal cual, sin círculos de visión (ni realce, ni borde, ni
+// Prueba: la escena tal cual, sin círculos de visión (ni realce ni
 // oscurecer lo de fuera). Solo alumbran las luces del mundo.
 uniform bool sin_circulos = false;
 
@@ -37,10 +37,6 @@ uniform float densidad_bruma = 0.5;
 group_uniforms opaco;
 uniform float penumbra_sin_explorar = 0.12;
 uniform vec3 color_opaco = vec3(0.003, 0.004, 0.006);
-
-group_uniforms borde;
-uniform vec3 color_borde = vec3(0.35, 0.85, 1.0);
-uniform float intensidad_borde = 1.0;
 
 group_uniforms sonar;
 // xz de cada nave propia que emite (w = 1 si cuenta).
@@ -104,9 +100,6 @@ void fragment() {
 	vec3 fuera = mix(opaco, nebuloso, explorado);
 	vec3 color = mix(fuera, cerca, visto);
 
-	// Borde de lo que ves: una línea tenue que dice hasta dónde llega tu vista.
-	float borde = smoothstep(0.3, 0.5, m.r) * (1.0 - smoothstep(0.5, 0.65, m.r));
-	color += color_borde * borde * 0.025 * intensidad_borde;
 	if (sin_circulos) {
 		color = c;
 	}

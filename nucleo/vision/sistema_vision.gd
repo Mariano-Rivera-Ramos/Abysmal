@@ -92,7 +92,7 @@ class Contacto:
 ## Velocidad (por segundo) a la que algo aparece y desaparece de la vista.
 @export var velocidad_aparecer: float = 6.0
 @export var velocidad_desvanecer: float = 1.5
-## Prueba (Abisal): sin los círculos de lo que ves (ni realce, ni borde, ni
+## Prueba (Abisal): sin los círculos de lo que ves (ni realce ni
 ## oscurecer lo de fuera) y sin luz de lectura sobre las naves. La escena se ve
 ## tal cual la alumbran sus propias luces: gemas, motores, fogonazos,
 ## explosiones, bengalas. La lógica de quién ve a quién no cambia: una nave
