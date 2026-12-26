@@ -223,6 +223,28 @@ func _capturas_proyectiles(carpeta: String) -> void:
 		await _esperar(6.0)
 
 
+## Un Tenebrario tira al Martillo de costado: toda la salva estalla a la vez por delante
+## del casco. Una salva por foto, porque guardarla tarda más que el efecto.
+func _capturas_salva(carpeta: String) -> void:
+	_blanco.escarcha = 0.0
+	_camara.global_position = Vector3(90.0, 50.0, 130.0)
+	_camara.look_at(Vector3(10.0, 0.0, 0.0), Vector3.UP)
+	var diseno: DisenoNave = preload("res://datos/cascos/hadal/diseno_tenebrario.tres")
+	var n: Node3D = diseno.casco.modelo.instantiate()
+	add_child(n)
+	n.global_position = Vector3(400.0, 0.0, 0.0)
+	var arca := ArmamentoNave.montar(n, diseno, 0)
+	arca.objetivo = _blanco.nave
+	arca.fuego_libre = true
+	for t: float in [0.2, 0.8]:
+		var limite := Time.get_ticks_msec() + 12000
+		while not get_children().any(func(h: Node) -> bool: return h is ImplosionHelada) and Time.get_ticks_msec() < limite:
+			await get_tree().process_frame
+		await _esperar(t)
+		await _captura(carpeta, "14_salva_%.1fs" % t)
+		await _esperar(2.0)
+
+
 ## Cada receta a su momento más vistoso; luego la mina de lejos.
 func _capturas(carpeta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(carpeta)
@@ -287,4 +309,5 @@ func _capturas(carpeta: String) -> void:
 	await _esperar(0.1)
 	await _captura(carpeta, "12_escarcha")
 	await _capturas_proyectiles(carpeta)
+	await _capturas_salva(carpeta)
 	get_tree().quit()
