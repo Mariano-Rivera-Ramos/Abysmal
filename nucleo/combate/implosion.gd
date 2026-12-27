@@ -69,13 +69,25 @@ func _process(delta: float) -> void:
 		return
 	if not _reventada:
 		_reventada = true
-		# El mismo foco que un impacto de la Forja (ImpactoCasco): alumbra los cascos igual.
-		FocoLuz.seguir(_luz, 10.0, 2.5, Vector3.UP * clampf(radio, 6.0, 25.0), 2.0)
+		_encender_foco()
 		_soltar_particulas()
 	var t := _t - _vida * REVENTON
 	var dura := _vida * (1.0 - REVENTON)
-	_luz.light_energy = EfectosArmas.energia_luz(t, dura, 5.0 + minf(radio, 20.0) * 0.2, _semilla)
+	_luz.light_energy = EfectosArmas.energia_luz(t, dura, 50.0 + minf(radio, 20.0) * 2.0, _semilla)
 	_luz.light_color = EfectosArmas.color_luz(color.lerp(Color.WHITE, 0.3), t, dura)
+
+
+## Alumbra los cascos como el foco de un impacto de la Forja (ImpactoCasco), pero en lugar
+## de la luz de antes, que ya no abre la niebla: una sola luz por implosión. Es nueva porque
+## GestorLuces solo copia el halo y la caída la primera vez que la dibuja.
+func _encender_foco() -> void:
+	_luz.queue_free()
+	_luz = OmniLight3D.new()
+	_luz.omni_range = radio_luz * 2.5
+	_luz.light_volumetric_fog_energy = 2.0
+	_luz.position = Vector3.UP * clampf(radio, 6.0, 25.0)
+	GestorLuces.registrar(_luz)
+	add_child(_luz)
 
 
 func _soltar_particulas() -> void:
