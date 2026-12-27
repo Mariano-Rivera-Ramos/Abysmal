@@ -15,16 +15,29 @@ FUEGO = (1.0, 0.19, 0.002)
 _PIEL = None
 
 
-def materiales():
+def _mate(m, metalico=0.25, rugosidad=0.62):
+    """Quita al metal de Hadal su brillo frío: cantos raspados pardos y reflejos apagados."""
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = metalico, rugosidad
+    for n in nt.nodes:
+        if n.type == "MIX" and n.data_type == "RGBA" and abs(n.inputs[7].default_value[2] - 0.47) < 0.01:
+            n.inputs[7].default_value = (0.36, 0.265, 0.185, 1)
+    return m
+
+
+def materiales(chapa=None, casco=None, cubierta=None):
+    """Los tonos salen de los dibujos: acero pardo y mate, sin blancos ni azules. chapa, casco y cubierta: (claro, oscuro, óxido) si la nave no usa los de siempre."""
     P.materiales()
-    Mat.CASCO = P._metal("forja_casco", (0.125, 0.105, 0.09), (0.035, 0.03, 0.028), 0.85, 0.0)
-    Mat.PLACA = P._metal("forja_placa", (0.2, 0.185, 0.165), (0.07, 0.064, 0.058), 0.4, 0.0)
-    Mat.CUBIERTA = P._metal("forja_cubierta", (0.38, 0.285, 0.185), (0.17, 0.125, 0.085), 0.35, 0.0)
-    Mat.COBRE = P._metal("forja_tubo", (0.36, 0.19, 0.095), (0.12, 0.065, 0.04), 0.3, 0.0)
-    Mat.CHIMENEA = P._metal("forja_chimenea", (0.24, 0.15, 0.1), (0.07, 0.05, 0.042), 1.0, 0.0)
-    Mat.BRASA = K._material("forja_brasa", (0.1, 0.01, 0.0), 0.0, 0.6, FUEGO, 1.0)
-    Mat.GEMA = K._material("forja_gema", (0.3, 0.0, 0.02), 0.0, 0.15, (1.0, 0.012, 0.018), 0.75)
-    Mat.LUZ = K._material("forja_luz", (0.1, 0.08, 0.05), 0.0, 0.5, (1.0, 0.42, 0.07), 1.9)
+    metal = lambda *a: _mate(P._metal(*a))
+    Mat.CASCO = metal("forja_casco", *(casco or ((0.1, 0.073, 0.055), (0.03, 0.021, 0.016), 0.85)), 0.0)
+    Mat.PLACA = metal("forja_placa", *(chapa or ((0.2, 0.15, 0.113), (0.062, 0.045, 0.034), 0.45)), 0.0)
+    Mat.CUBIERTA = metal("forja_cubierta", *(cubierta or ((0.38, 0.255, 0.15), (0.17, 0.11, 0.065), 0.35)), 0.0)
+    Mat.COBRE = metal("forja_tubo", (0.36, 0.19, 0.095), (0.12, 0.065, 0.04), 0.3, 0.0)
+    Mat.CHIMENEA = metal("forja_chimenea", (0.24, 0.145, 0.09), (0.07, 0.045, 0.034), 1.0, 0.0)
+    Mat.BRASA = K._material("forja_brasa", (0.1, 0.01, 0.0), 0.0, 0.6, FUEGO, 0.85)
+    Mat.GEMA = K._material("forja_gema", (0.3, 0.0, 0.02), 0.0, 0.15, (1.0, 0.012, 0.018), 0.6)
+    Mat.LUZ = K._material("forja_luz", (0.1, 0.05, 0.02), 0.0, 0.5, (1.0, 0.22, 0.03), 0.95)
     Mat.NUCLEO = K._material("forja_nucleo", (0, 0, 0), 0.0, 1.0, (1.0, 0.42, 0.03), 1.6)
     Mat.CHISPA = K._material("forja_chispa", (0, 0, 0), 0.0, 1.0, (1.0, 0.16, 0.012), 4.0)
 
@@ -287,6 +300,37 @@ def humo(a, alto, r, semilla, tumba=0.42):
     o.scale, o["efecto"] = (r, r, alto * 0.8), 1
 
 
+def llamarada(p, largo, r):
+    """Llama de la tobera, hacia popa, con el humo que deja detrás."""
+    p = Vector(p)
+    for q, k, color, fuerza in ((1.0, 1.0, (1.0, 0.13, 0.01), 0.5), (0.72, 0.6, (1.0, 0.32, 0.03), 1.4), (0.45, 0.32, (1.0, 0.62, 0.16), 3.0)):
+        m = K._material(f"llamarada_{k}", (0, 0, 0), 0.0, 1.0, color, fuerza)
+        nt = m.node_tree
+        b, sal = nt.nodes["Principled BSDF"], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        lw, tr, mz = (nt.nodes.new("ShaderNode" + n) for n in ("LayerWeight", "BsdfTransparent", "MixShader"))
+        lw.inputs["Blend"].default_value = 0.35
+        geo, est, ru, su = (nt.nodes.new("ShaderNode" + n) for n in ("NewGeometry", "Mapping", "TexNoise", "Math"))
+        est.inputs["Scale"].default_value, ru.inputs["Scale"].default_value, ru.inputs["Detail"].default_value = (1, 0.22, 1), 0.5, 6.0
+        su.operation, su.use_clamp = "MULTIPLY_ADD", True
+        nt.links.new(geo.outputs["Position"], est.inputs[0])
+        nt.links.new(est.outputs[0], ru.inputs["Vector"])
+        nt.links.new(ru.outputs[0], su.inputs[0])
+        su.inputs[1].default_value = 3.2
+        sm = nt.nodes.new("ShaderNodeMath")
+        sm.inputs[1].default_value = -1.45
+        nt.links.new(lw.outputs["Facing"], sm.inputs[0])
+        nt.links.new(sm.outputs[0], su.inputs[2])
+        nt.links.new(su.outputs[0], mz.inputs[0])
+        nt.links.new(b.outputs[0], mz.inputs[1])
+        nt.links.new(tr.outputs[0], mz.inputs[2])
+        nt.links.new(mz.outputs[0], sal.inputs["Surface"])
+        n = 24
+        filas = [[(p.x + r * q * f * math.cos(a), p.y - largo * k * t, p.z + r * q * f * math.sin(a) + 3.0 * (k * t) ** 2) for a in (i * TAU / n for i in range(n))]
+                 for t, f in ((0.0, 0.85), (0.12, 1.0), (0.3, 0.92), (0.55, 0.62), (0.8, 0.28), (1.0, 0.03))]
+        rejilla("llamarada", filas, m, True, True, True)["efecto"] = 1
+    humo((p.x, p.y - largo * 0.75, p.z + 1.5), 26, r * 1.1, 3, 1.25)
+
+
 def lampara(p, w, r, color=(1.0, 0.3, 0.06)):
     d = bpy.data.lights.new("fuego", "POINT")
     d.energy, d.color, d.shadow_soft_size = w, color, r
@@ -305,13 +349,13 @@ def fondo(cam, rng):
     """Agua, nieve marina y luces de los dibujos de la Forja."""
     P.nieve_marina(cam, rng, 120)
     P.luces((0.4, 0.75), (-0.7, 0.25, 1.0), (0.6, -0.5, 0.6))
-    # El fondo de Hadal es añil; el de la Forja, verde azulado
+    # El fondo de Hadal es añil; el de la Forja, verde azulado, pero la luz que recibe la nave es cálida
     for n in bpy.context.scene.world.node_tree.nodes:
         if n.type == "VALTORGB":
             for e in n.color_ramp.elements:
                 r, g, b, a = e.color
-                e.color = (r * 0.45, (g + b) * 0.26, b * 0.4, a)
-    bpy.data.objects["contra"].data.color = (0.35, 0.7, 0.85)
-    bpy.data.objects["contra"].data.energy = 1.2
-    bpy.data.objects["cenital"].data.color = (1.0, 0.95, 0.88)
-    bpy.data.objects["cenital"].data.energy = 5.2
+                e.color = (r * 0.45, (g + b) * 0.26, b * 0.4, a) if len(n.color_ramp.elements) > 2 else (*((0.045, 0.05, 0.056) if e.position < 0.5 else (0.125, 0.11, 0.096)), a)
+    bpy.data.objects["contra"].data.color = (0.6, 0.72, 0.75)
+    bpy.data.objects["contra"].data.energy = 0.7
+    bpy.data.objects["cenital"].data.color = (1.0, 0.87, 0.73)
+    bpy.data.objects["cenital"].data.energy = 5.0

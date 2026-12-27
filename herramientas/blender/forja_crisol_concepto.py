@@ -28,7 +28,7 @@ CAM = Camara(1344, 756, punto_de_fuga((440, 329), (1000, 240), (653, 458), (1060
 
 
 def materiales():
-    F.materiales()
+    F.materiales(((0.125, 0.107, 0.09), (0.04, 0.034, 0.029), 0.35), ((0.066, 0.055, 0.047), (0.02, 0.0175, 0.016), 0.6), ((0.25, 0.195, 0.14), (0.115, 0.09, 0.068), 0.3))
     Mat.LLAMA = _llama()
 
 
@@ -289,7 +289,7 @@ def torre():
         baranda([(r * math.sin(a), y + r * math.cos(a), z) for a in (k * TAU / 24 for k in range(-9, 10))])
     # Director de tiro con su telémetro
     octo(y - 0.8, ((2.4, 25.4), (1.9, 26.8)), Mat.PLACA)
-    caja((-1.5, y - 2.4, 26.8), (1.5, y + 0.8, 28.9), Mat.PLACA, "director")
+    caja((-1.5, y - 2.4, 26.6), (1.5, y + 0.8, 28.9), Mat.PLACA, "director")
     cil(0.42, (-2.9, y - 0.8, 28.0), (2.9, y - 0.8, 28.0), Mat.PLACA, 10)
     for s in (1, -1):
         cil(0.4, (s * 3.6, y + 2.6, 25.5), (s * 3.6, y + 2.6, 26.9), Mat.PLACA, 8)
@@ -309,12 +309,12 @@ def torre():
 
 def mastil():
     y = -15.2
-    cil(0.42, (0, y, 25), (0, y, 38.2), Mat.PLACA, 8, 0.12)
+    cil(0.42, (0, y, 24.5), (0, y, 38.2), Mat.PLACA, 8, 0.12)
     for s in (1, -1):
-        cil(0.2, (s * 1.8, y - 3.0, 25), (0, y, 32), Mat.PLACA, 6)
+        cil(0.2, (s * 1.8, y - 3.0, 24.5), (0, y, 32), Mat.PLACA, 6)
         tubo([(0, y, 34.5), (s * 6.4, y, 31.3)], 0.045, Mat.HIERRO, "cable")
         for x in (3.4, 5, 6.3):
-            tubo([(s * x, y, 31.2), (s * x * 0.55, y - 0.4, 25)], 0.035, Mat.HIERRO, "cable")
+            tubo([(s * x, y, 31.2), (s * x * 0.55, y - 0.4, 24.7)], 0.035, Mat.HIERRO, "cable")
     caja((-6.6, y - 0.18, 31.0), (6.6, y + 0.18, 31.4), Mat.PLACA, "verga")
     cil(1.15, (0, y + 1.0, 31.4), (0, y + 1.0, 32.8), Mat.PLACA, 10, 1.35)
     caja((-0.25, y, 28.6), (0.25, y + 2.2, 28.9), Mat.PLACA, "soporte")
@@ -329,8 +329,8 @@ def cuerpo_central():
     bloque(-43.2, -37.3, 4.7, 17.2, 19.4, merma=0.7)
     for s in (1, -1):
         for k in range(7):
-            y = -42.0 + 0.78 * k
-            malla("luz_rejilla", [(s * 4.62, y, 17.75), (s * 4.62, y + 0.4, 17.75), (s * 4.2, y + 0.4, 19.0), (s * 4.2, y, 19.0)], [(0, 1, 2, 3)], Mat.LUZ, grosor=0.12)
+            y = -42.4 + 0.67 * k
+            malla("luz_rejilla", [(s * 4.54, y, 17.75), (s * 4.54, y + 0.4, 17.75), (s * 4.12, y + 0.4, 19.0), (s * 4.12, y, 19.0)], [(0, 1, 2, 3)], Mat.LUZ, grosor=0.12)
         for k in range(5):
             respiradero((s * 5.5, -43.0 + 1.35 * k, 14.4), s, 0.32, 1.8)
     bloque(-55.0, -44.0, 5.6, 14.4, 16.4, Mat.CHIMENEA, ventanas=4)

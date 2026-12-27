@@ -1,10 +1,10 @@
-"""Versión para el juego de las naves de la Forja que salen de una maqueta de concepto: el Crisol de la boca de horno (forja_crisol_concepto.py) y el Martillo de la proa de ariete (forja_martillo_concepto.py), aligerados.
+"""Versión para el juego de las naves de la Forja que salen de una maqueta de concepto: el Crisol de la boca de horno (forja_crisol_concepto.py), el Martillo de la proa de ariete (forja_martillo_concepto.py) y el Ascua de los dos tubos (forja_ascua_concepto.py), aligerados.
 
-Uso: blender --background --factory-startup --python forja_juego.py -- <crisol_horno|martillo_ariete> [--sin-hornear] [--silueta <carpeta>] [--salida <carpeta>]
-Escribe arte/blender/forja_<nave>.blend y modelos/forja/<nave>.glb. No toca las naves que se juegan (crisol.glb, martillo.glb).
+Uso: blender --background --factory-startup --python forja_juego.py -- <crisol_horno|martillo_ariete|ascua_tubos> [--sin-hornear] [--silueta <carpeta>] [--salida <carpeta>]
+Escribe arte/blender/forja_<nave>.blend y modelos/forja/<nave>.glb. No toca las naves que se juegan (crisol.glb, martillo.glb, ascua.glb).
 
 Qué cambia respecto a la maqueta: piezas unidas por función; costuras, remaches y suciedad los pone casco_forja.gdshader; sin barandas ni cables;
-las conductoras son gemas; el fuego de la boca es una textura horneada (brasa_boca). Se añade lo que el dibujo no enseña y la nave necesita: una antiproximidad por lado para llegar a las decididas y, en el Martillo, sus gemas conductoras.
+las conductoras son gemas; el fuego de la boca es una textura horneada (brasa_boca). Se añade lo que el dibujo no enseña y la nave necesita: una antiproximidad por lado para llegar a las decididas y, en el Martillo y el Ascua, sus gemas conductoras.
 """
 import importlib
 import os
@@ -22,24 +22,27 @@ import hadal_piezas as P
 import forja_piezas as F
 import nave_juego
 
-# Mismos campos que NAVES de hadal_juego.py; eslora, la de su equivalente de Hadal. boca: tiene horno; bocas: las de torpedo de estribor; gemas: (y, z) de las que se añaden en cada costado.
+# Mismos campos que NAVES de hadal_juego.py; eslora, la de su equivalente de Hadal. boca: tiene horno; materiales: los que cambian respecto a MATERIALES; bocas: las de torpedo de estribor; gemas: (y, z) de las que se añaden en cada costado.
 NAVES = {
-    "crisol_horno": dict(maqueta="forja_crisol_concepto", boca=True, largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
+    "crisol_horno": dict(maqueta="forja_crisol_concepto", boca=True, materiales={"forja_casco": "forja_herrumbre_oscura", "forja_placa": "forja_placa_gris", "contrafuerte": "forja_placa_gris"}, largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
                          costado=[(33.0, 10.6)], antiprox=1.0,
                          zonas=dict(semiancho=10.0, z_quilla=-9.6, z_cubierta=12.0, y_proa=-4.0, y_popa=-70.0, techo_proa=20.0, techo_popa=20.0, torre=(-11.0, 14.0, 30.0, 12.0, 39.0), lados=(40.0, -72.0))),
     "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 46.7), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.9, 46.5, 3.1), (6.9, 46.5, -0.5)],
                             costado=[(25.8, 6.2)], antiprox=1.0, gemas=[(-7.0, 3.6), (-14.6, 3.6)],
                             zonas=dict(semiancho=9.0, z_quilla=-7.4, z_cubierta=8.6, y_proa=7.5, y_popa=-30.0, techo_proa=17.0, techo_popa=17.0, torre=(-1.0, 12.0, 14.0, 9.0, 29.0), lados=(29.0, -34.0))),
+    "ascua_tubos": dict(maqueta="forja_ascua_concepto", largo=15.0, extremos=(-48.06, 46.2), motor=(0, -48.1, -0.2), sensor=(0, -8, 21), bocas=[(5.2, 46.2, 0.3)],
+                        costado=[(12.0, 5.0), (-14.5, 5.0)], antiprox=1.0, gemas=[(12.5, -1.6)],
+                        zonas=dict(semiancho=9.8, z_quilla=-11.0, z_cubierta=7.4, y_proa=18.0, y_popa=-22.0, techo_proa=12.0, techo_popa=13.0, torre=(-1.0, 6.0, 21.0, 7.4, 21.0), lados=(18.0, -22.0))),
 }
 
 # Materiales de la maqueta -> material de juego (nucleo/naves/materiales/<nombre>.tres)
-MATERIALES = {"forja_casco": "forja_herrumbre", "forja_placa": "forja_placa_blindaje", "contrafuerte": "forja_placa_blindaje", "forja_cubierta": "forja_tablazon", "forja_tubo": "forja_cobre",
+MATERIALES = {"forja_casco": "forja_herrumbre", "forja_placa": "forja_placa_parda", "contrafuerte": "forja_placa_parda", "forja_cubierta": "forja_tablazon", "forja_tubo": "forja_cobre",
               "forja_chimenea": "forja_bronce_ennegrecido", "negro": "forja_hollin", "jaula": "forja_hollin",
               "forja_brasa": "brasa_viva", "forja_tiro": "brasa_tiro", "forja_nucleo": "brasa_nucleo", "forja_llama": "forja_fuego", "forja_luz": "forja_luz_casco"}
-COLORES = {"forja_herrumbre": (0.06, 0.045, 0.036), "forja_placa_blindaje": (0.055, 0.05, 0.052), "forja_tablazon": (0.16, 0.115, 0.075),
+COLORES = {"forja_herrumbre": (0.06, 0.045, 0.036), "forja_placa_parda": (0.075, 0.055, 0.042), "forja_placa_gris": (0.06, 0.052, 0.045), "forja_herrumbre_oscura": (0.045, 0.038, 0.032), "forja_tablazon": (0.16, 0.115, 0.075),
            "forja_cobre": (0.3, 0.12, 0.06), "forja_bronce_ennegrecido": (0.15, 0.085, 0.04), "forja_hollin": (0.012, 0.01, 0.01)}
-EMISION = {"gema": ("gema_provisional", (1.0, 0.04, 0.07), 6.0), "brasa_viva": ("brasa_viva", (1.0, 0.09, 0.004), 3.5), "brasa_tiro": ("brasa_tiro", (1.0, 0.11, 0.008), 0.9),
-           "brasa_nucleo": ("brasa_nucleo", (1.0, 0.36, 0.04), 2.5), "forja_luz_casco": ("forja_luz_casco", (1.0, 0.45, 0.1), 3.0)}
+EMISION = {"gema": ("gema_provisional", (1.0, 0.04, 0.07), 6.0), "brasa_viva": ("brasa_viva", (1.0, 0.09, 0.004), 2.2), "brasa_tiro": ("brasa_tiro", (1.0, 0.11, 0.008), 0.9),
+           "brasa_nucleo": ("brasa_nucleo", (1.0, 0.36, 0.04), 2.5), "forja_luz_casco": ("forja_luz_casco", (1.0, 0.2, 0.025), 1.8)}
 FUEGO = 1.5  # brillo de la pared del horno
 
 
@@ -139,4 +142,5 @@ def armar(nombre):
 
 if __name__ == "__main__":
     NAVE = sys.argv[sys.argv.index("--") + 1]
-    nave_juego.sacar(importlib.import_module(NAVES[NAVE]["maqueta"]), NAVE, "forja", NAVES[NAVE], armar, destino, MATERIALES, material, COLORES)
+    K.FONDO_HORNEADO = 0.85  # si no, el casco sale mucho más oscuro que las torretas, que no llevan horneado
+    nave_juego.sacar(importlib.import_module(NAVES[NAVE]["maqueta"]), NAVE, "forja", NAVES[NAVE], armar, destino, {**MATERIALES, **NAVES[NAVE].get("materiales", {})}, material, COLORES)

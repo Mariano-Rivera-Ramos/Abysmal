@@ -16,6 +16,7 @@ const NAVES := {
 	"crisol": "res://modelos/forja/crisol.glb",
 	"crisol_horno": "res://modelos/forja/crisol_horno.glb",
 	"martillo_ariete": "res://modelos/forja/martillo_ariete.glb",
+	"ascua_tubos": "res://modelos/forja/ascua_tubos.glb",
 	"tenebrario": "res://modelos/hadal/tenebrario.glb",
 	"sepulcro": "res://modelos/hadal/sepulcro.glb",
 	"vigilia": "res://modelos/hadal/vigilia.glb",
@@ -133,14 +134,17 @@ func _nave(nombre: String, ruta: String) -> void:
 
 	# 4. Tres cuartos de proa, con luz de estudio y sin niebla.
 	var estudio := DirectionalLight3D.new()
-	estudio.light_color = Color(0.85, 0.93, 1.0)
-	estudio.light_energy = 6.0
+	var hadal := "/hadal/" in ruta  # la Forja se mira con luz cálida y sin velo, como sus dibujos
+	estudio.light_color = Color(0.85, 0.93, 1.0) if hadal else Color(1.0, 0.94, 0.87)
+	estudio.light_energy = 6.0 if hadal else 3.4
+	_entorno.glow_bloom = 0.2 if hadal else 0.0
 	_escena.add_child(estudio)
 	estudio.look_at_from_position(Vector3(-0.8, 0.7, -0.35), Vector3.ZERO)
 	_entorno.fog_enabled = false
 	_mirar(centro + Vector3(-1.0, 0.35, -1.05).normalized() * radio * 1.6, centro + Vector3(0, 0, -caja.size.z * 0.14))
 	await _guardar(nombre + "_proa")
 	_entorno.fog_enabled = true
+	_entorno.glow_bloom = 0.2
 	estudio.queue_free()
 
 	# 5. Estratégica: cámara alta y lejana.
