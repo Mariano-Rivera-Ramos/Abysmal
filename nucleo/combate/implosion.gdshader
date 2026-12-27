@@ -98,7 +98,7 @@ vec4 estallido(vec2 p, float r, float t, float s) {
 	return vec4(tono * bola * mix(5.0, 0.8, abierta) * (0.4 + n) + mix(color_nucleo, color_escarcha, 0.4) * halo * 1.5, bola * 0.7);
 }
 
-// Copos de una capa: como mucho uno por casilla, y dos de cada cinco casillas vacías.
+// Copos de una capa: como mucho uno por casilla, y casi la mitad vacías.
 float copos(vec2 q, float s) {
 	vec2 casilla = floor(q);
 	vec2 suerte = fract(sin(vec2(dot(casilla, vec2(127.1, 311.7)), dot(casilla, vec2(269.5, 183.3))) + s * 40.0) * 4375.5);

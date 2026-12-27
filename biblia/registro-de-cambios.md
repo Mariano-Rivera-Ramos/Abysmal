@@ -4,7 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-26 | Hielo: el centro de la implosión del [flak](facciones/hielo.md#flak) ya no es un núcleo negro que crece. Ahora es un **círculo que se rellena** girando de fuera hacia dentro, primero índigo y detrás negro; se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante que deja nieve. Los brazos en espiral, el daño y el radio no cambian. |
+| 2026-12-26 | Hielo: el centro de la implosión del [flak](facciones/hielo.md#flak) ya no es un núcleo negro que crece. Ahora es un **círculo que se rellena** girando de fuera hacia dentro, primero índigo y detrás negro; se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante que alumbra los cascos como un impacto de la Forja y deja nieve. Los brazos en espiral, el daño y el radio no cambian. |
 | 2026-12-26 | Dificultad: el [rango](juego/dificultad.md#elegir-rango) se elige **una sola vez** y vale para la escaramuza y los escenarios; se cambia con Dificultad, en el título. |
 | 2026-12-26 | Dificultad: los niveles pasan a ser [rangos de almirante](juego/dificultad.md#elegir-rango): **Armchair** (antes Couch General), **Staff** (antes Comandante; nombre provisional) y **Línea** (antes Abisal). Atacar y Defender pasan antes por la pantalla para elegirlo. Las reglas no cambian. |
 | 2026-12-26 | Sonar: la roca [amortigua la escucha](juego/sonar-y-vision.md#la-roca-amortigua-el-sonar) solo en la dificultad más alta: desde que la toca, la onda avanza a mitad de velocidad, y se ve en el dibujo del barrido. Lo que se oye a través de ella sale con **trazo discontinuo**. En las otras dos el sonar pasivo la atraviesa. |

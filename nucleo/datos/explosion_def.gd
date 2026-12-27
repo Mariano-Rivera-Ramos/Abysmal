@@ -5,7 +5,7 @@
 ## Piezas (todas opcionales):
 ##   destello      fogonazo inicial del color del elemento
 ##   pulso         la burbuja de gas que crece y se deshace al comprimirse (atlas de Blender)
-##   implosion     un anillo que se rellena, se desploma y salta en chispas y escarcha (hielo)
+##   implosion     un círculo que se rellena, se desploma y salta en chispas y escarcha (hielo)
 ##   onda          la cáscara de presión que se abre muy rápido
 ##   metal         chispazo, vapor y gotas de metal fundido contra un casco
 ##   columna       burbujas que suben hasta perderse (delata dónde estalló)

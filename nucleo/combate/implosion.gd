@@ -1,6 +1,7 @@
 ## Implosión del flak de Hadal: la gema vacía se rompe y se traga el calor de alrededor,
-## que cae en espiral. En el centro, un círculo se rellena de fuera hacia dentro, primero
-## índigo y detrás negro, y se desploma hasta un punto que salta en chispas con un estallido pequeño y brillante que deja nieve y copos.
+## que cae en espiral. En el centro, un círculo se rellena de fuera hacia dentro,
+## primero índigo y detrás negro, y se desploma hasta un punto que salta en chispas con
+## un estallido pequeño y brillante que deja nieve y copos.
 class_name ImplosionHelada
 extends Node3D
 
