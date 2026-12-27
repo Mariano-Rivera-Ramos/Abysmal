@@ -1550,8 +1550,8 @@ func _prueba_puntos_gema() -> void:
 	var punto := func(m: Vector3, d: float) -> float: return SistemaVision.tamano_punto_gema(m, d)
 	_comprobar(punto.call(aliento, 300.0) <= 5.5, "el Apagavelas no pasa de 5,5 m (%.1f)" % punto.call(aliento, 300.0))
 	_comprobar(punto.call(lentes, 300.0) < punto.call(aliento, 300.0), "las lentes, largas y finas, no son una bola de su largo (%.1f)" % punto.call(lentes, 300.0))
-	_comprobar(punto.call(aliento, 300.0) > punto.call(farol, 300.0) * 1.5, "de cerca el Apagavelas se distingue de un farol")
-	_comprobar(is_equal_approx(punto.call(Vector3.ONE * 0.2, 1100.0), 1100.0 * SistemaVision.PUNTO_GEMA_MIN), "de lejos una gema pequeña se sigue viendo")
+	_comprobar(punto.call(aliento, 300.0) > punto.call(farol, 300.0) * 1.5, "de cerca el Apagavelas se distingue de un farol (%.1f y %.1f)" % [punto.call(aliento, 300.0), punto.call(farol, 300.0)])
+	_comprobar(is_equal_approx(punto.call(Vector3.ONE * 0.2, 1100.0), 1100.0 * SistemaVision.PUNTO_GEMA_MIN), "de lejos una gema pequeña se sigue viendo (%.1f m a 1100)" % punto.call(Vector3.ONE * 0.2, 1100.0))
 
 
 ## Las naves de Hadal: que no pesen más que su equivalente de la Forja, que cada farol sea

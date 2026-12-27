@@ -41,8 +41,6 @@ func _capturar(carpeta: String) -> void:
 	var fila := [["martillo", MARTILLO, CARMESI, Vector3(130, 0, -100)], ["ascua", ASCUA, CARMESI, Vector3(210, 0, -100)],
 			["tenebrario", TENEBRARIO, INDIGO, Vector3(0, 0, 110)], ["sepulcro", load(HADAL % "sepulcro"), INDIGO, Vector3(130, 0, 110)],
 			["vigilia", load(HADAL % "vigilia"), INDIGO, Vector3(210, 0, 110)]]
-	arca.afinacion = CARMESI
-	AplicadorGemas.aplicar_a_todas(arca.nave, CARMESI, load("res://datos/estados_gema/funcionando.tres"))
 	for f in fila:
 		_afinacion = f[2]
 		naves[f[0]] = _crear_quieta(f[1], f[0], POS_ARCA + f[3], PI * 0.75)
@@ -51,22 +49,22 @@ func _capturar(carpeta: String) -> void:
 	for modo in ["oscuridad", "vistas"]:
 		vision.activa = modo == "oscuridad"
 		await _esperar(1.5)
-		await _foto_parada(carpeta, modo + "_estrategica", centro, 1100.0, -60.0)
-		await _foto_parada(carpeta, modo + "_normal", centro, 520.0, -45.0)
+		await _foto_viva(carpeta, modo + "_estrategica", centro, 1100.0, -60.0)
+		await _foto_viva(carpeta, modo + "_normal", centro, 520.0, -45.0)
 		for n in ["crisol", "tenebrario"]:
-			await _foto_parada(carpeta, "%s_%s" % [modo, n], naves[n].nave.global_position, 260.0, -30.0)
+			await _foto_viva(carpeta, "%s_%s" % [modo, n], naves[n].nave.global_position, 260.0, -30.0)
 		for n in ["martillo", "sepulcro"]:
-			await _foto_parada(carpeta, "%s_%s" % [modo, n], naves[n].nave.global_position + Vector3(35, 0, 0), 130.0, -30.0)
+			await _foto_viva(carpeta, "%s_%s" % [modo, n], naves[n].nave.global_position + Vector3(35, 0, 0), 130.0, -30.0)
 	for n in ["crisol", "tenebrario"]:
 		naves[n].cargar_aliento(naves[n].nave.global_position - naves[n].nave.global_basis.z * 600.0)
 	await _esperar(7.5)
 	for n in ["crisol", "tenebrario"]:
-		await _foto_parada(carpeta, "carga_" + n, naves[n].nave.global_position, 330.0, -30.0)
+		await _foto_viva(carpeta, "carga_" + n, naves[n].nave.global_position, 330.0, -30.0)
 	get_tree().quit()
 
 
 ## Sin parar el juego: el tamaño de los puntos de luz depende de la cámara y se calcula en cada fotograma.
-func _foto_parada(carpeta: String, nombre: String, punto: Vector3, distancia: float, grados: float) -> void:
+func _foto_viva(carpeta: String, nombre: String, punto: Vector3, distancia: float, grados: float) -> void:
 	_vista(punto, distancia, grados)
 	for k in 20:
 		await get_tree().process_frame
