@@ -27,7 +27,7 @@ NAVES = {
     "crisol_horno": dict(maqueta="forja_crisol_concepto", boca=True, materiales={"forja_casco": "forja_herrumbre_oscura", "forja_placa": "forja_placa_gris", "contrafuerte": "forja_placa_gris"}, largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
                          costado=[(33.0, 10.6)], antiprox=1.0,
                          zonas=dict(semiancho=10.0, z_quilla=-9.6, z_cubierta=12.0, y_proa=-4.0, y_popa=-70.0, techo_proa=20.0, techo_popa=20.0, torre=(-11.0, 14.0, 30.0, 12.0, 39.0), lados=(40.0, -72.0))),
-    "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 46.7), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.9, 46.5, 3.1), (6.9, 46.5, -0.5)],
+    "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 53.4), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.5, 46.5, 2.9), (6.5, 46.5, -0.6)],
                             costado=[(25.8, 6.2)], antiprox=1.0, gemas=[(-7.0, 3.6), (-14.6, 3.6)],
                             zonas=dict(semiancho=9.0, z_quilla=-7.4, z_cubierta=8.6, y_proa=7.5, y_popa=-30.0, techo_proa=17.0, techo_popa=17.0, torre=(-1.0, 12.0, 14.0, 9.0, 29.0), lados=(29.0, -34.0))),
     "ascua_tubos": dict(maqueta="forja_ascua_concepto", largo=15.0, extremos=(-48.06, 46.2), motor=(0, -48.1, -0.2), sensor=(0, -8, 21), bocas=[(5.2, 46.2, 0.3)],

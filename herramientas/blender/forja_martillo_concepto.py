@@ -54,39 +54,60 @@ def en_casco(px, py):
 
 # ---------------------------------------------------------------- casco
 
+# Plano de la proa de ariete, medido en el dibujo: |x| -> y del filo de arriba, y z -> lo que se hunde el pico entre sus dos puntas
+FILO = [(0, 53.4), (1.5, 51.8), (2.8, 50.1), (4.8, 48.3), (6.6, 47.0), (8.5, 46.2), (10.4, 45.8)]
+HUNDE = [(-6.5, 0.0), (-4.3, 1.2), (-2.2, 1.9), (0.3, 2.2), (3.8, 2.0), (6.6, 1.1), (8.9, 0.0)]
+TUBOS = [(6.5, 2.9), (6.5, -0.6)]   # (x, z) de los de estribor
+BOCA_TUBO = 46.4
+
+
+def frente(x, z):
+    """y de la cara del ariete: un pico en el centro, con los flancos y el filo curvados hacia dentro."""
+    x = abs(x)
+    return interpola(FILO, x)[0] - interpola(HUNDE, max(-6.5, min(8.9, z)))[0] * (1 - 0.85 * x / 10.4)
+
+
 def martillo():
-    """La cabeza que embiste: una I de blindaje con un mordisco redondo a cada lado, por donde asoman los tubos."""
-    n = 8 if P.LIGERO else 24
-    mordisco = [(8.2 - 3.6 * math.sin(math.pi * i / n), 1.0 + 4.1 * math.cos(math.pi * i / n)) for i in range(n + 1)]
-    lado = [(10.4, 8.9), (10.4, 6.3), (9.0, 5.7)] + mordisco + [(9.0, -3.8), (10.4, -4.4), (10.4, -7.0)]
-    borde = lado + [(4.5, -6.3), (-4.5, -6.3)] + [(-x, z) for x, z in reversed(lado)] + [(-4.5, 9.1), (4.5, 9.1)]
-    fondo = lambda x: 40.6 + (1.8 if abs(x) < 6 else 0.0)
-    frente = lambda x, z: 46.2 - 0.9 * (1 - min(1.0, abs(z - 1) / 7.7)) ** 1.5 + 0.5 * (1 - abs(x) / 10)
-    k = len(borde)
-    malla("martillo", [(x, frente(x, z), z - (0.7 if z > 8 else 0.0)) for x, z in borde] + [(x, fondo(x), z) for x, z in borde],
-          [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, i + k, (i + 1) % k + k, (i + 1) % k) for i in range(k)], Mat.PLACA)
+    """La cabeza que embiste: un pico de blindaje con un hueco redondo a cada lado, donde van los tubos."""
+    nx, nz, na = (7, 6, 12) if P.LIGERO else (26, 24, 32)
+    xs = sorted({s * 10.4 * (i / nx) ** 1.3 for i in range(nx + 1) for s in (1, -1)})
+    alto = [-6.5 + 15.4 * i / nz for i in range(nz + 1)]
+    fondo = lambda x: 40.6 + 1.6 * (1 - (x / 10.4) ** 2)
+    o = rejilla("martillo", [[(x, frente(x, z), z) for z in alto] + [(x, fondo(x), z) for z in reversed(alto)] for x in xs], Mat.PLACA, True, True)
+    for s in (1, -1):
+        arco = [(8.6 - 4.0 * math.sin(math.pi * i / na), 1.2 + 4.2 * math.cos(math.pi * i / na)) for i in range(na + 1)]
+        hueco = [(13.0, 7.6), (10.4, 6.4)] + arco + [(10.4, -4.1), (13.0, -5.3)]
+        F.restar(o, rejilla("hueco", [[(s * x, y, z) for x, z in hueco] for y in (36, 60)], Mat.PLACA, True, True))
+    o.data.shade_smooth()
+    o.data.set_sharp_from_angle(angle=math.radians(32))
+    for s in (1, -1):  # cartelas: los brazos nacen del casco, no quedan en el aire
+        for z0, z1, dentro, y in ((6.45, 8.86, 6.7, 37.0), (-6.45, -4.15, 2.5, 35.4)):
+            planta = [(10.36, 41.2), (10.36, 40.6), (dentro + 0.8, y), (dentro, y), (dentro, 41.2)]
+            rejilla("cartela", [[(s * x, v, z) for x, v in planta] for z in (z0, z1)], Mat.PLACA, True, True)
     if P.LIGERO:
         return
-    for z in (6.2, -4.3):  # juntas de las chapas del frente
-        xs = [-9.9 + 19.8 * i / 20 for i in range(21)]
-        tubo([(x, frente(x, z) + 0.02, z) for x in xs], 0.09, Mat.NEGRO, "costura")
-        remaches([(x, frente(x, z + 0.5) + 0.05, z + 0.5) for x in xs[::2]])
-    for a, b in (((-8, 45.4), (4, 42.6)), ((8, 45.4), (-4, 42.6))):
-        tubo([(*a, 8.4), (*b, 8.9)], 0.06, Mat.NEGRO, "costura")
+    for z in (6.7, -4.5):  # juntas de las chapas del frente
+        lado = [-9.8 + 19.6 * i / 40 for i in range(41)]
+        tubo([(x, frente(x, z) + 0.02, z) for x in lado], 0.09, Mat.NEGRO, "costura")
+        remaches([(x, frente(x, z + 0.5) + 0.05, z + 0.5) for x in lado[::3]])
+    for linea_ in ([(0, 42.6), (0, 53.0)], [(-9.6, 43.4), (0, 47.0), (9.6, 43.4)]):
+        tubo([(*p, 8.92) for p in linea_], 0.06, Mat.NEGRO, "costura")
 
 
 def tubos():
-    """Dos lanzatorpedos por banda, uno sobre otro, que salen por el mordisco del martillo."""
+    """Dos lanzatorpedos por banda, uno sobre otro, medio hundidos en una cuna que sale del casco dentro del hueco del ariete."""
     n = 12 if P.LIGERO else 28
     for s in (1, -1):
-        for z in (3.1, -0.5):
-            x = s * 6.9
-            cil(1.3, (x, 34.6, z), (x, 46.2, z), Mat.PLACA, n, nombre="tubo_lanza")
-            cil(1.3, (x, 34.6, z), (x - s * 0.5, 30.4, z), Mat.PLACA, n, 0.15, "tubo_cono")
+        cuna = [(3.0, 5.0), (5.5, 4.2), (6.5, 2.9), (6.5, -0.6), (5.5, -1.9), (3.0, -2.6)]
+        rejilla("cuna_tubos", [[(s * x * q, y, z) for x, z in cuna] for y, q in ((30.6, 0.7), (35.0, 1.0), (BOCA_TUBO - 1.2, 1.0))], Mat.PLACA, True, True)
+        for x, z in TUBOS:
+            x *= s
+            cil(1.3, (x, 34.6, z), (x, BOCA_TUBO - 0.2, z), Mat.PLACA, n, nombre="tubo_lanza")
+            cil(1.3, (x, 34.8, z), (x - s * 0.5, 30.4, z), Mat.PLACA, n, 0.15, "tubo_cono")
             for y in (36.2, 40.6):
                 cil(1.42, (x, y, z), (x, y + 0.6, z), Mat.HIERRO, n, nombre="zuncho")
-            cil(1.42, (x, 45.7, z), (x, 46.4, z), Mat.PLACA, n, nombre="brocal")
-            cil(1.0, (x, 46.0, z), (x, 46.45, z), Mat.NEGRO, n, nombre="tubo_boca")
+            cil(1.42, (x, BOCA_TUBO - 0.7, z), (x, BOCA_TUBO, z), Mat.PLACA, n, nombre="brocal")
+            cil(1.0, (x, BOCA_TUBO - 0.4, z), (x, BOCA_TUBO + 0.05, z), Mat.NEGRO, n, nombre="tubo_boca")
 
 
 def costuras():
@@ -115,9 +136,9 @@ def cubiertas():
     ys = sorted({-69 + 113 * i / (20 if P.LIGERO else 60) for i in range((20 if P.LIGERO else 60) + 1)} | {PROA_ALTA, PROA_ALTA + 1.6, POPA_ALTA, POPA_ALTA - 1.8})
     rejilla("cubierta", [[(s * max(0.05, manga(y) - 0.35), y, cubierta(y) + 0.05) for s in (1, 0, -1)] for y in ys], Mat.CUBIERTA)
     for s in (1, -1):
-        for a, b in ((-69.3, POPA_ALTA), (PROA_ALTA, 43)):
+        for a, b in ((-69.3, POPA_ALTA), (PROA_ALTA, 41.6)):
             rejilla("amurada", [[(s * manga(y), y, cubierta(y) + h) for h in (-0.1, amurada(y))] for y in ys if a <= y <= b], Mat.PLACA, grosor=0.3)
-        tubo([(s * manga(y), y, cubierta(y) + amurada(y) + 0.1) for y in ys], 0.18, Mat.PLACA, "borde")
+        tubo([(s * manga(y), y, cubierta(y) + amurada(y) + 0.1) for y in ys if y <= 41.6], 0.18, Mat.PLACA, "borde")
         baranda([(s * (manga(y) - 0.1), y, cubierta(y) + amurada(y) + 0.1) for y in ys if y < PROA_ALTA])
     if not P.LIGERO:
         for x in (-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6):
@@ -173,7 +194,7 @@ def torre():
     centro(DY - 1.0, ((1.0, 16.85), (1.0, 17.8), (0.94, 18.3)), Mat.PLACA, 3.9, 4.6)
     frente = [(s, y) for s, y in ((1, -0.4), (1, 0.45), (0.45, 1), (-0.45, 1), (-1, 0.45), (-1, -0.4))]
     for (a, b), (c, d) in zip(frente, frente[1:]):
-        p, q = (Vector((x * 3.72, DY - 1.0 + y * 4.4, 16.36)) for x, y in ((a, b), (c, d)))
+        p, q = (Vector((x * 3.72, DY - 1.0 + y * 4.33, 16.36)) for x, y in ((a, b), (c, d)))
         for i in range(3):
             u, v = p.lerp(q, (i + 0.12) / 3), p.lerp(q, (i + 0.88) / 3)
             malla("luz_puente", [u - Vector((0, 0, 0.36)), v - Vector((0, 0, 0.36)), v + Vector((0, 0, 0.36)), u + Vector((0, 0, 0.36))], [(0, 1, 2, 3)], Mat.LUZ, grosor=0.14)
@@ -184,7 +205,7 @@ def torre():
         for k in range(3):
             caja((s * 5.15, DY - 4.8 + 0.9 * k, 14.2), (s * 5.3, DY - 4.4 + 0.9 * k, 15.4), Mat.NEGRO, "rejilla")
             cil(0.24, (s * 4.9, DY + 0.6 - 1.4 * k, 12.4), (s * 5.25, DY + 0.6 - 1.4 * k, 12.4), Mat.NEGRO, 8, nombre="ojo")
-        cil(0.2, (s * 5.0, DY + 1.4, 13.9), (s * 5.6, DY + 5.4, 14.7), Mat.HIERRO, 6)
+        cil(0.2, (s * 3.6, DY + 0.6, 14.0), (s * 5.6, DY + 5.4, 14.7), Mat.HIERRO, 6)
     y = -2.2
     cil(0.32, (0, y, 18), (0, y, 28.4), Mat.PLACA, 8, 0.12)
     tubo([(-1.7, y, 25.6), (1.7, y, 25.9)], 0.12, Mat.PLACA, "verga")
