@@ -29,7 +29,7 @@ objetos, va ahí en vez de copiarse.
 3. **Saca las medidas del dibujo**, no a ojo: `Camara.en(px, py, x=…)` da el punto 3D de un píxel en un plano. Comprueba con
    dos piezas gemelas, una a cada costado: si salen a la misma altura y eslora, la cámara está bien.
 4. **Bloques.** Escena vacía, solo las formas grandes y render en gris (`bloques`), sin efectos.
-5. **Compara y corrige**, de tres a cinco vueltas:
+5. **Compara y corrige**, cinco vueltas como mínimo y hasta ocho si la hoja aún enseña fallos de forma:
 
    ```sh
    python3 herramientas/blender/concepto/comparar.py <concepto> <render.png> <hoja.png>
@@ -37,7 +37,15 @@ objetos, va ahí en vez de copiarse.
 
    Abre la hoja y corrige en este orden: silueta, posición de las piezas, focal, luz, materiales, detalle. En cada vuelta
    apunta los tres fallos que más se ven y arregla esos.
+   - **Amplía por zonas** (proa, centro, popa, cubierta): el mismo recorte del dibujo y del render, al triple o más. En la hoja
+     entera, un frente plano y un pico se parecen.
+   - **Un contorno que no encaja es un fallo del modelo hasta que lo midas.** Antes de decir que el dibujo está torcido, pasa
+     sus píxeles a 3D con `Camara.en`, en el plano central (`x=0`) y en cada costado. En el Martillo, lo que se tomó por una
+     esquina torcida era el pico de la proa, siete unidades por delante del modelo.
+   - `SILUETA`, en las versiones para el juego, compara la ligera con la maqueta, no con el dibujo: no prueba el parecido.
 6. **Mira el objeto desde otros lados** (proa, popa, arriba). Lo que solo funciona desde la cámara del dibujo está mal.
+   Mira de cerca, también desde atrás, cada pieza que sale del casco (tubos, brazos, torretas, mástiles): tiene que hundirse en
+   él o llevar un soporte que la una. Si se ve luz entre las dos, está despegada.
 7. **Entrega** los renders finales y actualiza `MAPA.md`.
 
 ## Trampas conocidas
@@ -58,5 +66,5 @@ en el clon `C:\Users\maria\Godot\Abysmal`: usa una copia propia en `%TEMP%`. Bor
 
 - La hoja de comparación final y las vistas, con sus rutas.
 - El desglose en tres líneas: formas, luz y materiales.
-- Qué se aparta del dibujo y por qué. Nunca digas que coincide algo que no hayas mirado en la hoja.
+- Qué se aparta del dibujo y por qué, con la medida que lo demuestra. Nunca digas que coincide algo que no hayas mirado en la hoja.
 - La rama y el commit.
