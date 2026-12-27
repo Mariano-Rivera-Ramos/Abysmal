@@ -66,7 +66,7 @@ vec4 disco(float r, float vuelta, float borde, float llenado, float colapso, flo
 	float negro = mix(1.25, -0.35, smoothstep(0.25, 1.0, llenado)) + mella;
 	float masa = smoothstep(indigo - 0.06, indigo + 0.06, dentro);
 	float apagado = smoothstep(negro - 0.12, negro + 0.12, dentro);
-	vec3 luz = color_nucleo * (0.3 + 1.6 * smoothstep(0.4, 0.85, n)) * (1.0 - apagado);
+	vec3 luz = color_nucleo * (0.12 + 0.65 * smoothstep(0.4, 0.85, n)) * (1.0 - apagado);
 	// Al final, comprimido, se enciende: es el punto que va a saltar.
 	luz += mix(color_nucleo, color_escarcha, 0.7) * smoothstep(0.75, 1.0, colapso) * 3.0;
 	return vec4(luz, mix(0.75, 1.0, apagado)) * masa * (1.0 - smoothstep(0.9, 1.02, dentro)) * smoothstep(0.0, 0.1, llenado);
