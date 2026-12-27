@@ -30,9 +30,9 @@ NAVES = {
     "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 53.4), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.5, 46.5, 2.9), (6.5, 46.5, -0.6)],
                             costado=[(25.8, 6.2)], antiprox=1.0, gemas=[(-7.0, 3.6), (-14.6, 3.6)],
                             zonas=dict(semiancho=9.0, z_quilla=-7.4, z_cubierta=8.6, y_proa=7.5, y_popa=-30.0, techo_proa=17.0, techo_popa=17.0, torre=(-1.0, 12.0, 14.0, 9.0, 29.0), lados=(29.0, -34.0))),
-    "ascua_tubos": dict(maqueta="forja_ascua_concepto", largo=15.0, extremos=(-48.06, 46.2), motor=(0, -48.1, -0.2), sensor=(0, -8, 21), bocas=[(5.2, 46.2, 0.3)],
+    "ascua_tubos": dict(maqueta="forja_ascua_concepto", materiales={"negro": "forja_hueco"}, largo=15.0, extremos=(-48.06, 46.0), motor=(0, -48.1, -0.2), sensor=(0, -8.6, 21.6), bocas=[(5.2, 46.0, 0.3)],
                         costado=[(12.0, 5.0), (-14.5, 5.0)], antiprox=1.0, gemas=[(12.5, -1.6)],
-                        zonas=dict(semiancho=9.8, z_quilla=-11.0, z_cubierta=7.4, y_proa=18.0, y_popa=-22.0, techo_proa=12.0, techo_popa=13.0, torre=(-1.0, 6.0, 21.0, 7.4, 21.0), lados=(18.0, -22.0))),
+                        zonas=dict(semiancho=9.9, z_quilla=-12.8, z_cubierta=8.0, y_proa=18.0, y_popa=-22.0, techo_proa=12.0, techo_popa=13.0, torre=(-2.0, 6.6, 22.0, 8.0, 21.6), lados=(18.0, -22.0))),
 }
 
 # Materiales de la maqueta -> material de juego (nucleo/naves/materiales/<nombre>.tres)
@@ -40,7 +40,7 @@ MATERIALES = {"forja_casco": "forja_herrumbre", "forja_placa": "forja_placa_pard
               "forja_chimenea": "forja_bronce_ennegrecido", "negro": "forja_hollin", "jaula": "forja_hollin",
               "forja_brasa": "brasa_viva", "forja_tiro": "brasa_tiro", "forja_nucleo": "brasa_nucleo", "forja_llama": "forja_fuego", "forja_luz": "forja_luz_casco"}
 COLORES = {"forja_herrumbre": (0.06, 0.045, 0.036), "forja_placa_parda": (0.075, 0.055, 0.042), "forja_placa_gris": (0.06, 0.052, 0.045), "forja_herrumbre_oscura": (0.045, 0.038, 0.032), "forja_tablazon": (0.16, 0.115, 0.075),
-           "forja_cobre": (0.3, 0.12, 0.06), "forja_bronce_ennegrecido": (0.15, 0.085, 0.04), "forja_hollin": (0.012, 0.01, 0.01)}
+           "forja_cobre": (0.3, 0.12, 0.06), "forja_bronce_ennegrecido": (0.15, 0.085, 0.04), "forja_hollin": (0.012, 0.01, 0.01), "forja_hueco": (0.004, 0.004, 0.004)}
 EMISION = {"gema": ("gema_provisional", (1.0, 0.04, 0.07), 6.0), "brasa_viva": ("brasa_viva", (1.0, 0.09, 0.004), 2.2), "brasa_tiro": ("brasa_tiro", (1.0, 0.11, 0.008), 0.9),
            "brasa_nucleo": ("brasa_nucleo", (1.0, 0.36, 0.04), 2.5), "forja_luz_casco": ("forja_luz_casco", (1.0, 0.2, 0.025), 1.8)}
 FUEGO = 1.5  # brillo de la pared del horno
