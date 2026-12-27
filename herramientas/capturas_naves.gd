@@ -6,6 +6,7 @@
 ##   <nave>_vitrina      la luz tenue de la vitrina de gemas (como siempre)
 ##   <nave>_fogonazo     un fogonazo de la torreta ilumina el casco
 ##   <nave>_rasante      luz rasante de foco por el costado, de cerca
+##   <nave>_proa         tres cuartos de proa con luz de estudio, como los dibujos
 ##   <nave>_estrategica  cámara alta, para ver que el detalle no parpadea de lejos
 extends SceneTree
 
@@ -13,6 +14,7 @@ const NAVES := {
 	"ascua": "res://modelos/forja/ascua.glb",
 	"martillo": "res://modelos/forja/martillo.glb",
 	"crisol": "res://modelos/forja/crisol.glb",
+	"crisol_horno": "res://modelos/forja/crisol_horno.glb",
 	"tenebrario": "res://modelos/hadal/tenebrario.glb",
 	"sepulcro": "res://modelos/hadal/sepulcro.glb",
 	"vigilia": "res://modelos/hadal/vigilia.glb",
@@ -128,7 +130,19 @@ func _nave(nombre: String, ruta: String) -> void:
 	await _guardar(nombre + "_rasante")
 	foco.queue_free()
 
-	# 4. Estratégica: cámara alta y lejana.
+	# 4. Tres cuartos de proa, con luz de estudio y sin niebla.
+	var estudio := DirectionalLight3D.new()
+	estudio.light_color = Color(0.85, 0.93, 1.0)
+	estudio.light_energy = 6.0
+	_escena.add_child(estudio)
+	estudio.look_at_from_position(Vector3(-0.8, 0.7, -0.35), Vector3.ZERO)
+	_entorno.fog_enabled = false
+	_mirar(centro + Vector3(-1.0, 0.35, -1.05).normalized() * radio * 1.6, centro + Vector3(0, 0, -caja.size.z * 0.14))
+	await _guardar(nombre + "_proa")
+	_entorno.fog_enabled = true
+	estudio.queue_free()
+
+	# 5. Estratégica: cámara alta y lejana.
 	_mirar(centro + Vector3(0.25, 1.0, 0.35).normalized() * radio * 4.0, centro)
 	await _guardar(nombre + "_estrategica")
 
