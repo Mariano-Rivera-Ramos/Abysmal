@@ -35,6 +35,12 @@ const SHADER := preload("res://nucleo/vision/niebla.gdshader")
 const MAX_PINGS := 4
 ## Naves de las que sale la onda del barrido (MAX_NAVES en niebla.gdshader).
 const MAX_ONDAS := 32
+## Puntos de luz de las gemas de una nave que no ves (Línea): diámetro respecto a la
+## gema, tope en metros (el Apagavelas), mínimo por metro de cámara, y brillo.
+const PUNTO_GEMA := 0.85
+const PUNTO_GEMA_MAX := 5.5
+const PUNTO_GEMA_MIN := 0.0032
+const BRILLO_PUNTO_GEMA := 2.8
 
 ## Una unidad enemiga entra o sale de la vista del jugador.
 signal visibilidad_cambiada(unidad: Node3D, visible: bool)
@@ -709,12 +715,19 @@ func _senal_luz(u: Node3D, e: Dictionary, propias: Array[Vector3]) -> void:
 			punto.visible = false
 			continue
 		var pos: Vector3 = g.global_transform * g.get_aabb().get_center()
-		# Nunca menos de unos píxeles, para que se lea desde la cámara estratégica.
-		var minimo := cam.global_position.distance_to(pos) * 0.004 if cam else 1.0
-		var tam := maxf(g.get_aabb().size.length() * 1.5, minimo)
+		var tam := tamano_punto_gema(g.get_aabb().size, cam.global_position.distance_to(pos) if cam else 0.0)
 		punto.global_position = pos
 		punto.scale = Vector3.ONE * tam
 		punto.transparency = 1.0 - fuerza
+
+
+## Diámetro (m) del punto de luz de una gema que mide `medidas`, visto a `distancia`
+## de la cámara: algo menor que la gema y nunca menos de unos píxeles, para que se
+## lea desde la cámara estratégica. Se toma el lado medio y no la diagonal: una
+## pieza larga y fina (las lentes del Apagavelas) no es una bola de su largo.
+static func tamano_punto_gema(medidas: Vector3, distancia: float) -> float:
+	var lado := pow(medidas.x * medidas.y * medidas.z, 1.0 / 3.0)
+	return maxf(minf(lado * PUNTO_GEMA, PUNTO_GEMA_MAX), distancia * PUNTO_GEMA_MIN)
 
 
 func _crear_senal(n: int, color: Color) -> Node3D:
@@ -724,9 +737,9 @@ func _crear_senal(n: int, color: Color) -> Node3D:
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.5
 	esfera.height = 1.0
-	esfera.radial_segments = 8
-	esfera.rings = 4
-	var mat := EfectosArmas.material_aditivo(color, 4.0)
+	esfera.radial_segments = 16
+	esfera.rings = 8
+	var mat := EfectosArmas.material_aditivo(color, BRILLO_PUNTO_GEMA)
 	for i in n:
 		var m := MeshInstance3D.new()
 		m.mesh = esfera

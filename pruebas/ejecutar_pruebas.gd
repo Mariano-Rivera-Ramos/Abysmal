@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_prueba_modelo_ascua()
 	_prueba_modelo_martillo()
 	_prueba_modelo_crisol()
+	_prueba_puntos_gema()
 	_prueba_modelos_hadal()
 	_prueba_zonas_forja()
 	_prueba_blindaje()
@@ -1538,6 +1539,19 @@ func _prueba_modelo_ascua() -> void:
 	_comprobar(moviles >= 3, "la torreta de bola y las antiproximidad son móviles (%d)" % moviles)
 	nave.free()
 	otra.free()
+
+
+## En la oscuridad las gemas son puntos: menores que la gema de cerca, visibles de lejos.
+func _prueba_puntos_gema() -> void:
+	print("Puntos de luz de las gemas")
+	var aliento := Vector3(9.67, 9.8, 5.59)
+	var lentes := Vector3(23.82, 2.46, 0.46)
+	var farol := Vector3(2.12, 3.9, 2.45)
+	var punto := func(m: Vector3, d: float) -> float: return SistemaVision.tamano_punto_gema(m, d)
+	_comprobar(punto.call(aliento, 300.0) <= 5.5, "el Apagavelas no pasa de 5,5 m (%.1f)" % punto.call(aliento, 300.0))
+	_comprobar(punto.call(lentes, 300.0) < punto.call(aliento, 300.0), "las lentes, largas y finas, no son una bola de su largo (%.1f)" % punto.call(lentes, 300.0))
+	_comprobar(punto.call(aliento, 300.0) > punto.call(farol, 300.0) * 1.5, "de cerca el Apagavelas se distingue de un farol")
+	_comprobar(is_equal_approx(punto.call(Vector3.ONE * 0.2, 1100.0), 1100.0 * SistemaVision.PUNTO_GEMA_MIN), "de lejos una gema pequeña se sigue viendo")
 
 
 ## Las naves de Hadal: que no pesen más que su equivalente de la Forja, que cada farol sea
