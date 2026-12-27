@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-27 | Armas: [puntería](tecnologia/armas.md#puntería) recalculada para el tamaño de los cascos nuevos de la Forja, con los mismos objetivos (80 % y 75 %). Desvío: mediana 0,28° (antes 0,23°), doble 0,86° (antes 0,93°), triple y doble pesada 0,81° (antes 0,88°); igual en Hadal. La doble inteligente acierta a un Ascua casi la mitad de los tiros a su alcance máximo (antes, un tercio). |
 | 2026-12-27 | Forja: el Ascua, el Martillo y el Crisol que se juegan pasan a ser los de su [arte conceptual](facciones/forja-de-batis.md#arte-y-sonido). Las torretas dejan de ser de bola: son casamatas blindadas de caras planas. El Martillo y el Crisol llevan hélices, y el Ascua, una tobera que brilla. Las antiproximidad y los conductos de purga van [donde los pone el dibujo](facciones/forja-de-batis.md#zonas-del-casco). |
 | 2026-12-27 | Forja: el [Martillo](facciones/forja-de-batis.md#cascos) pasa de 2 a **4 tubos de torpedos**, dos a cada lado de la proa, uno sobre otro, como en su arte conceptual. |
 | 2026-12-26 | Hielo: el centro de la implosión del [flak](facciones/hielo.md#flak) ya no es un núcleo negro que crece. Ahora es un **círculo que se rellena** girando de fuera hacia dentro, primero índigo y detrás negro; se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante que alumbra los cascos como un impacto de la Forja y deja nieve. Los brazos en espiral, el daño y el radio no cambian. |
