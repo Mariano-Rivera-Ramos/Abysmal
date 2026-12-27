@@ -2,7 +2,7 @@
 ## agua (golpes directos, torpedos, minas, derribos, secundarias). Lee una
 ## receta (ExplosionDef) y la arma con las piezas que ya existen:
 ##   Destello (fogonazo) · ExplosionSubmarina (pulso de burbuja y onda) ·
-##   ImplosionHelada (núcleo negro y escarcha) · ImpactoCasco (chispazo, vapor y metal) · columna de burbujas que sube
+##   ImplosionHelada (disco que se llena, se desploma y deja escarcha) · ImpactoCasco (chispazo, vapor y metal) · columna de burbujas que sube
 ##   (en espera) · y una cadena de secundarias.
 ##
 ## Lo que cambia al detonar:
