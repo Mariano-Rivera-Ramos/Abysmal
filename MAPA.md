@@ -126,8 +126,9 @@ explorar el repositorio. Versión visual (misma información): https://claude.ai
 | Consejo de cinco consejeros | ref | Skill propia para decisiones grandes de diseño: jugador nuevo, estratega, guardián del lore, rendimiento y arte opinan por separado, un revisor busca lo que falta y sale un veredicto. Solo cuando Mariano la pide («pásalo por el consejo»); aconseja, no cambia nada | `.claude/skills/consejo/SKILL.md` |
 | Versiones | ref | Número `GENERAL.CAMPAÑA.BATALLAS`, cada uno por su cuenta, y notas de cada versión; el número sale en la pantalla de título | `VERSIONES.md` · `project.godot` (`config/version`) · `escenas/titulo.gd` |
 | Skills de iluminación de Scenario | ref | Paquete de terceros scenario-labs/skills (MIT): `scenario-godot-rendering-lighting` (iluminación, niebla, sombras, coste en GPU) y `scenario-godot-expert`, de la que depende. Sus scripts de Python abren Godot y, al usarlos, copian `addons/agentkit/` y escriben en `.agent_out/` (ambas fuera de Git). En Venator hay que apuntar la variable `GODOT` al ejecutable. No usar `isolate_user_dir` en el juego: cambia `project.godot`. Si contradicen la biblia o `CLAUDE.md`, mandan estos | `.claude/skills/scenario-godot-rendering-lighting/` · `.claude/skills/scenario-godot-expert/` · `skills-lock.json` |
+| Sonidos | disc | Nada en el juego todavía. Explosiones sintetizadas con Python (torpedo, Batis y Hadal) y lista de packs CC0 de Freesound por uso, sin descargar | PF: `sonidos/` · `sonidos/freesound/LEEME.md` |
 | Tráiler | prueba | Prompts por plano para Higgsfield | PF: `trailer/prompts-limpios.txt` |
 | Mercado de Steam | ref | Comparables, ventas y etiquetas | Solo en su hilo del proyecto |
 
-_Actualizado el 26 de diciembre de 2026. Aquí solo la fecha, sin lista de cambios: para eso está Git. Si cambias la arquitectura,
+_Actualizado el 27 de diciembre de 2026. Aquí solo la fecha, sin lista de cambios: para eso está Git. Si cambias la arquitectura,
 la biblia o la ubicación de archivos, actualiza este mapa (y la versión visual) en el mismo PR._
