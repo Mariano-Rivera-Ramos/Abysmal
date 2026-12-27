@@ -8,9 +8,9 @@
 [ext_resource type="Resource" path="res://datos/atmosferas/zona_muerta.tres" id="6_d"]
 [ext_resource type="Resource" path="res://datos/atmosferas/sima.tres" id="7_e"]
 [ext_resource type="Resource" path="res://datos/atmosferas/chasmo.tres" id="8_f"]
-[ext_resource type="PackedScene" path="res://modelos/forja/crisol.glb" id="9_crisol"]
-[ext_resource type="PackedScene" path="res://modelos/forja/martillo.glb" id="10_martillo"]
-[ext_resource type="PackedScene" path="res://modelos/forja/ascua.glb" id="11_ascua"]
+[ext_resource type="PackedScene" path="res://modelos/forja/crisol_horno.glb" id="9_crisol"]
+[ext_resource type="PackedScene" path="res://modelos/forja/martillo_ariete.glb" id="10_martillo"]
+[ext_resource type="PackedScene" path="res://modelos/forja/ascua_tubos.glb" id="11_ascua"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_texto"]
 font_size = 16

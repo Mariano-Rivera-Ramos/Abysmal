@@ -4,7 +4,8 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
-| 2026-12-27 | Forja: el [Martillo](facciones/forja-de-batis.md#cascos) pasa de 2 a **4 tubos de torpedos**, dos a cada lado de la proa, uno sobre otro, como en su arte conceptual. El que se juega sigue con 2 hasta que entre el modelo nuevo. |
+| 2026-12-27 | Forja: el Ascua, el Martillo y el Crisol que se juegan pasan a ser los de su [arte conceptual](facciones/forja-de-batis.md#arte-y-sonido). Las torretas dejan de ser de bola: son casamatas blindadas de caras planas. El Martillo y el Crisol llevan hélices, y el Ascua, una tobera que brilla. Las antiproximidad y los conductos de purga van [donde los pone el dibujo](facciones/forja-de-batis.md#zonas-del-casco). |
+| 2026-12-27 | Forja: el [Martillo](facciones/forja-de-batis.md#cascos) pasa de 2 a **4 tubos de torpedos**, dos a cada lado de la proa, uno sobre otro, como en su arte conceptual. |
 | 2026-12-26 | Hielo: el centro de la implosión del [flak](facciones/hielo.md#flak) ya no es un núcleo negro que crece. Ahora es un **círculo que se rellena** girando de fuera hacia dentro, primero índigo y detrás negro; se desploma hasta un punto y salta en chispas con un estallido pequeño y muy brillante que alumbra los cascos como un impacto de la Forja y deja nieve. Los brazos en espiral, el daño y el radio no cambian. |
 | 2026-12-26 | Dificultad: el [rango](juego/dificultad.md#elegir-rango) se elige **una sola vez** y vale para la escaramuza y los escenarios; se cambia con Dificultad, en el título. |
 | 2026-12-26 | Dificultad: los niveles pasan a ser [rangos de almirante](juego/dificultad.md#elegir-rango): **Armchair** (antes Couch General), **Staff** (antes Comandante; nombre provisional) y **Línea** (antes Abisal). Atacar y Defender pasan antes por la pantalla para elegirlo. Las reglas no cambian. |

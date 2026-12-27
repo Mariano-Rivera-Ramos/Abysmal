@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_6k7md"]
 [ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_uqt8b"]
-[ext_resource type="PackedScene" path="res://modelos/forja/ascua.glb" id="3_2kxng"]
+[ext_resource type="PackedScene" path="res://modelos/forja/ascua_tubos.glb" id="3_2kxng"]
 [ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_g3jme"]
 
 [sub_resource type="Resource" id="Resource_qmn02"]
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(1.5434427, 0.42, -2.6)
+posicion = Vector3(1.2911441, 0.7973634, -2.077929)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -18,7 +18,7 @@ zona = "estribor"
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_02"
 tipo = 7
-posicion = Vector3(1.802, 0.42, 3.9)
+posicion = Vector3(1.2775356, 0.7973634, 2.148097)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -27,7 +27,7 @@ zona = "estribor"
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_03"
 tipo = 7
-posicion = Vector3(-1.5434427, 0.42, -2.6)
+posicion = Vector3(-1.2911435, 0.7973634, -2.077929)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
@@ -36,98 +36,81 @@ zona = "babor"
 script = ExtResource("1_6k7md")
 id = "anc_antiprox_04"
 tipo = 7
-posicion = Vector3(-1.802, 0.42, 3.9)
+posicion = Vector3(-1.2775362, 0.7973634, 2.148097)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
 
 [sub_resource type="Resource" id="Resource_6ohrm"]
 script = ExtResource("1_6k7md")
-id = "anc_escudo_01"
-tipo = 10
-posicion = Vector3(0, 0, 0.3)
+id = "anc_motor_01"
+tipo = 2
+posicion = Vector3(0, -0.031894535, 7.506378)
+rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
+zona = "popa"
 
 [sub_resource type="Resource" id="Resource_r12ko"]
 script = ExtResource("1_6k7md")
-id = "anc_motor_01"
-tipo = 2
-posicion = Vector3(0, -0.12, 7.9)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "popa"
-
-[sub_resource type="Resource" id="Resource_p8lwl"]
-script = ExtResource("1_6k7md")
 id = "anc_nucleo_01"
 tipo = 5
-posicion = Vector3(0, -0.25, 1)
 arco_grados = 0.0
 zona = "ciudadela"
 
-[sub_resource type="Resource" id="Resource_evvtr"]
+[sub_resource type="Resource" id="Resource_p8lwl"]
 script = ExtResource("1_6k7md")
 id = "anc_purga_01"
 tipo = 9
-posicion = Vector3(0, 1.6800001, 4.3)
+posicion = Vector3(0, 1.7028563, 3.0251968)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
-zona = "popa"
+zona = "babor"
 
-[sub_resource type="Resource" id="Resource_ti6ny"]
-script = ExtResource("1_6k7md")
-id = "anc_purga_02"
-tipo = 9
-posicion = Vector3(0, 1.6800001, 5)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "popa"
-
-[sub_resource type="Resource" id="Resource_qeyt2"]
+[sub_resource type="Resource" id="Resource_evvtr"]
 script = ExtResource("1_6k7md")
 id = "anc_sensor_01"
 tipo = 3
-posicion = Vector3(0, 2.3, 2.4)
+posicion = Vector3(0, 3.4446099, 1.2072083)
 arco_grados = 360.0
 zona = "torre"
 
-[sub_resource type="Resource" id="Resource_bcl5j"]
+[sub_resource type="Resource" id="Resource_ti6ny"]
 script = ExtResource("1_6k7md")
 id = "anc_torreta_01"
-posicion = Vector3(0, 0.89, -1)
+posicion = Vector3(0, 2.0412502, -0.100467786)
 arco_grados = 300.0
-zona = "proa"
+zona = "torre"
 
-[sub_resource type="Resource" id="Resource_babg6"]
+[sub_resource type="Resource" id="Resource_qeyt2"]
 script = ExtResource("1_6k7md")
 id = "anc_tubo_01"
 tipo = 1
-posicion = Vector3(1.18, -0.12, -4.65)
+posicion = Vector3(0.82925785, 0.047841806, -7.5)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_kx24y"]
+[sub_resource type="Resource" id="Resource_bcl5j"]
 script = ExtResource("1_6k7md")
 id = "anc_tubo_02"
 tipo = 1
-posicion = Vector3(-1.18, -0.12, -4.65)
+posicion = Vector3(-0.82925785, 0.047841806, -7.5)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Curve" id="Curve_msh2n"]
+[sub_resource type="Curve" id="Curve_babg6"]
 _limits = [0.0, 28.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 28), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_gtn75"]
+[sub_resource type="Resource" id="Resource_kx24y"]
 script = ExtResource("2_uqt8b")
 ruido_base = 6.0
-ruido_por_velocidad = SubResource("Curve_msh2n")
+ruido_por_velocidad = SubResource("Curve_babg6")
 luz_base = 2.0
 eco_base = 1.5
-huella = PackedStringArray("casco largo y bajo", "proa en espolón", "dos chimeneas", "tonelaje ligero")
+huella = PackedStringArray("dos tubos a proa", "torreón alto", "deriva a popa", "tonelaje ligero")
 tamano_silueta = 15.0
 
 [resource]
@@ -140,9 +123,8 @@ velocidad_max = 40.0
 giro_grados_s = 90.0
 segundos_a_velocidad_max = 2.0
 alcance_ping = 1300.0
-anclajes = Array[ExtResource("1_6k7md")]([SubResource("Resource_qmn02"), SubResource("Resource_mcgjg"), SubResource("Resource_egci8"), SubResource("Resource_7sxoj"), SubResource("Resource_6ohrm"), SubResource("Resource_r12ko"), SubResource("Resource_p8lwl"), SubResource("Resource_evvtr"), SubResource("Resource_ti6ny"), SubResource("Resource_qeyt2"), SubResource("Resource_bcl5j"), SubResource("Resource_babg6"), SubResource("Resource_kx24y")])
-firma = SubResource("Resource_gtn75")
-lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: la Forja no se esconde, así que delatarse le importa poco."
-potencia_nucleo = 100.0
+anclajes = Array[ExtResource("1_6k7md")]([SubResource("Resource_qmn02"), SubResource("Resource_mcgjg"), SubResource("Resource_egci8"), SubResource("Resource_7sxoj"), SubResource("Resource_6ohrm"), SubResource("Resource_r12ko"), SubResource("Resource_p8lwl"), SubResource("Resource_evvtr"), SubResource("Resource_ti6ny"), SubResource("Resource_qeyt2"), SubResource("Resource_bcl5j")])
+firma = SubResource("Resource_kx24y")
 vida_fija = 20.0
 huecos_utilidad_trasera = 1
+lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: la Forja no se esconde, así que delatarse le importa poco."

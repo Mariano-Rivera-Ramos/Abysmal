@@ -1,7 +1,7 @@
 """Versión para el juego de las naves de la Forja que salen de una maqueta de concepto: el Crisol de la boca de horno (forja_crisol_concepto.py), el Martillo de la proa de ariete (forja_martillo_concepto.py) y el Ascua de los dos tubos (forja_ascua_concepto.py), aligerados.
 
 Uso: blender --background --factory-startup --python forja_juego.py -- <crisol_horno|martillo_ariete|ascua_tubos> [--sin-hornear] [--silueta <carpeta>] [--salida <carpeta>]
-Escribe arte/blender/forja_<nave>.blend y modelos/forja/<nave>.glb. No toca las naves que se juegan (crisol.glb, martillo.glb, ascua.glb).
+Escribe arte/blender/forja_<nave>.blend y modelos/forja/<nave>.glb. Son las naves que se juegan; al cambiar anclajes o zonas, pasa después herramientas/generar_cascos_forja.gd.
 
 Qué cambia respecto a la maqueta: piezas unidas por función; costuras, remaches y suciedad los pone casco_forja.gdshader; sin barandas ni cables;
 las conductoras son gemas; el fuego de la boca es una textura horneada (brasa_boca). Se añade lo que el dibujo no enseña y la nave necesita: una antiproximidad por lado para llegar a las decididas y, en el Martillo y el Ascua, sus gemas conductoras.
@@ -22,16 +22,16 @@ import hadal_piezas as P
 import forja_piezas as F
 import nave_juego
 
-# Mismos campos que NAVES de hadal_juego.py; eslora, la de su equivalente de Hadal. boca: tiene horno; materiales: los que cambian respecto a MATERIALES; bocas: las de torpedo de estribor; gemas: (y, z) de las que se añaden en cada costado.
+# Mismos campos que NAVES de hadal_juego.py; eslora, la de su equivalente de Hadal. boca: tiene horno; materiales: los que cambian respecto a MATERIALES; bocas: las de torpedo de estribor; gemas: (y, z) de las que se añaden en cada costado; purga: y de las salidas de calor sobre la cubierta (las chimeneas ya traen la suya).
 NAVES = {
     "crisol_horno": dict(maqueta="forja_crisol_concepto", boca=True, materiales={"forja_casco": "forja_herrumbre_oscura", "forja_placa": "forja_placa_gris", "contrafuerte": "forja_placa_gris"}, largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
                          costado=[(33.0, 10.6)], antiprox=1.0,
-                         zonas=dict(semiancho=10.0, z_quilla=-9.6, z_cubierta=12.0, y_proa=-4.0, y_popa=-70.0, techo_proa=20.0, techo_popa=20.0, torre=(-11.0, 14.0, 30.0, 12.0, 39.0), lados=(40.0, -72.0))),
+                         zonas=dict(semiancho=10.0, z_quilla=-9.6, z_cubierta=12.0, y_proa=-4.0, y_popa=-70.0, techo_proa=20.0, techo_popa=20.0, torre=(-25.5, 14.0, 59.0, 12.0, 39.0), lados=(40.0, -72.0))),
     "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 53.4), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.5, 46.5, 2.9), (6.5, 46.5, -0.6)],
                             costado=[(25.8, 6.2)], antiprox=1.0, gemas=[(-7.0, 3.6), (-14.6, 3.6)],
                             zonas=dict(semiancho=9.0, z_quilla=-7.4, z_cubierta=8.6, y_proa=7.5, y_popa=-30.0, techo_proa=17.0, techo_popa=17.0, torre=(-1.0, 12.0, 14.0, 9.0, 29.0), lados=(29.0, -34.0))),
     "ascua_tubos": dict(maqueta="forja_ascua_concepto", materiales={"negro": "forja_hueco"}, largo=15.0, extremos=(-48.06, 46.0), motor=(0, -48.1, -0.2), sensor=(0, -8.6, 21.6), bocas=[(5.2, 46.0, 0.3)],
-                        costado=[(12.0, 5.0), (-14.5, 5.0)], antiprox=1.0, gemas=[(12.5, -1.6)],
+                        costado=[(12.0, 5.0), (-14.5, 5.0)], antiprox=1.0, gemas=[(12.5, -1.6)], purga=[-20.0],
                         zonas=dict(semiancho=9.9, z_quilla=-12.8, z_cubierta=8.0, y_proa=18.0, y_popa=-22.0, techo_proa=12.0, techo_popa=13.0, torre=(-2.0, 6.6, 22.0, 8.0, 21.6), lados=(18.0, -22.0))),
 }
 
@@ -66,6 +66,8 @@ def destino(o, grupos):
     m = o.material_slots[0].material.name
     if "gira" in o:
         return "mov_" + o["gira"]
+    if o.name.startswith("nucleo_tobera"):  # aparte: brilla con el empuje
+        return "tobera_motor"
     if m == "forja_gema":
         return f"gema_conductora_{sum(k.startswith('gema_conductora') for k in grupos) + 1:02d}"
     return {"forja_llama": "brasa_boca", "forja_nucleo": "brasa_boca", "forja_brasa": "brasa_costuras", "forja_tiro": "brasa_costuras", "forja_luz": "luz_casco"}.get(m, "casco")
@@ -132,6 +134,9 @@ def armar(nombre):
     for s in (1, -1):
         for y, z in d.get("gemas", ()):
             F.conductora(*F.pega(s, y, z))
+    for k, y in enumerate(d.get("purga", ())):
+        _, p, *_ = bpy.context.scene.ray_cast(dg, Vector((0, y, 60)), Vector((0, 0, -1)))
+        K.vacio(f"anc_purga_{k + 1:02d}", p + Vector((0, 0, 0.3)), rot=(math.pi / 2, 0, 0))
     if d.get("boca"):
         boca()
     for o in K._COL.objects:  # el tiro de las chimeneas arde menos que las costuras

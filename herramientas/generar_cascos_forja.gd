@@ -50,7 +50,7 @@ func _casco(ruta_modelo: String) -> CascoDef:
 
 
 func _casco_ascua() -> CascoDef:
-	var c := _casco("res://modelos/forja/ascua.glb")
+	var c := _casco("res://modelos/forja/ascua_tubos.glb")
 	if c == null:
 		return null
 	c.nombre = "Ascua"
@@ -70,7 +70,7 @@ func _casco_ascua() -> CascoDef:
 	f.ruido_por_velocidad = Comun.curva(0.0, 28.0)
 	f.luz_base = 2.0
 	f.eco_base = 1.5
-	f.huella = PackedStringArray(["casco largo y bajo", "proa en espolón", "dos chimeneas", "tonelaje ligero"])
+	f.huella = PackedStringArray(["dos tubos a proa", "torreón alto", "deriva a popa", "tonelaje ligero"])
 	f.tamano_silueta = 15.0
 	c.firma = f
 	c.lore = "Casco ligero de la Forja de Batis. Encuentra al enemigo a fuerza de sonar activo: la Forja no se esconde, así que delatarse le importa poco."
@@ -78,7 +78,7 @@ func _casco_ascua() -> CascoDef:
 
 
 func _casco_martillo() -> CascoDef:
-	var c := _casco("res://modelos/forja/martillo.glb")
+	var c := _casco("res://modelos/forja/martillo_ariete.glb")
 	if c == null:
 		return null
 	c.nombre = "Martillo"
@@ -99,15 +99,15 @@ func _casco_martillo() -> CascoDef:
 	f.ruido_por_velocidad = Comun.curva(0.0, 40.0)
 	f.luz_base = 8.0
 	f.eco_base = 5.0
-	f.huella = PackedStringArray(["casco ancho", "proa de martillo", "torretas a proa y popa", "tonelaje medio"])
+	f.huella = PackedStringArray(["proa de ariete", "dos chimeneas", "torretas a proa y popa", "tonelaje medio"])
 	f.tamano_silueta = 60.0
 	c.firma = f
-	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa reforzada con un tajamar de bronce le da el nombre; choca a media distancia con una torreta doble a proa y otra a popa."
+	c.lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa de ariete le da el nombre; choca a media distancia con una torreta doble a proa, otra a popa y cuatro tubos de torpedos."
 	return Comun.guardar(c, "res://datos/cascos/forja/martillo.tres")
 
 
 func _casco_crisol() -> CascoDef:
-	var c := _casco("res://modelos/forja/crisol.glb")
+	var c := _casco("res://modelos/forja/crisol_horno.glb")
 	if c == null:
 		return null
 	c.nombre = "Crisol"
@@ -131,7 +131,7 @@ func _casco_crisol() -> CascoDef:
 	f.ruido_por_velocidad = Comun.curva(0.0, 60.0)
 	f.luz_base = 25.0
 	f.eco_base = 12.0
-	f.huella = PackedStringArray(["casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia"])
+	f.huella = PackedStringArray(["casco colosal", "boca de horno a proa", "dos chimeneas", "tonelaje insignia"])
 	f.tamano_silueta = 180.0
 	c.firma = f
 	c.lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s."
@@ -187,5 +187,5 @@ func _diseno_martillo(casco: CascoDef) -> void:
 	d.asignaciones = [
 		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 2, 6))
+	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 4, 6))
 	Comun.guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

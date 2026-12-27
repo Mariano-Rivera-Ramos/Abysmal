@@ -1,5 +1,7 @@
 """CRISOL: nave insignia (Arca) de la Forja de Batis, un dreadnought de 180 m.
 
+Modelo ANTERIOR: el que se juega es crisol_horno.glb, de forja_juego.py.
+
 Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_crisol.py -- [--render carpeta]
   python herramientas/blender/forja_crisol.py [--render carpeta]

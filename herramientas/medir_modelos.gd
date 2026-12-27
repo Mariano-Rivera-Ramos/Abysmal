@@ -12,11 +12,11 @@ const ENCENDIDA := preload("res://datos/estados_gema/funcionando.tres")
 ## [nombre, modelo, afinación, copias, separación en metros].
 const CASOS := [
 	["sin naves", "", null, 0, 0.0],
-	["8 Crisol", "res://modelos/forja/crisol.glb", FORJA, 8, 190.0],
+	["8 Crisol", "res://modelos/forja/crisol_horno.glb", FORJA, 8, 190.0],
 	["8 Tenebrario", "res://modelos/hadal/tenebrario.glb", HADAL, 8, 190.0],
-	["24 Martillo", "res://modelos/forja/martillo.glb", FORJA, 24, 75.0],
+	["24 Martillo", "res://modelos/forja/martillo_ariete.glb", FORJA, 24, 75.0],
 	["24 Sepulcro", "res://modelos/hadal/sepulcro.glb", HADAL, 24, 75.0],
-	["40 Ascua", "res://modelos/forja/ascua.glb", FORJA, 40, 30.0],
+	["40 Ascua", "res://modelos/forja/ascua_tubos.glb", FORJA, 40, 30.0],
 	["40 Vigilia", "res://modelos/hadal/vigilia.glb", HADAL, 40, 30.0],
 ]
 

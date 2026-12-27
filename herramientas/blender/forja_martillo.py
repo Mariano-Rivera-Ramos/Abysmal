@@ -1,5 +1,7 @@
 """MARTILLO: nave de línea de la Forja de Batis (60 m), el grueso de la flota.
 
+Modelo ANTERIOR: el que se juega es martillo_ariete.glb, de forja_juego.py.
+
 Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_martillo.py -- [--render carpeta]
   python herramientas/blender/forja_martillo.py [--render carpeta]
