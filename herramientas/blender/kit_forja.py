@@ -551,6 +551,8 @@ def detallar(largo, angulo=30.0):
 
 # Materiales de casco que Godot cambia por casco_forja.gdshader. Solo estos
 # reciben el mapa horneado; gemas, luces, brasas y toberas no lo necesitan.
+# Oclusión de los huecos del atlas. En negro (None) se cuela en los mipmaps y oscurece de lejos los cascos de muchas piezas.
+FONDO_HORNEADO = None
 MATERIALES_CASCO = ("forja_acero_oscuro", "forja_placa_blindaje", "forja_bronce_ennegrecido", "forja_cobre",
                     "forja_hollin")
 
@@ -702,6 +704,8 @@ def hornear(largo, ruta_png, resolucion=None, muestras=64, dispositivo="CPU"):
     out = np.ones_like(ao)
     out[:, 0] = ao[:, 0]
     out[:, 1] = bo[:, 0]
+    if FONDO_HORNEADO is not None:
+        out[ao[:, 0] < 0.004, 0] = FONDO_HORNEADO
     nombre = os.path.splitext(os.path.basename(ruta_png))[0]
     final = bpy.data.images.get(nombre) or bpy.data.images.new(nombre, res, res, alpha=False)
     final.colorspace_settings.name = "Non-Color"

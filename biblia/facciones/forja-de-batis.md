@@ -26,7 +26,7 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
 | **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; la Forja no se esconde, así que delatarse le importa poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
-| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
+| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 4 tubos de torpedos (2 por lado), 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble pesada en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, menos en el Ascua, que tiene 20 (las torretas grandes le aciertan poco). Las naves no llevan escudo *(en prueba)*.
@@ -85,7 +85,7 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
 
-En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad se reparten por todo el costado, de cerca de la proa a cerca de la popa, para que ningún tramo quede sin cubrir. Por eso los costados siguen por fuera de la proa y la popa en una franja exterior del casco: un impacto en esa franja cuenta como costado. Las torretas delantera y trasera, en el centro, quedan en la proa y la popa. En el Crisol, las chimeneas de purga del Aliento van en la proa (son sus conductos), y las dos chimeneas grandes, en la torre.
+En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van en los costados, donde las pone el arte conceptual (casi todas hacia el centro), y con su alcance ningún tramo del costado queda sin cubrir. Por eso los costados siguen por fuera de la proa y la popa en una franja exterior del casco: un impacto en esa franja cuenta como costado. Las torretas delantera y trasera, en el centro, quedan en la proa y la popa. En el Crisol, los conductos que purgan el Aliento van por fuera de los costados, de la boca a la torre, y las dos chimeneas grandes, en la torre.
 
 ### Módulos
 
@@ -163,18 +163,18 @@ Revelaciones de Batis *(propuesta de ejemplos)*: llegar por primera vez a una ca
 
 ## Arte y sonido
 
-La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-crisol-y-ascuas.jpg). Su mástil, chimeneas y cubiertas valen; no se aplica la vieja regla de "no parecer barcos históricos".
+La referencia manda: el arte conceptual del [Crisol](../referencias/forja-crisol-concepto.jpg), el [Martillo](../referencias/forja-martillo-concepto.jpg) y el [Ascua](../referencias/forja-ascua-concepto.jpg). La [imagen del Crisol y las Ascuas](../referencias/forja-crisol-y-ascuas.jpg) queda como origen. Su mástil, chimeneas y cubiertas valen; no se aplica la vieja regla de "no parecer barcos históricos".
 
 - Casco largo, bajo y afilado, con proa en punta y cubiertas superpuestas (el Crisol es la excepción: proa ancha).
-- **Torretas de bola:** todas las torretas de la Forja son una esfera blindada sobre un aro que gira hacia cualquier lado. Los cañones salen por una ranura y la gema focal va engastada en la bola.
+- **Torretas:** casamatas blindadas de caras planas sobre un aro que gira hacia cualquier lado, con los cañones por delante. Sustituyen a las antiguas torretas de bola.
 - Torre técnica con mástil en la mitad trasera: lleva sonar, sensores y comunicaciones. El mando real va dentro del casco, en la ciudadela (ver [Zonas del casco](#zonas-del-casco)).
 - Gemas conductoras (focales) carmesí repartidas por los costados, una por módulo. El núcleo **no** se ve.
-- Motores muy brillantes en la popa y pequeñas luces de ojos de buey a lo largo del casco.
+- A popa, hélices en el Martillo y el Crisol y una tobera que brilla con el empuje en el Ascua. Pequeñas luces de ojos de buey a lo largo del casco.
 - Metal oscuro y bronce ennegrecido, aspecto de acorazado industrial.
 - La purga de calor suelta columnas de burbujas desde las chimeneas.
 - Ritmo de luz: **constante**.
 - **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo y un tubo de torpedos a la vista a cada lado de la proa; se lee como un punto con estela de motor. Sin pértiga.
-- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante de la torre y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Un tubo de torpedos a la vista a cada lado de la proa.
+- **Martillo:** versión mediana y robusta, con proa de ariete. Sus 2 torretas dobles van en la línea central, una delante de la torre y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Dos tubos de torpedos a la vista a cada lado de la proa, uno sobre otro.
 - **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante de la torre y una doble pesada en la popa, detrás de las chimeneas, mirando hacia atrás. La torre técnica más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
 - Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
 - Sonido: martilleo, rugido de escapes, metal que se dilata.

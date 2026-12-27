@@ -23,6 +23,10 @@ const ROMANOS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "
 ## Módulos que han cambiado de archivo, para las flotas ya guardadas.
 const RENOMBRADOS := {"res://datos/modulos/forja/amplificador_escudo.tres": "res://datos/modulos/forja/refuerzo_casco.tres"}
 
+## Huecos que una clase ha ganado, para las flotas guardadas antes: el nuevo lleva lo
+## mismo que el de al lado (casco -> {hueco nuevo: hueco que copia}).
+const HUECOS_NUEVOS := {"res://datos/cascos/forja/martillo.tres": {"anc_tubo_03": "anc_tubo_01", "anc_tubo_04": "anc_tubo_02"}}
+
 ## Dónde se guarda. Las pruebas usan otra, para no tocar la del jugador.
 static var ruta := "user://flota.json":
 	set(v):
@@ -173,7 +177,11 @@ static func _montar_guardado(d: DisenoNave, guardadas: Array, catalogo: Catalogo
 	for a in d.asignaciones:
 		de_serie[a.anclaje_id] = a
 	var nuevas: Array[AsignacionModulo] = []
-	var guardados: Dictionary = suyas[0].modulos
+	var guardados: Dictionary = suyas[0].modulos.duplicate()
+	var ganados: Dictionary = HUECOS_NUEVOS.get(d.casco.resource_path, {})
+	for id: String in ganados:
+		if not guardados.has(id) and guardados.has(ganados[id]):
+			guardados[id] = guardados[ganados[id]]
 	for id: String in guardados:
 		var m: ModuloDef = por_ruta.get(RENOMBRADOS.get(guardados[id], guardados[id]))
 		if m == null or not _cabe(d.casco, id, m):

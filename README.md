@@ -274,6 +274,8 @@ godot --headless --path . --import
 godot --headless --path . -s res://herramientas/generar_datos_ejemplo.gd
 # Rehacer una nave de Hadal para el juego (tenebrario, sepulcro o vigilia)
 blender --background --factory-startup --python herramientas/blender/hadal_juego.py -- tenebrario
+# Rehacer el Crisol de la boca de horno, aligerado para el juego (el que se juega)
+blender --background --factory-startup --python herramientas/blender/forja_juego.py -- crisol_horno   # o martillo_ariete, ascua_tubos
 # Rehacer los cascos, torretas y diseños de Hadal (tras importar los modelos)
 godot --headless --path . -s res://herramientas/generar_hadal.gd
 # Cuánto cuesta dibujar las naves de Hadal frente a las de la Forja (unos 2 minutos, sin tocar el PC)
