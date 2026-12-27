@@ -22,6 +22,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`
 - `velocidad_de(n: Node3D) -> Vector3`: Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
+- `boca_local(pieza: Node3D, c: int, canones: int) -> Vector3`: Dónde acaba el cañón `c` de `canones`, en las coordenadas de la torreta.
 
 **`Bengala`** · `nucleo/combate/bengala.gd`
 
@@ -191,6 +192,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `bando_de(n: Node) -> int`
 - `cascos_que_tapan(unidades: Array, bando: int) -> Array[ArmamentoNave]`: Naves con casco que tapan la vista a `bando`: las que no son suyas.
 - `casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool`: ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.
+- `tamano_punto_gema(medidas: Vector3, distancia: float) -> float`: Diámetro (m) del punto de luz de una gema que mide `medidas`, visto a `distancia` de la cámara: algo menor que la gema y nunca menos de unos píxeles, para que se lea desde la cámara estratégica.
 - `se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: float) -> bool`: ¿El sonar pasivo la oye moverse? `previa`: dónde estaba en el barrido anterior.
 - `distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float`: Distancia de escucha desde la nave propia que mejor oye `pos`.
 - `escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> Array`: [distancia de escucha, posición de la nave propia que mejor oye `pos`].

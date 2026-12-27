@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://nucleo/datos/anclaje.gd" id="1_tl3sm"]
 [ext_resource type="Script" path="res://nucleo/datos/firma_sensorial.gd" id="2_k4yr3"]
-[ext_resource type="PackedScene" path="res://modelos/forja/crisol.glb" id="3_04bry"]
+[ext_resource type="PackedScene" path="res://modelos/forja/crisol_horno.glb" id="3_04bry"]
 [ext_resource type="Script" path="res://nucleo/datos/casco_def.gd" id="4_jkp3w"]
 
 [sub_resource type="Resource" id="Resource_mdurr"]
 script = ExtResource("1_tl3sm")
 id = "anc_aliento_01"
 tipo = 8
-posicion = Vector3(0, -1.2, -90.4)
+posicion = Vector3(0, 3.4980564, -88.50083)
 rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 tamano_maximo = 5
@@ -19,7 +19,7 @@ zona = "proa"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(14.29, 4.4, -66)
+posicion = Vector3(8.242863, 10.594114, -64.51415)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -28,7 +28,7 @@ zona = "estribor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_02"
 tipo = 7
-posicion = Vector3(14.29, 4.4, -40)
+posicion = Vector3(9.894503, 9.644642, -13.042753)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -37,7 +37,7 @@ zona = "estribor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_03"
 tipo = 7
-posicion = Vector3(14.29, 4.4, -12)
+posicion = Vector3(9.894503, 9.644642, -3.9478054)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -46,7 +46,7 @@ zona = "estribor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_04"
 tipo = 7
-posicion = Vector3(14.29, 4.4, 18)
+posicion = Vector3(9.894503, 9.644642, 5.1471424)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -55,7 +55,7 @@ zona = "estribor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_05"
 tipo = 7
-posicion = Vector3(14.29, 4.4, 48)
+posicion = Vector3(9.894503, 9.644642, 14.242086)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -64,7 +64,7 @@ zona = "estribor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_06"
 tipo = 7
-posicion = Vector3(-14.29, 4.4, -66)
+posicion = Vector3(-8.240365, 10.594114, -64.51415)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
@@ -73,7 +73,7 @@ zona = "babor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_07"
 tipo = 7
-posicion = Vector3(-14.29, 4.4, -40)
+posicion = Vector3(-9.894503, 9.644642, -13.042753)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
@@ -82,7 +82,7 @@ zona = "babor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_08"
 tipo = 7
-posicion = Vector3(-14.29, 4.4, -12)
+posicion = Vector3(-9.894503, 9.644642, -3.9478054)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
@@ -91,7 +91,7 @@ zona = "babor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_09"
 tipo = 7
-posicion = Vector3(-14.29, 4.4, 18)
+posicion = Vector3(-9.894503, 9.644642, 5.1471424)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
@@ -100,162 +100,82 @@ zona = "babor"
 script = ExtResource("1_tl3sm")
 id = "anc_antiprox_10"
 tipo = 7
-posicion = Vector3(-14.29, 4.4, 48)
+posicion = Vector3(-9.894503, 9.644642, 14.242086)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
 
 [sub_resource type="Resource" id="Resource_yf2kd"]
 script = ExtResource("1_tl3sm")
-id = "anc_escudo_01"
-tipo = 10
-posicion = Vector3(0, 0, 4)
-arco_grados = 0.0
-
-[sub_resource type="Resource" id="Resource_01n6b"]
-script = ExtResource("1_tl3sm")
 id = "anc_motor_01"
 tipo = 2
-posicion = Vector3(0, -1, 98)
+posicion = Vector3(0, -2.5985563, 74.40866)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "popa"
 
-[sub_resource type="Resource" id="Resource_j1fej"]
+[sub_resource type="Resource" id="Resource_01n6b"]
 script = ExtResource("1_tl3sm")
 id = "anc_nucleo_01"
 tipo = 5
-posicion = Vector3(0, -2, 10)
 arco_grados = 0.0
 zona = "ciudadela"
 
-[sub_resource type="Resource" id="Resource_cfexj"]
+[sub_resource type="Resource" id="Resource_j1fej"]
 script = ExtResource("1_tl3sm")
 id = "anc_purga_01"
 tipo = 9
-posicion = Vector3(6, 11.450001, -22)
+posicion = Vector3(0, 29.281897, -0.61652756)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
-zona = "proa"
+zona = "torre"
 
-[sub_resource type="Resource" id="Resource_lgyy6"]
+[sub_resource type="Resource" id="Resource_cfexj"]
 script = ExtResource("1_tl3sm")
 id = "anc_purga_02"
 tipo = 9
-posicion = Vector3(6, 10.95, -34)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_1cg5d"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_03"
-tipo = 9
-posicion = Vector3(6, 10.45, -46)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_0jujy"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_04"
-tipo = 9
-posicion = Vector3(6, 9.95, -58)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_oddbh"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_05"
-tipo = 9
-posicion = Vector3(-6, 11.450001, -22)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_tdumc"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_06"
-tipo = 9
-posicion = Vector3(-6, 10.95, -34)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_0kw18"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_07"
-tipo = 9
-posicion = Vector3(-6, 10.45, -46)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_kaih1"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_08"
-tipo = 9
-posicion = Vector3(-6, 9.95, -58)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "proa"
-
-[sub_resource type="Resource" id="Resource_il2n1"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_09"
-tipo = 9
-posicion = Vector3(0, 20.75, 22)
+posicion = Vector3(0, 27.882578, 18.273836)
 rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "torre"
 
-[sub_resource type="Resource" id="Resource_8c0ro"]
-script = ExtResource("1_tl3sm")
-id = "anc_purga_10"
-tipo = 9
-posicion = Vector3(0, 18.75, 32)
-rotacion = Vector3(1.5707964, 0, 0)
-arco_grados = 0.0
-zona = "torre"
-
-[sub_resource type="Resource" id="Resource_8iutr"]
+[sub_resource type="Resource" id="Resource_lgyy6"]
 script = ExtResource("1_tl3sm")
 id = "anc_sensor_01"
 tipo = 3
-posicion = Vector3(0, 16, -5.5)
+posicion = Vector3(0, 33.98112, -16.54081)
 arco_grados = 360.0
 zona = "torre"
 
-[sub_resource type="Resource" id="Resource_6m13y"]
+[sub_resource type="Resource" id="Resource_1cg5d"]
 script = ExtResource("1_tl3sm")
 id = "anc_torreta_01"
-posicion = Vector3(0, 11.7, -20)
+posicion = Vector3(0, 12.942809, -35.53026)
 arco_grados = 300.0
 tamano_maximo = 3
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_yci7o"]
+[sub_resource type="Resource" id="Resource_0jujy"]
 script = ExtResource("1_tl3sm")
 id = "anc_torreta_02"
-posicion = Vector3(0, 9.8, 54)
+posicion = Vector3(0, 11.443642, 47.423653)
 rotacion = Vector3(0, -3.1415925, 0)
 arco_grados = 300.0
 tamano_maximo = 3
 zona = "popa"
 
-[sub_resource type="Curve" id="Curve_dhqa3"]
+[sub_resource type="Curve" id="Curve_oddbh"]
 _limits = [0.0, 60.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 60), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_4stm3"]
+[sub_resource type="Resource" id="Resource_tdumc"]
 script = ExtResource("2_k4yr3")
 ruido_base = 30.0
-ruido_por_velocidad = SubResource("Curve_dhqa3")
+ruido_por_velocidad = SubResource("Curve_oddbh")
 luz_base = 25.0
 eco_base = 12.0
-huella = PackedStringArray("casco colosal", "torre de mando alta", "chimeneas", "tonelaje insignia")
+huella = PackedStringArray("casco colosal", "boca de horno a proa", "dos chimeneas", "tonelaje insignia")
 tamano_silueta = 180.0
 
 [resource]
@@ -265,11 +185,10 @@ tonelaje = 4
 subclase = "arca"
 modelo = ExtResource("3_04bry")
 masa_toneladas = 42000.0
-velocidad_max = 10.0
 giro_grados_s = 12.0
 segundos_a_velocidad_max = 10.0
-anclajes = Array[ExtResource("1_tl3sm")]([SubResource("Resource_mdurr"), SubResource("Resource_s7h3u"), SubResource("Resource_mtp6d"), SubResource("Resource_344gh"), SubResource("Resource_ukglb"), SubResource("Resource_n31ql"), SubResource("Resource_4cgeh"), SubResource("Resource_d5leg"), SubResource("Resource_tr6pe"), SubResource("Resource_wdvcg"), SubResource("Resource_cg0sv"), SubResource("Resource_yf2kd"), SubResource("Resource_01n6b"), SubResource("Resource_j1fej"), SubResource("Resource_cfexj"), SubResource("Resource_lgyy6"), SubResource("Resource_1cg5d"), SubResource("Resource_0jujy"), SubResource("Resource_oddbh"), SubResource("Resource_tdumc"), SubResource("Resource_0kw18"), SubResource("Resource_kaih1"), SubResource("Resource_il2n1"), SubResource("Resource_8c0ro"), SubResource("Resource_8iutr"), SubResource("Resource_6m13y"), SubResource("Resource_yci7o")])
-firma = SubResource("Resource_4stm3")
-lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s."
+anclajes = Array[ExtResource("1_tl3sm")]([SubResource("Resource_mdurr"), SubResource("Resource_s7h3u"), SubResource("Resource_mtp6d"), SubResource("Resource_344gh"), SubResource("Resource_ukglb"), SubResource("Resource_n31ql"), SubResource("Resource_4cgeh"), SubResource("Resource_d5leg"), SubResource("Resource_tr6pe"), SubResource("Resource_wdvcg"), SubResource("Resource_cg0sv"), SubResource("Resource_yf2kd"), SubResource("Resource_01n6b"), SubResource("Resource_j1fej"), SubResource("Resource_cfexj"), SubResource("Resource_lgyy6"), SubResource("Resource_1cg5d"), SubResource("Resource_0jujy")])
+firma = SubResource("Resource_tdumc")
 potencia_nucleo = 1200.0
 huecos_utilidad_trasera = 3
+lore = "Dreadnought y Arca de la Forja de Batis. Su proa es el Aliento de Batis: al dispararlo vacía el núcleo y queda a oscuras unos 5 s."

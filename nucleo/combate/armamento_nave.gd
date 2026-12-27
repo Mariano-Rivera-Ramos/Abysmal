@@ -724,14 +724,38 @@ func linea_libre_a(otra: Node3D) -> bool:
 	return RocaBatalla.libre(centro_global(), centro_global_de(otra), radio_en_planta(), r)
 
 
+## Punta de los cañones de cada malla de torreta: x del cañón de fuera, y, z.
+static var _puntas := {}
+
+
+## Dónde acaba el cañón `c` de `canones`, en las coordenadas de la torreta. Sale de la
+## malla: los cañones son lo que más se adelanta (-Z).
+static func boca_local(pieza: Node3D, c: int, canones: int) -> Vector3:
+	var malla := (pieza as MeshInstance3D).mesh if pieza is MeshInstance3D else null
+	if malla == null:
+		return Vector3(0.0, 0.0, -3.5)
+	if not _puntas.has(malla):
+		var frente := malla.get_aabb().position.z
+		var punta := AABB()
+		var primera := true
+		for s in malla.get_surface_count():
+			for v: Vector3 in malla.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				if v.z < frente * 0.97:
+					punta = AABB(v, Vector3.ZERO) if primera else punta.expand(v)
+					primera = false
+		# El cañón es redondo: su radio es la mitad de lo que mide de alto.
+		_puntas[malla] = Vector3(maxf(punta.end.x - punta.size.y * 0.5, 0.0), punta.get_center().y, frente)
+	var p: Vector3 = _puntas[malla]
+	return Vector3(lerpf(-p.x, p.x, c / (canones - 1.0)) if canones > 1 else 0.0, p.y, p.z)
+
+
 ## Dispara el cañón `c` de la torreta (uno de la andanada escalonada).
 func _disparar_torreta(t: Dictionary, c: int) -> void:
 	var arma: ArmaDef = t.arma
 	var pieza: Node3D = t.pieza
 	var r := (pieza as MeshInstance3D).get_aabb().size.x * 0.5 if pieza is MeshInstance3D else 1.0
 	t.brillo = 1.0
-	var x := (c - (arma.canones - 1) * 0.5) * r * 0.45
-	var boca := pieza.global_transform * Vector3(x, 0.0, -r * 3.5)
+	var boca := pieza.global_transform * boca_local(pieza, c, arma.canones)
 	var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
 	var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
 	disparos_hechos += 1

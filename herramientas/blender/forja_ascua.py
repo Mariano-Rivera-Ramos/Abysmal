@@ -1,5 +1,7 @@
 """ASCUA: casco ligero de exploración de la Forja de Batis (15 m).
 
+Modelo ANTERIOR: el que se juega es ascua_tubos.glb, de forja_juego.py.
+
 Uso (desde la raíz del repositorio):
   blender -b -P herramientas/blender/forja_ascua.py -- [--render carpeta]
 o con el módulo bpy de Python:
