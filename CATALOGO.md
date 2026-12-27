@@ -22,6 +22,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`
 - `velocidad_de(n: Node3D) -> Vector3`: Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
+- `boca_local(pieza: Node3D, c: int, canones: int) -> Vector3`: Dónde acaba el cañón `c` de `canones`, en las coordenadas de la torreta.
 
 **`Bengala`** · `nucleo/combate/bengala.gd`
 

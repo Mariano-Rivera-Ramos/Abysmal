@@ -2513,6 +2513,33 @@ func _casco_largo(casco: CascoDef) -> float:
 	return {"Ascua": 15.0, "Martillo": 60.0, "Crisol": 180.0}.get(casco.nombre, 1.0)
 
 
+## Las antiproximidad que no siguen el orden de su número: primero estribor, luego babor, de proa a popa.
+func _antiprox_desordenadas(anclajes: Array[Anclaje]) -> PackedStringArray:
+	var ap := anclajes.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX)
+	ap.sort_custom(func(x, y): return x.id < y.id)
+	var mal := PackedStringArray()
+	for i in ap.size():
+		var de_estribor := i < ap.size() / 2
+		var sigue: bool = i % (ap.size() / 2) == 0 or ap[i].posicion.z > ap[i - 1].posicion.z
+		if (ap[i].posicion.x > 0.0) != de_estribor or not sigue:
+			mal.append(ap[i].id)
+	return mal
+
+
+## Por qué están mal repartidas las antiproximidad ("" si están bien): cada una con
+## su pareja en el otro costado, y las de un costado a lo largo de un cuarto de la nave.
+func _antiprox_mal_repartidas(anclajes: Array[Anclaje], largo: float) -> String:
+	var ap := anclajes.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX)
+	var z := []
+	for x in ap:
+		var espejo := Vector3(-x.posicion.x, x.posicion.y, x.posicion.z)
+		if not ap.any(func(y): return y.posicion.distance_to(espejo) < largo * 0.01):
+			return "%s no tiene pareja en el otro costado" % x.id
+		z.append(x.posicion.z)
+	var tramo: float = z.max() - z.min()
+	return "" if tramo >= largo * 0.25 else "solo ocupan %.0f m de %.0f" % [tramo, largo]
+
+
 func _prueba_zonas_forja() -> void:
 	print("Zonas de impacto de la Forja")
 	for nombre in ["ascua", "martillo", "crisol"]:
@@ -2539,8 +2566,8 @@ func _prueba_zonas_forja() -> void:
 		var peor := 99
 		for lado in [["babor", -1.0], ["estribor", 1.0]]:
 			for k in 21:
-				# Un torpedo que llega a ese tramo, a 40 m del casco.
-				var punto := Vector3(lado[1] * 40.0, 0.0, lerpf(-0.5, 0.5, k / 20.0) * largo)
+				# Un torpedo que va a ese tramo, a 100 m: aún da tiempo a derribarlo.
+				var punto := Vector3(lado[1] * 100.0, 0.0, lerpf(-0.5, 0.5, k / 20.0) * largo)
 				var cubren := 0
 				for x in a:
 					var hacia: Vector3 = punto - x.posicion
@@ -2549,6 +2576,25 @@ func _prueba_zonas_forja() -> void:
 						cubren += 1
 				peor = mini(peor, cubren)
 		_comprobar(peor >= 2, "%s: ningún tramo del costado queda sin al menos 2 antiproximidad (%d)" % [nombre, peor])
+		# Estribor y luego babor, de proa a popa: las flotas guardadas recuerdan cada módulo por su número.
+		var orden_mal := _antiprox_desordenadas(a)
+		_comprobar(orden_mal.is_empty(), "%s: las antiproximidad se numeran por estribor y luego por babor, de proa a popa %s" % [nombre, orden_mal])
+		var junta := _antiprox_mal_repartidas(a, largo)
+		_comprobar(junta == "", "%s: las antiproximidad van repartidas y en espejo %s" % [nombre, junta])
+		# La misma prueba tiene que fallar con todas en la proa o con dos cambiadas de lado.
+		var malas: Array[Anclaje] = []
+		for x in a:
+			var y: Anclaje = x.duplicate()
+			if y.tipo == Tipos.TipoAnclaje.ANTIPROX:
+				y.posicion.z = -largo * 0.4
+			malas.append(y)
+		var giradas: Array[Anclaje] = []
+		for x in a:
+			var y: Anclaje = x.duplicate()
+			if y.id == "anc_antiprox_01":
+				y.posicion.x *= -1.0
+			giradas.append(y)
+		_comprobar(_antiprox_mal_repartidas(malas, largo) != "" and _antiprox_mal_repartidas(giradas, largo) != "" and not _antiprox_desordenadas(giradas).is_empty(), "%s: y se nota si se amontonan o cambian de lado" % nombre)
 		var nucleo: Array = a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.NUCLEO)
 		_comprobar(nucleo.size() == 1 and nucleo[0].zona == "ciudadela", "%s: el núcleo está en la ciudadela" % nombre)
 		var motores := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.MOTOR and x.zona != "popa")

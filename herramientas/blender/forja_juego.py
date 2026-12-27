@@ -117,6 +117,21 @@ def boca():
     im.pack()
 
 
+def numerar_antiprox():
+    """Estribor y luego babor, de proa a popa: las flotas guardadas recuerdan cada módulo por su número, y un número no puede cambiar de costado."""
+    anclas = [o for o in K._COL.objects if o.name.startswith("anc_antiprox_")]
+    orden = sorted(anclas, key=lambda o: (o.location.x < 0, -o.location.y))
+    nuevo = {o.name[4:]: f"antiprox_{k + 1:02d}" for k, o in enumerate(orden)}
+    for o in anclas:
+        o["numero"], o.name = nuevo[o.name[4:]], "x_" + o.name
+    for o in anclas:
+        o.name = "anc_" + o["numero"]
+        del o["numero"]
+    for o in K._COL.objects:
+        if o.get("gira") in nuevo:
+            o["gira"] = nuevo[o["gira"]]
+
+
 def armar(nombre):
     """Lo que la maqueta no trae: la antiproximidad y las gemas que faltan, el fuego horneado, las bocas de torpedo y el sensor."""
     d = NAVES[nombre]
@@ -129,6 +144,7 @@ def armar(nombre):
             sitios.append((p, Vector((s, 0, 0))))
     for p, frente in sitios:
         P.antiproximidad(p + frente * 0.4 * d["antiprox"], frente, d["antiprox"])
+    numerar_antiprox()
     for k, (s, (x, y, z)) in enumerate((s, b) for b in d.get("bocas", ()) for s in (1, -1)):
         K.vacio(f"anc_tubo_{k + 1:02d}", (s * x, y, z), rot=K.HACIA_PROA)
     for s in (1, -1):
