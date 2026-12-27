@@ -15,6 +15,7 @@ const NAVES := {
 	"martillo": "res://modelos/forja/martillo.glb",
 	"crisol": "res://modelos/forja/crisol.glb",
 	"crisol_horno": "res://modelos/forja/crisol_horno.glb",
+	"martillo_ariete": "res://modelos/forja/martillo_ariete.glb",
 	"tenebrario": "res://modelos/hadal/tenebrario.glb",
 	"sepulcro": "res://modelos/hadal/sepulcro.glb",
 	"vigilia": "res://modelos/hadal/vigilia.glb",

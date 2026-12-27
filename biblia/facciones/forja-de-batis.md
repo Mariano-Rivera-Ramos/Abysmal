@@ -26,7 +26,7 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 | Casco | Tonelaje | Papel | Tamaño relativo | Armas |
 | --- | --- | --- | --- | --- |
 | **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; la Forja no se esconde, así que delatarse le importa poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
-| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 2 tubos de torpedos, 6 antiproximidad (3 por lado) |
+| **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 4 tubos de torpedos (2 por lado), 6 antiproximidad (3 por lado) |
 | **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble pesada en la popa (detrás de las chimeneas, mirando hacia atrás), 10 antiproximidad (5 por lado), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, menos en el Ascua, que tiene 20 (las torretas grandes le aciertan poco). Las naves no llevan escudo *(en prueba)*.
@@ -174,7 +174,7 @@ La referencia manda: [imagen del Crisol y las Ascuas](../referencias/forja-criso
 - La purga de calor suelta columnas de burbujas desde las chimeneas.
 - Ritmo de luz: **constante**.
 - **Ascua:** versión pequeña y achatada, como las escoltas de la imagen, con torreta mediana en el lomo y un tubo de torpedos a la vista a cada lado de la proa; se lee como un punto con estela de motor. Sin pértiga.
-- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante de la torre y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Un tubo de torpedos a la vista a cada lado de la proa.
+- **Martillo:** versión mediana, más ancha y robusta, con proa reforzada. Sus 2 torretas dobles van en la línea central, una delante de la torre y otra en la popa mirando hacia atrás, como en el Crisol, para que la familia mantenga la misma forma. Dos tubos de torpedos a la vista a cada lado de la proa, uno sobre otro.
 - **Crisol:** la nave de la imagen. **Proa ancha:** el casco no se estrecha y acaba en la boca del Aliento, que forma parte del frente y no es una pieza añadida. Una torreta triple delante de la torre y una doble pesada en la popa, detrás de las chimeneas, mirando hacia atrás. La torre técnica más alta y la mayor cantidad de gemas. Tras el Aliento, todas sus gemas y luces se apagan 5 segundos.
 - Sus ciudades: fraguas, andamios, grúas, estandartes y faroles rojos.
 - Sonido: martilleo, rugido de escapes, metal que se dilata.

@@ -1,10 +1,10 @@
-"""Versión para el juego de las naves de la Forja que salen de una maqueta de concepto: el Crisol de la boca de horno (forja_crisol_concepto.py), aligerado.
+"""Versión para el juego de las naves de la Forja que salen de una maqueta de concepto: el Crisol de la boca de horno (forja_crisol_concepto.py) y el Martillo de la proa de ariete (forja_martillo_concepto.py), aligerados.
 
-Uso: blender --background --factory-startup --python forja_juego.py -- crisol_horno [--sin-hornear] [--silueta <carpeta>] [--salida <carpeta>]
-Escribe arte/blender/forja_crisol_horno.blend y modelos/forja/crisol_horno.glb. No toca el Crisol que se juega (forja_crisol.py, crisol.glb).
+Uso: blender --background --factory-startup --python forja_juego.py -- <crisol_horno|martillo_ariete> [--sin-hornear] [--silueta <carpeta>] [--salida <carpeta>]
+Escribe arte/blender/forja_<nave>.blend y modelos/forja/<nave>.glb. No toca las naves que se juegan (crisol.glb, martillo.glb).
 
 Qué cambia respecto a la maqueta: piezas unidas por función; costuras, remaches y suciedad los pone casco_forja.gdshader; sin barandas ni cables;
-las conductoras son gemas; el fuego de la boca es una textura horneada (brasa_boca). Se añade una antiproximidad por lado en la proa para llegar a las cinco decididas.
+las conductoras son gemas; el fuego de la boca es una textura horneada (brasa_boca). Se añade lo que el dibujo no enseña y la nave necesita: una antiproximidad por lado para llegar a las decididas y, en el Martillo, sus gemas conductoras.
 """
 import importlib
 import os
@@ -19,13 +19,17 @@ from mathutils import Vector
 
 import kit_forja as K
 import hadal_piezas as P
+import forja_piezas as F
 import nave_juego
 
-# Mismos campos que NAVES de hadal_juego.py; eslora, la del Tenebrario.
+# Mismos campos que NAVES de hadal_juego.py; eslora, la de su equivalente de Hadal. boca: tiene horno; bocas: las de torpedo de estribor; gemas: (y, z) de las que se añaden en cada costado.
 NAVES = {
-    "crisol_horno": dict(maqueta="forja_crisol_concepto", largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
+    "crisol_horno": dict(maqueta="forja_crisol_concepto", boca=True, largo=180.0, extremos=(-121.6, 58.5), motor=(0, -106, -2.6), aliento=(0, 57, 3.5), sensor=(0, -15, 34),
                          costado=[(33.0, 10.6)], antiprox=1.0,
                          zonas=dict(semiancho=10.0, z_quilla=-9.6, z_cubierta=12.0, y_proa=-4.0, y_popa=-70.0, techo_proa=20.0, techo_popa=20.0, torre=(-11.0, 14.0, 30.0, 12.0, 39.0), lados=(40.0, -72.0))),
+    "martillo_ariete": dict(maqueta="forja_martillo_concepto", largo=60.0, extremos=(-69.4, 46.7), motor=(0, -60, 1.6), sensor=(0, -2, 25), bocas=[(6.9, 46.5, 3.1), (6.9, 46.5, -0.5)],
+                            costado=[(25.8, 6.2)], antiprox=1.0, gemas=[(-7.0, 3.6), (-14.6, 3.6)],
+                            zonas=dict(semiancho=9.0, z_quilla=-7.4, z_cubierta=8.6, y_proa=7.5, y_popa=-30.0, techo_proa=17.0, techo_popa=17.0, torre=(-1.0, 12.0, 14.0, 9.0, 29.0), lados=(29.0, -34.0))),
 }
 
 # Materiales de la maqueta -> material de juego (nucleo/naves/materiales/<nombre>.tres)
@@ -109,7 +113,7 @@ def boca():
 
 
 def armar(nombre):
-    """Lo que la maqueta no trae: la antiproximidad de proa, el fuego horneado y el sensor."""
+    """Lo que la maqueta no trae: la antiproximidad y las gemas que faltan, el fuego horneado, las bocas de torpedo y el sensor."""
     d = NAVES[nombre]
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
@@ -120,7 +124,13 @@ def armar(nombre):
             sitios.append((p, Vector((s, 0, 0))))
     for p, frente in sitios:
         P.antiproximidad(p + frente * 0.4 * d["antiprox"], frente, d["antiprox"])
-    boca()
+    for k, (s, (x, y, z)) in enumerate((s, b) for b in d.get("bocas", ()) for s in (1, -1)):
+        K.vacio(f"anc_tubo_{k + 1:02d}", (s * x, y, z), rot=K.HACIA_PROA)
+    for s in (1, -1):
+        for y, z in d.get("gemas", ()):
+            F.conductora(*F.pega(s, y, z))
+    if d.get("boca"):
+        boca()
     for o in K._COL.objects:  # el tiro de las chimeneas arde menos que las costuras
         if o.name.startswith("brasa_chimenea"):
             o.data.materials[0] = K._material("forja_tiro", (0, 0, 0), 0.0, 1.0)

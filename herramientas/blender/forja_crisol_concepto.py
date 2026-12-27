@@ -15,30 +15,20 @@ sys.path[:0] = [_AQUI, os.path.join(_AQUI, "concepto")]
 import bpy
 import bmesh
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 import kit_forja as K
 import hadal_piezas as P
+import forja_piezas as F
 from kit_forja import TAU
 from calco import Camara, punto_de_fuga
-from hadal_piezas import Mat, caja, cil, interpola, lamina, luces, malla, movil, principal, rejilla, tubo
+from forja_piezas import FUEGO, aro, baranda, bloque, canon_costado, chimenea, curva, lampara, linea, octo, pega, piel, remaches, respiradero, restar, torreta
+from hadal_piezas import Mat, caja, cil, interpola, malla, principal, rejilla, tubo
 
 CAM = Camara(1344, 756, punto_de_fuga((440, 329), (1000, 240), (653, 458), (1060, 357)), 54, (650, 380), 142.64)
-FUEGO = (1.0, 0.19, 0.002)
 
 
 def materiales():
-    P.materiales()
-    Mat.CASCO = P._metal("forja_casco", (0.125, 0.105, 0.09), (0.035, 0.03, 0.028), 0.85, 0.0)
-    Mat.PLACA = P._metal("forja_placa", (0.2, 0.185, 0.165), (0.07, 0.064, 0.058), 0.4, 0.0)
-    Mat.CUBIERTA = P._metal("forja_cubierta", (0.38, 0.285, 0.185), (0.17, 0.125, 0.085), 0.35, 0.0)
-    Mat.COBRE = P._metal("forja_tubo", (0.36, 0.19, 0.095), (0.12, 0.065, 0.04), 0.3, 0.0)
-    Mat.CHIMENEA = P._metal("forja_chimenea", (0.24, 0.15, 0.1), (0.07, 0.05, 0.042), 1.0, 0.0)
-    Mat.BRASA = K._material("forja_brasa", (0.1, 0.01, 0.0), 0.0, 0.6, FUEGO, 1.0)
-    Mat.GEMA = K._material("forja_gema", (0.3, 0.0, 0.02), 0.0, 0.15, (1.0, 0.012, 0.018), 0.75)
-    Mat.LUZ = K._material("forja_luz", (0.1, 0.08, 0.05), 0.0, 0.5, (1.0, 0.42, 0.07), 1.9)
-    Mat.NUCLEO = K._material("forja_nucleo", (0, 0, 0), 0.0, 1.0, (1.0, 0.42, 0.03), 1.6)
-    Mat.CHISPA = K._material("forja_chispa", (0, 0, 0), 0.0, 1.0, (1.0, 0.16, 0.012), 4.0)
+    F.materiales()
     Mat.LLAMA = _llama()
 
 
@@ -73,7 +63,6 @@ RODA = [(-6.9, 58.5), (-3.5, 56.6), (-0.5, 55.4), (3.0, 54.6), (6.7, 55.0), (13.
 PROA0 = 20.0
 BOCA = Vector((0, 53.4, 3.5))
 BOCA_R = (6.3, 5.4)  # a lo largo y en alto
-_PIEL = None
 
 
 def cubierta(y):
@@ -120,92 +109,8 @@ def casco_proa():
     return o
 
 
-def restar(o, corte):
-    m = o.modifiers.new("corte", "BOOLEAN")
-    m.object, m.operation, m.solver, m.material_mode = corte, "DIFFERENCE", "EXACT", "TRANSFER"
-    bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    o.modifiers.clear()
-    o.data = me
-    bpy.data.objects.remove(corte)
-
-
-def vientre():
-    seg, pasos = (40, 22) if P.LIGERO else (64, 90)
-    ys = sorted({-106 + 145.5 * i / pasos for i in range(pasos + 1)} | {e[0] for e in VIENTRE}) if not P.LIGERO else [e[0] for e in VIENTRE]
-    filas = []
-    for y in ys:
-        r, z = interpola(VIENTRE, y)
-        filas.append([(r * math.sin(a), y, z + r * math.cos(a)) for a in ((k + 0.5) * TAU / seg for k in range(seg))])
-    return rejilla("vientre", filas, Mat.CASCO, True, True, True)
-
-
-def obra():
-    ys = [e[0] for e in OBRA] if P.LIGERO else sorted({-121.6 + 143.6 * i / 50 for i in range(51)} | {e[0] for e in OBRA})
-    filas = []
-    for y in ys:
-        w, wb, t, b = interpola(OBRA, y)
-        lado = [(w, y, t), (w * 0.985, y, t - 1.4), (w * 0.6 + wb * 0.4, y, (t + b) / 2), (wb, y, b)]
-        filas.append(lado + [(-x, y, z) for x, y, z in reversed(lado)])
-    return rejilla("obra_muerta", filas, Mat.CASCO, True, True)
-
-
-def piel(*objs):
-    """Superficie del casco, para pegarle cosas."""
-    global _PIEL
-    bm = bmesh.new()
-    for o in objs:
-        bm.from_mesh(o.data)
-    _PIEL = BVHTree.FromBMesh(bm)
-    bm.free()
-
-
-def pega(lado, y, z, fuera=0.0):
-    """Punto del costado en (y, z) y su normal."""
-    p, n, *_ = _PIEL.ray_cast(Vector((lado * 40, y, z)), Vector((-lado, 0, 0)))
-    if p is None:
-        raise ValueError(f"no hay casco en y={y}, z={z}")
-    n = n if n.x * lado > 0 else -n
-    return p + n * fuera, n
-
-
 def en_casco(px, py, x=-8.0):
-    """(y, z) del casco bajo un píxel del concepto."""
-    for _ in range(4):
-        _, y, z = CAM.en(px, py, x=x)
-        y = min(y, 56.0)
-        z = max(-6.4, min(cubierta(y) - 0.3, z))
-        x = pega(-1, y, z)[0].x
-    return y, z
-
-
-def linea(puntos, r, mat, nombre, lado, fuera=0.02, paso=0.8):
-    """Hilo pegado al casco que pasa por los (y, z)."""
-    sale = []
-    for a, b in zip(puntos, puntos[1:]):
-        n = max(1, round(math.dist(a, b) / (paso * (3 if P.LIGERO else 1))))
-        sale += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
-    return tubo([pega(lado, *p, fuera)[0] for p in sale + [puntos[-1]]], r, mat, nombre)
-
-
-def bolas(nombre, lista, mat):
-    """Muchas bolitas en una sola malla. lista: (centro, radio)."""
-    molde = bmesh.new()
-    bmesh.ops.create_icosphere(molde, subdivisions=1, radius=1)
-    vs, cs = [v.co.copy() for v in molde.verts], [[v.index for v in f.verts] for f in molde.faces]
-    molde.free()
-    me = bpy.data.meshes.new(nombre)
-    me.from_pydata([Vector(p) + v * r for p, r in lista for v in vs], [], [[i + k * len(vs) for i in c] for k in range(len(lista)) for c in cs])
-    me.materials.append(mat)
-    o = bpy.data.objects.new(nombre, me)
-    K._COL.objects.link(o)
-    return o
-
-
-def remaches(puntos, r=0.13):
-    if P.LIGERO or not puntos:
-        return
-    bolas("remache", [(p, r) for p in puntos], Mat.PLACA)
+    return F.en_casco(CAM, cubierta, px, py, x, 56.0, -6.4)
 
 
 def costuras():
@@ -246,19 +151,6 @@ def cubiertas():
     if not P.LIGERO:
         for x in (-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6):
             tubo([(x, y, cubierta(y) + 0.05) for y in range(12, 47 - int(abs(x) * 1.6), 2)], 0.035, Mat.NEGRO, "tabla")
-
-
-def baranda(borde):
-    if P.LIGERO:
-        return
-    for h in (0.6, 1.15):
-        tubo([(x, y, z + h) for x, y, z in borde], 0.045, Mat.PLACA, "baranda")
-    largo = 0.0
-    for a, b in zip(borde, borde[1:]):
-        largo += math.dist(a, b)
-        if largo > 2.2:
-            largo = 0.0
-            tubo([b, (b[0], b[1], b[2] + 1.15)], 0.05, Mat.PLACA, "baranda")
 
 
 # ---------------------------------------------------------------- la boca
@@ -333,16 +225,6 @@ def conductos():
         tubo(curva([Vector((s * x, y, z)) for x, y, z in ((8.6, 41.5, 4.7), (8.9, 34.2, 4.5), (9.3, 26.0, 9.4), (9.5, -0.6, 9.9), (9.0, -3.6, 12))], 6), 0.5, Mat.BRASA, "brasa")
 
 
-def curva(p, n):
-    """Redondea los codos de una línea quebrada."""
-    sale = [p[0]]
-    for a, b, c in zip(p, p[1:], p[2:]):
-        r = min(2.2, (b - a).length * 0.45, (c - b).length * 0.45)
-        u, v = b + (a - b).normalized() * r, b + (c - b).normalized() * r
-        sale += [u * (1 - t) ** 2 + b * 2 * t * (1 - t) + v * t * t for t in (i / n for i in range(n + 1))]
-    return sale + [p[-1]]
-
-
 def aletas():
     for s in (1, -1):
         malla("aleta", [(s * x, y, z + d) for d in (0.55, -0.55) for x, y, z in ((5.2, 45.6, -1.8), (14.4, 42.0, -2.9), (14.4, 38.8, -2.8), (9.0, 38.6, -1.8), (6.4, 35.0, -1.0))],
@@ -372,52 +254,13 @@ def ojos_y_gemas():
             cil(0.62, p - n * 0.2, p + n * 0.16, Mat.LUZ, 8 if P.LIGERO else 16, nombre="luz")
             aro(p + n * 0.1, n, 0.75, 0.17, Mat.COBRE)
         for q in vistas[1]:
-            conductora(*pega(s, *en_casco(*q)))
+            F.conductora(*pega(s, *en_casco(*q)))
         for k, (z, y) in enumerate(chicos):
             p, n = pega(s, y, z)
             cil(0.3, p - n * 0.1, p + n * 0.05, Mat.LUZ if k < 2 else Mat.NEGRO, 6 if P.LIGERO else 10, nombre="luz" if k < 2 else "ojo")
 
 
-def aro(p, n, r, grueso, mat, lados=20):
-    u = n.cross(Vector((0, 0, 1))).normalized()
-    v = n.cross(u)
-    lados = 8 if P.LIGERO else lados
-    tubo([p + (u * math.cos(a) + v * math.sin(a)) * r for a in (k * TAU / lados for k in range(lados))], grueso, mat, "aro", True)
-
-
-def conductora(p, n):
-    """Gema facetada y alargada, engastada en un marco de seis lados."""
-    u = Vector((0, 1, 0))
-    v = n.cross(u).normalized()
-    v = v if v.z > 0 else -v
-    seis = lambda a, b, h: [p + n * h + u * x * a + v * y * b for x, y in ((0, 1), (1, 0.5), (1, -0.5), (0, -1), (-1, -0.5), (-1, 0.5))]
-    malla("marco", seis(1.4, 2.0, -0.4) + seis(1.3, 1.9, 0.35) + seis(1.0, 1.55, 0.35), [tuple((i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i)) for i in range(6)] + [(6 + i, 6 + (i + 1) % 6, 12 + (i + 1) % 6, 12 + i) for i in range(6)], Mat.PLACA)
-    g = malla("gema", [q - p for q in seis(1.02, 1.6, 0.0) + seis(0.5, 0.85, 0.75)], [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [(6, 7, 8, 9, 10, 11), (5, 4, 3, 2, 1, 0)], Mat.GEMA)
-    g.location = p
-    if not P.LIGERO:
-        for a, b in zip(seis(1.0, 1.55, 0.06), seis(0.5, 0.85, 0.77)):
-            tubo([a, b], 0.045, Mat.NEGRO, "reja")
-        tubo(seis(0.5, 0.85, 0.77), 0.045, Mat.NEGRO, "reja", True)
-
-
 # ---------------------------------------------------------------- superestructura
-
-def bloque(y0, y1, x, z0, z1, mat=None, merma=0.5, ventanas=0, luz=True):
-    """Caseta de paredes inclinadas. ventanas: cuántas por costado."""
-    mat = mat or Mat.PLACA
-    malla("caseta", [(s * (x - m), y, z) for z, m in ((z0, 0), (z1, merma)) for s, y in ((1, y0 + m), (1, y1 - m), (-1, y1 - m), (-1, y0 + m))],
-          [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat)
-    x -= merma
-    caja((-x - 0.15, y0 + merma - 0.15, z1 - 0.12), (x + 0.15, y1 - merma + 0.15, z1 + 0.12), Mat.PLACA, "cornisa")
-    for k in range(ventanas):
-        y = y0 + (y1 - y0) * (k + 0.5) / ventanas
-        for s in (1, -1):
-            caja((s * (x + merma * 0.4), y - 0.24, z0 + (z1 - z0) * 0.5 - 0.35), (s * (x + merma * 0.55 + 0.12), y + 0.24, z0 + (z1 - z0) * 0.5 + 0.35), Mat.LUZ if luz else Mat.NEGRO, "luz" if luz else "hueco")
-
-
-def octo(y, tramos, mat, nombre="torre", alarga=1.0):
-    return rejilla(nombre, [[(r * math.sin(a), y + alarga * r * math.cos(a), z) for a in ((k + 0.5) * TAU / 8 for k in range(8))] for r, z in tramos], mat, True, True)
-
 
 def torre():
     bloque(-21, 1.5, 6.0, 11.9, 16.2, merma=0.7)
@@ -478,35 +321,10 @@ def mastil():
     cil(0.55, (0, y + 2.0, 28.8), (0, y + 2.0, 29.9), Mat.PLACA, 8)
 
 
-def respiradero(p, s, r, alto):
-    """Tubo de ventilación con la boca doblada hacia fuera."""
-    x, y, z = p
-    tubo(curva([Vector((x, y, z)), Vector((x, y, z + alto)), Vector((x + s * r * 3.6, y, z + alto - r))], 2 if P.LIGERO else 6), r, Mat.PLACA if r < 0.55 else Mat.COBRE, "respiradero").data.bevel_resolution = 2
-
-
-def chimenea(y, z0, z1, r, rake):
-    a, b = Vector((0, y, z0)), Vector((0, y - rake, z1))
-    d = (b - a).normalized()
-    lados = 32 if P.LIGERO else 40
-    cil(r, a, b, Mat.CHIMENEA, lados, r * 1.0, "chimenea")
-    cil(r * 1.12, a, a + d * 1.6, Mat.CHIMENEA, lados, nombre="chimenea")
-    for f in (0.35, 0.58, 0.8):
-        cil(r * 1.03, a.lerp(b, f) - d * 0.12, a.lerp(b, f) + d * 0.12, Mat.HIERRO, lados, nombre="zuncho")
-    cil(r * 1.08, b - d * 0.5, b, Mat.PLACA, lados, nombre="corona")
-    cil(r * 0.9, b - d * 0.1, b + d * 0.04, Mat.NEGRO, lados, nombre="hollin")
-    cil(r * 0.7, b, b + d * 0.1, Mat.BRASA, lados, nombre="brasa_chimenea")
-    for s in (1, -1):
-        cil(0.36, a + Vector((s * r * 0.72, r * 0.72, 0)), a.lerp(b, 0.82) + Vector((s * r * 0.75, r * 0.75, 0)), Mat.PLACA, 6)
-        tubo([a.lerp(b, 0.75) + Vector((s * r, 0, 0)), (s * 6.0, y - 7.0, z0 - 1.0)], 0.045, Mat.HIERRO, "cable")
-        for k in (0, 1):
-            respiradero((s * (r + 0.7), y - 1.2 - 1.9 * k, z0 - 0.6), s, 0.62, 4.4)
-    K.vacio(f"anc_purga_{1 if y > -40 else 2:02d}", b + d * 0.3, rot=(math.pi / 2, 0, 0))
-
-
 def cuerpo_central():
     bloque(-57.5, -21, 6.4, 11.9, 14.4, merma=0.4)
     bloque(-36.5, -24.5, 5.8, 14.4, 16.6, Mat.CHIMENEA, ventanas=4)
-    chimenea(-29.5, 16.4, 29.0, 4.0, 1.4)
+    chimenea(1, -29.5, 16.4, 29.0, 4.0, 1.4, (6.0, -7.0, -1.0))
     bloque(-44.0, -36.5, 5.4, 14.4, 17.2, merma=0.9)
     bloque(-43.2, -37.3, 4.7, 17.2, 19.4, merma=0.7)
     for s in (1, -1):
@@ -516,7 +334,7 @@ def cuerpo_central():
         for k in range(5):
             respiradero((s * 5.5, -43.0 + 1.35 * k, 14.4), s, 0.32, 1.8)
     bloque(-55.0, -44.0, 5.6, 14.4, 16.4, Mat.CHIMENEA, ventanas=4)
-    chimenea(-48.5, 16.2, 27.6, 3.75, 1.3)
+    chimenea(2, -48.5, 16.2, 27.6, 3.75, 1.3, (6.0, -7.0, -1.0))
     # Caseta de popa con su pieza ligera
     malla("caseta", [(s * x, y, z) for z, x, a, b in ((10.6, 6.0, -66.5, -55), (15.2, 4.4, -64.0, -55)) for s, y in ((1, a), (1, b), (-1, b), (-1, a))],
           [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], Mat.PLACA)
@@ -550,36 +368,6 @@ def trastos():
 
 # ---------------------------------------------------------------- armas
 
-def torreta(y, sentido, tubos, elevacion):
-    """Torreta grande de caras planas, con el frente tumbado y los cañones en sus ranuras."""
-    z = cubierta(y)
-    f = lambda x, v, h: (x, y + sentido * v, z + h)
-    lados = 20 if P.LIGERO else 48
-    cil(6.0, (0, y, z - 0.1), (0, y, z + 0.6), Mat.PLACA, lados)
-    cil(5.4, (0, y, z + 0.5), (0, y, z + 1.0), Mat.NEGRO, lados)
-    antes = set(K._COL.objects)
-    bajo = [(-4.0, 5.2), (4.0, 5.2), (4.9, 3.6), (4.9, -4.8), (3.4, -7.0), (-3.4, -7.0), (-4.9, -4.8), (-4.9, 3.6)]
-    tapa = [(-3.4, 1.9), (3.4, 1.9), (4.1, 0.9), (4.1, -4.6), (2.9, -6.3), (-2.9, -6.3), (-4.1, -4.6), (-4.1, 0.9)]
-    rejilla("torreta", [[f(*p, 0.95) for p in bajo], [f(*p, 2.2) for p in ((a * 1.02, b) for a, b in bajo)], [f(*p, 4.7) for p in tapa]], Mat.PLACA, True, True)
-    for a, b in ((-1.8, -1.2), (1.6, -3.6)):
-        caja(f(a - 0.9, b - 0.8, 4.6), f(a + 0.9, b + 0.8, 5.15), Mat.PLACA, "escotilla")
-    g = math.radians(elevacion)
-    d = Vector((0, sentido * math.cos(g), math.sin(g)))
-    for s in (1, -1):
-        caja(f(s * 3.8, -6.0, 2.6), f(s * 6.0, -4.4, 4.0), Mat.PLACA, "telemetro")
-        caja(f(s * 4.3, 0.2, 2.6), f(s * 5.0, 1.0, 3.3), Mat.PLACA, "visor")
-    for k in range(tubos):
-        x = (k - (tubos - 1) / 2) * 2.6
-        a = Vector(f(x, 3.2, 2.7))
-        malla("ranura", [f(x + s * 0.62, v, h) for s in (1, -1) for v, h in ((5.24, 1.5), (4.6, 2.3), (2.3, 4.5), (2.0, 4.2), (4.0, 1.5))], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)], Mat.NEGRO)
-        n = 8 if P.LIGERO else 16
-        cil(0.72, a, a + d * 4.6, Mat.PLACA, n, 0.6, "canon")
-        cil(0.5, a + d * 4.4, a + d * 13.6, Mat.PLACA, n, 0.42, "canon")
-        cil(0.56, a + d * 13.2, a + d * 14.2, Mat.PLACA, n, nombre="canon")
-        cil(0.34, a + d * 14.15, a + d * 14.24, Mat.NEGRO, n, nombre="canon")
-    movil("torreta", (0, y, z + 0.95), sentido, antes)
-
-
 def casamata(s, y):
     """Pieza del costado: repisa de seis lados, nicho oscuro y torreta pequeña de dos cañones."""
     z = 8.1
@@ -589,13 +377,7 @@ def casamata(s, y):
     malla("nicho", [(s * x, y + v, h) for x in (7.5, 8.16) for v, h in ((-2.5, z), (-2.5, 10.4), (-1.6, 11.4), (1.6, 11.4), (2.5, 10.4), (2.5, z))], [tuple(range(6)), tuple(range(6, 12))] + [(k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k) for k in range(6)], Mat.NEGRO)
     p = Vector((s * 9.9, y, z))
     cil(1.75, p, p + Vector((0, 0, 0.35)), Mat.HIERRO, 14)
-    antes = set(K._COL.objects)
-    perfil = [(-1.7, 0.35), (1.7, 0.35), (1.7, 1.9), (0.9, 2.95), (-1.1, 3.05), (-1.7, 2.5)]
-    malla("casamata", [(p.x + s * a, y + v, z + h) for v in (-1.55, 1.55) for a, h in perfil], [tuple(range(6)), tuple(range(6, 12))] + [(k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k) for k in range(6)], Mat.PLACA)
-    for v in (-0.5, 0.5):
-        cil(0.42, p + Vector((s * 1.4, v, 1.55)), p + Vector((s * 2.0, v, 1.55)), Mat.NEGRO, 8)
-        cil(0.2, p + Vector((s * 1.6, v, 1.55)), p + Vector((s * 5.0, v, 1.6)), Mat.PLACA, 6 if P.LIGERO else 10)
-    movil("antiprox", p + Vector((0, 0, 1.55)), 1, antes, -s * math.pi / 2)
+    canon_costado(p, s)
 
 
 # ---------------------------------------------------------------- escena
@@ -603,7 +385,7 @@ def casamata(s, y):
 def nave():
     K.usar_coleccion(K.escena_nueva("Crisol"))
     materiales()
-    p, v, o = casco_proa(), vientre(), obra()
+    p, v, o = casco_proa(), F.vientre(VIENTRE), F.obra(OBRA)
     piel(p, v, o)
     costuras()
     cubiertas()
@@ -615,55 +397,17 @@ def nave():
     torre()
     cuerpo_central()
     trastos()
-    torreta(4.0, 1, 3, 3)
-    torreta(-79.0, -1, 2, 13)
+    torreta(4.0, cubierta(4.0), 1, 3, 3)
+    torreta(-79.0, cubierta(-79.0), -1, 2, 13)
     for s in (1, -1):
         for y in (-18.5, -27.6, -36.7, -45.8):
             casamata(s, y)
-    for o in K._COL.objects:  # cilindros lisos con sus tapas en arista viva
-        if o.type == "MESH" and o.data.polygons and o.data.polygons[0].use_smooth:
-            o.data.set_sharp_from_angle(angle=math.radians(35))
-
-
-def _humo(a, alto, r, semilla):
-    """Columna de vapor que sale de la chimenea y se abre."""
-    m = bpy.data.materials.new("humo")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    n = lambda t: nt.nodes.new("ShaderNode" + t)
-    coord, ruido, rango, borde, caida, por, por2, vol, sale = n("TexCoord"), n("TexNoise"), n("MapRange"), n("TexGradient"), n("MapRange"), n("Math"), n("Math"), n("VolumePrincipled"), n("OutputMaterial")
-    ruido.noise_dimensions = "4D"
-    borde.gradient_type = "SPHERICAL"
-    for k, v in (("Scale", 2.6), ("Detail", 6.0), ("Distortion", 0.8), ("W", semilla)):
-        ruido.inputs[k].default_value = v
-    for k, v in (("From Min", 0.5), ("From Max", 0.7)):
-        rango.inputs[k].default_value = v
-    for k, v in (("From Min", 0.0), ("From Max", 0.45)):
-        caida.inputs[k].default_value = v
-    por.operation = por2.operation = "MULTIPLY"
-    por2.inputs[1].default_value = 0.8
-    vol.inputs["Color"].default_value = (0.5, 0.55, 0.58, 1)
-    for x, z in ((coord.outputs["Object"], ruido.inputs["Vector"]), (coord.outputs["Object"], borde.inputs[0]), (ruido.outputs[0], rango.inputs["Value"]), (borde.outputs[1], caida.inputs["Value"]), (rango.outputs[0], por.inputs[0]),
-                 (caida.outputs[0], por.inputs[1]), (por.outputs[0], por2.inputs[0]), (por2.outputs[0], vol.inputs["Density"]), (vol.outputs[0], sale.inputs["Volume"])):
-        nt.links.new(x, z)
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1)
-    o = K.objeto("humo", bm, m, pos=Vector(a) + Vector((0, -alto * 0.25, alto * 0.62)), rot=(0.42, 0, 0))
-    o.scale, o["efecto"] = (r, r, alto * 0.8), 1
-
-
-def lampara(p, w, r, color=(1.0, 0.3, 0.06)):
-    d = bpy.data.lights.new("fuego", "POINT")
-    d.energy, d.color, d.shadow_soft_size = w, color, r
-    o = bpy.data.objects.new("fuego", d)
-    o.location, o["efecto"] = p, 1
-    K._COL.objects.link(o)
+    F.cantos()
 
 
 def ambiente(rng):
     for y, z, r in ((-31, 29, 5.5), (-50, 27.8, 5.0)):
-        _humo((0, y, z), 22, r * 1.25, y)
+        F.humo((0, y, z), 22, r * 1.25, y)
         lampara((0, y, z + 2.5), 1100, 2.0)
     lampara(BOCA + Vector((0, 1.5, 0)), 5000, 3.0)
     lampara(BOCA + Vector((0, 9, -1)), 3000, 3.0)
@@ -688,26 +432,14 @@ def ambiente(rng):
         for _ in range(60):
             k = rng.random() ** 1.4
             bola(burbujas, (x + rng.gauss(0, 0.3 + k), y - 2 * k + rng.gauss(0, 0.3 + k), z + alto * k), rng.uniform(0.04, 0.2))
-    bolas("chispas", chispas, Mat.CHISPA)["efecto"] = 1
-    bolas("burbujas", burbujas, K._material("burbuja", (0.4, 0.5, 0.52), 0.0, 0.2, (0.3, 0.42, 0.45), 0.06))["efecto"] = 1
+    F.chispas_y_burbujas(chispas, burbujas)
 
 
 def construir():
     nave()
     rng = random.Random(5)
     ambiente(rng)
-    P.nieve_marina(CAM, rng, 120)
-    luces((0.4, 0.75), (-0.7, 0.25, 1.0), (0.6, -0.5, 0.6))
-    # El fondo de Hadal es añil; el de la Forja, verde azulado
-    for n in bpy.context.scene.world.node_tree.nodes:
-        if n.type == "VALTORGB":
-            for e in n.color_ramp.elements:
-                r, g, b, a = e.color
-                e.color = (r * 0.45, (g + b) * 0.26, b * 0.4, a)
-    bpy.data.objects["contra"].data.color = (0.35, 0.7, 0.85)
-    bpy.data.objects["contra"].data.energy = 1.2
-    bpy.data.objects["cenital"].data.color = (1.0, 0.95, 0.88)
-    bpy.data.objects["cenital"].data.energy = 5.2
+    F.fondo(CAM, rng)
 
 
 VISTAS = {"proa": ((-62, 138, 22), (0, 22, 6), 40), "popa": ((-105, -190, 62), (0, -42, 8), 42), "arriba": ((0, -32, 265), (0, -32, 0), 48)}
