@@ -56,6 +56,7 @@ func _initialize() -> void:
 	_prueba_crisol_con_chicas()
 	_prueba_despegue()
 	_prueba_puesto_de_camino()
+	_prueba_ordenes_seguidas_y_recodo()
 	await _prueba_movimiento()
 	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
@@ -3524,6 +3525,90 @@ func _prueba_puesto_de_camino() -> void:
 		for m in lista:
 			m.nave.free()
 		g.free()
+
+
+## Un grupo ya formado en su sitio, mirando a +X.
+func _grupo_formado(flota: Array, tipo: FormacionFlota.Tipo, en := Vector3.ZERO, separacion := 160.0) -> GrupoFlota:
+	var lista: Array[MotorNave] = []
+	for nombre in flota:
+		lista.append(_nave_de_medidas(nombre, en))
+	var g := GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	g.formar(lista, tipo, separacion)
+	var puestos := g.puestos_mundo()
+	for i in puestos.size():
+		g.motores[i].nave.global_position = puestos[i]
+	return g
+
+
+func _borrar_grupo(g: GrupoFlota) -> void:
+	for m in g.motores:
+		m.nave.free()
+	g.free()
+
+
+## Girar en el sitio, órdenes repetidas a mitad de camino (así persigue la IA) y una
+## ruta con recodo entre paredes.
+func _prueba_ordenes_seguidas_y_recodo() -> void:
+	print("Órdenes seguidas y recodos en formación")
+	var flota := ["crisol", "martillo", "martillo", "ascua", "ascua", "ascua"]
+	for grados: float in [90.0, 180.0]:
+		var g := _grupo_formado(flota, FormacionFlota.Tipo.CUNA)
+		var sitio := g.motores[0].nave.global_position
+		var rumbo := wrapf(g.rumbo + deg_to_rad(grados), -PI, PI)
+		g.mover_a(g.centro, rumbo)
+		var mirando := func(m: MotorNave) -> bool: return absf(wrapf(m.nave.rotation.y - rumbo, -PI, PI)) < 0.05
+		var t := _simular_grupo(g, 90.0, func(): return g.desorden() < 15.0 and g.motores.all(mirando))
+		_comprobar(t < 38.0, "girar %.0f° en el sitio: formadas y mirando allí antes de 38 s (%.0f s)" % [grados, t], "los puestos giran poco a poco y las naves los persiguen: GrupoFlota._encarar")
+		var movido := MotorNave.distancia_plana(sitio, g.motores[0].nave.global_position)
+		_comprobar(movido < 5.0, "y el Crisol no se mueve de su sitio (%.1f m)" % movido)
+		_borrar_grupo(g)
+	# Un blanco que cruza por delante, con una orden nueva cada 3 s.
+	var g := _grupo_formado(flota, FormacionFlota.Tipo.CUNA)
+	var inversiones := 0
+	for k in 30 * 60:
+		if k % 90 == 0:
+			var blanco := Vector3(900, 0, -400 + k * 0.5)
+			g.mover_a(blanco, MotorNave.rumbo_de(blanco - g.centro))
+		var antes := g.motores.map(func(m): return m.velocidad)
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+		for i in g.motores.size():
+			inversiones += int(antes[i] * g.motores[i].velocidad < 0.0)
+	_comprobar(inversiones == 0, "persiguiendo con una orden cada 3 s, ninguna cambia entre proa y popa (%d veces)" % inversiones)
+	# 60 s a 8,5 m/s son unos 500 m.
+	_comprobar(g.centro.x > 400.0, "y el grupo no pierde el paso (avanza %.0f m en 60 s)" % g.centro.x)
+	var llega := _simular_grupo(g, 120.0, func(): return not g.ocupado() and g.desorden() < 15.0)
+	_comprobar(llega < 120.0, "al acabar las órdenes llega en formación (%.0f s)" % llega)
+	_borrar_grupo(g)
+	# Dos trincheras en ángulo recto, con roca entre la salida y la llegada.
+	var mapa := MapaAbismo.new()
+	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
+	mapa.despliegues = PackedVector2Array()
+	mapa.tamano = Vector2(1600, 1600)
+	mapa.resolucion = 10.0
+	for puntas: Array in [[Vector3(-700, 0, 0), Vector3(300, 0, 0)], [Vector3(300, 0, 0), Vector3(300, 0, 700)]]:
+		var talla := TallaTrinchera.new()
+		talla.ancho = 320.0
+		talla.irregularidad = 0.0
+		talla.curve = Curve3D.new()
+		for p: Vector3 in puntas:
+			talla.curve.add_point(p)
+		mapa.add_child(talla)
+	root.add_child(mapa)
+	g = _grupo_formado(["martillo", "ascua", "ascua", "ascua"], FormacionFlota.Tipo.ESCOLTA, Vector3(-500, 0, 0), 100.0)
+	for m in g.motores:
+		m.mapa = mapa
+	var fuera := g.mover_a(Vector3(300, 0, 500))
+	_comprobar(fuera.is_empty() and g.ruta_pendiente().size() > 2, "entre paredes hay ruta con recodo para todas")
+	var en_roca := [0]
+	var tarda := _simular_grupo(g, 200.0, func():
+		en_roca[0] += int(g.motores.any(func(m): return not mapa.es_navegable(m.nave.global_position)))
+		return not g.ocupado() and g.desorden() < 15.0)
+	_comprobar(tarda < 90.0, "doblan el recodo y llegan formadas antes de 90 s (%.0f s)" % tarda, "una nave atascada en la pared: GrupoFlota._hacia_el_final")
+	_comprobar(en_roca[0] == 0, "sin que ninguna entre en la roca (%d pasos)" % en_roca[0])
+	_borrar_grupo(g)
+	mapa.free()
 
 
 ## Avanza `g` y sus naves hasta que se cumpla `fin` o pasen `tope` segundos. Devuelve
