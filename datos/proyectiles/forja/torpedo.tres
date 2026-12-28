@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ProyectilDef" format=3]
 
 [ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_qepqu"]
+[ext_resource type="Resource" path="res://datos/sonidos/torpedo.tres" id="2_sonido"]
 
 [resource]
 script = ExtResource("1_qepqu")
@@ -14,3 +15,4 @@ duracion_luz_impacto = 2.5
 grosor = 0.55
 burbujas_por_metro = 0.8
 radio_explosion = 28.0
+sonido = ExtResource("2_sonido")

@@ -42,6 +42,10 @@ func _ready() -> void:
 	add_child(_luz)
 
 
+func segundos_hasta_reventar() -> float:
+	return _vida * REVENTON - _t
+
+
 static func _material(c: Color) -> ShaderMaterial:
 	if not _materiales.has(c):
 		var m := ShaderMaterial.new()

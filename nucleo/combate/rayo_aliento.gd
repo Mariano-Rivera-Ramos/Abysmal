@@ -169,6 +169,7 @@ func _chocar(punto: Vector3) -> void:
 	_pasar_a(Fase.SOSTIENE)
 	EfectosArmas.explosion(get_parent(), punto, arma.radio_explosion_a(frente) * 0.75, color,
 			arma.radio_luz_a_distancia(frente), arma.duracion_luz_a_distancia(frente))
+	Sonidos.tocar(self, punto, arma.proyectil.sonido)
 	choca.emit(punto, frente)
 
 

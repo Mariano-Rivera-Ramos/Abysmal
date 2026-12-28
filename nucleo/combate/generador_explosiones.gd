@@ -20,6 +20,8 @@
 class_name GeneradorExplosiones
 extends Node3D
 
+const SONIDO_DERRIBO := preload("res://datos/sonidos/torpedo_derribado.tres")
+
 var receta: ExplosionDef
 var escala := 1.0
 var color := Color.BLACK
@@ -63,7 +65,9 @@ static func receta_arma(arma: ArmaDef, tipo: ExplosionDef.Detonacion) -> Explosi
 		d.radio = maxf(p.radio_explosion, 0.5)
 		d.luz_por_metro = p.radio_luz_impacto / d.radio
 		d.duracion_luz = p.duracion_luz_impacto
+		d.sonido = p.sonido
 		if tipo == ExplosionDef.Detonacion.DERRIBO:
+			d.sonido = SONIDO_DERRIBO
 			d.radio *= 0.45
 			d.luz_por_metro *= 1.1
 			d.duracion_luz = minf(d.duracion_luz, 1.0)
@@ -90,6 +94,7 @@ func _ready() -> void:
 	var duracion_luz := receta.duracion_luz * clampf(sqrt(escala), 0.4, 2.0)
 	var pos := punto
 	var mundo := get_parent()
+	var revienta_en := -1.0
 	if receta.con_destello and receta.tamano_destello > 0.0:
 		EfectosArmas.destello(mundo, pos, r * receta.tamano_destello * EfectosArmas.ESCALA_ESTALLIDOS, color, radio_luz * 0.4, clampf(0.08 + r * 0.004, 0.08, 0.3), 3.0)
 	if receta.con_pulso:
@@ -115,6 +120,7 @@ func _ready() -> void:
 		im.escala_burbujas = receta.escala_burbujas
 		mundo.add_child(im)
 		im.global_position = pos
+		revienta_en = im.segundos_hasta_reventar()
 	if receta.con_metal and _pegada_al_casco(r) and ImpactoCasco.hay_atlas():
 		var i := ImpactoCasco.new()
 		# Con pulso, el metal es la parte del casco que salta; sin él, es todo.
@@ -130,6 +136,7 @@ func _ready() -> void:
 		EfectosArmas.explosion(mundo, pos, r, color, radio_luz, duracion_luz)
 	if receta.con_columna and r >= receta.radio_min_columna:
 		_burbujas_columna(mundo, pos, r)
+	Sonidos.tocar(self, pos, receta.sonido if receta.sonido else Sonidos.de_explosion(r), revienta_en)
 	SistemaVision.destello_revelador(pos, radio_luz, receta.segundos_revela)
 	for k in receta.secundarias:
 		_cadena.append(_rng.randf_range(0.15, 1.0) * receta.segundos_cadena)

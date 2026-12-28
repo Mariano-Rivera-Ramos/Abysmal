@@ -11,7 +11,7 @@ import re
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "CATALOGO.md"
 TEMAS = {
-    "combate": "Combate y efectos", "luces": "Luces", "espacio": "Espacio y roca", "movimiento": "Movimiento",
+    "combate": "Combate y efectos", "sonido": "Sonido", "luces": "Luces", "espacio": "Espacio y roca", "movimiento": "Movimiento",
     "vision": "Sonar y visión", "ia": "IA", "naves": "Naves", "gemas": "Gemas", "datos": "Datos",
     "ambiente": "Mapas y ambiente", "interfaz": "Interfaz", "": "Sombreadores comunes",
 }

@@ -12,11 +12,11 @@ $Grupos = @{
 	menus = "titulo glosario"
 	tiro = "blindaje armas_forja parabola tiro_adelantado punteria origen_disparo aliados_en_trayectoria arcos_tiro angulo_de_tiro punto_impacto flak torpedos_de_modulo"
 	arcas = "aliento apagavelas punteria_aliento"
-	efectos = "efectos_armas generador_explosiones gestor_luces flak punto_impacto"
+	efectos = "sonidos efectos_armas generador_explosiones gestor_luces flak punto_impacto"
 	modelos = "procesador_modelo prefijos_forja modelo_ascua modelo_martillo modelo_crisol modelos_hadal puntos_gema zonas_forja"
 	astillero = "astillero flota_jugador modulos_en_batalla"
 	datos = "diseno_valido diseno_invalido firma_por_estado eco_y_amortiguacion caida_con_distancia"
-	vision = "perfiles niebla ping roca_batalla"
+	vision = "sonidos perfiles niebla ping roca_batalla"
 	mapas = "atmosferas relieve mapa_abismo roca_batalla fondo_abisal mapa_escaramuza"
 	espacio = "rejilla"
 	bengala = "bengala punteria_bengalas"
@@ -49,6 +49,7 @@ $Tabla = @(
 	@("^nucleo/combate/torpedo", "tiro apagavelas niebla roca_batalla ayuda_en_batalla", "antiproximidad", "una"),
 	@("^nucleo/combate/implosion|^datos/efectos/ruido_implosion", "efectos", "batalla explosiones antiproximidad", "hadal"),
 	@("^nucleo/combate/|^datos/(efectos|effekseer)/", "efectos arcas bengala hundimiento", "batalla explosiones antiproximidad", "dos"),
+	@("^nucleo/sonido/|^nucleo/datos/sonido_def|^datos/sonidos/|^default_bus_layout", "sonidos ping", "batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/datos/explosion_def", "efectos", "batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/datos/(aliento|apagavelas)_def", "arcas armas_forja modulos_en_batalla", "", "una"),
 	@("^datos/explosiones/", "efectos", "", "una"),

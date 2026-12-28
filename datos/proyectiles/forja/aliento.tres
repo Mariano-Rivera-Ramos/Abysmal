@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ProyectilDef" format=3]
 
 [ext_resource type="Script" path="res://nucleo/datos/proyectil_def.gd" id="1_5kdy1"]
+[ext_resource type="Resource" path="res://datos/sonidos/aliento.tres" id="2_sonido"]
 
 [resource]
 script = ExtResource("1_5kdy1")
@@ -10,3 +11,4 @@ dano = 450.0
 radio_luz_impacto = 260.0
 duracion_luz_impacto = 5.0
 radio_explosion = 80.0
+sonido = ExtResource("2_sonido")

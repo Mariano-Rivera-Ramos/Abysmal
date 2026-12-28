@@ -40,3 +40,5 @@ extends Resource
 @export_range(0.0, 10.0, 0.01) var burbujas_por_metro: float = 0.0
 ## Radio de la bola de burbujas del impacto a distancia mínima, en metros.
 @export_range(0.0, 200.0, 0.1) var radio_explosion: float = 3.0
+## Lo que se oye al estallar. Vacío = nada.
+@export var sonido: SonidoDef

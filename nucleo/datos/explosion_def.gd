@@ -81,6 +81,10 @@ enum Detonacion {
 ## Color de las secundarias (gemas que revientan). Negro = el mismo color.
 @export var color_secundarias: Color = Color.BLACK
 
+@export_group("Sonido")
+## Vacío = el que toque por su tamaño (Sonidos.de_explosion).
+@export var sonido: SonidoDef
+
 @export_group("Detección")
 ## Segundos que la luz abre la niebla aunque se apague antes.
 @export_range(0.0, 5.0, 0.05) var segundos_revela: float = 0.3

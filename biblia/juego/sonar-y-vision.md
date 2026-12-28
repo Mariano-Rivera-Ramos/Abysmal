@@ -48,6 +48,7 @@ Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante 
 - Vale igual para los dos bandos. Lo lanza **una sola nave**: con varias elegidas, la de más alcance que lo tenga listo.
 - La onda se ve salir de la nave. A cada enemigo que toca, aunque esté quieto y callado, le pone su marca ya **identificada** al volver el eco; dura lo que cualquier contacto (5 barridos sin volver a oírlo).
 - Si un enemigo la oye, su bando sabe **dónde se lanzó**. Para ti, un ping enemigo es un contacto **sin identificar**: sabes que hay alguien, no quién.
+- Solo **suena el tuyo**. El del enemigo se ve en pantalla pero no suena, para no saturar la batalla.
 - Tu nave que hizo ping queda señalada como **delatada** 10 s. La misma nave espera **10 s** entre pings *(ajustable)*.
 - En [Armchair](dificultad.md) tu ping no te delata; los enemigos se oyen en todas las dificultades.
 
