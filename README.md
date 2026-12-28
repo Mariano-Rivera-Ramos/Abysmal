@@ -228,7 +228,7 @@ registro sale en `user://clics_astillero_1.log`; tu flota no se toca. Hace falta
 | `escenas/` | Escenas de prueba |
 | `herramientas/` | Scripts que generan datos y modelos de ejemplo |
 | `herramientas/blender/` | Scripts de Blender que construyen las naves (`kit_forja.py` + uno por casco) |
-| `pruebas/` | Pruebas automáticas |
+| `pruebas/` | Pruebas automáticas, un archivo por sistema (`pruebas_*.gd`) |
 
 ## Convención de nombres en Blender
 
