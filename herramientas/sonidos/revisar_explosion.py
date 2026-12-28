@@ -10,6 +10,7 @@ import sys
 
 import numpy as np
 from scipy.ndimage import median_filter
+from sfxlib import wav
 
 NOTA_MAX_DB = 40.0    # Las rechazadas por sonar a xilófono dan de 58 a 66; las aceptadas, por debajo de 31.
 CUERPO_MIN = 0.12     # Parte de la energía del golpe entre 80 y 200 Hz; por debajo solo avisa: el torpedo aprobado baja de ahí.
@@ -17,16 +18,8 @@ AGUDO_MAX = 0.05      # Parte de la energía total por encima de 4 kHz: más ya 
 
 
 def leer(ruta):
-    import wave
-
-    with wave.open(ruta) as w:
-        ancho, canales, sr = w.getsampwidth(), w.getnchannels(), w.getframerate()
-        crudo = np.frombuffer(w.readframes(w.getnframes()), np.uint8).reshape(-1, ancho)
-    # Los bytes van en la parte alta de un entero de 32 bits: vale igual para 16, 24 y 32.
-    entero = np.zeros((len(crudo), 4), np.uint8)
-    entero[:, 4 - ancho:] = crudo
-    x = entero.view("<i4").reshape(-1, canales) / 2.0 ** 31
-    return x.mean(axis=1), sr
+    x, formato = wav.read(ruta)
+    return x.mean(axis=1), formato["rate"]
 
 
 def energia(x, sr, bajo, alto):

@@ -46,7 +46,7 @@ explosiones, va a las piezas.
    . /tmp/sonidos/entorno; export PYTHONPATH=herramientas/sonidos:$SFX
    ```
 
-2. **Parte de lo que ya hay.** Los sintetizadores aprobados o en revisión están en PF `sonidos/`. No los edites: `explosiones.py
+2. **Parte de lo que ya hay.** Los sintetizadores aprobados o en revisión están en `/mnt/project-files/sonidos/`. No los edites: `explosiones.py
    base` saca sus variantes con los niveles que le pidas, y se importan con `sfx samples --add <carpeta> --licence own --pack <nombre>`.
 3. **Busca grabaciones** con `sfx samples --find "ice crack" --passing` y sus golpes con `--events`. Solo CC0 o nuestras.
    Que sean cortas y secas, y bájalas de 900 a 2.000 cents: un cubito de hielo se vuelve una placa.
@@ -64,7 +64,7 @@ explosiones, va a las piezas.
 6. **Mira todos los espectrogramas** y corrige: líneas horizontales finas tras el golpe son notas; un segundo golpe tan claro como
    el primero parece otra explosión; las roturas tienen que verse como rayas verticales, no como manchas. Tres vueltas como mínimo.
 7. **Entrega.** `sfx audition /tmp/r` hace la página para escuchar, siempre después de `callar`. Copia WAV, página y diseño a una
-   carpeta nueva de PF `sonidos/`, sin pisar versiones anteriores.
+   carpeta nueva de `/mnt/project-files/sonidos/`, sin pisar versiones anteriores.
 
 ## Trampas conocidas
 

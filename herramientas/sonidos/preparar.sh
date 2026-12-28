@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prepara sfx-skill para hacer sonidos: ./preparar.sh <carpeta>. Necesita unos 7 GB libres (quedan 4) y pocos minutos; si ya está, no repite nada.
+# Prepara sfx-skill para hacer sonidos: ./preparar.sh <carpeta>. Necesita unos 7 GB libres mientras instala (luego ocupa 4) y pocos minutos; si ya está, no repite nada.
 # Después: . <carpeta>/entorno
 set -eu
 mkdir -p "$1"
@@ -15,7 +15,7 @@ fi
 [ -x "$raiz/venv/bin/python" ] || python3 -m venv "$raiz/venv"
 "$raiz/venv/bin/python" -m pip install -q -r "$skill/requirements.txt"
 # Aparte: el fichero de arriba lleva huellas y con ellas pip rechaza lo que no esté en él.
-"$raiz/venv/bin/python" -m pip install -q scipy
+"$raiz/venv/bin/python" -m pip install -q scipy==1.18.1
 
 cat > "$raiz/entorno" <<FIN
 export SFX="$skill/scripts" PY="$raiz/venv/bin/python" SFX_SKILL_LIBRARY="$raiz/biblioteca"

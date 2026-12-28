@@ -9,11 +9,13 @@ import argparse
 import importlib.util
 import json
 import random
+import re
 import sys
-import wave
 from pathlib import Path
 
+import numpy as np
 from sfxkit import bp, clip, decay, hp, lp, noise, rec, take, thump, tone
+from sfxlib import wav
 
 SR = 48000
 
@@ -76,16 +78,6 @@ def tomas(paquete, archivo, cortes, gain=0.0):
     return [take(archivo, corte, gain=gain, library=paquete) for corte in cortes]
 
 
-def escribir(ruta, x):
-    """WAV mono de 24 bits a 48 kHz."""
-    enteros = [round(max(-1.0, min(1.0, v)) * 8388607) for v in x]
-    with wave.open(str(ruta), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(3)
-        w.setframerate(SR)
-        w.writeframes(b''.join(v.to_bytes(3, 'little', signed=True) for v in enteros))
-
-
 def base(script, carpeta, variaciones, ajustes):
     """Saca de un sintetizador nuestro (synthesize + variation_params) un WAV por variante, sin tocar el script."""
     spec = importlib.util.spec_from_file_location('sintetizador', script)
@@ -100,28 +92,22 @@ def base(script, carpeta, variaciones, ajustes):
         setattr(mod, nombre, valor)
     carpeta.mkdir(parents=True, exist_ok=True)
     for i in range(1, variaciones + 1):
-        escribir(carpeta / f'{Path(script).stem}_{i:02d}.wav', mod.synthesize(mod.variation_params(i)).tolist())
+        wav.write(carpeta / f'{Path(script).stem}_{i:02d}.wav', mod.synthesize(mod.variation_params(i)), rate=SR, dither=False)
 
 
 def callar(carpeta, sonido, desde, hasta):
     """Deja a cero exacto un tramo de todas las variantes: el filtro y el limitador de sfx-skill siempre dejan un resto."""
-    archivos = sorted(carpeta.rglob(f'{sonido}*.wav'))
+    archivos = [r for r in sorted(carpeta.rglob('*.wav')) if re.fullmatch(rf'{re.escape(sonido)}(_\d+)?', r.stem)]
     if not archivos:
         raise SystemExit(f'no hay WAV de {sonido} en {carpeta}')
     for ruta in archivos:
-        with wave.open(str(ruta)) as w:
-            formato, datos = w.getparams(), bytearray(w.readframes(w.getnframes()))
-        paso = formato.sampwidth * formato.nchannels
-        a, b = round(desde * formato.framerate) * paso, round(hasta * formato.framerate) * paso
-        datos[a:b] = bytes(b - a)
-        # Bajada de 5 ms hasta el corte: el resto que se borra es un salto, y sin ella se oiría un clic.
-        ancho, bajada = formato.sampwidth, round(0.005 * formato.framerate) * paso
-        for i in range(max(0, a - bajada), a, ancho):
-            valor = int.from_bytes(datos[i:i + ancho], 'little', signed=True) * (a - i) // bajada
-            datos[i:i + ancho] = valor.to_bytes(ancho, 'little', signed=True)
-        with wave.open(str(ruta), 'wb') as w:
-            w.setparams(formato)
-            w.writeframes(datos)
+        x, formato = wav.read(ruta)
+        a, b, bajada = (round(t * formato['rate']) for t in (desde, hasta, 0.005))
+        # El resto que se borra es un salto: sin esta bajada hasta el corte se oiría un clic.
+        inicio = max(0, a - bajada)
+        x[inicio:a] *= np.linspace(1, 0, a - inicio, dtype=x.dtype)[:, None]
+        x[a:b] = 0
+        wav.write(ruta, x, rate=formato['rate'], bits=formato['bits'], dither=False)
     print(f'{len(archivos)} archivos con silencio exacto de {desde} a {hasta} s')
 
 
