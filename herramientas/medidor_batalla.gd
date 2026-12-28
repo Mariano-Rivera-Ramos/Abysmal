@@ -19,7 +19,7 @@ const FACCIONES := {
 		"color": Color(0.2, 0.13, 1.0),
 	},
 }
-## Dentro de los 150 m que cubre la antiproximidad.
+## Desde el centro del Arca; la antiproximidad cubre 112 m desde cada pieza.
 const DISTANCIA_TORPEDOS := 170.0
 
 var _e: Node

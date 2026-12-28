@@ -23,7 +23,7 @@ import nave_juego
 # costado: (y, z) de cada antiproximidad, a los dos lados; tubos y bocas: torpedos de estribor, con boca nueva o con la del dibujo.
 # Eslora en metros, la de su equivalente en la Forja (Crisol, Martillo y Ascua), y datos de K.zonas_casco en unidades de la maqueta.
 NAVES = {
-    "tenebrario": dict(largo=180.0, extremos=(-60.5, 45.6), motor=(0, -57, 0.2), aliento=(0, 39.6, 8.8), sensor=(0, -8, 28), antiprox=0.9, costado=[(32, 5.0), (15, 5.0), (-3, 5.0), (-19, 5.0), (-36, 5.0)],
+    "tenebrario": dict(largo=180.0, extremos=(-60.5, 45.6), motor=(0, -57, 0.2), aliento=(0, 39.6, 8.8), sensor=(0, -8, 28), antiprox=0.9, costado=[(32, 5.0), (15, 5.0), (-19, 5.0), (-36, 5.0)],
                        zonas=dict(semiancho=7.0, z_quilla=-7.3, z_cubierta=9.0, y_proa=17.0, y_popa=-33.0, techo_proa=15.0, techo_popa=14.0, torre=(-8.0, 13.0, 50.0, 9.0, 31.0), lados=(40.0, -45.0))),
     "vigilia": dict(largo=15.0, extremos=(-52.0, 43.0), motor=(0, -49, 0.3), aliento=None, sensor=(0, -5, 20), antiprox=1.0, costado=[(18, 5.6), (-23, 3.6)],
                     bocas=[(6.2, 37, -4.2)],

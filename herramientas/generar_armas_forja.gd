@@ -111,7 +111,7 @@ func _init() -> void:
 	antiprox.nombre = "Antiproximidad"
 	antiprox.anclaje_compatible = Tipos.TipoAnclaje.ANTIPROX
 	antiprox.arco_grados = 180.0
-	antiprox.alcance_max = 150.0
+	antiprox.alcance_max = 112.5
 	antiprox.cadencia = 240.0
 	antiprox.canones = 2
 	antiprox.proyectil = metralla
@@ -120,7 +120,7 @@ func _init() -> void:
 	antiprox.dispersion_grados = 3.0
 	antiprox.prob_derribo_torpedo = 0.3
 	antiprox.caida_dano = Comun.curva(1.0, 0.4)
-	antiprox.lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
+	antiprox.lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 112 m."
 	_guardar(antiprox, DIR_ARMAS + "antiproximidad.tres")
 
 	var aliento := AlientoDef.new()
