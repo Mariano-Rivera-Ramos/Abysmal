@@ -80,6 +80,8 @@ explosiones, va a las piezas.
 - Mariano escucha en el móvil: lo que no pase de 250 Hz no existe para él. Eso lo pone `rugido`, no subir el volumen.
 - Quiere las explosiones graves y tapadas por el agua: `chain=BAJO_AGUA`. Entre 250 y 700 Hz se juega que se oigan sin sonar a aire.
   En Hadal no: su hielo necesita los agudos y así le gusta.
+- En batalla suenan muchas a la vez y la cola de una tapa el golpe de la siguiente. Mira «ocho seguidas» en el medidor: 8 dB o más, que se
+  ganan con más rugido y una cola más baja. No vale para Hadal, que empieza en succión.
 - Muchas grabaciones de agua hirviendo llevan la nota metálica de la cacerola (rayas horizontales): elige las que no. El ruido
   blanco que se cierra suena a plato de batería.
 - Una capa grave que entra de golpe después del estallido suena a segundo impacto: que suba despacio.

@@ -42,6 +42,17 @@ def en_movil(x, sr):
     return db.max(), np.sum(db > OIBLE_DB) * TRAMO_S
 
 
+def seguidas(x, sr, cada=0.6, veces=8):
+    """Cuántos dB sube cada golpe, en un móvil, sobre lo que aún suena de los anteriores. Con 4 o 5 Mariano los perdía."""
+    paso, ventana = round(cada * sr), round(0.12 * sr)
+    suma = np.zeros(paso * (veces - 1) + len(x))
+    for i in range(veces):
+        suma[i * paso:i * paso + len(x)] += x
+    suma = sosfilt(butter(4, 250, "highpass", fs=sr, output="sos"), suma)
+    potencia = lambda a: np.mean(suma[a:a + ventana] ** 2) + 1e-12
+    return np.mean([10 * np.log10(potencia(i * paso) / potencia(i * paso - ventana)) for i in range(veces // 2, veces)])
+
+
 def nota_suelta(x, sr):
     """Cuánto sobresale la nota más marcada sobre lo que la rodea, y cuál es."""
     n = sr // 4
@@ -85,7 +96,8 @@ def revisar(ruta, golpe, silencio):
     if nota > NOTA_MAX_DB:
         fallos.append(f"se oye una nota suelta de {hz:.0f} Hz a los {golpe + 0.1 + t:.2f} s")
     print(f"{ruta}: golpe {golpe:.3f} s, cuerpo {cuerpo:.0%}, agudo {agudo:.1%}, nota {nota:.0f} dB ({hz:.0f} Hz), "
-          f"móvil {nivel:.0f} dB y {segundos:.1f} s, pico {20 * np.log10(np.abs(x).max() + 1e-12):.1f} dB")
+          f"móvil {nivel:.0f} dB y {segundos:.1f} s, "
+          f"ocho seguidas {seguidas(x[g:], sr):.0f} dB, pico {20 * np.log10(np.abs(x).max() + 1e-12):.1f} dB")
     if cuerpo < CUERPO_MIN:
         print("  OJO: poco cuerpo entre 80 y 200 Hz, en altavoces pequeños se puede perder")
     for fallo in fallos:
