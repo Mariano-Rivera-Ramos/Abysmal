@@ -122,14 +122,8 @@ if ($hechas -lt $Pares) {
 	if ($estorbos.Count) { Write-Output "OJO, cifras orientativas: $($estorbos -join '; ')" }
 	Preparar "rama" $sha
 	Preparar "base" $shaBase
-	# Cada version usa su medidor, que llama a su codigo; el de estos scripts solo cubre a la que no lo tenga.
-	$distintos = @()
-	foreach ($m in $medidor) {
-		$suyos = @("rama", "base" | ForEach-Object { Join-Path $Raiz "$_\herramientas\$(Split-Path $m -Leaf)" })
-		foreach ($s in $suyos) { if (-not (Test-Path $s)) { Copy-Item $m $s } }
-		if (@($suyos | ForEach-Object { (Get-FileHash $_).Hash } | Sort-Object -Unique).Count -gt 1) { $distintos += Split-Path $m -Leaf }
-	}
-	if ($distintos.Count) { Write-Output "OJO, el medidor cambia entre las dos versiones ($($distintos -join ', ')): comprueba que mide la misma batalla" }
+	foreach ($c in @("rama", "base")) { Completar-Medidor $c $medidor }
+	Avisar-Medidor $shaBase $sha $medidor
 	$null = [Pc]::SetThreadExecutionState([uint32]2147483651)  # que no se apague la pantalla
 	$dura = $TopePasada
 	while ($hechas -lt $Pares -and -not $pendiente) {

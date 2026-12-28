@@ -51,9 +51,10 @@ foreach ($v in $versiones.Keys) {
 	# Importar puede tardar minutos: si no queda sitio, se deja para la llamada siguiente.
 	if ((Queda) -lt 180) { $pendiente = $true; continue }
 	Preparar $v $versiones[$v].Sha
+	Completar-Medidor $v $medidor
 	$queda = Queda
 	if ($queda -lt 60) { $pendiente = $true; continue }
-	$r = Lanzar $v "duelos_$v.txt" "--headless --fixed-fps 60 -s `"$medidor`" -- $opciones `"--hechos=$archivo`"" ($queda - 15)
+	$r = Lanzar $v "duelos_$v.txt" "--headless --fixed-fps 60 -s res://herramientas/medir_duelos.gd -- $opciones `"--hechos=$archivo`"" ($queda - 15)
 	if ((Errores $r.Lineas).Graves.Count) {
 		Write-Output "Errores en la ${v}:"
 		Escribir-Errores $r $null
@@ -74,6 +75,7 @@ foreach ($v in $versiones.Keys) {
 }
 
 # --- Dashboard ---
+if ($versiones.Contains("base")) { Avisar-Medidor $versiones["base"].Sha $sha $medidor }
 $partes = foreach ($v in $versiones.Values) {
 	$lineas = @(Leer $v.Archivo | Where-Object { $_.StartsWith("{") } | Select-Object -Unique)
 	'{{"nombre":"{0}","sha":"{1}","lineas":[{2}]}}' -f $v.Nombre, $v.Sha.Substring(0, 8), ($lineas -join ",`n")
