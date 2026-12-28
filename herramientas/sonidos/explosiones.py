@@ -4,7 +4,7 @@ Cada función devuelve capas ya colocadas en segundos. También es una herramien
 
     python explosiones.py base <script.py> <carpeta> [--variaciones 3] [--ajuste NOMBRE=VALOR ...]
     python explosiones.py callar <carpeta_render> <sonido> <desde> <hasta>
-    python explosiones.py tapar <carpeta_render> <sonido> <desde>
+    python explosiones.py tapar <carpeta_render> <sonido> <desde> [--subir dB]
     python explosiones.py escuchar <carpeta_render> <carpeta_nueva>
 """
 import argparse
@@ -129,15 +129,18 @@ def variantes(carpeta, sonido):
     return archivos
 
 
-def tapar(carpeta, sonido, desde, cruce=0.18):
-    """Apaga los agudos, como BAJO_AGUA, solo a partir de un instante: `chain` cambiaría también lo de antes."""
+def tapar(carpeta, sonido, desde, subir=0.0, cruce=0.18):
+    """Apaga los agudos, como BAJO_AGUA, solo a partir de un instante: `chain` cambiaría también lo de antes.
+
+    `subir` repone en dB el volumen que se va con los agudos: tapado no quiere decir más flojo.
+    """
     archivos = variantes(carpeta, sonido)
     for ruta in archivos:
         x, formato = wav.read(ruta)
         filtro = butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos')
         t = np.arange(len(x)) / formato['rate']
         apagado = np.clip((t - desde) / cruce, 0, 1)[:, None]
-        wav.write(ruta, x * (1 - apagado) + sosfilt(filtro, x, axis=0) * apagado, rate=formato['rate'], bits=formato['bits'],
+        wav.write(ruta, x * (1 - apagado) + sosfilt(filtro, x, axis=0) * apagado * 10 ** (subir / 20), rate=formato['rate'], bits=formato['bits'],
                   dither=False)
     print(f'{len(archivos)} archivos tapados desde {desde} s')
 
@@ -182,6 +185,7 @@ def main():
     t.add_argument('carpeta', type=Path)
     t.add_argument('sonido')
     t.add_argument('desde', type=float)
+    t.add_argument('--subir', type=float, default=0.0)
     e = orden.add_parser('escuchar')
     e.add_argument('render', type=Path)
     e.add_argument('copia', type=Path)
@@ -189,7 +193,7 @@ def main():
     if a.orden == 'base':
         base(a.script, a.carpeta, a.variaciones, {k: json.loads(v) for k, v in (t.split('=') for t in a.ajuste)})
     elif a.orden == 'tapar':
-        tapar(a.carpeta, a.sonido, a.desde)
+        tapar(a.carpeta, a.sonido, a.desde, a.subir)
     elif a.orden == 'escuchar':
         escuchar(a.render, a.copia)
     else:
