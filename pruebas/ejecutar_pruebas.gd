@@ -1,5 +1,5 @@
 ## Pruebas de los datos base. Uso:
-## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd [-- --solo=movimiento,ping]
+## godot --headless --fixed-fps 60 --path . -s res://pruebas/ejecutar_pruebas.gd [-- --solo=movimiento,ping]
 ## Con --solo pasa esas funciones, sin su `_prueba_`. Cuáles pide cada cambio: herramientas/probador/plan.ps1
 extends SceneTree
 

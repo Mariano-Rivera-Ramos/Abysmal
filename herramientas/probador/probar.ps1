@@ -89,7 +89,8 @@ if ($Pruebas -and -not $Todas -and -not $elegidas.Count) {
 }
 if ($Pruebas) {
 	if ((Queda) -lt $TopePruebas * $(if ($Base) { 2 } else { 1 })) { $pendPruebas = $true } else {
-		$orden = "--headless -s res://pruebas/ejecutar_pruebas.gd$(if ($elegidas.Count) { " -- --solo=" + ($elegidas -join ",") })"
+		# Con --fixed-fps no espera en tiempo real: cada fotograma vale 1/60 s y va seguido del siguiente.
+		$orden = "--headless --fixed-fps 60 -s res://pruebas/ejecutar_pruebas.gd$(if ($elegidas.Count) { " -- --solo=" + ($elegidas -join ",") })"
 		$rb = $(if ($Base) { Lanzar "base" "pruebas_base.txt" $orden $TopePruebas })
 		$r = Lanzar "rama" "pruebas_rama.txt" $orden $TopePruebas
 		$total = $r.Lineas | Where-Object { $_ -match "\d+ de \d+ comprobaciones pasaron" } | Select-Object -Last 1
