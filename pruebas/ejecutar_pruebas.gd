@@ -2110,7 +2110,7 @@ func _prueba_sonidos() -> void:
 	for id: String in casos:
 		var arma: ArmaDef = load("res://datos/armas/%s.tres" % id)
 		var sonido: SonidoDef = arma.proyectil.sonido
-		_comprobar(sonido != null and sonido.resource_path.get_file() == casos[id] + ".tres" and sonido.tomas.size() == 3 and not sonido.tomas.has(null), "%s suena a %s, con tres tomas" % [id, casos[id]])
+		_comprobar(sonido != null and sonido.resource_path.get_file() == casos[id] + ".tres" and sonido.tomas.size() == 3 and not sonido.tomas.has(null), "%s suena a %s, con tres tomas (sale %s)" % [id, casos[id], sonido.resource_path.get_file() if sonido else "nada"])
 		_comprobar(AudioServer.get_bus_index(sonido.bus) > 0, "su bus existe (%s)" % sonido.bus)
 		if arma.dano_en_borde <= 0.0:
 			continue
@@ -2134,12 +2134,16 @@ func _prueba_sonidos() -> void:
 	var s: Sonidos = escena.get_node("Sonidos")
 	await physics_frame
 	await process_frame
-	_comprobar(s._voces.size() == 1 and s._voces[0].playing and s._voces[0].get_playback_position() >= 0.09, "si revienta antes, la toma empieza adelantada")
+	_comprobar(s._voces.size() == 1 and s._voces[0].playing and s._voces[0].get_playback_position() >= 0.09, "si revienta antes, la toma empieza adelantada (%.3f s, al menos 0,09)" % s._voces[0].get_playback_position())
 	for i in Sonidos.MAX_VOCES * 2:
 		Sonidos.tocar(escena, Vector3.ZERO, Sonidos.CANON_LIGERO)
 	_comprobar(s._voces.size() == Sonidos.MAX_VOCES, "no pasa de %d voces" % Sonidos.MAX_VOCES)
 	Sonidos.tocar(escena, Vector3.ZERO, Sonidos.TORPEDO)
 	_comprobar(s._voces.any(func(v: AudioStreamPlayer3D) -> bool: return Sonidos.TORPEDO.tomas.has(v.stream)), "con todas ocupadas, un torpedo le quita el sitio a un cañón")
+	Sonidos.tocar(escena, Vector3.ZERO, PingSonar.SONIDO)
+	for i in Sonidos.MAX_VOCES * 2:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/aliento.tres"))
+	_comprobar(s._voces.any(func(v: AudioStreamPlayer3D) -> bool: return PingSonar.SONIDO.tomas.has(v.stream)), "y ninguna explosión corta el ping")
 	escena.free()
 	# El ping: suena el tuyo, no el del enemigo.
 	for bando in 2:

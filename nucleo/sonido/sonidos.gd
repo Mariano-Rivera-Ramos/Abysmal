@@ -10,6 +10,7 @@ class_name Sonidos
 extends Node3D
 
 const MAX_VOCES := 24
+const BUS_SONAR := &"Sonar"
 const CANON_LIGERO := preload("res://datos/sonidos/canon_ligero.tres")
 const CANON_PESADO := preload("res://datos/sonidos/canon_pesado.tres")
 const TORPEDO := preload("res://datos/sonidos/torpedo.tres")
@@ -29,7 +30,7 @@ static func tocar(donde: Node3D, punto: Vector3, sonido: SonidoDef, revienta_en 
 		s = Sonidos.new()
 		s.name = "Sonidos"
 		escena.add_child(s)
-	s._tocar(punto, sonido, maxf(sonido.golpe - revienta_en, 0.0) if revienta_en >= 0.0 else 0.0)
+	s._tocar(punto, sonido, maxf(sonido.golpe - revienta_en / Engine.time_scale, 0.0) if revienta_en >= 0.0 else 0.0)
 
 
 ## El sonido de una explosión de `radio` metros que no trae el suyo.
@@ -40,7 +41,9 @@ static func de_explosion(radio: float) -> SonidoDef:
 
 
 func _tocar(punto: Vector3, sonido: SonidoDef, desde: float) -> void:
-	var voz := _voz_para(_fuerza(sonido.volumen, sonido.metros_pleno, punto))
+	var camara := get_viewport().get_camera_3d()
+	var oido := camara.global_position if camara else punto
+	var voz := _voz_para(_fuerza(sonido.volumen, sonido.metros_pleno, oido.distance_to(punto)), oido)
 	if voz == null:
 		return
 	voz.stream = sonido.otra_toma()
@@ -53,16 +56,19 @@ func _tocar(punto: Vector3, sonido: SonidoDef, desde: float) -> void:
 	voz.play(desde)
 
 
-## Una voz libre o, sin ninguna, la que menos se oye si es menos que `fuerza`.
-func _voz_para(fuerza: float) -> AudioStreamPlayer3D:
+## Una voz libre o, sin ninguna, la que menos se oye desde `oido` si es menos que
+## `fuerza`. Al ping no se le corta: solo hay uno cada varios segundos y avisa de algo.
+func _voz_para(fuerza: float, oido: Vector3) -> AudioStreamPlayer3D:
 	var floja: AudioStreamPlayer3D = null
 	var menos := fuerza
 	for v in _voces:
 		if not v.playing:
 			return v
+		if v.bus == BUS_SONAR:
+			continue
 		# Todas se van apagando: cuenta lo que les queda.
 		var queda := 1.0 - v.get_playback_position() / maxf(v.stream.get_length(), 0.01)
-		var f := _fuerza(v.volume_db, v.unit_size, v.global_position) * queda
+		var f := _fuerza(v.volume_db, v.unit_size, oido.distance_to(v.global_position)) * queda
 		if f < menos:
 			menos = f
 			floja = v
@@ -77,8 +83,6 @@ func _voz_para(fuerza: float) -> AudioStreamPlayer3D:
 	return nueva
 
 
-## Cuánto se oye desde la cámara (1 = 0 dB).
-func _fuerza(volumen: float, metros_pleno: float, punto: Vector3) -> float:
-	var camara := get_viewport().get_camera_3d()
-	var lejos := camara.global_position.distance_to(punto) if camara else 0.0
-	return db_to_linear(volumen) * minf(1.0, metros_pleno / maxf(lejos, 1.0))
+## Cuánto se oye a `metros` (1 = 0 dB).
+static func _fuerza(volumen: float, metros_pleno: float, metros: float) -> float:
+	return db_to_linear(volumen) * minf(1.0, metros_pleno / maxf(metros, 1.0))
