@@ -40,7 +40,8 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 **Estado: En prueba** (escena `escenas/prueba_movimiento.tscn`)
 
-- Las naves solo avanzan por la proa: giran, aceleran y frenan con los valores de su chasis. Tienen **marcha atrás lenta** (30 % de la velocidad), para retroceder poco o despegarse de la roca.
+- Las naves se mueven de proa o de popa, sin derrapar: giran, aceleran y frenan con los valores de su chasis.
+- **La marcha atrás vale lo mismo que avanzar:** es igual de rápida, y cada nave va de proa o de popa según lo que le pida **menos giro**. Si el destino queda detrás, retrocede sin dar la vuelta y sigue mirando hacia donde miraba; la formación entera hace lo mismo. Si al arrastrar se pide que acabe mirando hacia otro lado, ese giro también cuenta. En una ruta puede cambiar de sentido en un recodo cerrado, como quien maniobra.
 - **Marchas:** un clic manda en **sigilo** (la mitad de la velocidad máxima): el sonar pasivo enemigo no la oye moverse, pero disparar la delata y, si viene de más rápido, se la oye hasta que frena. Doble clic manda a **toda máquina**.
 - **Sobremarcha:** +30 % sobre toda máquina durante **20 s** como mucho. Después el motor se recalienta y no se puede volver a pedir hasta que se enfría del todo (otros 20 s). Se puede apagar antes y el calor baja poco a poco. En formación, si una nave se recalienta, la sobremarcha se apaga para todo el grupo.
 - **Formaciones:** Escolta (X), Cuña, Línea, Columna y Despliegue. Los puestos se reparten **del más grande al más chico**: el puesto 1 es para la nave de más tonelaje. En la Escolta el 1 va en el centro y los demás en las diagonales; en la Cuña, el 1 en la punta.

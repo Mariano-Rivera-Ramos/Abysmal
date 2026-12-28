@@ -117,7 +117,7 @@ func _casco_crisol() -> CascoDef:
 	c.subclase = "arca"
 	c.masa_toneladas = 42000.0
 	c.velocidad_max = 10.0
-	c.giro_grados_s = 12.0  # media vuelta en 15 s
+	c.giro_grados_s = 15.0  # media vuelta en 12 s
 	c.segundos_a_velocidad_max = 10.0
 	for id_torreta in ["anc_torreta_01", "anc_torreta_02"]:
 		var torreta := c.buscar_anclaje(id_torreta)

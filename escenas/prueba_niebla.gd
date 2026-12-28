@@ -27,7 +27,7 @@ const ZAFIRO := preload("res://datos/afinaciones/zafiro_hielo.tres")
 const BENGALA := preload("res://datos/proyectiles/bengala.tres")
 ## Metros por segundo según el diseño.
 const VELOCIDADES := {"Ascua": 32.0, "Martillo": 20.0, "Crisol": 12.0}
-const GIROS := {"Ascua": 90.0, "Martillo": 40.0, "Crisol": 12.0}
+const GIROS := {"Ascua": 90.0, "Martillo": 40.0, "Crisol": 15.0}
 
 var _realce := true
 var _propias: Array[ArmamentoNave] = []

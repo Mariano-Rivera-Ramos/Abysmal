@@ -54,6 +54,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	_prueba_crisol_con_chicas()
+	_prueba_despegue()
 	await _prueba_movimiento()
 	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
@@ -101,16 +102,16 @@ func _barrer(v: SistemaVision) -> void:
 	v._sonar(0.0)
 
 
-## Un mapa de roca maciza con una trinchera recta de 200 m a lo largo de X y una
+## Un mapa de roca maciza con una trinchera recta de `ancho` m a lo largo de X y una
 ## llanura aparte, sin añadir a la escena.
-func _mapa_con_tallas() -> MapaAbismo:
+func _mapa_con_tallas(ancho := 200.0) -> MapaAbismo:
 	var mapa := MapaAbismo.new()
 	mapa.modo = MapaAbismo.Modo.ROCA_MACIZA
 	mapa.despliegues = PackedVector2Array()
 	mapa.tamano = Vector2(1200, 1200)
 	mapa.resolucion = 10.0
 	var t := TallaTrinchera.new()
-	t.ancho = 200.0
+	t.ancho = ancho
 	t.irregularidad = 0.0
 	var c := Curve3D.new()
 	c.add_point(Vector3(-600, 0, 0))
@@ -3283,6 +3284,135 @@ func _prueba_crisol_con_chicas() -> void:
 	solo.nave.free()
 
 
+## Una nave larga con la proa contra la pared de una trinchera se despega y llega.
+func _prueba_despegue() -> void:
+	print("Despegarse de la roca")
+	var mapa := _mapa_con_tallas()
+	root.add_child(mapa)
+	var pared := 0.0
+	while mapa.es_navegable(Vector3(0, 0, pared - 1.0)):
+		pared -= 1.0
+	for grados: float in [-60.0, -30.0, 0.0, 30.0, 60.0]:
+		var m := _nave_de_medidas("martillo", Vector3.ZERO)
+		m.mapa = mapa
+		m.nave.rotation.y = deg_to_rad(grados)
+		while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+			m.nave.global_position += m.proa()
+		m.ir_a(Vector3(350, 0, 0), -PI * 0.5)
+		var t := 0.0
+		while t < 90.0 and m.falta() > MotorNave.LLEGADA:
+			m.paso(1.0 / 30.0)
+			t += 1.0 / 30.0
+		_comprobar(t < 60.0, "Martillo con la proa en la pared (a %.0f m), a %.0f°: sale y recorre 350 m antes de 60 s (%.0f s)" % [-pared, grados, t])
+		m.nave.free()
+	mapa.free()
+	# Trinchera más estrecha que el largo de la nave: para acabar mirando a +X tendría
+	# que darse la vuelta, y no cabe.
+	mapa = _mapa_con_tallas(60.0)
+	root.add_child(mapa)
+	var m := _nave_de_medidas("martillo", Vector3(-300, 0, 0))
+	m.mapa = mapa
+	m.nave.rotation.y = PI * 0.5 - deg_to_rad(20.0)
+	m.ir_a(Vector3(350, 0, 0), -PI * 0.5)
+	var t := 0.0
+	var retrocede := 0.0
+	var quieta := 0.0
+	var peor_quieta := 0.0
+	while t < 150.0 and m.falta() > MotorNave.LLEGADA:
+		m.paso(1.0 / 30.0)
+		if m._despegue > 0.0:
+			retrocede = minf(retrocede, m.velocidad * m._sentido)
+		quieta = 0.0 if absf(m.velocidad) > 0.1 else quieta + 1.0 / 30.0
+		peor_quieta = maxf(peor_quieta, quieta)
+		t += 1.0 / 30.0
+	_comprobar(retrocede < -0.1, "donde no cabe el giro se atasca y retrocede (%.1f m/s)" % retrocede)
+	_comprobar(t < 120.0 and peor_quieta < 5.0, "y con las dos puntas en la roca sale de popa sin quedarse parada (%.0f s, %.1f s quieta como mucho)" % [t, peor_quieta])
+	# Una orden nueva no arrastra el despegue de la anterior.
+	m._despegue = MotorNave.DESPEGUE_MAX
+	m._sentido_despegue = -1.0
+	var g := GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	var una: Array[MotorNave] = [m]
+	g.formar(una, FormacionFlota.Tipo.ESCOLTA, 160.0)
+	g.mover_a(m.nave.global_position + m.proa() * 100.0)
+	m._despegue = MotorNave.DESPEGUE_MAX
+	g.mover_a(m.nave.global_position - m.proa() * 100.0)
+	_comprobar(m._despegue == 0.0, "una orden hacia otro lado cancela el despegue")
+	g.free()
+	m.nave.free()
+	mapa.free()
+	mapa = _mapa_con_tallas()
+	root.add_child(mapa)
+	# Persiguiendo a quien se mueve, la orden se repite: no puede volver a empezar cada vez.
+	m = _nave_de_medidas("crisol", Vector3(-300, 0, 0))
+	m.mapa = mapa
+	m.nave.rotation.y = deg_to_rad(30.0)
+	while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+		m.nave.global_position += m.proa()
+	g = GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	una = [m]
+	g.formar(una, FormacionFlota.Tipo.ESCOLTA, 160.0)
+	t = 0.0
+	var k := 0
+	while t < 100.0 and m.nave.global_position.x < -100.0:
+		if k % 90 == 0:
+			g.mover_a(Vector3(200.0 + 2.0 * t, 0, 0), -PI * 0.5)
+		g.paso(1.0 / 30.0)
+		m.paso(1.0 / 30.0)
+		k += 1
+		t += 1.0 / 30.0
+	_comprobar(t < 60.0, "con una orden cada 3 s tras un blanco que se mueve, el Crisol se suelta de la roca y avanza 200 m antes de 60 s (%.0f s)" % t)
+	g.free()
+	m.nave.free()
+	# El rodeo corto de una grande no vale si la roca lo corta más adelante.
+	for grados: float in [-90.0, 90.0]:
+		var grande := _nave_de_medidas("crisol", Vector3(0, 0, -45))
+		m = _nave_de_medidas("martillo", Vector3(-145, 0, -50))
+		m.nave.rotation.y = deg_to_rad(grados)
+		grande.mapa = mapa
+		m.mapa = mapa
+		m.ir_a(Vector3(260, 0, -60))
+		t = 0.0
+		while t < 60.0 and m.falta() > MotorNave.LLEGADA:
+			m.paso(1.0 / 30.0)
+			t += 1.0 / 30.0
+		_comprobar(t < 45.0, "Martillo a %.0f°: rodea al Crisol pegado a la roca por el lado que tiene paso (%.0f s)" % [grados, t])
+		grande.nave.free()
+		m.nave.free()
+	mapa.free()
+	_prueba_recodo_de_grupo()
+
+
+## Un grupo cuya ruta cambia de proa a popa en un recodo no se pasa de él.
+func _prueba_recodo_de_grupo() -> void:
+	var lista: Array[MotorNave] = [_nave_de_medidas("crisol", Vector3.ZERO), _nave_de_medidas("martillo", Vector3(-160, 0, 160))]
+	var g := GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	g.formar(lista, FormacionFlota.Tipo.ESCOLTA, 160.0)
+	_simular_grupo(g, 60.0, func(): return g.desorden() < 5.0)
+	var recodo := Vector3(400, 0, 0)
+	g.mover_a(Vector3(0, 0, 100))
+	g._ruta_centro = PackedVector3Array([g.centro, recodo, g.destino])
+	g._sentidos = MotorNave.planear_sentidos(g._ruta_centro, g.rumbo, 1.0, g.rumbo_final)
+	var cambia := g._sentidos[1] != g._sentidos[2]
+	var pasado := 0.0
+	var t := 0.0
+	while t < 200.0 and g.moviendo:
+		g.paso(1.0 / 30.0)
+		for m in lista:
+			m.paso(1.0 / 30.0)
+		pasado = maxf(pasado, lista[0].nave.global_position.x - recodo.x)
+		t += 1.0 / 30.0
+	_comprobar(cambia and t < 200.0 and pasado < 10.0, "en el recodo el Crisol cambia de sentido y sale de popa sin pasarse 10 m (%.1f m, %.0f s)" % [pasado, t])
+	for m in lista:
+		m.nave.free()
+	g.free()
+
+
 ## Avanza `g` y sus naves hasta que se cumpla `fin` o pasen `tope` segundos. Devuelve
 ## los segundos que han pasado.
 func _simular_grupo(g: GrupoFlota, tope: float, fin: Callable) -> float:
@@ -3360,6 +3490,36 @@ func _prueba_movimiento() -> void:
 		a.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
+	# Marcha atrás: tan rápida como avanzar, y sin dar la vuelta.
+	var rumbo_antes := a.nave.rotation.y
+	var atras_fin := a.nave.global_position - a.proa() * 400.0
+	a.ir_a(atras_fin)
+	t = 0.0
+	tope = 0.0
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and absf(a.velocidad) < 0.5):
+		a.paso(1.0 / 60.0)
+		tope = minf(tope, a.velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 20.0 and tope < -35.0 and tope >= -40.01, "400 m a su espalda los hace de popa y a toda máquina (%.1f s, %.1f m/s)" % [t, tope])
+	_comprobar(absf(wrapf(a.nave.rotation.y - rumbo_antes, -PI, PI)) < 0.1, "y acaba mirando hacia donde miraba")
+	# Con rumbo pedido al revés, dar la vuelta cuesta lo mismo: va de proa.
+	a.ir_a(a.nave.global_position - a.proa() * 400.0, wrapf(a.nave.rotation.y + PI, -PI, PI))
+	tope = 0.0
+	t = 0.0
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and absf(a.velocidad) < 0.1):
+		a.paso(1.0 / 60.0)
+		tope = maxf(tope, a.velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 20.0 and tope > 35.0, "si además tiene que acabar mirando allí, da la vuelta y va de proa (%.1f m/s)" % tope)
+	# Sentido de cada tramo: norte y vuelta casi por el mismo sitio, maniobrando.
+	var ida_y_vuelta := PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -300), Vector3(60, 0, 100)])
+	var sentidos := MotorNave.planear_sentidos(ida_y_vuelta, 0.0, 1.0)
+	_comprobar(sentidos[1] > 0.0 and sentidos[2] < 0.0, "en un recodo cerrado la ruta sigue de popa")
+	var en_ele := PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -300), Vector3(300, 0, -300)])
+	sentidos = MotorNave.planear_sentidos(en_ele, 0.0, 1.0)
+	_comprobar(sentidos[1] > 0.0 and sentidos[2] > 0.0, "en uno de 90° sigue de proa")
+	sentidos = MotorNave.planear_sentidos(en_ele, PI, 1.0)
+	_comprobar(sentidos[1] < 0.0 and sentidos[2] < 0.0, "y si la ruta sale por la espalda, la hace entera de popa")
 	# En sigilo no pasa de la mitad de su velocidad máxima.
 	a.marcha = GrupoFlota.SIGILO
 	a.ir_a(a.nave.global_position + a.proa() * 600.0)
@@ -3438,8 +3598,23 @@ func _prueba_movimiento() -> void:
 	for m in g.motores:
 		m.calor = 0.0
 		m.recalentado = false
-	# Media vuelta: la formación gira y vuelve sin chocar.
+	# A su espalda: la formación entera retrocede sin girar.
+	var rumbo_g := g.rumbo
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
+	var girado := 0.0
+	var de_popa := 0.0
+	t = 0.0
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		girado = maxf(girado, absf(wrapf(g.motores[0].nave.rotation.y - rumbo_g, -PI, PI)))
+		de_popa = minf(de_popa, g.motores[0].velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 90.0 and g.desorden() < 15.0 and de_popa < -8.0, "500 m atrás de popa y en formación en %.0f s (Crisol a %.1f m/s)" % [t, de_popa])
+	_comprobar(girado < 0.2, "y el Crisol no da la vuelta (gira %.0f° como mucho)" % rad_to_deg(girado))
+	# Media vuelta pedida con el rumbo: la formación gira y vuelve sin chocar.
+	g.mover_a(g.centro + Vector3(-500, 0, 0), MotorNave.rumbo_de(Vector3.LEFT))
 	t = 0.0
 	var choque := INF
 	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):

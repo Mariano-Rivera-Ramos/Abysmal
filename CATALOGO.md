@@ -164,6 +164,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave`: La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna está a menos de `margen`.
 - `rumbo_de(dir: Vector3) -> float`: rotation.y que hace mirar la proa (−Z) hacia `dir`.
 - `dir_de(rumbo: float) -> Vector3`: Hacia dónde mira la proa con ese rumbo (rotation.y).
+- `sentido_hacia(hacia: float, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> float`: De proa (1) o de popa (-1): lo que pida menos giro para ir hacia el rumbo `hacia` y quedar mirando a `rumbo_fin` (NAN = como llegue).
+- `planear_sentidos(ruta: PackedVector3Array, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> PackedFloat32Array`: El sentido (1 de proa, -1 de popa) de cada tramo de `ruta`, por su punto de llegada (el 0 no se usa), con el menor giro en total desde `rumbo_ini` hasta `rumbo_fin` (NAN = como llegue).
 
 **`RutasMapa`** · `nucleo/movimiento/rutas_mapa.gd`
 
