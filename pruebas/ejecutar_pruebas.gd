@@ -285,6 +285,11 @@ func _prueba_volumen(hud: Node) -> void:
 	await process_frame
 	AjustesBatalla.ruta = AjustesBatalla.ruta
 	_comprobar(is_equal_approx(AjustesBatalla.volumen, 0.5) and AjustesBatalla._dificultad == dificultad, "queda guardado (%.2f) y la dificultad sigue igual (%d, era %d)" % [AjustesBatalla.volumen, AjustesBatalla._dificultad, dificultad])
+	# Como al volver a abrir el juego: lo guardado manda desde el primer sonido.
+	AjustesBatalla.ruta = AjustesBatalla.ruta
+	AudioServer.set_bus_volume_linear(0, 1.0)
+	AjustesBatalla.aplicar_volumen()
+	_comprobar(is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.25), "y se aplica al volver a abrir (sale %.1f dB)" % AudioServer.get_bus_volume_db(0))
 	AjustesBatalla.volumen = 0.0
 	_comprobar(AudioServer.is_bus_mute(0), "a cero, mudo")
 	AjustesBatalla.volumen = 1.0

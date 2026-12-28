@@ -60,6 +60,7 @@ static func _leer() -> void:
 	f.load(ruta)
 	_dificultad = clampi(f.get_value("batalla", "dificultad", -1), -1, 2)
 	_volumen = clampf(f.get_value("sonido", "volumen", 1.0), 0.0, 1.0)
+	aplicar_volumen()
 
 
 ## Escribe en `ruta` la dificultad y el volumen.
