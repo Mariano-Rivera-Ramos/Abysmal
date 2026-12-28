@@ -164,7 +164,7 @@ func _prueba_titulo() -> void:
 	_comprobar(arbol.current_scene.botones.size() == 6 and arbol.current_scene.botones[1].has_focus(), "y Volver deja marcada Escenarios")
 	_entrar("Escenarios")
 	_entrar("Ataque")
-	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "Ataque lleva a la batalla de ataque")
+	_comprobar(await _hasta_escena("res://escenas/batalla_ataque.tscn"), "Ataque lleva a la batalla de ataque")
 	await arbol.process_frame
 	var b := arbol.current_scene
 	_comprobar(b.nivel == 0 and not ReglasPartida.actual.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b.nivel)

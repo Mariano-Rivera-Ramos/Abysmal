@@ -4,7 +4,7 @@
 ##   oscuridad_*  en Línea, sin verlas: solo los puntos de luz de sus gemas
 ##   vistas_*     las mismas naves sin niebla de guerra
 ##   carga_*      los dos Alientos a punto de disparar
-extends "res://escenas/prueba_ataque_arca.gd"
+extends "res://escenas/base/combate.gd"
 
 const HADAL := "res://datos/cascos/hadal/diseno_%s.tres"
 const CARMESI := preload("res://datos/afinaciones/carmesi_fuego.tres")
@@ -27,7 +27,7 @@ func _afinacion_enemiga() -> Afinacion:
 
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	disparo_automatico = false
+	ordenes.disparo_automatico = false
 	arcos_visibles = false
 	_lineas.visible = false
 	DirAccess.make_dir_recursive_absolute(carpeta)

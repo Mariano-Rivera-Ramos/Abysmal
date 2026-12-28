@@ -1,5 +1,5 @@
 ## Escena de demostración: un recorrido guiado por lo que ya funciona, para
-## enseñar el juego. Junta todas las pruebas (hereda de prueba_ataque_arca.gd,
+## enseñar el juego. Junta todas las pruebas (hereda de base/combate.gd,
 ## que a su vez hereda del movimiento), así que en cualquier momento se puede
 ## tomar el mando con las mismas teclas.
 ##
@@ -10,7 +10,7 @@
 ##   3  Rutas y cola       tres órdenes encadenadas con Mayús; el camino de cada nave
 ##   4  Niebla y sonar     Armchair, Staff y Línea (de fácil a difícil); la bengala
 ##   5  Ataque al Arca     fuego libre, el Arca responde, torpedos y antiproximidad, Aliento de Batis
-##   6  Juego libre        todas las teclas de prueba_ataque_arca
+##   6  Juego libre        todas las teclas de base/combate.gd
 ##
 ## Teclas del recorrido:
 ##   Intro      capítulo siguiente      Retroceso  capítulo anterior
@@ -19,7 +19,7 @@
 ## Mover la cámara (WASD, flechas, rueda, botón central o los dos botones a la vez) suelta la cámara automática.
 ##
 ## Capturas: godot --path . res://escenas/demostracion.tscn -- --capturas=<carpeta>
-extends "res://escenas/prueba_ataque_arca.gd"
+extends "res://escenas/base/combate.gd"
 
 const APAGADA := preload("res://datos/estados_gema/apagada.tres")
 const FUNCIONANDO := preload("res://datos/estados_gema/funcionando.tres")
@@ -228,10 +228,9 @@ func _preparar_capitulo() -> void:
 	seleccion = motores.duplicate()
 	arca.fuego_libre = false
 	# Las órdenes de ataque y el disparo automático, solo en el juego libre.
-	soltar_objetivo(motores)
-	_automaticas.clear()
-	_alto_fuego.clear()
-	disparo_automatico = _cap == TITULOS.size() - 1
+	ordenes.soltar_objetivo(motores)
+	ordenes.reiniciar_disparo()
+	ordenes.disparo_automatico = _cap == TITULOS.size() - 1
 	for m in motores:
 		var arm := ArmamentoNave.de(m.nave)
 		arm.fuego_libre = false
@@ -495,7 +494,7 @@ func _ataque(id: int) -> void:
 		ArmamentoNave.de(m.nave).reiniciar_esperas()
 	arca.reiniciar_esperas()
 	_rotulo("Fuego libre: las torretas de bola apuntan solas dentro de su arco. Cada fogonazo, trazo e impacto alumbra un instante… y te delata.")
-	fuego_libre(true, motores)
+	ordenes.fuego_libre(true, motores)
 	_encuadrar(PUESTO_ATAQUE.lerp(POS_ARCA, 0.55), 900.0, -50.0)
 	if not await _pausa(3.0, id):
 		return
@@ -511,7 +510,7 @@ func _ataque(id: int) -> void:
 		return
 	await _foto_si("05_el_arca_responde")
 	arca.fuego_libre = false
-	fuego_libre(false, motores)
+	ordenes.fuego_libre(false, motores)
 	_rotulo("Torpedos: los tubos son fijos, así que cada nave gira entera para lanzar. No llevan luz: se oyen, no se ven. Las antiproximidad del Arca intentan derribarlos.")
 	if not await _pausa(2.0, id):
 		return

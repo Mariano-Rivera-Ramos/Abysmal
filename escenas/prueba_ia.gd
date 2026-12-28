@@ -1,5 +1,5 @@
 ## Prueba de la IA estándar (nucleo/ia/): la que llevan las guarniciones y las
-## flotas sin almirante. La misma interfaz que prueba_ui_batalla.gd, pero con
+## flotas sin almirante. La misma interfaz que base/batalla.gd, pero con
 ## otro despliegue, y el enemigo pelea:
 ##   - una flota (1 Martillo y 3 Ascuas) patrulla y te persigue
 ##   - una guarnición (2 Martillos) defiende el Arca, que dispara con ella
@@ -17,7 +17,7 @@
 ##
 ## Prueba automática (imprime los cambios de estado y hace fotos):
 ## godot --path . res://escenas/prueba_ia.tscn -- --capturas=<carpeta>
-extends "res://escenas/prueba_ui_batalla.gd"
+extends "res://escenas/base/batalla.gd"
 
 const RONDA: Array[Vector3] = [Vector3(-400, 0, -650), Vector3(-700, 0, -300), Vector3(-1000, 0, -500)]
 const POS_GUARNICION := POS_ARCA + Vector3(120, 0, -230)

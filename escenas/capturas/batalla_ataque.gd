@@ -1,7 +1,7 @@
-## Las capturas y medidas de prueba_ui_batalla.gd (las lanza con --capturas=<carpeta>).
+## Las capturas y medidas de batalla_ataque.gd (las lanza con --capturas=<carpeta>).
 extends RefCounted
 
-const Escena := preload("res://escenas/prueba_ui_batalla.gd")
+const Escena := preload("res://escenas/batalla_ataque.gd")
 
 var e: Escena
 
@@ -59,7 +59,7 @@ func hacer(carpeta: String) -> void:
 	await e._foto(carpeta, "02_ui_grupo_toda_maquina")
 	# 3. Todas atacan al Martillo de la avanzada: se acercan y disparan (el medidor sube a Delatada).
 	e.seleccion = e.motores.duplicate()
-	e.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
+	e.ordenes.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
 	var t := 0.0
 	while t < 40.0 and e.dano_martillo < 1.0:
 		await e._esperar(0.5)
@@ -88,7 +88,7 @@ func hacer(carpeta: String) -> void:
 	e._patrullar_martillo()
 	await e._esperar(1.0)
 	e.seleccion = e.motores.duplicate()
-	e.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
+	e.ordenes.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
 	await _seguir_al_martillo(30.0)
 	print("Impactos en el Martillo enemigo en 30 s: ", e.impactos_martillo)
 	await e._foto(carpeta, "08_atacando_martillo_en_movimiento")
@@ -231,7 +231,7 @@ func _medir_punteria(carpeta: String) -> void:
 		e.impactos_martillo = 0
 		e.dano_martillo = 0.0
 		e.seleccion = e.motores.duplicate()
-		e.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
+		e.ordenes.atacar(e.martillo_enemigo.nave, GrupoFlota.TODA)
 		await _seguir_al_martillo(40.0)
 		var disparos := 0
 		for m in e.motores:

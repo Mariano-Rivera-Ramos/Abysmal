@@ -1,4 +1,4 @@
-## Elegir naves con el botón izquierdo, igual en la batalla (prueba_movimiento.gd) y
+## Elegir naves con el botón izquierdo, igual en la batalla (base/mando_flota.gd) y
 ## en la práctica del glosario: un clic elige la que se ve más cerca; arrastrando,
 ## las que caen dentro del recuadro, que es este panel.
 class_name RecuadroSeleccion

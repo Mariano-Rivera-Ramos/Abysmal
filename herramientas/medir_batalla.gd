@@ -147,7 +147,7 @@ func _contar_fogonazo(n: Node) -> void:
 
 
 func _poner(esc: Array) -> void:
-	_e.fuego_libre(esc[1])
+	_e.ordenes.fuego_libre(esc[1])
 	_e.arca_dispara(esc[1])
 	for i in _otras.size():
 		_otras[i].objetivo = _e.motores[i + 1].nave

@@ -62,7 +62,7 @@ func _ready() -> void:
 	print("GPU %s · CPU %s · ventana %s" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size])
 	await _espera(3.0)
 	for esc in ESCENARIOS:
-		_e.fuego_libre(esc[1])
+		_e.ordenes.fuego_libre(esc[1])
 		_e.arca_dispara(esc[1])
 		_explosiones_s = esc[2]
 		_torpedos_s = esc[3]

@@ -24,7 +24,7 @@ func todas() -> void:
 ## Sin casco la nave cae al fondo, se queda ahí y deja de contar.
 func _prueba_hundimiento() -> void:
 	print("Hundimiento")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await arbol.process_frame
 	e.vision.activa = false
@@ -58,12 +58,12 @@ func _prueba_hundimiento() -> void:
 	# Una enemiga: quien la atacaba la suelta y vuelve al disparo automático.
 	var blanco: Node3D = e.martillo_enemigo.nave
 	e.seleccion = e.motores.duplicate()
-	e.atacar(blanco)
+	e.ordenes.atacar(blanco)
 	var arm_blanco := ArmamentoNave.de(blanco)
 	arm_blanco.recibir_dano(10000.0)
-	e._revisar_ataques(1.0)
+	e.ordenes.revisar(1.0)
 	await _avanzar(0.1)
-	_comprobar(e._atacantes.is_empty() and not blanco in e.enemigos(), "quien la atacaba la suelta")
+	_comprobar(e.ordenes.atacantes.is_empty() and not blanco in e.enemigos(), "quien la atacaba la suelta")
 	_comprobar(e.motores.all(func(x): return ArmamentoNave.de(x.nave).objetivo != blanco), "nadie le sigue apuntando")
 	e.arca.recibir_dano(10000.0)
 	e.reiniciar_con_dificultad(1)

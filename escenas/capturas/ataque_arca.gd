@@ -49,7 +49,7 @@ func hacer(carpeta: String) -> void:
 	await e._esperar(1.5)
 	await e._foto(carpeta, "02_abisal_antes_de_disparar")
 	# 2. Fuego libre de toda la flota: los fogonazos y los impactos abren la niebla.
-	e.fuego_libre(true)
+	e.ordenes.fuego_libre(true)
 	await e._esperar(2.5)
 	await e._foto(carpeta, "03_abisal_primeras_rafagas")
 	e._vista(e.POS_ARCA, 520.0, -40.0)
@@ -68,7 +68,7 @@ func hacer(carpeta: String) -> void:
 	await e._foto(carpeta, "06_abisal_disparando_en_marcha")
 	await e._hasta_llegar(g, 90.0, false)
 	# 4. Alto el fuego: la niebla vuelve a cerrarse.
-	e.fuego_libre(false)
+	e.ordenes.fuego_libre(false)
 	e._vista(e.centro_flota().lerp(e.POS_ARCA, 0.5), 1100.0, -60.0)
 	await e._esperar(3.0)
 	await e._foto(carpeta, "07_abisal_alto_el_fuego")
@@ -120,7 +120,7 @@ func hacer(carpeta: String) -> void:
 	e.ordenar(e.POS_ARCA + hacia.normalized() * 450.0, MotorNave.rumbo_de(-hacia))
 	await e._hasta_llegar(e.grupos.back(), 90.0, false)
 	e._impactos.clear()
-	e.fuego_libre(true)
+	e.ordenes.fuego_libre(true)
 	e._vista(e.centro_flota().lerp(e.POS_ARCA, 0.5), 850.0, -55.0)
 	e.poner_nivel(1)
 	await e._esperar(2.0)
@@ -132,7 +132,7 @@ func hacer(carpeta: String) -> void:
 	await e._foto(carpeta, "17_couch_fuego_libre")
 	print("Impactos por nave en las capturas 16 y 17: ", e._impactos)
 	# 9. Línea, bengala sobre el Arca.
-	e.fuego_libre(false)
+	e.ordenes.fuego_libre(false)
 	e.poner_nivel(2)
 	await e._esperar(4.0)
 	e.lanzar_bengala(e.POS_ARCA)
@@ -288,7 +288,7 @@ func _capturar_angulo(carpeta: String) -> void:
 		await e._hasta_llegar(e.grupos.back(), 90.0, false)
 		for m in dobles:
 			ArmamentoNave.de(m.nave).se_angula = en_angulo
-		e.fuego_libre(true)
+		e.ordenes.fuego_libre(true)
 		await e._esperar(8.0)
 		for m in dobles:
 			ArmamentoNave.de(m.nave).disparos_hechos = 0
@@ -303,7 +303,7 @@ func _capturar_angulo(carpeta: String) -> void:
 		e._vista(MotorNave.centro_de(dobles), 420.0, -65.0)
 		await e._esperar(0.5)
 		await e._foto(carpeta, "angulo_" + caso)
-		e.fuego_libre(false)
+		e.ordenes.fuego_libre(false)
 
 
 ## La bengala sobre el Arca y su brasa cayendo, de cerca, en varios momentos

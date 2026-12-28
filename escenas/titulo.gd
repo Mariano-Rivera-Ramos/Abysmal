@@ -4,7 +4,7 @@
 ##   Jugar      la escaramuza. astillero.tscn: eliges los módulos de tus naves, y
 ##              de ahí pasas a las flotas y el mapa (escaramuza.tscn)
 ##   Escenarios otro menú aquí mismo:
-##     Ataque   prueba_ui_batalla.tscn: tú atacas y la IA defiende su Crisol
+##     Ataque   batalla_ataque.tscn: tú atacas y la IA defiende su Crisol
 ##     Defensa  batalla_defensa.tscn: la IA ataca y tú defiendes el tuyo
 ##   Editor     editor.tscn: colocas naves de los dos bandos y las pruebas
 ##   Glosario   glosario.tscn: cómo funciona el juego, con prácticas
@@ -40,7 +40,7 @@ const ENTRADAS := [
 	{"texto": "Salir", "escena": "", "detalle": "Cerrar el juego."},
 ]
 const ESCENARIOS := [
-	{"texto": "Ataque", "escena": "res://escenas/prueba_ui_batalla.tscn",
+	{"texto": "Ataque", "escena": "res://escenas/batalla_ataque.tscn",
 		"detalle": "El Crisol enemigo espera tras la meseta con su escolta.\nEncuéntralo a oscuras y húndelo."},
 	{"texto": "Defensa", "escena": "res://escenas/batalla_defensa.tscn",
 		"detalle": "Una armada enemiga viene a por tu flota.\nAguanta y hunde su Crisol."},

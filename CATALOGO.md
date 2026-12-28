@@ -186,6 +186,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `sentido_hacia(hacia: float, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> float`: De proa (1) o de popa (-1): lo que pida menos giro para ir hacia el rumbo `hacia` y quedar mirando a `rumbo_fin` (NAN = como llegue).
 - `planear_sentidos(ruta: PackedVector3Array, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> PackedFloat32Array`: El sentido (1 de proa, -1 de popa) de cada tramo de `ruta`, por su punto de llegada (el 0 no se usa), con el menor giro en total desde `rumbo_ini` hasta `rumbo_fin` (NAN = como llegue).
 
+**`OrdenesAtaque`** · `nucleo/movimiento/ordenes_ataque.gd`
+
+- `alcance_de(lista: Array[MotorNave]) -> float`: Alcance al que todas llegan con su arma principal (la torreta de más alcance de cada una).
+
 **`RutasMapa`** · `nucleo/movimiento/rutas_mapa.gd`
 
 - `de(mapa_: MapaAbismo) -> RutasMapa`: Las rutas de un mapa (se calculan una vez y se rehacen si el mapa se regenera).

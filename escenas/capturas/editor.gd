@@ -27,7 +27,7 @@ func hacer(carpeta: String) -> void:
 	await e._foto(carpeta, "01_de_cerca")
 	e._vista(e.centro_flota().lerp(e.arca.nave.global_position, 0.5), 1400.0, -60.0)
 	e.vision.activa = true
-	e.atacar(e.arca.nave, GrupoFlota.TODA)
+	e.ordenes.atacar(e.arca.nave, GrupoFlota.TODA)
 	e._automatico = false
 	await e._esperar(25.0)
 	await e._foto(carpeta, "02_atacando")

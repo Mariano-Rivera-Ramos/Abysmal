@@ -144,7 +144,7 @@ func _prueba_flota_jugador() -> void:
 	var d := FlotaJugador.naves()[1]
 	_comprobar(d.asignaciones.any(func(a): return a.modulo == transmision) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con la transmisión mejorada y sin defensas")
 	_comprobar(not FlotaJugador.naves()[2].asignaciones.any(func(a): return a.modulo == transmision), "y la Ascua, de fábrica")
-	for escena in ["prueba_ui_batalla", "batalla_defensa"]:
+	for escena in ["batalla_ataque", "batalla_defensa"]:
 		var e: Node = load("res://escenas/%s.tscn" % escena).instantiate()
 		arbol.root.add_child(e)
 		await arbol.process_frame

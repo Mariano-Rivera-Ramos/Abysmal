@@ -1,0 +1,557 @@
+## Tu flota y cómo se manda: elegir naves, moverlas, formaciones, sobremarcha y dibujo de las
+## órdenes. Primera pieza de toda batalla; combate.gd le añade el enemigo.
+##
+## Teclas:
+##   Clic izquierdo       elegir nave (Mayús suma) · arrastrar = recuadro
+##   Tab                  elegir toda la flota
+##   Clic derecho         mover en sigilo (media velocidad; el sonar pasivo
+##                        enemigo no la oye). Al llegar mira hacia donde iba
+##   Doble clic derecho   mover a toda máquina (el segundo clic acelera la orden
+##                        del primero; con Mayús, la última orden en cola)
+##   Mayús + clic derecho otra orden en cola: la hace al terminar las que tiene
+##                        (también con el arrastre)
+##   Arrastrar derecho    con varias, traza el frente como en Total War: de
+##                        izquierda a derecha miran hacia el fondo de la
+##                        pantalla y de derecha a izquierda hacia la cámara; lo
+##                        largo del arrastre es el ancho de la formación. Con
+##                        una sola, va a donde empieza el arrastre y mira hacia
+##                        el cursor (si empieza sobre ella, gira en el sitio)
+##   1-5                  Escolta (X) · Cuña · Línea · Columna · Despliegue (la de antes)
+##   + / -                más o menos separación
+##   U                    sobremarcha sí / no: +30 % sobre toda máquina, 20 s
+##                        como mucho; luego el motor se enfría (20 s) antes de
+##                        poder volver a pedirla
+##   G                    en formación / cada una a su puesto por su cuenta
+##   T                    tamaño de flota: 5 · 8 · 10 · 20
+##   L                    luz de trabajo sí / no         H  ocultar texto
+##   Y                    arcos de tiro de las elegidas sí / no (un
+##                        contorno con lo que alcanzan sus cañones principales;
+##                        con varias elegidas, solo la zona que cubren)
+##   Cámara: W A S D, flechas o arrastrar con los dos botones mueven, rueda = zoom, botón central = girar.
+##   F                    cámara a la selección; sin nada elegido, a tu Arca (o a
+##                        tu nave más grande si no llevas Arca)
+##   Retroceso dos veces  cámara predeterminada, sobre tu flota
+##
+## Las sombras de llegada y el camino de cada nave (con sus recodos y las
+## órdenes en cola) solo se dibujan para las naves elegidas.
+extends "res://escenas/escena_mapa.gd"
+
+const ASCUA := preload("res://datos/cascos/forja/diseno_ascua.tres")
+const MARTILLO := preload("res://datos/cascos/forja/diseno_martillo.tres")
+const CRISOL := preload("res://datos/cascos/forja/diseno_crisol.tres")
+## Composición de la flota por tamaño: [Crisol, Martillo, Ascua].
+const FLOTAS := {5: [1, 1, 3], 8: [1, 3, 4], 10: [1, 3, 6], 20: [1, 7, 12]}
+const SALIDA := Vector3(-1500, 0, 0)
+const SEPARACION := 160.0
+const SEPARACION_MIN := 40.0
+const SEPARACION_MAX := 600.0
+
+@onready var _recuadro: RecuadroSeleccion = $Interfaz/Recuadro
+
+## Todo lo que hay en el agua en esta batalla: naves, grupos, disparos y efectos (salen junto a la nave
+## que los crea). Repetirla es tirarlo entero.
+@onready var partida := _nueva_partida()
+
+var motores: Array[MotorNave] = []
+var grupos: Array[GrupoFlota] = []
+var seleccion: Array[MotorNave] = []
+var tipo := FormacionFlota.Tipo.ESCOLTA
+var separacion := SEPARACION
+var en_formacion := true
+## Arcos de tiro de las naves elegidas (tecla Y).
+var arcos_visibles := true
+var _tamano := 5
+var _der_desde: Variant = null
+var _der_pantalla := Vector2.ZERO
+## El botón derecho se pulsó como segundo clic de un doble clic.
+var _der_doble := false
+var _anillos := {}
+var _lineas: DibujoOrdenes
+var _luz: DirectionalLight3D
+## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
+var _automatico := false
+var _capturas: RefCounted
+var _aviso := ""
+var _aviso_t := 0.0
+## Naves que no pudieron ir: su anillo sale en rojo un rato.
+var _rojas := {}
+var _mat_rojo: StandardMaterial3D
+var _mat_sel: StandardMaterial3D
+
+
+func _ready() -> void:
+	_mapa.get_node("Atmosfera").camara = camara
+	# Las rutas se preparan al principio para que la primera orden no dé un tirón.
+	RutasMapa.de(relieve())
+	_lineas = DibujoOrdenes.new(PLANO - 4.0)
+	add_child(_lineas)
+	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
+	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
+	_luz = _crear_luz_de_trabajo()
+	crear_flota(_tamano)
+	var carpeta := Capturas.argumento("--capturas")
+	if carpeta != "":
+		_capturar(carpeta)
+
+
+func _nueva_partida() -> Node3D:
+	var p := Node3D.new()
+	p.name = "Partida"
+	p.add_to_group(EfectosArmas.GRUPO_PARTIDA)
+	add_child(p)
+	return p
+
+
+## Quita todo lo de la batalla en curso. Cada escena añade lo suyo.
+func _vaciar() -> void:
+	partida.free()
+	partida = _nueva_partida()
+	motores.clear()
+	grupos.clear()
+	seleccion.clear()
+	_anillos.clear()
+	_rojas.clear()
+	_der_desde = null
+	_aviso_t = 0.0
+
+
+# --- Flota ----------------------------------------------------------------------
+
+## Dónde sale tu flota (otras escenas la ponen en otro sitio).
+func salida() -> Vector3:
+	return SALIDA
+
+
+## Las naves de una flota de tamaño `n`, en orden (otras escenas llevan las suyas).
+func _disenos_flota(n: int) -> Array[DisenoNave]:
+	var cuenta: Array = FLOTAS[n]
+	var disenos: Array[DisenoNave] = []
+	for i in cuenta[0]:
+		disenos.append(CRISOL)
+	for i in cuenta[1]:
+		disenos.append(MARTILLO)
+	for i in cuenta[2]:
+		disenos.append(ASCUA)
+	return disenos
+
+
+func crear_flota(n: int) -> void:
+	Hundimiento.limpiar(self, 0)
+	for m in motores:
+		# Otro nombre ya, para que las nuevas puedan usar el suyo (el borrado
+		# espera al final del fotograma).
+		m.nave.name = "%s_borrada" % m.nave.name
+		m.nave.queue_free()
+		_anillos[m].queue_free()
+	for g in grupos:
+		g.queue_free()
+	motores.clear()
+	grupos.clear()
+	seleccion.clear()
+	_anillos.clear()
+	_rojas.clear()
+	_tamano = n
+	var disenos := _disenos_flota(n)
+	for d in disenos:
+		motores.append(_nave(d, salida()))
+	seleccion = motores.duplicate()
+	RutasMapa.de(relieve()).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))
+	var g := _nuevo_grupo(motores)
+	g.formar(motores, tipo, separacion)
+	# Que empiecen ya en su puesto.
+	var puestos := g.puestos_mundo()
+	for i in g.motores.size():
+		g.motores[i].nave.global_position = puestos[i]
+		g.motores[i].nave.rotation.y = g.rumbo
+	_pivote.position = g.centro
+
+
+func _nombre_nave(diseno: DisenoNave) -> String:
+	return "%s %d" % [diseno.casco.nombre, motores.size() + 1]
+
+
+func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
+	pos.y = PLANO + (10.0 if diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else 0.0)
+	var arm := FabricaNaves.crear(partida, diseno, 0, pos, -PI * 0.5, _nombre_nave(diseno))
+	var m := MotorNave.montar(arm.nave, diseno.casco)
+	arm.hundida.connect(_al_hundirse.bind(m))
+	_anillos[m] = _anillo(m.radio * 1.05, maxf(2.0, m.radio * 0.06), _mat_sel)
+	m.mapa = relieve()
+	return m
+
+
+## Una nave propia se hunde: deja de poder elegirse y mandarse.
+func _al_hundirse(_n: Node3D, m: MotorNave) -> void:
+	motores.erase(m)
+	seleccion.erase(m)
+	_rojas.erase(m)
+	if _anillos.has(m):
+		_anillos[m].queue_free()
+		_anillos.erase(m)
+	GrupoFlota.sacar([m], grupos)
+
+
+func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
+	GrupoFlota.sacar(lista, grupos)
+	var g := GrupoFlota.new()
+	g.en_formacion = en_formacion
+	g.sin_ruta.connect(_avisar_sin_ruta)
+	partida.add_child(g)
+	grupos.append(g)
+	return g
+
+
+## El grupo que tiene exactamente las naves elegidas, si lo hay.
+func _grupo_exacto() -> GrupoFlota:
+	return GrupoFlota.exacto(grupos, seleccion)
+
+
+## El grupo que tiene exactamente las naves elegidas, o uno nuevo con ellas.
+func _grupo_de_seleccion() -> GrupoFlota:
+	var exacto := _grupo_exacto()
+	if exacto:
+		return exacto
+	var g := _nuevo_grupo(seleccion)
+	g.formar(seleccion, tipo, separacion)
+	return g
+
+
+## El grupo de las elegidas, con la formación y el modo de ahora.
+func grupo_listo() -> GrupoFlota:
+	var g := _grupo_de_seleccion()
+	g.en_formacion = en_formacion
+	if g.tipo != tipo or not is_equal_approx(g.separacion, separacion):
+		g.cambiar(tipo, separacion)
+	separacion = g.separacion
+	return g
+
+
+## Manda la selección a `punto`. Con `en_cola`, la orden va detrás de las que
+## ya tiene el grupo (Mayús); sin ella, las borra y sale ya. `marcha`: sigilo o
+## toda máquina (GrupoFlota.SIGILO / TODA).
+func ordenar(punto: Vector3, rumbo := NAN, en_cola := false, marcha := GrupoFlota.TODA) -> void:
+	if _automatico:
+		seleccion = motores.duplicate()
+	if seleccion.is_empty():
+		return
+	var g := grupo_listo()
+	if en_cola:
+		g.encolar(punto, rumbo, marcha)
+	else:
+		g.cola.clear()
+		g.mover_a(punto, rumbo, marcha)
+
+
+## Doble clic: la orden que acaba de dar el primer clic pasa a toda máquina (la
+## última en cola si se dio con Mayús). No se vuelve a buscar ruta.
+func acelerar(en_cola := false) -> void:
+	var g := _grupo_exacto()
+	if g == null:
+		return
+	if en_cola and not g.cola.is_empty():
+		g.cola[-1].marcha = GrupoFlota.TODA
+	else:
+		g.poner_marcha(GrupoFlota.TODA)
+
+
+## Tecla U: enciende o apaga la sobremarcha de los grupos de las elegidas. Si
+## alguna tiene el motor recalentado, no se enciende y se avisa.
+func alternar_sobremarcha() -> void:
+	var tocados: Array[GrupoFlota] = []
+	for g in grupos:
+		if seleccion.any(func(m): return m in g.motores):
+			tocados.append(g)
+	if tocados.is_empty():
+		return
+	var encender := not tocados.all(func(g): return g.sobremarcha)
+	for g in tocados:
+		if not g.poner_sobremarcha(encender) and encender:
+			_aviso = "Motor recalentado: hay que esperar a que se enfríe para otra sobremarcha."
+			_aviso_t = 4.0
+
+
+## Estado de la sobremarcha de un grupo para el texto: encendida con los
+## segundos que le quedan, enfriándose o lista.
+func texto_sobremarcha(g: GrupoFlota) -> String:
+	var queda := (1.0 - g.calor()) * MotorNave.CALOR_MAX
+	if g.sobremarcha:
+		return "SOBREMARCHA %.0f s" % queda
+	if g.recalentado():
+		return "motor recalentado, enfriando (%.0f s)" % (g.calor() * MotorNave.CALOR_MAX / MotorNave.ENFRIADO)
+	if g.calor() > 0.0:
+		return "sobremarcha lista (%.0f s)" % queda
+	return "sobremarcha lista"
+
+
+## Aviso de las naves que no caben por ningún camino (salen del grupo).
+func _avisar_sin_ruta(fuera: Array[MotorNave]) -> void:
+	if not fuera.is_empty():
+		var nombres := fuera.map(func(m: MotorNave) -> String: return m.nave.name.get_slice(" ", 0))
+		_aviso = "%s no %s por ningún camino: se %s donde %s." % [
+			", ".join(nombres), "cabe" if fuera.size() == 1 else "caben",
+			"queda" if fuera.size() == 1 else "quedan", "está" if fuera.size() == 1 else "están"]
+		_aviso_t = 5.0
+		for m in fuera:
+			_rojas[m] = 5.0
+		print(_aviso)
+
+
+func poner_formacion(t: FormacionFlota.Tipo) -> void:
+	tipo = t
+	if _automatico:
+		seleccion = motores.duplicate()
+	if seleccion.is_empty():
+		return
+	# Un arrastre corto estrecha solo esa orden: la formación nueva sale abierta.
+	separacion = maxf(separacion, SEPARACION)
+	var g := _grupo_de_seleccion()
+	g.cambiar(tipo, separacion)
+	separacion = g.separacion
+
+
+func poner_separacion(s: float) -> void:
+	separacion = clampf(s, SEPARACION_MIN, SEPARACION_MAX)
+	if not seleccion.is_empty():
+		var g := _grupo_de_seleccion()
+		g.cambiar(tipo, separacion)
+		separacion = g.separacion
+
+
+# --- Cada fotograma -------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_aviso_t = maxf(_aviso_t - delta, 0.0)
+	for m in _rojas.keys():
+		_rojas[m] -= delta
+		if _rojas[m] <= 0.0:
+			_rojas.erase(m)
+	MandoCamara.teclas(camara, delta, _distancia)
+	_dibujar()
+	_actualizar_texto()
+
+
+func _dibujar() -> void:
+	# Con una sola nave elegida, todo el detalle; con varias, solo la zona que
+	# cubren (sus contornos se enredan).
+	var detalle := seleccion.size() == 1
+	for m in motores:
+		var anillo: MeshInstance3D = _anillos[m]
+		anillo.visible = m in seleccion or _rojas.has(m)
+		anillo.material_override = _mat_rojo if _rojas.has(m) else _mat_sel
+		anillo.global_position = m.nave.global_position + Vector3(0, -6, 0)
+		ArcosTiro.mostrar(ArmamentoNave.de(m.nave), arcos_visibles and m in seleccion, detalle)
+	for g in grupos:
+		_lineas.camino(g, seleccion)
+	# Mientras se arrastra con el botón derecho: la flecha y los puestos.
+	if _der_desde != null:
+		var vista := _vista_arrastre(get_viewport().get_mouse_position())
+		if not vista.is_empty():
+			_lineas.arrastre(vista)
+	# Cada nave: una flecha por la proa, para leer rumbo y puesto desde lejos.
+	for m in motores:
+		var c := DibujoOrdenes.COLOR_SELECCION if m in seleccion else Color(1, 0.8, 0.6, 0.7)
+		_lineas.flecha(m.nave.global_position, m.proa(), m.radio, c)
+	_lineas.volcar()
+
+
+## Lo que pasaría al soltar el arrastre derecho en `raton` (en pantalla): naves,
+## rumbo y puestos. Vacío si no llega a ser un arrastre.
+func _vista_arrastre(raton: Vector2) -> Dictionary:
+	if seleccion.is_empty() or _der_desde == null:
+		return {}
+	if raton.distance_to(_der_pantalla) < 12.0:
+		return {}
+	var desde: Vector3 = _der_desde
+	var una := seleccion.size() == 1
+	# Una nave sola con el arrastre empezado sobre ella: gira en el sitio. En
+	# cola (Mayús) no, porque para entonces estará en otro lado.
+	if una and not Input.is_key_pressed(KEY_SHIFT) and _sobre_nave(seleccion[0], desde):
+		desde = seleccion[0].nave.global_position
+	var arrastre := _punto_arrastre(raton) - desde
+	arrastre.y = 0.0
+	if arrastre.length() < 0.1:
+		return {}
+	var ordenadas := GrupoFlota.ordenar_por_tamano(seleccion)
+	var vista := FormacionFlota.frente(tipo, desde, arrastre, FormacionFlota.medidas_de(ordenadas), separacion, Vector2(SEPARACION_MIN, SEPARACION_MAX))
+	var puestos: Array[Vector3] = vista.puestos
+	for i in puestos.size():
+		puestos[i].y = ordenadas[i].nave.global_position.y
+	GrupoFlota.ajustar_a_roca(puestos, vista.centro, vista.rumbo, ordenadas, relieve())
+	vista.motores = ordenadas
+	return vista
+
+
+func _actualizar_texto() -> void:
+	var estado := "-"
+	var desorden := 0.0
+	var g_sel: GrupoFlota = null
+	for g in grupos:
+		if seleccion.size() > 0 and seleccion[0] in g.motores:
+			g_sel = g
+	if g_sel:
+		desorden = g_sel.desorden()
+		if not g_sel.en_formacion:
+			estado = "cada una a su puesto"
+		elif g_sel.moviendo:
+			estado = "formando" if g_sel.velocidad < 0.5 and desorden > g_sel.separacion * 0.5 else "en marcha %.0f m/s" % g_sel.velocidad
+		else:
+			estado = "quieta" if desorden < 10.0 else "colocándose"
+	if g_sel:
+		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
+		estado += " · " + texto_sobremarcha(g_sel)
+	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección (sin ella, a tu Arca) · Retroceso dos veces = cámara predeterminada%s" % [
+		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
+		seleccion.size(), motores.size(), estado, desorden, "\n\n" + aviso() if aviso() else ""]
+
+
+# --- Entrada --------------------------------------------------------------------
+
+func _unhandled_input(e: InputEvent) -> void:
+	if _automatico:
+		return
+	_entrada_camara(e)
+	if MandoCamara.ambos_botones(e):
+		_recuadro.cancelar()
+		_der_desde = null
+	elif e is InputEventMouseButton:
+		match e.button_index:
+			MOUSE_BUTTON_LEFT:
+				if e.pressed:
+					_recuadro.empezar(e.position)
+				elif _recuadro.activo():
+					seleccion = _recuadro.soltar(e.position, motores, camara, seleccion, e.shift_pressed)
+			MOUSE_BUTTON_RIGHT:
+				if e.pressed:
+					_der_desde = punto_bajo_raton(e.position)
+					_der_pantalla = e.position
+					_der_doble = e.double_click
+				else:
+					_soltar_derecho(e.position, e.shift_pressed)
+	elif e is InputEventMouseMotion:
+		_recuadro.estirar(e.position)
+	elif e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+				poner_formacion((e.keycode - KEY_1) as FormacionFlota.Tipo)
+			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
+				poner_separacion(separacion * 1.2)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				poner_separacion(separacion / 1.2)
+			KEY_G:
+				en_formacion = not en_formacion
+			KEY_U:
+				alternar_sobremarcha()
+			KEY_T:
+				crear_flota({5: 8, 8: 10, 10: 20, 20: 5}[_tamano])
+			KEY_TAB:
+				seleccion = motores.duplicate()
+			KEY_L:
+				_luz.visible = not _luz.visible
+			KEY_Y:
+				arcos_visibles = not arcos_visibles
+			KEY_H:
+				_texto.visible = not _texto.visible
+			KEY_F:
+				ir_a_seleccion()
+
+
+## Cámara a las naves elegidas; sin ninguna, al Arca, que es siempre la más grande.
+func ir_a_seleccion() -> void:
+	if not seleccion.is_empty():
+		MandoCamara.ir_a(camara, MotorNave.centro_de(seleccion))
+	elif not motores.is_empty():
+		MandoCamara.ir_a(camara, GrupoFlota.ordenar_por_tamano(motores)[0].nave.global_position)
+
+
+func _centro_predeterminado() -> Vector3:
+	return super() if motores.is_empty() else MotorNave.centro_de(motores)
+
+
+func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
+	if _der_desde == null:
+		return
+	var vista := _vista_arrastre(pos)
+	var desde: Vector3 = _der_desde
+	_der_desde = null
+	if vista.is_empty():
+		if _der_doble:
+			acelerar(en_cola)
+		else:
+			ordenar(desde, NAN, en_cola, GrupoFlota.SIGILO)
+		return
+	separacion = vista.separacion
+	ordenar(vista.centro, vista.rumbo, en_cola, GrupoFlota.TODA if _der_doble else GrupoFlota.SIGILO)
+
+
+# --- Utilidades -----------------------------------------------------------------
+
+## Aro plano alrededor de una nave (`radio` interior y `grosor` en metros).
+func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
+	var aro := DibujoOrdenes.aro(radio, grosor, material)
+	partida.add_child(aro)
+	return aro
+
+
+## Como punto_bajo_raton, pero con el cursor en el horizonte o por encima da un
+## punto lejano en esa dirección, para que el arrastre no se pierda ahí.
+func _punto_arrastre(pos: Vector2) -> Vector3:
+	var origen := camara.project_ray_origin(pos)
+	var p: Variant = punto_bajo_raton(pos)
+	if p != null and origen.distance_to(p) < camara.far:
+		return p
+	var dir := camara.project_ray_normal(pos)
+	dir.y = 0.0
+	var lejos := origen + dir.normalized() * camara.far
+	lejos.y = PLANO
+	return lejos
+
+
+## ¿Cae `punto` (en el plano) sobre la nave? Vale también cerca en pantalla,
+## como al elegirla con un clic, porque de lejos las pequeñas casi no se ven.
+func _sobre_nave(m: MotorNave, punto: Vector3) -> bool:
+	var p := m.nave.global_position
+	if MotorNave.distancia_plana(p, punto) <= m.largo * 0.5:
+		return true
+	return not camara.is_position_behind(p) \
+			and camara.unproject_position(p).distance_to(camara.unproject_position(punto)) < 40.0
+
+
+# --- Capturas y medidas ---------------------------------------------------------
+
+## Espera a que el grupo llegue y quede quieto; devuelve los segundos que tardó
+## y el peor desorden durante la marcha.
+func _hasta_llegar(g: GrupoFlota, tope: float, seguir_camara := true) -> Vector2:
+	var t := 0.0
+	var peor := 0.0
+	# Unos pasos para que las naves reciban su puesto nuevo antes de mirar si llegaron.
+	for k in 5:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	while t < tope:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		if g.moviendo and g.velocidad > 1.0:
+			peor = maxf(peor, g.desorden())
+		if seguir_camara:
+			_pivote.position = _pivote.position.lerp(Vector3(g.centro.x, 0, g.centro.z), 0.05)
+		var quietas := g.motores.all(func(m): return absf(m.velocidad) < 0.5 and m.falta() < MotorNave.LLEGADA * 3)
+		if not g.moviendo and quietas:
+			break
+	return Vector2(t, peor)
+
+
+## El aviso que toca enseñar ahora, o "".
+func aviso() -> String:
+	return "⚠ " + _aviso if _aviso_t > 0.0 else ""
+
+
+## Lanza el guion de capturas de la escena. Se guarda en `_capturas`
+## porque, si nadie lo guarda, se borra en su primera espera.
+func _capturar(carpeta: String) -> void:
+	_capturas = load(_guion_capturas()).new(self)
+	_capturas.hacer(carpeta)
+
+
+## La ruta de ese guion (carpeta capturas/): lo dice cada escena.
+func _guion_capturas() -> String:
+	return ""

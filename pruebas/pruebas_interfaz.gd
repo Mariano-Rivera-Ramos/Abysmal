@@ -14,7 +14,7 @@ func todas() -> void:
 ## El botón de ayuda para la batalla, abre el glosario encima y, al cerrarlo, la deja como estaba.
 func _prueba_ayuda_en_batalla() -> void:
 	print("Ayuda en batalla")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await _avanzar(0.2)
 	var hud: HudBatalla = e.hud
@@ -63,7 +63,7 @@ func _prueba_ayuda_en_batalla() -> void:
 ## El alto el fuego se mantiene: el disparo automático no lo deshace.
 func _prueba_alto_el_fuego() -> void:
 	print("Alto el fuego")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await arbol.process_frame
 	e.vision.activa = false  # sin niebla: el enemigo siempre está a la vista
@@ -78,38 +78,38 @@ func _prueba_alto_el_fuego() -> void:
 	e.set_process(false)
 	var alcance: float = arm.alcance_principal()
 	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
-	e._t_revision = 0.0
-	e._revisar_ataques(0.1)
+	e.ordenes.revisar_ya()
+	e.ordenes.revisar(0.1)
 	_comprobar(arm.fuego_libre, "sin orden dispara sola al enemigo a tiro")
-	e.alternar_fuego()
-	_comprobar(not arm.fuego_libre and not e.puede_disparar(m), "el alto el fuego la calla")
-	e._revisar_ataques(1.0)
+	e.ordenes.alternar_fuego()
+	_comprobar(not arm.fuego_libre and not e.ordenes.puede_disparar(m), "el alto el fuego la calla")
+	e.ordenes.revisar(1.0)
 	_comprobar(not arm.fuego_libre, "sigue callada tras la revisión del disparo automático")
 	var antes := arm.disparos_hechos
 	await _avanzar(5.0)
 	_comprobar(arm.disparos_hechos == antes, "ni un disparo en 5 s con el enemigo a tiro")
 	e.ordenar(m.nave.global_position + Vector3(0, 0, 60))
-	e._revisar_ataques(1.0)
+	e.ordenes.revisar(1.0)
 	_comprobar(not arm.fuego_libre, "sigue callada tras una orden de movimiento")
-	e.alternar_fuego()
-	e._revisar_ataques(1.0)
+	e.ordenes.alternar_fuego()
+	e.ordenes.revisar(1.0)
 	_comprobar(arm.fuego_libre, "al levantarlo vuelve a disparar sola")
 	# Con el enemigo fuera de alcance, el botón también apaga (no enciende).
 	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 5.0, 0, 0)
-	e._revisar_ataques(1.0)
-	e.alternar_fuego()
+	e.ordenes.revisar(1.0)
+	e.ordenes.alternar_fuego()
 	blanco.nave.global_position = m.nave.global_position + Vector3(alcance * 0.5, 0, 0)
-	e._revisar_ataques(1.0)
+	e.ordenes.revisar(1.0)
 	_comprobar(not arm.fuego_libre, "el alto el fuego dado sin nadie a tiro también vale")
-	e.atacar(blanco.nave)
+	e.ordenes.atacar(blanco.nave)
 	_comprobar(arm.fuego_libre, "una orden de ataque levanta el alto el fuego")
-	e.alternar_fuego()
-	e._revisar_ataques(1.0)
-	_comprobar(not arm.fuego_libre and e._atacantes.has(m), "callada conserva el objetivo marcado")
-	e.alternar_fuego()
+	e.ordenes.alternar_fuego()
+	e.ordenes.revisar(1.0)
+	_comprobar(not arm.fuego_libre and e.ordenes.atacantes.has(m), "callada conserva el objetivo marcado")
+	e.ordenes.alternar_fuego()
 	_comprobar(arm.fuego_libre and arm.objetivo == blanco.nave, "al levantarlo sigue con su objetivo")
 	e.torpedos(lista)
-	e.alternar_fuego()
+	e.ordenes.alternar_fuego()
 	_comprobar(not arm._torpedos_al_apuntar and not arm.orientar, "anula los torpedos que esperaban a girar")
 	e.queue_free()
 	await arbol.process_frame
@@ -117,7 +117,7 @@ func _prueba_alto_el_fuego() -> void:
 
 func _prueba_punteria_bengalas() -> void:
 	print("Apuntar varias bengalas")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await arbol.process_frame
 	e.set_process(false)
@@ -182,7 +182,7 @@ func _prueba_punteria_bengalas() -> void:
 func _prueba_punteria_aliento() -> void:
 	print("Apuntar el Aliento entre Arcas")
 	var pantalla := _pantalla_de_prueba()
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	pantalla.add_child(e)
 	await arbol.process_frame
 	e.set_process(false)
@@ -239,7 +239,7 @@ func _prueba_punteria_aliento() -> void:
 func _prueba_controles_batalla() -> void:
 	print("Cámara y panel de órdenes")
 	var pantalla := _pantalla_de_prueba()
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	pantalla.add_child(e)
 	await arbol.process_frame
 	e.set_process(false)

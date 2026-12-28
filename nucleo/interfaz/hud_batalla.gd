@@ -17,7 +17,7 @@
 ##
 ## Es una prueba de interfaz: no tiene reglas propias. Lee el estado de la
 ## escena (motores, grupos, armamento, visión) y llama a sus funciones, así que
-## cualquier escena que tenga lo mismo que `prueba_ui_batalla.gd` la puede usar.
+## cualquier escena que tenga lo mismo que `base/batalla.gd` la puede usar.
 ##
 ## Casco = un tercio de la potencia del núcleo (biblia:
 ## facciones/forja-de-batis.md#vida-y-daño-base); al acabarse, la nave se hunde
@@ -42,7 +42,7 @@ const TECLAS_FORMACION := ["1", "2", "3", "4", "5"]
 const BOTONES_FORMACION := ["Escolta", "Cuña", "Línea", "Columna", "Despliegue"]
 const GLOSARIO := "res://escenas/glosario.tscn"
 
-## La escena de batalla (prueba_ui_batalla.gd o una que la extienda).
+## La escena de batalla (base/batalla.gd o una que la extienda).
 var escena: Node
 
 var _t_batalla := 0.0
@@ -461,7 +461,7 @@ func _crear_ordenes() -> void:
 	m.add_child(sm)
 	_botones["sobremarcha"] = sm
 	var a := _fila(v, "Armas")
-	for d in [["fuego", "Fuego", "Encendido: las elegidas disparan solas. Apagado: alto el fuego, también al moverse (Espacio)", func(): escena.alternar_fuego()],
+	for d in [["fuego", "Fuego", "Encendido: las elegidas disparan solas. Apagado: alto el fuego, también al moverse (Espacio)", func(): escena.ordenes.alternar_fuego()],
 			["torpedos", "Torpedos", "Las elegidas giran y lanzan los torpedos de proa (Q)", func(): escena.torpedos()],
 			["aliento", "Aliento", "Superarma de proa del Arca: gira, carga 15 s y dispara (E)\nCrisol: Aliento de Batis · Tenebrario: Apagavelas, que deja sin energía a lo que atraviesa\nSin naves elegidas: pasa de un Arca a otra para elegir a dónde dispara", func(): escena.aliento()],
 			["purga", "Purgar", "Purgar el calor de las torretas de las elegidas (P)", _purgar],
@@ -660,7 +660,7 @@ func _actualizar_botones() -> void:
 	_botones["sobremarcha"].set_pressed_no_signal(g != null and g.sobremarcha)
 	_botones["sobremarcha"].text = "Sobremarcha" if g == null or not g.recalentado() else "Enfriando"
 	var lista: Array[MotorNave] = escena.elegidas()
-	_botones["fuego"].set_pressed_no_signal(lista.any(escena.puede_disparar))
+	_botones["fuego"].set_pressed_no_signal(lista.any(escena.ordenes.puede_disparar))
 	var con_bengala: int = escena.bengalas.disponibles()
 	_botones["bengala"].set_pressed_no_signal(escena.bengalas.activa)
 	_botones["bengala"].disabled = con_bengala == 0
