@@ -58,6 +58,7 @@ explosiones, va a las piezas.
 
    ```sh
    $PY <diseño>.py /tmp/d.json && sfx render /tmp/d.json --output /tmp/r --no-page
+   $PY herramientas/sonidos/explosiones.py tapar /tmp/r <sonido> 1.02           # solo si se tapa una parte
    $PY herramientas/sonidos/explosiones.py callar /tmp/r <sonido> 0.815 0.860   # solo si hay silencio
    sfx check /tmp/r
    $PY herramientas/sonidos/revisar_explosion.py /tmp/r/master/*.wav --golpe 0.860 --silencio 0.815 0.860
@@ -81,7 +82,7 @@ explosiones, va a las piezas.
   demasiado alto suena a segunda explosión, y demasiado bajo desaparece bajo la base.
 - Mariano escucha en el móvil: lo que no pase de 250 Hz no existe para él. Eso lo pone `rugido`, no subir el volumen.
 - Quiere las explosiones graves y tapadas por el agua: `chain=BAJO_AGUA`. Entre 250 y 700 Hz se juega que se oigan sin sonar a aire.
-  En Hadal no: su hielo necesita los agudos y así le gusta.
+  En Hadal solo se tapan las roturas, con `explosiones.py tapar` después del render; la succión y el golpe se quedan como están.
 - En batalla suenan muchas a la vez y la cola de una tapa el golpe de la siguiente. Mira «ocho seguidas» en el medidor: 8 dB o más, que se
   ganan con más rugido y una cola más baja. No vale para Hadal, que empieza en succión.
 - Muchas grabaciones de agua hirviendo llevan la nota metálica de la cacerola (rayas horizontales): elige las que no. El ruido

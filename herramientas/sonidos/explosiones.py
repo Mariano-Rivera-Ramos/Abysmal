@@ -4,6 +4,7 @@ Cada función devuelve capas ya colocadas en segundos. También es una herramien
 
     python explosiones.py base <script.py> <carpeta> [--variaciones 3] [--ajuste NOMBRE=VALOR ...]
     python explosiones.py callar <carpeta_render> <sonido> <desde> <hasta>
+    python explosiones.py tapar <carpeta_render> <sonido> <desde>
     python explosiones.py escuchar <carpeta_render> <carpeta_nueva>
 """
 import argparse
@@ -17,12 +18,14 @@ from pathlib import Path
 
 import numpy as np
 from sfxkit import bp, clip, decay, hp, lp, noise, rec, take, thump, tone
+from scipy.signal import butter, sosfilt
 from sfxlib import wav
 
 SR = 48000
 # `chain` de un sonido tapado por el agua: por encima de 750 Hz solo quedan siseo y brillos de metal, y sin graves de 250 a 700 un
 # móvil no lo oye.
-BAJO_AGUA = {'eq': {'low_cut_hz': 26, 'high_cut_hz': 750}}
+CORTE_AGUA = 750
+BAJO_AGUA = {'eq': {'low_cut_hz': 26, 'high_cut_hz': CORTE_AGUA}}
 
 
 def succion(fin, tono=118.0, gain=-8.0):
@@ -119,11 +122,29 @@ def base(script, carpeta, variaciones, ajustes):
         wav.write(carpeta / f'{Path(script).stem}_{i:02d}.wav', mod.synthesize(mod.variation_params(i)), rate=SR, dither=False)
 
 
-def callar(carpeta, sonido, desde, hasta):
-    """Deja a cero exacto un tramo de todas las variantes: el filtro y el limitador de sfx-skill siempre dejan un resto."""
+def variantes(carpeta, sonido):
     archivos = [r for r in sorted(carpeta.rglob('*.wav')) if re.fullmatch(rf'{re.escape(sonido)}(_\d+)?', r.stem)]
     if not archivos:
         raise SystemExit(f'no hay WAV de {sonido} en {carpeta}')
+    return archivos
+
+
+def tapar(carpeta, sonido, desde, cruce=0.18):
+    """Apaga los agudos, como BAJO_AGUA, solo a partir de un instante: `chain` cambiaría también lo de antes."""
+    archivos = variantes(carpeta, sonido)
+    for ruta in archivos:
+        x, formato = wav.read(ruta)
+        filtro = butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos')
+        t = np.arange(len(x)) / formato['rate']
+        apagado = np.clip((t - desde) / cruce, 0, 1)[:, None]
+        wav.write(ruta, x * (1 - apagado) + sosfilt(filtro, x, axis=0) * apagado, rate=formato['rate'], bits=formato['bits'],
+                  dither=False)
+    print(f'{len(archivos)} archivos tapados desde {desde} s')
+
+
+def callar(carpeta, sonido, desde, hasta):
+    """Deja a cero exacto un tramo de todas las variantes: el filtro y el limitador de sfx-skill siempre dejan un resto."""
+    archivos = variantes(carpeta, sonido)
     for ruta in archivos:
         x, formato = wav.read(ruta)
         a, b, bajada = (round(t * formato['rate']) for t in (desde, hasta, 0.005))
@@ -157,12 +178,18 @@ def main():
     c.add_argument('sonido')
     c.add_argument('desde', type=float)
     c.add_argument('hasta', type=float)
+    t = orden.add_parser('tapar')
+    t.add_argument('carpeta', type=Path)
+    t.add_argument('sonido')
+    t.add_argument('desde', type=float)
     e = orden.add_parser('escuchar')
     e.add_argument('render', type=Path)
     e.add_argument('copia', type=Path)
     a = p.parse_args()
     if a.orden == 'base':
         base(a.script, a.carpeta, a.variaciones, {k: json.loads(v) for k, v in (t.split('=') for t in a.ajuste)})
+    elif a.orden == 'tapar':
+        tapar(a.carpeta, a.sonido, a.desde)
     elif a.orden == 'escuchar':
         escuchar(a.render, a.copia)
     else:

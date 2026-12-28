@@ -3,7 +3,8 @@
 Antes, la base como paquete propio:
     $PY explosiones.py base <implosion_hadal.py> /tmp/base-hadal --variaciones 3 --ajuste FRACTURE_BALANCE=0.35
     sfx samples --add /tmp/base-hadal --licence own --pack base-hadal
-Después del render:
+Después del render, en este orden. El hielo suena tapado por el agua; la succión y el golpe, no:
+    $PY explosiones.py tapar <render> implosion_hielo 1.02
     $PY explosiones.py callar <render> implosion_hielo 0.815 0.860
 """
 import sys
@@ -21,8 +22,8 @@ metal = tomas(D, '378558', (0.779, 0.920, 1.322, 1.648)) + tomas(E, '422623', (0
 
 capas = [rec('base-hadal', [take(f'implosion_hadal_{i:02d}') for i in (1, 2, 3)], 0.0, DURACION, env=clip(DURACION, 0.0, 0.3))]
 # La primera placa cede con el golpe todavía encima; nada empieza antes, o rompería el silencio.
-capas += fracturas(metal, ESTALLIDO + 0.10, 3.4, 5, semilla=7, cents=-1900, gain=-1, corte=1100, largo=0.9)
-capas += fracturas(hielo, ESTALLIDO + 0.16, 4.3, 13, semilla=11, cents=-1000, gain=5, corte=2400)
+capas += fracturas(metal, ESTALLIDO + 0.10, 3.4, 5, semilla=7, cents=-2100, gain=1, corte=900, largo=0.9)
+capas += fracturas(hielo, ESTALLIDO + 0.16, 4.3, 13, semilla=11, cents=-1500, gain=8, corte=900)
 
 save(sys.argv[1], 'Implosión de Hadal con hielo real', [
     sound('implosion_hielo', 'impact', 'El agua se cierra en un punto, calla y colapsa; el metal helado se parte.', capas,
