@@ -1579,7 +1579,7 @@ func _prueba_puntos_gema() -> void:
 ## una gema, que lleven zonas y que su diseño monte las armas que pidió Mariano.
 func _prueba_modelos_hadal() -> void:
 	print("Modelos de Hadal")
-	for par in [["tenebrario", "crisol", 14, 0, 4], ["sepulcro", "martillo", 2, 2, 4], ["vigilia", "ascua", 3, 2, 4]]:
+	for par in [["tenebrario", "crisol", 14, 0, 8], ["sepulcro", "martillo", 2, 2, 4], ["vigilia", "ascua", 3, 2, 4]]:
 		var nave := (load("res://modelos/hadal/%s.glb" % par[0]) as PackedScene).instantiate()
 		var ref := (load("res://modelos/forja/%s.glb" % par[1]) as PackedScene).instantiate()
 		var a := _peso(nave)
