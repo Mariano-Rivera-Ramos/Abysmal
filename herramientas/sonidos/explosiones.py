@@ -52,15 +52,20 @@ def golpe(t, alto=110.0, bajo=35.0, largo=0.9, gain=0.0):
     ]
 
 
-def burbuja(t, crece=0.8, tono=54.0, gain=-6.0):
-    """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas)."""
+def burbuja(t, crece=0.8, tono=54.0, gain=-6.0, cierre=None):
+    """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas).
+
+    `cierre`: segundos, desde `t`, en que empieza a comprimirse, en que ya no está y en que se deja de oír. Los marca el efecto visual.
+    """
+    empieza, cerrada, calla = cierre or (0.75 * crece, 1.2 * crece, 3.55 * crece)
+    dura = calla - empieza
     empuje = [[0, 0], [0.35 * crece, 1, 'cos'], [crece, 0.25, 'cos'], [1.15 * crece, 0, 'cos']]
     # Sube despacio: si entra de golpe suena a segundo impacto.
-    cierre = [[0, 0], [0.45 * crece, 1, 'db'], [2.8 * crece, 0]]
+    apaga = [[0, 0], [cerrada - empieza, 1, 'db'], [dura, 0]]
     return [
         noise(t, 1.15 * crece, 'brown', env=empuje, filt=lp(5 * tono), gain=gain),
-        noise(t + 0.75 * crece, 2.8 * crece, 'brown', env=cierre, filt=lp(4 * tono), gain=gain - 4),
-        tone(t + 0.75 * crece, 2.8 * crece, [[0, 1.2 * tono, 'exp'], [2.8 * crece, 0.7 * tono]], env=cierre, gain=gain - 8),
+        noise(t + empieza, dura, 'brown', env=apaga, filt=lp(4 * tono), gain=gain - 4),
+        tone(t + empieza, dura, [[0, 1.2 * tono, 'exp'], [dura, 0.7 * tono]], env=apaga, gain=gain - 8),
     ]
 
 
