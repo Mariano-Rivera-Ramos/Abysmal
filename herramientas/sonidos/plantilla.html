@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>__TITULO__</title>
+<meta name="claude:search" content="Página para escuchar sonidos de un juego submarino en el móvil: un botón por sonido, volumen y notas para copiar.">
 <style>
 :root { --fondo: #070b12; --panel: #0f1622; --linea: #243044; --tinta: #e9eef6; --suave: #9aa8bd; --color: __COLOR__; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.45 system-ui, -apple-system, sans-serif;
-       padding: 0 16px calc(84px + env(safe-area-inset-bottom)); }
+       padding: env(safe-area-inset-top) 16px calc(84px + env(safe-area-inset-bottom)); }
 header, main { max-width: 720px; margin: 0 auto; }
 h1 { font-size: 1.5rem; margin: 20px 0 4px; }
 h2 { font-size: 1.1rem; margin: 28px 0 8px; }
@@ -55,7 +56,7 @@ textarea { width: 100%; font: inherit; color: var(--tinta); background: var(--fo
   <p class="suave">Mejor con auriculares: el altavoz del móvil no saca los graves.</p>
   <p id="aviso" role="status"></p>
   <div class="mandos">
-    <label for="separa">Entre disparos</label><input type="range" id="separa" min="0.05" max="1" step="0.05" value="0.15"><output id="separaVe"></output>
+    <label for="separa" class="separa">Entre disparos</label><input class="separa" type="range" id="separa" min="0.05" max="1" step="0.05" value="0.15"><output id="separaVe" class="separa"></output>
     <label for="volumen">Volumen</label><input type="range" id="volumen" min="0" max="100" value="70"><output id="volumenVe"></output>
     <label class="fila"><input type="checkbox" id="silencio" checked>1 s de silencio antes</label>
   </div>
@@ -111,21 +112,29 @@ async function disparar(s, veces) {
   const inicio = ctx.currentTime + 0.05 + ($('silencio').checked ? 1 : 0);
   for (let k = 0; k < veces; k++) {
     const n = otraToma(s);
-    const cuando = inicio + k * Number($('separa').value);
-    const fuente = new AudioBufferSourceNode(ctx, { buffer: s.version.audios[n], loop: s.def.bucle });
+    const cuando = inicio + k * Number($('separa')?.value ?? 0);
+    const fuente = new AudioBufferSourceNode(ctx, { buffer: s.version.audios[n], loop: s.def.bucle, loopStart: DATOS.margen, loopEnd: DATOS.margen + s.version.vueltas[n] });
     const g = new GainNode(ctx, { gain: 10 ** (s.def.db / 20) });
+    // Un bucle no tiene ataque propio: entra subiendo, no de golpe.
+    if (s.def.bucle) g.gain.setValueAtTime(0, cuando).linearRampToValueAtTime(10 ** (s.def.db / 20), cuando + 0.5);
     fuente.connect(g).connect(salida);
     fuente.start(cuando);
     const picos = s.version.picos[n];
     const golpe = setTimeout(() => s.late(picos), 1000 * (cuando + s.def.golpe - ctx.currentTime));
-    const una = { fuente, golpe };
+    const una = { fuente, golpe, g };
     activos.add(una);
     fuente.onended = () => activos.delete(una);
   }
 }
 
 function parar() {
-  for (const { fuente, golpe } of activos) { clearTimeout(golpe); fuente.stop(); }
+  for (const { fuente, golpe, g } of activos) {
+    clearTimeout(golpe);
+    // Cortar en seco daría un clic.
+    g.gain.cancelScheduledValues(ctx.currentTime);
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    fuente.stop(ctx.currentTime + 0.25);
+  }
   activos.clear();
 }
 
@@ -198,7 +207,7 @@ async function copiar() {
 }
 
 function tarjeta(def) {
-  const versiones = [{ nombre: 'Ahora', tomas: def.tomas, picos: def.picos }];
+  const versiones = [{ nombre: 'Ahora', tomas: def.tomas, picos: def.picos, vueltas: def.vueltas }];
   if (def.antes) versiones.push({ nombre: 'Antes', ...def.antes });
   const s = { def, versiones, version: versiones[0], ultima: -1 };
   const caja = elemento('article', 'tarjeta');
@@ -242,13 +251,16 @@ for (const grupo of DATOS.grupos) {
   seccion.append(...grupo.sonidos.map(tarjeta));
   $('lista').append(seccion);
 }
+// Los bucles no se disparan en ráfaga.
+if (sonidos.every(s => s.def.bucle)) document.querySelectorAll('.separa').forEach(e => e.remove());
 function pintarTodo() { for (const s of sonidos) s.pinta(); }
 function mostrar() {
-  $('separaVe').textContent = Number($('separa').value).toFixed(2).replace('.', ',') + ' s';
+  if ($('separa')) $('separaVe').textContent = Number($('separa').value).toFixed(2).replace('.', ',') + ' s';
   $('volumenVe').textContent = $('volumen').value + ' %';
   if (salida) salida.gain.setTargetAtTime(nivel(), ctx.currentTime, 0.02);
 }
-$('separa').oninput = $('volumen').oninput = mostrar;
+if ($('separa')) $('separa').oninput = mostrar;
+$('volumen').oninput = mostrar;
 $('parar').onclick = parar;
 $('copiar').onclick = copiar;
 addEventListener('resize', pintarTodo);

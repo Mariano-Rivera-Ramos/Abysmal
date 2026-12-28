@@ -19,21 +19,26 @@ import numpy as np
 from sfxlib import wav
 
 OPCIONALES = {'db': 0, 'bola': 32, 'golpe': 0.0, 'bucle': False}
+# Segundos de más a cada lado de un bucle, muy por encima del hueco del MP3 (unos 0,05).
+MARGEN_BUCLE = 0.25
 
 
 def variantes(carpeta, patron, bucle):
     rutas = sorted(carpeta.glob(patron))
     if not rutas:
         raise SystemExit(f'no hay WAV en {carpeta / patron}')
-    # El MP3 añade un hueco al principio y al final, que en un bucle se oiría en cada vuelta.
-    formato = ['-c:a', 'pcm_s16le', '-f', 'wav'] if bucle else ['-b:a', '128k', '-f', 'mp3']
-    tomas, picos = [], []
+    tomas, picos, vueltas = [], [], []
     for ruta in rutas:
-        audio = subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta, *formato, '-'], check=True, capture_output=True).stdout
+        x, formato = wav.read(ruta)
+        vueltas.append(len(x) / formato['rate'])
+        # El MP3 añade un hueco al principio y al final. Con el bucle repetido un poco más allá de su final, la plantilla da la
+        # vuelta por dentro y no lo toca: pesa ocho veces menos que un WAV.
+        repite = ['-stream_loop', '1', '-t', str(vueltas[-1] + 2 * MARGEN_BUCLE)] if bucle else []
+        audio = subprocess.run(['ffmpeg', '-v', 'error', *repite, '-i', ruta, '-b:a', '128k', '-f', 'mp3', '-'], check=True, capture_output=True).stdout
         tomas.append(base64.b64encode(audio).decode())
-        x = np.abs(wav.read(ruta)[0]).max(axis=1)
+        x = np.abs(x).max(axis=1)
         picos.append([round(100 * float(tramo.max()) ** 0.7) for tramo in np.array_split(x, 110)])
-    return {'tomas': tomas, 'picos': picos}
+    return {'tomas': tomas, 'picos': picos, 'vueltas': vueltas}
 
 
 def main(entrada, salida):
@@ -50,7 +55,7 @@ def main(entrada, salida):
                 s['antes'] = variantes(carpeta, s['antes'], s['bucle'])
             grupo['sonidos'][i] = s
     html = (Path(__file__).parent / 'plantilla.html').read_text().replace('__TITULO__', datos['titulo']).replace('__COLOR__', datos['color'])
-    salida.write_text(html.replace('__DATOS__', json.dumps(datos, ensure_ascii=False).replace('</', '<\\/')))
+    salida.write_text(html.replace('__DATOS__', json.dumps({**datos, 'margen': MARGEN_BUCLE}, ensure_ascii=False).replace('</', '<\\/')))
     print(f'{salida}: {salida.stat().st_size / 1e6:.1f} MB')
 
 
