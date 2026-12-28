@@ -20,7 +20,7 @@ param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[string]$Base = "",
 	[switch]$Final,
-	[switch]$Pruebas,
+	[switch]$Pruebas,           # lo mismo que sin opciones
 	[switch]$Todas,
 	[string]$Solo = "",
 	[string]$Cargar = "",
@@ -75,14 +75,18 @@ function Hoja([string]$escena) {
 $sha = Resolver $Ref
 if ($Base) { $shaBase = Resolver $Base }
 $extra = (Lista $Argumentos | ForEach-Object { "--" + $_.TrimStart("-") }) -join " "
-if ($Todas -or $Solo) { $Pruebas = $true }
-$manual = $Todas -or $Solo
-$auto = -not $manual -and ($Final -or $Pruebas -or -not ($Cargar -or $Capturas))
-if ($auto) { $Pruebas = $true }
+$auto = -not ($Todas -or $Solo)
+$Pruebas = $true
+$escenas = $(if ($Cargar -eq "todas") { "todas" } else { Lista $Cargar })
+$escenasMal = @()
+$conFallo = @()
 $archivoPasada = Join-Path $Raiz "pasadas\$($Ref -replace '[^\w.-]', '_').json"
 
 Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))$(if ($Base) { "  Base: $Base ($($shaBase.Substring(0, 8)))" })"
 Preparar "rama" $sha
+# Si la importacion falla, que la proxima vez se repita y vuelva a decirlo.
+$importoMal = $script:rojo
+if ($importoMal) { Remove-Item (Join-Path $Raiz "rama.importado") -ErrorAction SilentlyContinue }
 if ($Base) { Preparar "base" $shaBase }
 
 # --- Pruebas ---
@@ -94,8 +98,13 @@ if ($auto) {
 	$fallos = @(if ($previa) { $previa.fallos })
 	$e = Elegir-Pruebas $desde $sha $fallos
 	$archivos = Archivos-Cambiados $origen $sha
-	if (-not $Cargar -and ($desde -ne $sha -or $fallos.Count)) { $Cargar = (Escenas-Tocadas $archivos $sha) -join "," }
 	$nada = -not $e.Todas -and -not $e.Pruebas.Count
+	if ($escenas -ne "todas") {
+		$escenas = @($escenas) + @(if ($previa) { $previa.escenas })
+		if ($desde -ne $sha) { $escenas += Escenas-Tocadas $archivos $sha }
+		if ($Final -and -not $nada) { $escenas += $EscenasSinPrueba }
+		$escenas = @($escenas | Where-Object { $_ -and (Test-Path (Join-Path $Raiz "rama\escenas\$_.tscn")) } | Sort-Object -Unique)
+	}
 	if ($nada) {
 		Write-Output "Pruebas: NINGUNA HACE FALTA, $(if ($desde -eq $origen) { 'el cambio no toca nada que prueben' } else { "ya pasaron en $($desde.Substring(0, 8)) y desde entonces no cambia nada que prueben" })"
 		$Pruebas = $false
@@ -113,6 +122,7 @@ if ($auto) {
 if ($Pruebas) {
 	if ((Queda) -lt $TopePruebas * $(if ($Base) { 2 } else { 1 })) { $pendPruebas = $true } else {
 		# Con --fixed-fps no espera en tiempo real: cada fotograma vale 1/60 s y va seguido del siguiente.
+		$antes = $script:rojo; $script:rojo = $false
 		$orden = "--headless --fixed-fps 60 -s res://pruebas/ejecutar_pruebas.gd$(if ($elegidas.Count) { " -- --solo=" + ($elegidas -join ",") })"
 		$rb = $(if ($Base) { Lanzar "base" "pruebas_base.txt" $orden $TopePruebas })
 		$r = Lanzar "rama" "pruebas_rama.txt" $orden $TopePruebas
@@ -136,18 +146,23 @@ if ($Pruebas) {
 		}
 		Escribir-Errores $r $rb
 		$conFallo = @(Pruebas-Con-Fallo $r.Lineas)
+		if ($script:rojo -and -not $conFallo.Count) { $conFallo = @("*") }
+		$script:rojo = $script:rojo -or $antes
 		$acabadas = -not $r.Tope -and $total -ne "NO LLEGO AL FINAL"
 	}
 }
 
 # --- Escenas que cargan ---
-$escenas = $(if ($Cargar -eq "todas") { @(Get-ChildItem (Join-Path $Raiz "rama\escenas") -Filter *.tscn | ForEach-Object { $_.BaseName }) } else { Lista $Cargar })
+if ($escenas -eq "todas") { $escenas = @(Get-ChildItem (Join-Path $Raiz "rama\escenas") -Filter *.tscn | ForEach-Object { $_.BaseName }) }
 foreach ($e in $escenas) {
 	if (-not (Test-Path (Join-Path $Raiz "rama\escenas\$e.tscn"))) { Write-Output "Carga ${e}: NO EXISTE escenas/$e.tscn"; $script:rojo = $true; continue }
 	if ((Queda) -lt $TopeCarga) { $pendCargar += $e; continue }
 	$r = Lanzar "rama" "carga_$e.txt" "res://escenas/$e.tscn --quit-after 600" $TopeCarga
+	$antes = $script:rojo; $script:rojo = $false
 	Write-Output "Carga ${e}: $(Estado $r)"
 	Escribir-Errores $r $null
+	if ($script:rojo) { $escenasMal += $e }
+	$script:rojo = $script:rojo -or $antes
 }
 
 # --- Capturas ---
@@ -173,13 +188,17 @@ foreach ($e in (Lista $Capturas)) {
 }
 
 # --- Cierre ---
-if ($auto -and $acabadas) {
-	if ($script:rojo -and -not $conFallo.Count) { $conFallo = @("*") }
-	Guardar-Pasada $archivoPasada $sha $conFallo $(if ($Todas -and -not $script:rojo) { $sha } else { "$($previa.entera)" })
+if ($auto -and -not $importoMal -and ($acabadas -or $nada)) {
+	Guardar-Pasada $archivoPasada $sha $conFallo ($escenasMal + $pendCargar) $(if ($Todas -and -not $conFallo.Count) { $sha } else { "$($previa.entera)" })
 }
 $pend = ""
-if ($pendPruebas) { $pend += $(if ($Final) { " -Final" } elseif ($Todas -and $manual) { " -Todas" } elseif ($Solo) { " -Solo $Solo" } else { " -Pruebas" }) }
-if ($pendCargar) { $pend += " -Cargar " + ($pendCargar -join ",") }
+if ($auto) {
+	# La pasada guardada ya sabe que escenas quedan.
+	if ($pendPruebas -or $pendCargar -or $pendCapturas) { $pend += $(if ($Final) { " -Final" } else { " -Pruebas" }) }
+} else {
+	if ($pendPruebas) { $pend += $(if ($Solo) { " -Solo $Solo" } else { " -Todas" }) }
+	if ($pendCargar) { $pend += " -Cargar " + ($pendCargar -join ",") }
+}
 if ($pendCapturas) { $pend += " -Capturas " + ($pendCapturas -join ",") }
 if ($pend) { Write-Output "PENDIENTE (no cabia en esta llamada). Repite la orden con: -Ref $Ref$(if ($Base) { " -Base $Base" })$pend$(if ($Argumentos) { " -Argumentos $Argumentos" })" }
 Write-Output "Resultados: $Salida ($([int]$reloj.Elapsed.TotalSeconds) s)"

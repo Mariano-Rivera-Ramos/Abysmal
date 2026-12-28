@@ -35,9 +35,9 @@ Mariano pida con sus palabras, copiadas en el encargo.
 
    | Opción | Para qué |
    | --- | --- |
-   | (ninguna) | Rama en marcha: las pruebas que puede romper lo que cambió desde la última pasada, las que fallaron entonces y las escenas tocadas |
-   | `-Final` | Rama lista para fusionar: la batería entera, salvo que ya la pasara y no haya cambiado nada que prueben |
-   | `-Capturas a,b` | Además, las capturas de esas escenas en una hoja por escena (`astillero` también vale). Solo si el encargo pregunta por algo que se ve: elige tú la escena donde se vea. Va con `-Pruebas` o `-Final`; sola, no pasa pruebas |
+   | (ninguna) | Rama en marcha: las pruebas que puede romper lo que cambió desde la última pasada, las que fallaron entonces y las escenas tocadas o que quedaron mal |
+   | `-Final` | Rama lista para fusionar: la batería entera, y todas las escenas que ninguna prueba abre, salvo que ya la pasara y no haya cambiado nada que prueben |
+   | `-Capturas a,b` | Además, las capturas de esas escenas en una hoja por escena (`astillero` también vale). Solo si el encargo pregunta por algo que se ve: elige tú la escena donde se vea. |
    | `-Argumentos solo-hundimiento` | Opciones de la escena al sacar capturas, sin los guiones |
    | `-Base origin/main` | Hace lo mismo en la base y marca qué fallos ya estaban; las hojas salen por parejas. Solo si algo falla y no parece del cambio, o para comparar imágenes |
 
@@ -54,7 +54,7 @@ No cierres ningún Godot: el script ya cierra los suyos, y los demás pueden ser
 
 Como mucho 15 líneas, sin contar el proceso:
 
-- Primera línea: `VERDE` o `ROJO`, la rama con su commit, y el total de comprobaciones.
+- Primera línea: `VERDE` o `ROJO`, la rama con su commit, y el total de comprobaciones (o `ninguna prueba hace falta`).
 - Qué pruebas se eligieron y cuántas quedaron fuera (la línea `Pruebas elegidas`), o que no hacía falta ninguna y por qué.
 - La línea `FPS:` tal cual: dice si después tiene que pasar el `vigilante`.
 - Cada fallo con su texto literal, archivo y línea, su `raíz:` si la trae, y si ya estaba en la base.

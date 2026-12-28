@@ -27,10 +27,10 @@
    > Encargo: rama `<rama>`, `<en marcha | lista para fusionar>`. Cambia: `<qué>`. Debería verse: `<qué, si algo se ve>`.
 
 4. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
-5. **Un pull request que cambie el juego no está listo sin su informe.** Copia en la descripción su primera línea (`VERDE`, commit y
-   total) y la línea `FPS:`. Si el código cambia después, vuelve a pasar.
+5. **Un pull request que cambie el juego no está listo sin su informe de `lista para fusionar`**, sobre el último commit. Copia en la
+   descripción su primera línea (`VERDE`, commit y total) y la línea `FPS:`. Si el código cambia después, vuelve a pasar.
 6. Elige con la tabla de [`plan.ps1`](herramientas/probador/plan.ps1). Si creas una prueba o una carpeta del juego, añádele su fila en
-   el mismo PR: sin fila, la prueba se pasa siempre y la carpeta lo pide todo (salvo dentro de otra que ya la tenga, que usa la de esa).
+   el mismo PR: sin fila, la prueba se pasa con cualquier cambio y la carpeta lo pide todo (salvo dentro de otra que ya la tenga, que usa la de esa).
    Si crees que elige de más o de menos, corrige la tabla, no el encargo.
 7. No es cosa suya arreglar, medir rendimiento, los duelos ni Blender. Quien investiga un fallo sí puede ejecutar pruebas sueltas
    (`-Solo`) en Venator para encontrar la causa, pero eso no sustituye su informe.

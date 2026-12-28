@@ -1,12 +1,13 @@
 # Que pruebas y que medidas necesita un cambio, segun los archivos que toca. Lo cargan probar.ps1 y medir.ps1.
-# Lo que no conoce no se lo salta: un archivo sin fila lo pide todo, y una prueba que no sale en ninguna fila se pasa siempre.
+# Lo que no conoce no se lo salta: un archivo sin fila lo pide todo, y una prueba que no sale en ninguna fila se pasa
+# siempre que haya que pasar alguna.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
 
 $TodosEscenarios = @("tranquilo", "batalla", "explosiones", "antiproximidad")
 
 # Grupos de pruebas que se piden juntas (nombres de pruebas/ejecutar_pruebas.gd sin "_prueba_").
 $Grupos = @{
-	movimiento = "movimiento formaciones crisol_con_chicas despegue puesto_de_camino ordenes_seguidas_y_recodo recodo_con_lider punta_en_la_roca giro_sin_rozarse marcha_sin_rozarse media_vuelta_repetida formacion_sin_lider formacion_rehecha rezagada_orden_nueva descarte_de_naves arrastre angulo_de_tiro ia_flota"
+	movimiento = "movimiento formaciones crisol_con_chicas despegue puesto_de_camino ordenes_seguidas_y_recodo descarte_de_naves arrastre angulo_de_tiro ia_flota"
 	batallas = "hundimiento final_batalla reaccion_enemiga batalla_defensa escaramuza editor editor_hadal"
 	interfaz = "controles_batalla alto_el_fuego punteria_bengalas punteria_aliento ayuda_en_batalla torpedos_de_modulo"
 	menus = "titulo glosario"
@@ -21,6 +22,9 @@ $Grupos = @{
 	espacio = "rejilla"
 	bengala = "bengala punteria_bengalas"
 }
+
+# Escenas que ninguna prueba abre: se cargan cuando cambian y en la pasada final.
+$EscenasSinPrueba = @("demostracion", "hoja_mapas", "poligono_tiro", "prueba_explosiones", "prueba_ia", "prueba_niebla", "vitrina_ambiente", "vitrina_gemas")
 
 # Vale la primera fila que encaja con la ruta: de lo concreto a lo general.
 #   grupos: "*" son todas las pruebas; vacio, ninguna.
@@ -77,8 +81,7 @@ $Tabla = @(
 	@("^escenas/batalla_defensa\.", "batalla_defensa escaramuza titulo", "", "una"),
 	@("^escenas/prueba_ui_batalla\.", "interfaz batallas titulo", "", "una"),
 	@("^escenas/(prueba_movimiento|prueba_ataque_arca|escena_mapa)\.", "arrastre interfaz batallas titulo", "tranquilo batalla", "una"),
-	# Escenas que ninguna prueba abre: se comprueban con -Cargar.
-	@("^escenas/(demostracion|hoja_mapas|poligono_tiro|prueba_explosiones|prueba_ia|prueba_niebla|vitrina_ambiente|vitrina_gemas)\.", "", "", "una")
+	@("^escenas/($($EscenasSinPrueba -join '|'))\.", "", "", "una")
 )
 
 function Palabras([string]$texto) { @($texto -split " " | Where-Object { $_ }) }
@@ -128,8 +131,8 @@ function Funciones($lineas) {
 	$f
 }
 
-# Lo que dejo la ultima pasada de esa rama: commit, funciones que fallaron ("*" si no se sabe cual) y ultimo
-# commit con la bateria entera en verde. Vacio si no hay o si la rama se rehizo sin ese commit.
+# Lo que dejo la ultima pasada de esa rama: commit, funciones que fallaron ("*" si no se sabe cual), escenas que
+# fallaron o quedaron por cargar y ultimo commit con la bateria entera en verde. Vacio si no hay o si la rama se rehizo sin ese commit.
 function Leer-Pasada([string]$archivo, [string]$sha) {
 	if (-not (Test-Path $archivo)) { return }
 	$p = Get-Content $archivo -Raw | ConvertFrom-Json
@@ -137,9 +140,9 @@ function Leer-Pasada([string]$archivo, [string]$sha) {
 	if ($LASTEXITCODE -eq 0) { $p }
 }
 
-function Guardar-Pasada([string]$archivo, [string]$sha, $fallos, [string]$entera) {
+function Guardar-Pasada([string]$archivo, [string]$sha, $fallos, $escenas, [string]$entera) {
 	New-Item -ItemType Directory -Force (Split-Path $archivo) | Out-Null
-	[pscustomobject]@{ sha = $sha; fallos = @($fallos); entera = $entera } | ConvertTo-Json | Set-Content $archivo
+	[pscustomobject]@{ sha = $sha; fallos = @($fallos); escenas = @($escenas); entera = $entera } | ConvertTo-Json | Set-Content $archivo
 }
 
 # Funciones de prueba con algun fallo en la salida de ejecutar_pruebas.gd.
