@@ -31,7 +31,8 @@
    `-Solo <las que fallaron>`. La batería entera (`-Todas`), una vez, en el último commit antes de fusionar, y no se repite si no
    cambia nada más. `-Cargar` y `-Capturas`, solo de las escenas que el cambio toca.
 6. La elección sale de la tabla de [`plan.ps1`](herramientas/probador/plan.ps1), que usan el probador y el vigilante. Si creas una
-   prueba o una carpeta del juego, añádele su fila en el mismo PR: mientras no la tenga, la prueba se pasa siempre y la carpeta lo pide todo.
+   prueba o una carpeta del juego, añádele su fila en el mismo PR: sin fila, la prueba se pasa siempre y la carpeta lo pide todo
+   (salvo dentro de otra que ya la tenga, que usa la de esa).
 
 ## Rendimiento: usa el agente vigilante
 
@@ -43,7 +44,8 @@
    No pidas facción ni escenarios: el script mide solo los que el cambio puede afectar y dice cuáles deja fuera. Se encarga una
    vez, con el código terminado, y otra tras arreglar una bajada.
 3. **Ocupa la pantalla hasta 9 minutos por facción**, menos si mide pocos escenarios, y no mide si Mariano
-   está usando el PC: si responde que no es buen momento, inténtalo más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
+   está usando el PC: si responde que no es buen momento, inténtalo más tarde, sin `-Forzar` salvo que Mariano lo pida.
+   No lo lances a la vez que otras pruebas en Venator.
 4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`,
    también con `-- --faccion=hadal`.
 

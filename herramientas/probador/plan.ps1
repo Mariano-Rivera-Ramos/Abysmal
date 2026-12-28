@@ -27,13 +27,14 @@ $Grupos = @{
 #   fps: escenarios de medir_batalla.gd en los que se nota; vacio si esa batalla no usa el archivo.
 #   facciones: "una" si las dos ejecutan lo mismo y basta con medir la Forja; "dos" si depende de sus
 #   naves o armas (una ruta con /forja/ o /hadal/ deja solo esa).
-$Filas = @(
+$Tabla = @(
+	@("^VERSIONES\.md$", "titulo", "", "una"),
 	@("^(biblia|\.claude|\.github|herramientas|pruebas)/|\.md$|^\.git|^arte/renders/|^arte/.*\.blend$|^skills-lock\.json$", "", "", "una"),
 
 	@("^nucleo/movimiento/dibujo_ordenes", "arrastre interfaz", "tranquilo", "una"),
-	@("^nucleo/movimiento/", "movimiento batallas menus", "tranquilo batalla", "una"),
+	@("^nucleo/movimiento/", "movimiento niebla apagavelas interfaz modulos_en_batalla batallas menus", "tranquilo batalla", "una"),
 	@("^nucleo/ia/", "ia_flota ping batallas", "", "una"),
-	@("^nucleo/vision/", "vision gestor_luces modulos_en_batalla batallas ia_flota", "tranquilo batalla", "una"),
+	@("^nucleo/vision/", "vision gestor_luces efectos_armas bengala puntos_gema apagavelas modulos_en_batalla batallas ia_flota", "tranquilo batalla", "una"),
 	@("^nucleo/espacio/", "*", "tranquilo batalla", "una"),
 	@("^nucleo/luces/", "gestor_luces", "tranquilo batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/gemas/", "modelos datos astillero", "tranquilo batalla", "dos"),
@@ -49,7 +50,7 @@ $Filas = @(
 	@("^nucleo/combate/implosion|^datos/efectos/ruido_implosion", "efectos", "batalla explosiones antiproximidad", "hadal"),
 	@("^nucleo/combate/|^datos/(efectos|effekseer)/", "efectos arcas bengala hundimiento", "batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/datos/explosion_def", "efectos", "batalla explosiones antiproximidad", "dos"),
-	@("^nucleo/datos/(aliento|apagavelas)_def", "arcas armas_forja", "", "una"),
+	@("^nucleo/datos/(aliento|apagavelas)_def", "arcas armas_forja modulos_en_batalla", "", "una"),
 	@("^datos/explosiones/", "efectos", "", "una"),
 
 	@("^nucleo/interfaz/(practica_|dibujo_camara|dibujo_formacion|piezas_menu)", "menus ayuda_en_batalla", "", "una"),
@@ -66,7 +67,7 @@ $Filas = @(
 	@("^nucleo/datos/(ficha_|tema_glosario|rango_def)|^datos/(glosario|rangos)/", "menus", "", "una"),
 	@("^nucleo/datos/(catalogo_modulos|faccion_def)|^datos/(astillero|temas|facciones)/", "astillero batallas titulo", "", "una"),
 	@("^nucleo/datos/perfil_dificultad|^datos/dificultad/", "vision blindaje titulo batallas", "tranquilo batalla", "una"),
-	@("^nucleo/datos/(arma|proyectil)_def|^datos/(armas|proyectiles|modulos|cascos)/", "tiro arcas bengala modelos datos astillero batallas", "batalla antiproximidad", "dos"),
+	@("^nucleo/datos/(arma|proyectil)_def|^datos/(armas|proyectiles|modulos|cascos)/", "tiro arcas bengala modelos datos astillero movimiento vision batallas", "batalla antiproximidad", "dos"),
 
 	@("^escenas/(titulo|seleccion_rango)\.", "titulo", "", "una"),
 	@("^escenas/glosario\.", "menus ayuda_en_batalla", "", "una"),
@@ -98,7 +99,7 @@ function Base-De([string]$sha) {
 function Planear($archivos) {
 	$pruebas = @(); $fps = @(); $facciones = @(); $sinFila = @()
 	foreach ($a in $archivos) {
-		$fila = $Filas | Where-Object { $a -match $_[0] } | Select-Object -First 1
+		$fila = $Tabla | Where-Object { $a -match $_[0] } | Select-Object -First 1
 		if (-not $fila) { $sinFila += $a; $fila = @("", "*", ($TodosEscenarios -join " "), "dos") }
 		foreach ($g in (Palabras $fila[1])) { $pruebas += $(if ($Grupos.ContainsKey($g)) { Palabras $Grupos[$g] } else { $g }) }
 		if (-not $fila[2]) { continue }
@@ -133,7 +134,8 @@ function Elegir-Pruebas([string]$base, [string]$sha) {
 	$f = Funciones @(& git -C $Clon show "${sha}:$guion")
 	if (-not $f.Contains("_todas")) { return [pscustomobject]@{ Todas = $true; Motivo = "la rama es anterior a elegir pruebas"; Pruebas = @(); Fuera = @() } }
 	$lista = @([regex]::Matches($f["_todas"].Texto, "(?m)^\t(?:await )?_prueba_(\w+)\(\)") | ForEach-Object { $_.Groups[1].Value })
-	$archivos = Archivos-Cambiados $base $sha
+	$archivos = @(if ($base) { Archivos-Cambiados $base $sha })
+	if (-not $archivos.Count) { return [pscustomobject]@{ Todas = $true; Motivo = "no encuentro que cambia"; Pruebas = $lista; Fuera = @() } }
 	$plan = Planear $archivos
 	if ($plan.Todas) {
 		$motivo = $(if ($plan.SinFila.Count) { "sin fila en plan.ps1: " + (($plan.SinFila | Select-Object -First 5) -join ", ") } else { "el cambio toca algo que usan todas" })
@@ -146,10 +148,16 @@ function Elegir-Pruebas([string]$base, [string]$sha) {
 		# Las pruebas que cambian, y las que llaman a una funcion que cambia.
 		$tocadas = @()
 		$cambio = @(& git -C $Clon diff -U0 $base $sha -- $guion)
-		$comun = $cambio -match "^[+-](const|var|extends)\b"
+		$comun = $false; $n = 0
 		foreach ($l in $cambio) {
+			# Fuera de las funciones (constantes, variables): afecta a cualquiera.
+			if ($l -match "^-(static var|const|var|enum|extends)\b") { $comun = $true }
+			if ($l -match "^\+(?!\+\+ )") {
+				if ($l -notmatch "^\+\s*(#|$)" -and -not @($f.Values | Where-Object { $_.Desde -le $n -and $_.Hasta -ge $n }).Count) { $comun = $true }
+				$n++
+			}
 			if ($l -notmatch "^@@ .*\+(\d+)(?:,(\d+))? @@") { continue }
-			$desde = [int]$Matches[1]; $hasta = $desde + $(if ($Matches[2]) { [Math]::Max([int]$Matches[2], 1) - 1 } else { 0 })
+			$desde = [int]$Matches[1]; $n = $desde; $hasta = $desde + $(if ($Matches[2]) { [Math]::Max([int]$Matches[2], 1) - 1 } else { 0 })
 			$tocadas += @($f.Keys | Where-Object { $f[$_].Desde -le $hasta -and $f[$_].Hasta -ge $desde })
 		}
 		if ($comun -or $tocadas -contains "_initialize") {
