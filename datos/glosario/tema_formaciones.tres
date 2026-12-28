@@ -13,7 +13,7 @@ script = ExtResource("1_tem")
 titulo = "Formaciones"
 texto = "Una formación decide en qué puesto navega cada nave. Los puestos se reparten de la más grande a la más chica: el [color=#ff8c40]puesto 1[/color] es siempre para la de más tonelaje.
 
-La flota marcha a la velocidad de su nave más lenta, y no sale hasta que todas están en su puesto.
+La flota marcha a la velocidad de su nave más lenta, y cada una toma su puesto de camino al destino.
 
 Pulsa un dibujo encima de la pantallita, a la derecha, y las naves tomarán esa formación. Debajo se explica para qué sirve.
 
