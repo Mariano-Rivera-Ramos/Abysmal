@@ -23,9 +23,12 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
-## Fracción de la velocidad máxima y segundos para despegarse de la roca.
+## Fracción de la velocidad máxima para despegarse de la roca y segundos del primer
+## intento. Cada intento en el mismo sitio dura el doble, hasta INTENTOS_DESPEGUE veces:
+## una nave larga necesita más agua para girar.
 const DESPEGUE := 0.3
 const SEGUNDOS_DESPEGUE := 2.0
+const INTENTOS_DESPEGUE := 3
 ## Metros de agua que quiere tener libres a cada costado al buscar ruta.
 const MARGEN_ROCA := 10.0
 ## Metros de agua que deja una nave con las demás, además de su ancho.
@@ -94,6 +97,9 @@ var _sentido := 1.0
 var _sentidos := PackedFloat32Array()
 ## Segundos que le quedan de despegarse de la roca.
 var _despegue := 0.0
+## Dónde se atascó y cuántas veces lo ha intentado desde ahí.
+var _sitio_atasco := Vector3.INF
+var _intentos := 0
 var _atascada := 0.0
 
 
@@ -403,10 +409,14 @@ func paso(delta: float) -> void:
 	if mapa and sentido != 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5 * sentido):
 		velocidad = 0.0
 		# Atascada contra la roca: retrocede un poco mientras gira, para despegarse.
-		if sentido == _sentido and querida.length() > 1.0:
+		if sentido == _sentido and querida.length() > 0.9:
 			_atascada += delta
 			if _atascada > 0.7:
-				_despegue = SEGUNDOS_DESPEGUE
+				if distancia_plana(_sitio_atasco, pos) > largo:
+					_sitio_atasco = pos
+					_intentos = 0
+				_despegue = SEGUNDOS_DESPEGUE * pow(2.0, _intentos)
+				_intentos = mini(_intentos + 1, INTENTOS_DESPEGUE)
 				_atascada = 0.0
 	else:
 		nave.global_position = siguiente

@@ -3375,10 +3375,12 @@ func _prueba_movimiento() -> void:
 	# Con rumbo pedido al revés, dar la vuelta cuesta lo mismo: va de proa.
 	a.ir_a(a.nave.global_position - a.proa() * 400.0, wrapf(a.nave.rotation.y + PI, -PI, PI))
 	tope = 0.0
-	for k in 60 * 5:
+	t = 0.0
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and absf(a.velocidad) < 0.1):
 		a.paso(1.0 / 60.0)
 		tope = maxf(tope, a.velocidad)
-	_comprobar(tope > 35.0, "si además tiene que acabar mirando allí, da la vuelta y va de proa (%.1f m/s)" % tope)
+		t += 1.0 / 60.0
+	_comprobar(t < 20.0 and tope > 35.0, "si además tiene que acabar mirando allí, da la vuelta y va de proa (%.1f m/s)" % tope)
 	# Sentido de cada tramo: norte y vuelta casi por el mismo sitio, maniobrando.
 	var ida_y_vuelta := PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -300), Vector3(60, 0, 100)])
 	var sentidos := MotorNave.planear_sentidos(ida_y_vuelta, 0.0, 1.0)
