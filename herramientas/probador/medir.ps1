@@ -4,7 +4,9 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File medir.ps1 -Ref mi-rama
 #   ... -Ref mi-rama -Base origin/main -Pares 5
 #   ... -Ref mi-rama -Faccion hadal     (la misma batalla con las naves y armas de Hadal)
+#   ... -Ref mi-rama -Escenarios batalla,explosiones     (o "todos")
 #
+# Sin -Faccion ni -Escenarios, plan.ps1 elige los que el cambio puede afectar.
 # Alterna las dos versiones con la misma batalla (herramientas/medir_batalla.tscn, que copia en ambas),
 # unos tres minutos por pareja, y ocupa la pantalla mientras mide. No empieza si alguien usa el PC o hay
 # otro programa cargandolo, y se quita en cuanto tocan el raton o el teclado.
@@ -13,7 +15,8 @@
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[string]$Base = "",        # por defecto, el punto de main del que sale la rama
-	[ValidateSet("forja", "hadal")][string]$Faccion = "forja",  # la de los dos bandos; se guardan aparte
+	[ValidateSet("", "forja", "hadal")][string]$Faccion = "",  # la de los dos bandos; se guardan aparte
+	[string]$Escenarios = "",  # claves de ESCENARIOS en medir_batalla.gd
 	[int]$Pares = 3,
 	[switch]$Forzar,           # mide aunque el PC este en uso: cifras orientativas, no se guardan
 	[switch]$DeCero,           # olvida las parejas guardadas
@@ -23,6 +26,7 @@ param(
 	[int]$TopeTotal = 540
 )
 . (Join-Path $PSScriptRoot "comun.ps1")
+. (Join-Path $PSScriptRoot "plan.ps1")
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 $TopePasada = 150
 # Empeora si pasa de estos dos limites a la vez y casi todas las pasadas lo confirman.
@@ -72,15 +76,27 @@ function Mediana($a) {
 # --- Que se compara ---
 $sha = Resolver $Ref
 if ($Base) { $shaBase = Resolver $Base } else {
-	$shaBase = "$(& git -C $Clon merge-base origin/main $sha 2>$null)"
-	if ($shaBase -eq $sha) { $shaBase = "$(& git -C $Clon rev-parse "$sha^1" 2>$null)" }  # ya esta en main: contra lo anterior
+	$shaBase = Base-De $sha
 	if (-not $shaBase) { Parar "no encuentro la base de $Ref; indicala con -Base" }
 }
-Write-Output "Faccion: $Faccion  Rama: $Ref ($($sha.Substring(0, 8)))  Base: $(if ($Base) { "$Base " })($($shaBase.Substring(0, 8)))"
-$tocados = @(& git -C $Clon diff --name-only $shaBase $sha | Where-Object { $_ -notmatch "^(biblia|\.claude|herramientas|pruebas|arte)/|\.md$|^\.git" })
-if (-not $tocados.Count -and $sha -ne $shaBase) {
-	Write-Output "VEREDICTO: NADA QUE MEDIR (la rama no cambia archivos del juego)"
+Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))  Base: $(if ($Base) { "$Base " })($($shaBase.Substring(0, 8)))"
+$plan = Planear (Archivos-Cambiados $shaBase $sha)
+$elegidos = @(if ($Escenarios -eq "todos") { $TodosEscenarios } elseif ($Escenarios) { @($TodosEscenarios | Where-Object { (Lista $Escenarios) -contains $_ }) } else { $plan.Escenarios })
+if (-not $elegidos.Count) {
+	if ($Escenarios) { Parar "no conozco los escenarios '$Escenarios'; hay: $($TodosEscenarios -join ', ')" }
+	Write-Output "VEREDICTO: NADA QUE MEDIR (la batalla que se mide no usa lo que cambia la rama; no lleva IA, interfaz, bengalas, superarmas ni hundimientos)"
 	$candado.Close(); exit 0
+}
+$otra = ""
+if (-not $Faccion) {
+	$Faccion = $(if ($plan.Facciones.Count) { $plan.Facciones[0] } else { "forja" })
+	if ($plan.Facciones.Count -gt 1) { $otra = $plan.Facciones[1] }
+}
+Write-Output "Se mide: $Faccion, $($elegidos -join ', ')"
+if (-not $Escenarios) {
+	$fuera = @($TodosEscenarios | Where-Object { $elegidos -notcontains $_ })
+	if ($fuera.Count) { Write-Output "No se mide porque el cambio no lo toca: $($fuera -join ', ')" }
+	if ($plan.SinFila.Count) { Write-Output "Sin fila en plan.ps1, por eso se mide todo: $(($plan.SinFila | Select-Object -First 5) -join ', ')" }
 }
 
 # Las parejas dependen tambien del medidor: si cambia, no se mezclan.
@@ -89,7 +105,7 @@ foreach ($m in $medidor) { if (-not (Test-Path $m)) { Parar "falta $m" } }
 $huella = (($medidor | ForEach-Object { (Get-FileHash $_).Hash.Substring(0, 3) }) -join "")
 $dirMedidas = Join-Path $Raiz "medidas"
 New-Item -ItemType Directory -Force $dirMedidas | Out-Null
-$archivo = Join-Path $dirMedidas "$($shaBase.Substring(0, 8))_$($sha.Substring(0, 8))_${huella}_$Faccion.csv"
+$archivo = Join-Path $dirMedidas "$($shaBase.Substring(0, 8))_$($sha.Substring(0, 8))_${huella}_${Faccion}_$(($elegidos | ForEach-Object { $_.Substring(0, 1) }) -join '').csv"
 if ($DeCero -and (Test-Path $archivo)) { Remove-Item $archivo }
 $filas = @(if (-not $Forzar -and (Test-Path $archivo)) { Import-Csv $archivo })
 $hechas = @($filas | ForEach-Object { $_.pareja } | Sort-Object -Unique).Count
@@ -117,11 +133,11 @@ if ($hechas -lt $Pares) {
 		foreach ($c in $orden) {
 			$toque = [Pc]::Toque()
 			$vigilar = $(if ($Forzar) { $null } else { { if ([Pc]::Toque() -ne $toque) { "alguien ha vuelto al PC" } } })
-			$r = Lanzar $c "medida_$($hechas + 1)_$c.txt" "res://herramientas/medir_batalla.tscn -- --faccion=$Faccion" $TopePasada $vigilar
+			$r = Lanzar $c "medida_$($hechas + 1)_$c.txt" "res://herramientas/medir_batalla.tscn -- --faccion=$Faccion --escenarios=$($elegidos -join ',')" $TopePasada $vigilar
 			if ($r.Corte) { $pendiente = $r.Corte; break }
 			$dura = [Math]::Max($dura, $r.Segundos)
 			$lineas = @($r.Lineas | Where-Object { $_ -match "^MEDIDA;" })
-			if ($r.Tope -or $r.Codigo -ne 0 -or $lineas.Count -ne 4) {
+			if ($r.Tope -or $r.Codigo -ne 0 -or $lineas.Count -ne $elegidos.Count) {
 				Write-Output "La medida de la $c no acabo bien: $(Estado $r)"
 				Escribir-Errores $r $null
 				Write-Output "VEREDICTO: NO MEDIDO, fallo la $c ($($r.Log))"
@@ -181,7 +197,8 @@ if ($hechas) {
 	}
 }
 if ($pendiente) { Write-Output "PENDIENTE ($pendiente): van $hechas de $Pares parejas. Repite la misma orden, sin -DeCero, y sigue donde iba." }
-elseif (($peor.Count -or $duda.Count) -and $Pares -lt 5 -and -not $Forzar) { Write-Output "CONFIRMAR: repite con -Ref $Ref -Faccion $Faccion$(if ($Base) { " -Base $Base" }) -Pares 5 (aprovecha estas parejas)." }
+elseif (($peor.Count -or $duda.Count) -and $Pares -lt 5 -and -not $Forzar) { Write-Output "CONFIRMAR: repite con -Ref $Ref -Faccion $Faccion -Escenarios $($elegidos -join ',')$(if ($Base) { " -Base $Base" }) -Pares 5 (aprovecha estas parejas)." }
+if ($otra -and -not $pendiente) { Write-Output "FALTA LA OTRA FACCION: repite con -Ref $Ref -Faccion $otra -Escenarios $($elegidos -join ',')$(if ($Base) { " -Base $Base" })" }
 Write-Output "Datos: $(if ($Forzar) { $Salida } else { $archivo }) ($([int]$reloj.Elapsed.TotalSeconds) s)"
 if ($peor.Count) { Write-Output "ARREGLAR LA RAIZ: recortar el efecto (menos particulas, tamano, duracion o luces) sube los FPS pero no quita la causa. Eso solo se hace si Mariano lo elige." }
 $fin = $(if ($peor.Count) { "EMPEORA: " + ($peor -join "; ") } elseif ($duda.Count) { "DUDOSO: " + ($duda -join "; ") } elseif ($mejor.Count) { "MEJORA: " + ($mejor -join "; ") } else { "IGUAL (sin cambios por encima del ruido)" })

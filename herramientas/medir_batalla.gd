@@ -4,6 +4,7 @@
 ## medir_iluminacion.
 ##
 ## godot --path . res://herramientas/medir_batalla.tscn [-- --segundos=8] [--faccion=hadal]
+## --escenarios=tranquilo,batalla mide solo esos (claves de ESCENARIOS).
 ##
 ## Con --bengalas mide otra cosa: la misma batalla sin bengalas, apuntando 20 y con
 ## 5, 10 y 20 encendidas a la vez, en tres vueltas, y resume cada caso con la mediana.
@@ -18,12 +19,12 @@
 extends "res://herramientas/medidor_batalla.gd"
 
 ## [nombre, flota disparando, explosiones por segundo, torpedos por segundo contra
-## el Arca]. Los torpedos la rodean para que tire toda su antiproximidad.
+## el Arca, clave para --escenarios]. Los torpedos la rodean para que tire toda su antiproximidad.
 const ESCENARIOS := [
-	["tranquilo", false, 0.0, 0.0],
-	["batalla", true, 0.0, 0.0],
-	["batalla y 20 explosiones/s", true, 20.0, 0.0],
-	["lo mismo con antiproximidad", true, 20.0, 4.0],
+	["tranquilo", false, 0.0, 0.0, "tranquilo"],
+	["batalla", true, 0.0, 0.0, "batalla"],
+	["batalla y 20 explosiones/s", true, 20.0, 0.0, "explosiones"],
+	["lo mismo con antiproximidad", true, 20.0, 4.0, "antiproximidad"],
 ]
 
 ## [nombre, flota disparando, bengalas encendidas, zonas apuntadas, ¿explosiones
@@ -76,7 +77,10 @@ var _fotos := ""
 func _ready() -> void:
 	seed(11)
 	_azar.seed = 11
+	var pedidos := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--escenarios="):
+			pedidos = a.get_slice("=", 1).split(",", false)
 		if a.begins_with("--segundos="):
 			_segundos = float(a.get_slice("=", 1))
 		if a.begins_with("--fotos="):
@@ -87,6 +91,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--bengalas" or a.begins_with("--bengalas="):
 			bengalas = a.trim_prefix("--bengalas").trim_prefix("=")
+	var escenarios := ESCENARIOS.filter(func(e: Array) -> bool: return pedidos.is_empty() or e[4] in pedidos)
 	_preparar_ventana()
 	await _montar_batalla()
 	if bengalas == "grupo":
@@ -115,7 +120,7 @@ func _ready() -> void:
 		print("FIN")
 		get_tree().quit()
 		return
-	for esc: Array in ESCENARIOS:
+	for esc: Array in escenarios:
 		_poner(esc)
 		# Contar solo antes de medir, para no cargar los fotogramas medidos.
 		_fogonazos = 0

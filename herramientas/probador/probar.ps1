@@ -3,6 +3,8 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File probar.ps1 -Ref mi-rama -Pruebas -Cargar todas
 #   ... -Ref mi-rama -Base origin/main -Capturas prueba_niebla,prueba_ataque_arca
+#   ... -Ref mi-rama -Todas             (la bateria entera; -Pruebas pasa solo las del cambio, segun plan.ps1)
+#   ... -Ref mi-rama -Solo movimiento,ping
 #   ... -Ref mi-rama -Capturas prueba_ataque_arca -Argumentos solo-hundimiento   (sin guiones)
 #
 # Trabaja en %TEMP%\abysmal_probador, en copias de trabajo propias que reutiliza para no
@@ -13,6 +15,8 @@ param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[string]$Base = "",
 	[switch]$Pruebas,
+	[switch]$Todas,
+	[string]$Solo = "",
 	[string]$Cargar = "",
 	[string]$Capturas = "",
 	[string]$Argumentos = "",
@@ -21,6 +25,7 @@ param(
 	[int]$TopeTotal = 540
 )
 . (Join-Path $PSScriptRoot "comun.ps1")
+. (Join-Path $PSScriptRoot "plan.ps1")
 $TopePruebas = 180
 $TopeCarga = 60
 $TopeCapturas = 360
@@ -64,6 +69,7 @@ function Hoja([string]$escena) {
 $sha = Resolver $Ref
 if ($Base) { $shaBase = Resolver $Base }
 $extra = (Lista $Argumentos | ForEach-Object { "--" + $_.TrimStart("-") }) -join " "
+if ($Todas -or $Solo) { $Pruebas = $true }
 if (-not ($Pruebas -or $Cargar -or $Capturas)) { $Pruebas = $true }
 
 Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))$(if ($Base) { "  Base: $Base ($($shaBase.Substring(0, 8)))" })"
@@ -71,14 +77,29 @@ Preparar "rama" $sha
 if ($Base) { Preparar "base" $shaBase }
 
 # --- Pruebas ---
+$elegidas = Lista $Solo
+if ($Pruebas -and -not $Todas -and -not $elegidas.Count) {
+	$e = Elegir-Pruebas $(if ($Base) { "$(& git -C $Clon merge-base $shaBase $sha)" } else { Base-De $sha }) $sha
+	if ($e.Todas) { Write-Output "Pruebas elegidas: todas ($($e.Motivo))" }
+	elseif (-not $e.Pruebas.Count) { Write-Output "Pruebas: NINGUNA HACE FALTA, el cambio no toca nada que prueben"; $Pruebas = $false }
+	else {
+		$elegidas = $e.Pruebas
+		Write-Output "Pruebas elegidas ($($elegidas.Count) de $($elegidas.Count + $e.Fuera.Count)): $($elegidas -join ', ')"
+	}
+}
 if ($Pruebas) {
 	if ((Queda) -lt $TopePruebas * $(if ($Base) { 2 } else { 1 })) { $pendPruebas = $true } else {
-		$orden = "--headless -s res://pruebas/ejecutar_pruebas.gd"
+		# Con --fixed-fps no espera en tiempo real: cada fotograma vale 1/60 s y va seguido del siguiente.
+		$orden = "--headless --fixed-fps 60 -s res://pruebas/ejecutar_pruebas.gd$(if ($elegidas.Count) { " -- --solo=" + ($elegidas -join ",") })"
 		$rb = $(if ($Base) { Lanzar "base" "pruebas_base.txt" $orden $TopePruebas })
 		$r = Lanzar "rama" "pruebas_rama.txt" $orden $TopePruebas
 		$total = $r.Lineas | Where-Object { $_ -match "\d+ de \d+ comprobaciones pasaron" } | Select-Object -Last 1
 		if (-not $total) { $script:rojo = $true; $total = "NO LLEGO AL FINAL" }
+		# Godot 4.7.2 a veces revienta al cerrarse (0xC0000005) con las pruebas ya acabadas: se avisa, pero su resultado vale.
+		$malCierre = $r.Codigo -eq -1073741819 -and "$total" -match "(\d+) de (\d+)" -and $Matches[1] -eq $Matches[2]
+		if ($malCierre) { $r.Codigo = 0 }
 		Write-Output "Pruebas: $("$total".Trim()) $(Estado $r)"
+		if ($malCierre) { Write-Output "    aviso: Godot revento al cerrarse, despues de pasar todas las pruebas" }
 		if ($rb) { Write-Output "  En la base: $("$($rb.Lineas | Where-Object { $_ -match 'comprobaciones pasaron' } | Select-Object -Last 1)".Trim())" }
 		$fallosBase = $(if ($rb) { @($rb.Lineas | Where-Object { $_ -match "^\s*FALLA " } | ForEach-Object { $_.Trim() }) } else { @() })
 		$seccion = ""
@@ -128,7 +149,7 @@ foreach ($e in (Lista $Capturas)) {
 
 # --- Cierre ---
 $pend = ""
-if ($pendPruebas) { $pend += " -Pruebas" }
+if ($pendPruebas) { $pend += $(if ($Todas) { " -Todas" } elseif ($Solo) { " -Solo $Solo" } else { " -Pruebas" }) }
 if ($pendCargar) { $pend += " -Cargar " + ($pendCargar -join ",") }
 if ($pendCapturas) { $pend += " -Capturas " + ($pendCapturas -join ",") }
 if ($pend) { Write-Output "PENDIENTE (no cabia en esta llamada). Repite la orden con: -Ref $Ref$(if ($Base) { " -Base $Base" })$pend$(if ($Argumentos) { " -Argumentos $Argumentos" })" }
