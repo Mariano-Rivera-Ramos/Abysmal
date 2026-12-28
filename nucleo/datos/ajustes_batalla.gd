@@ -62,6 +62,7 @@ static func _leer() -> void:
 	_volumen = clampf(f.get_value("sonido", "volumen", 1.0), 0.0, 1.0)
 
 
+## Escribe en `ruta` la dificultad y el volumen.
 static func guardar() -> void:
 	_leer()
 	var f := ConfigFile.new()
