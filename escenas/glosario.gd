@@ -40,7 +40,7 @@ func _ready() -> void:
 	abrir_tema(INDICE.primero_con_texto())
 	if volver_a_batalla.is_valid():
 		return  # la ventana y las capturas son cosa de la batalla
-	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	else:
@@ -297,49 +297,48 @@ func _parrafos(tamano: int) -> RichTextLabel:
 ## la flota en marcha, el frente que se traza, el recuadro de elegir, dos naves aparte y la pantalla
 ## en una ventana pequeña.
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
-	await _foto(carpeta, "camara_1_mover", 14.0)
+	Capturas.preparar(self, carpeta)
+	await Capturas.foto(self, carpeta, "camara_1_mover", 14.0)
 	abrir_ficha(tema_abierto.fichas[1])
 	practica._gui_input(_arrastre(Vector2(-120, 60), MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT))
-	await _foto(carpeta, "camara_2_arrastrar", 0.5)
+	await Capturas.foto(self, carpeta, "camara_2_arrastrar", 0.5)
 	abrir_ficha(tema_abierto.fichas[2])
 	for k in 6:
 		practica._gui_input(_clic(Vector2.ZERO, true, MOUSE_BUTTON_WHEEL_DOWN))
-	await _foto(carpeta, "camara_3_acercar", 0.5)
+	await Capturas.foto(self, carpeta, "camara_3_acercar", 0.5)
 	abrir_ficha(tema_abierto.fichas[3])
 	practica._gui_input(_arrastre(Vector2(150, -170), MOUSE_BUTTON_MASK_MIDDLE))
-	await _foto(carpeta, "camara_4_girar", 0.5)
+	await Capturas.foto(self, carpeta, "camara_4_girar", 0.5)
 	abrir_ficha(tema_abierto.fichas[4])
 	practica.seleccion.assign([practica.motores[3]])
 	var f_pulsada := InputEventKey.new()
 	f_pulsada.keycode = KEY_F
 	f_pulsada.pressed = true
 	practica._gui_input(f_pulsada)
-	await _foto(carpeta, "camara_5_ir_a_la_nave", 0.5)
+	await Capturas.foto(self, carpeta, "camara_5_ir_a_la_nave", 0.5)
 	abrir_tema(preload("res://datos/glosario/tema_formaciones.tres"))
 	for i in tema_abierto.fichas.size():
 		var f := tema_abierto.fichas[i]
 		abrir_ficha(f)
-		await _foto(carpeta, "%02d_%s" % [i + 1, f.titulo.to_snake_case()], 14.0)
+		await Capturas.foto(self, carpeta, "%02d_%s" % [i + 1, f.titulo.to_snake_case()], 14.0)
 	abrir_ficha(tema_abierto.fichas[1])
 	practica.ordenar(Vector3(80, 0, -60))
 	practica.acelerar()
-	await _foto(carpeta, "06_en_marcha", 4.0)
+	await Capturas.foto(self, carpeta, "06_en_marcha", 4.0)
 	var medio := practica.size * 0.5
 	practica._gui_input(_clic(medio + Vector2(-110, 40), true))
 	practica._raton = medio + Vector2(130, 20)
-	await _foto(carpeta, "07_trazando_el_frente", 0.5)
+	await Capturas.foto(self, carpeta, "07_trazando_el_frente", 0.5)
 	practica._gui_input(_clic(practica._raton, false))
 	practica._gui_input(_clic(medio - Vector2(150, 110), true, MOUSE_BUTTON_LEFT))
 	practica._recuadro.estirar(medio + Vector2(150, 110))
-	await _foto(carpeta, "08_recuadro", 0.5)
+	await Capturas.foto(self, carpeta, "08_recuadro", 0.5)
 	practica._recuadro.cancelar()
 	practica.seleccion.assign(practica.motores.slice(2))
 	practica.ordenar(Vector3(-90, 0, 60), NAN, GrupoFlota.TODA)
-	await _foto(carpeta, "09_dos_aparte", 3.0)
+	await Capturas.foto(self, carpeta, "09_dos_aparte", 3.0)
 	get_window().size = Vector2i(1152, 648)
-	await _foto(carpeta, "10_ventana_pequena", 0.5)
+	await Capturas.foto(self, carpeta, "10_ventana_pequena", 0.5)
 	get_tree().quit()
 
 
@@ -357,9 +356,3 @@ func _arrastre(pixeles: Vector2, botones: int) -> InputEventMouseMotion:
 	e.relative = pixeles
 	e.button_mask = botones
 	return e
-
-
-func _foto(carpeta: String, nombre: String, espera: float) -> void:
-	await get_tree().create_timer(espera).timeout
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

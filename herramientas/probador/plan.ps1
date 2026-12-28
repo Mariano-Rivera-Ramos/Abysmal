@@ -59,6 +59,7 @@ $Tabla = @(
 	@("^datos/explosiones/", "efectos", "", "una"),
 
 	@("^nucleo/interfaz/(practica_|dibujo_camara|dibujo_formacion|piezas_menu)", "menus ayuda_en_batalla", "", "una"),
+	@("^nucleo/interfaz/capturas", "titulo escaramuza", "", "una"),
 	@("^nucleo/interfaz/", "interfaz arrastre batallas menus", "", "una"),
 
 	@("^nucleo/ambiente/mapa_escaramuza", "mapa_escaramuza escaramuza", "", "una"),
@@ -66,6 +67,7 @@ $Tabla = @(
 	@("^nucleo/ambiente/|^datos/terreno/|^escenas/mapas/", "mapas vision movimiento batallas", "tranquilo batalla", "una"),
 
 	@("^nucleo/naves/flota_jugador", "astillero armas_forja batallas titulo", "", "una"),
+	@("^nucleo/naves/fabrica_naves", "movimiento batallas menus", "", "una"),
 	@("^nucleo/naves/|^modelos/|^arte/", "modelos tiro astillero", "tranquilo batalla", "dos"),
 
 	@("^nucleo/datos/ajustes_", "titulo escaramuza editor editor_hadal final_batalla", "", "una"),

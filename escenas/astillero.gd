@@ -30,15 +30,14 @@ extends Node3D
 const TITULO := "res://escenas/titulo.tscn"
 const ESCARAMUZA := "res://escenas/escaramuza.tscn"
 
-const ROMANOS := ["", "I", "II", "III"]
 const IZQUIERDA := [Tipos.Hueco.TORRETA, Tipos.Hueco.UTIL_DELANTERA, Tipos.Hueco.SENSOR]
 const DERECHA := [Tipos.Hueco.DEFENSA, Tipos.Hueco.MOTOR, Tipos.Hueco.UTIL_TRASERA]
 const BOTONES_GIRO := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE
 ## Lo que tarda el zoom al cambiar de nave (`cambiar_con_zoom`).
 const SEGUNDOS_ZOOM := 2.0
 const C_BRONCE := Color(0.52, 0.36, 0.2, 0.75)
-const C_BRASA := Color(1.0, 0.55, 0.25, 1.0)
-const C_CARMESI := Color(0.95, 0.16, 0.1, 1.0)
+const C_BRASA := PiezasMenu.C_BRASA
+const C_CARMESI := PiezasMenu.C_CARMESI
 const C_TENUE := Color(0.45, 0.55, 0.58)
 const C_AVISO := Color(1.0, 0.4, 0.3)
 
@@ -691,11 +690,11 @@ void fragment() {
 	var grupo_tec := ButtonGroup.new()
 	for n in [1, 2, 3]:
 		var b := Button.new()
-		b.text = ROMANOS[n]
+		b.text = FlotaJugador.ROMANOS[n - 1]
 		b.toggle_mode = true
 		b.button_group = grupo_tec
 		b.custom_minimum_size = Vector2(44, 34)
-		b.tooltip_text = "Nivel de tecnología %s (tecla %d). Desbloquea los módulos de ese nivel." % [ROMANOS[n], n]
+		b.tooltip_text = "Nivel de tecnología %s (tecla %d). Desbloquea los módulos de ese nivel." % [FlotaJugador.ROMANOS[n - 1], n]
 		b.button_pressed = n == nivel_tecnologia
 		b.pressed.connect(_fijar_tecnologia.bind(n))
 		fila_t.add_child(b)
@@ -913,7 +912,7 @@ func _actualizar_recuadros() -> void:
 			continue
 		var m := _modulo_de(h)
 		if m:
-			h.etiqueta_modulo.text = "%s  %s" % [_nombre(m), ROMANOS[m.nivel]]
+			h.etiqueta_modulo.text = "%s  %s" % [_nombre(m), FlotaJugador.ROMANOS[m.nivel - 1]]
 			h.etiqueta_modulo.add_theme_color_override("font_color", Color(0.85, 0.93, 0.95))
 			h.etiqueta_energia.text = "%d" % roundi(_energia_hueco(h, m))
 		else:
@@ -1095,7 +1094,7 @@ func _opcion(h: Hueco, m: ModuloDef, actual: ModuloDef, libre: float) -> Button:
 	if m:
 		var niv := Label.new()
 		niv.theme_type_variation = &"Subtitulo"
-		niv.text = "NIVEL %s  ·  %d E" % [ROMANOS[m.nivel], roundi(coste)]
+		niv.text = "NIVEL %s  ·  %d E" % [FlotaJugador.ROMANOS[m.nivel - 1], roundi(coste)]
 		niv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fila.add_child(niv)
 		var ef := Label.new()

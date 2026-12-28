@@ -11,7 +11,7 @@ extends Control
 
 const TITULO := "res://escenas/titulo.tscn"
 const TEMA := preload("res://datos/temas/astillero_forja.tres")
-const PERFILES := preload("res://escenas/escena_mapa.gd").PERFILES
+const PERFILES := AjustesBatalla.PERFILES
 ## En el mismo orden que PERFILES.
 const RANGOS: Array[RangoDef] = [
 	preload("res://datos/rangos/armchair.tres"),
@@ -36,7 +36,7 @@ func _ready() -> void:
 	theme = TEMA
 	_construir()
 	botones[AjustesBatalla.dificultad].grab_focus()
-	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	else:
@@ -135,8 +135,7 @@ func _linea(texto: String, lista: bool) -> Label:
 ## Cada rango marcado en un momento distinto del bucle, y una ventana pequeña. Escribe
 ## también los FPS de cada momento.
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	for i in botones.size():
 		botones[i].grab_focus()
@@ -147,7 +146,5 @@ func _capturar(carpeta: String) -> void:
 
 
 func _foto(carpeta: String, nombre: String, espera: float) -> void:
-	await get_tree().create_timer(espera).timeout
-	await RenderingServer.frame_post_draw
+	await Capturas.foto(self, carpeta, nombre, espera)
 	print("%s: %d FPS, %s" % [nombre, Engine.get_frames_per_second(), practicas.map(func(p: PracticaRango) -> String: return PracticaRango.Fase.keys()[p.fase])])
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

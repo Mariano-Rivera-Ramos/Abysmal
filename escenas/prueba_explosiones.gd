@@ -54,18 +54,12 @@ var _dist_cam := 150.0
 
 
 func _ready() -> void:
-	var n: Node3D = BLANCO.casco.modelo.instantiate()
-	n.name = "Blanco"
-	add_child(n)
-	_blanco = ArmamentoNave.montar(n, BLANCO, 1)
-	_borde = _medio_ancho(n)
+	_blanco = FabricaNaves.crear(self, BLANCO, 1, Vector3.ZERO, 0.0, "Blanco")
+	_borde = _medio_ancho(_blanco.nave)
 	_camara_orbita()
-	var arg := ""
-	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
-		if a.begins_with("--capturas="):
-			arg = a.substr(11)
-		elif a == "--sin-effekseer":
-			EfectosEffekseer.activo = false
+	if "--sin-effekseer" in OS.get_cmdline_user_args():
+		EfectosEffekseer.activo = false
+	var arg := Capturas.argumento("--capturas")
 	if arg != "":
 		_capturas(arg)
 
@@ -173,11 +167,6 @@ func _esperar(segundos: float) -> void:
 	await get_tree().create_timer(segundos).timeout
 
 
-func _captura(carpeta: String, nombre: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
-
-
 ## La implosión paso a paso: índigo entrando, negro detrás, lleno, colapso, punto, estallido, nieve y copos.
 ## Una detonación por foto, porque guardar cada una tarda más que el efecto.
 func _capturas_implosion(carpeta: String) -> void:
@@ -185,7 +174,7 @@ func _capturas_implosion(carpeta: String) -> void:
 	for letra: String in pasos:
 		_detonar()
 		await _esperar(pasos[letra])
-		await _captura(carpeta, "09_flak_%s_%.2fs" % [letra, pasos[letra]])
+		await Capturas.foto(self, carpeta, "09_flak_%s_%.2fs" % [letra, pasos[letra]])
 		await _esperar(5.0)
 	# Lo que encoge con la distancia de tiro, tragando y reventado.
 	for i in [0, 2, 3]:
@@ -193,7 +182,7 @@ func _capturas_implosion(carpeta: String) -> void:
 		for t: float in [0.2, 1.0]:
 			_detonar()
 			await _esperar(t)
-			await _captura(carpeta, "09_flak_tiro_%03dm_%.1fs" % [DISTANCIAS_TIRO[i], t])
+			await Capturas.foto(self, carpeta, "09_flak_tiro_%03dm_%.1fs" % [DISTANCIAS_TIRO[i], t])
 			await _esperar(5.0)
 	_i_tiro = 0
 
@@ -219,7 +208,7 @@ func _capturas_proyectiles(carpeta: String) -> void:
 			d.global_position = centro + Vector3(-60.0, p[2], 0.0)
 		await _esperar(0.22)
 		if salva == 1:
-			await _captura(carpeta, "13_proyectiles")
+			await Capturas.foto(self, carpeta, "13_proyectiles")
 		await _esperar(6.0)
 
 
@@ -230,10 +219,7 @@ func _capturas_salva(carpeta: String) -> void:
 	_camara.global_position = Vector3(90.0, 50.0, 130.0)
 	_camara.look_at(Vector3(10.0, 0.0, 0.0), Vector3.UP)
 	var diseno: DisenoNave = preload("res://datos/cascos/hadal/diseno_tenebrario.tres")
-	var n: Node3D = diseno.casco.modelo.instantiate()
-	add_child(n)
-	n.global_position = Vector3(400.0, 0.0, 0.0)
-	var arca := ArmamentoNave.montar(n, diseno, 0)
+	var arca := FabricaNaves.crear(self, diseno, 0, Vector3(400.0, 0.0, 0.0))
 	arca.objetivo = _blanco.nave
 	arca.fuego_libre = true
 	for t: float in [0.2, 0.8]:
@@ -241,7 +227,7 @@ func _capturas_salva(carpeta: String) -> void:
 		while not get_children().any(func(h: Node) -> bool: return h is ImplosionHelada) and Time.get_ticks_msec() < limite:
 			await get_tree().process_frame
 		await _esperar(t)
-		await _captura(carpeta, "14_salva_%.1fs" % t)
+		await Capturas.foto(self, carpeta, "14_salva_%.1fs" % t)
 		await _esperar(2.0)
 
 
@@ -270,7 +256,7 @@ func _capturas(carpeta: String) -> void:
 			continue
 		_detonar()
 		await _esperar(momentos[i])
-		await _captura(carpeta, "%02d_%s" % [i + 1, nombres[i]])
+		await Capturas.foto(self, carpeta, "%02d_%s" % [i + 1, nombres[i]])
 		await _esperar(9.0)
 	_i_color = 0
 	# Tamaños: la misma mina a 0,5 y a 2.
@@ -282,7 +268,7 @@ func _capturas(carpeta: String) -> void:
 		_camara_orbita()
 		_detonar()
 		await _esperar(0.6)
-		await _captura(carpeta, "09_mina_x%.1f" % e)
+		await Capturas.foto(self, carpeta, "09_mina_x%.1f" % e)
 		await _esperar(5.0)
 	# Fogonazo de un cañón grande disparando hacia la cámara de lado, y un
 	# impacto contra la roca (sin metal). Antes, que se vayan las burbujas y
@@ -295,11 +281,11 @@ func _capturas(carpeta: String) -> void:
 	var foco := Vector3(_borde, 0.0, 0.0)
 	EfectosArmas.fogonazo(self, foco + Vector3(10.0, 0.0, 0.0), 4.0, Color(1.0, 0.55, 0.25), 40.0, 0.12, 3.0, Vector3(0.0, 0.0, 1.0))
 	await _esperar(0.06)
-	await _captura(carpeta, "10_fogonazo")
+	await Capturas.foto(self, carpeta, "10_fogonazo")
 	await _esperar(6.0)
 	EfectosArmas.impacto(self, foco + Vector3(10.0, 0.0, 0.0), 3.0, Color(1.0, 0.45, 0.2), 30.0, 0.8, Vector3.UP, true)
 	await _esperar(0.2)
-	await _captura(carpeta, "11_contra_roca")
+	await Capturas.foto(self, carpeta, "11_contra_roca")
 	await _esperar(3.0)
 	# El Martillo cubierto de escarcha, alumbrado por un fogonazo.
 	_blanco.escarcha = 1.0
@@ -307,7 +293,7 @@ func _capturas(carpeta: String) -> void:
 	_camara_orbita()
 	EfectosArmas.fogonazo(self, foco + Vector3(25.0, 15.0, 0.0), 4.0, Color(0.8, 0.85, 1.0), 90.0, 0.5, 3.0, Vector3(0.0, 0.0, 1.0))
 	await _esperar(0.1)
-	await _captura(carpeta, "12_escarcha")
+	await Capturas.foto(self, carpeta, "12_escarcha")
 	await _capturas_proyectiles(carpeta)
 	await _capturas_salva(carpeta)
 	get_tree().quit()

@@ -87,7 +87,7 @@ func _ready() -> void:
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 	_luz = _crear_luz_de_trabajo()
 	crear_flota(5)
-	var carpeta := _argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 
@@ -148,14 +148,9 @@ func _nombre_nave(diseno: DisenoNave) -> String:
 
 
 func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
-	var n: Node3D = diseno.casco.modelo.instantiate()
-	n.name = _nombre_nave(diseno)
-	add_child(n)
 	pos.y = PLANO + (10.0 if diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else 0.0)
-	n.position = pos
-	n.rotation.y = -PI * 0.5
-	var arm := ArmamentoNave.montar(n, diseno, 0)
-	var m := MotorNave.montar(n, diseno.casco)
+	var arm := FabricaNaves.crear(self, diseno, 0, pos, -PI * 0.5, _nombre_nave(diseno))
+	var m := MotorNave.montar(arm.nave, diseno.casco)
 	arm.hundida.connect(_al_hundirse.bind(m))
 	_anillos[m] = _anillo(m.radio * 1.05, maxf(2.0, m.radio * 0.06), _mat_sel)
 	m.mapa = _mapa.get_node("Relieve")

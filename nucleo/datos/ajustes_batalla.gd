@@ -4,6 +4,12 @@
 class_name AjustesBatalla
 extends RefCounted
 
+## Las tres dificultades, de la más fácil a la más difícil.
+const PERFILES: Array[PerfilDificultad] = [
+	preload("res://datos/dificultad/couch_general.tres"),
+	preload("res://datos/dificultad/comandante.tres"),
+	preload("res://datos/dificultad/abisal.tres"),
+]
 ## La que se usa si aún no se ha elegido ninguna: Línea.
 const POR_DEFECTO := 2
 

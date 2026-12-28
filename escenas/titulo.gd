@@ -58,7 +58,7 @@ const NAVES: Array[DisenoNave] = [
 const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
 const C_BRASA := PiezasMenu.C_BRASA
-const C_CARMESI := Color(0.95, 0.16, 0.1)
+const C_CARMESI := PiezasMenu.C_CARMESI
 ## Ámbar, el complementario del azul verdoso del agua.
 const C_PRINCIPAL := Color(1.0, 0.62, 0.12)
 const C_PRINCIPAL_FOCO := Color(1.0, 0.78, 0.36)
@@ -95,7 +95,7 @@ func _ready() -> void:
 	en_escenarios = en_escenarios and AjustesBatalla.elegida()
 	_crear_menu()
 	_mostrar_entradas(0)
-	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	else:
@@ -337,37 +337,25 @@ func _ir(escena: String) -> void:
 # --- Capturas ----------------------------------------------------------------------
 
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	for i in botones.size():
 		botones[i].grab_focus()
-		await get_tree().create_timer(2.0).timeout
-		await _foto(carpeta, "0%d_titulo_%s" % [i + 1, String(ENTRADAS[i].texto).to_lower()])
+		await Capturas.foto(self, carpeta, "0%d_titulo_%s" % [i + 1, String(ENTRADAS[i].texto).to_lower()], 2.0)
 	_alternar_escenarios()
-	await get_tree().create_timer(0.5).timeout
-	await _foto(carpeta, "07_escenarios")
+	await Capturas.foto(self, carpeta, "07_escenarios", 0.5)
 	_alternar_escenarios()
 	get_window().size = Vector2i(1152, 648)
-	await get_tree().create_timer(0.5).timeout
-	await _foto(carpeta, "07_ventana_pequena")
+	await Capturas.foto(self, carpeta, "07_ventana_pequena", 0.5)
 	get_window().size = Vector2i(1920, 1080)
 	for i in NAVES.size():
 		cambiar_nave(1)
 		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]
-		await get_tree().create_timer(0.2).timeout
-		await _foto(carpeta, nombre + "_antes_del_zoom")
-		await get_tree().create_timer(_fondo.SEGUNDOS_ZOOM + 0.5).timeout
-		await _foto(carpeta, nombre)
+		await Capturas.foto(self, carpeta, nombre + "_antes_del_zoom", 0.2)
+		await Capturas.foto(self, carpeta, nombre, _fondo.SEGUNDOS_ZOOM + 0.5)
 	# Girada a estribor, el lado del muro, como si se arrastrara el ratón.
 	var arrastre := InputEventMouseMotion.new()
 	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT
 	arrastre.relative = Vector2(500, 0)
 	_fondo._mover_camara(arrastre)
-	await get_tree().create_timer(0.5).timeout
-	await _foto(carpeta, "%02d_girada" % (botones.size() + NAVES.size() + 1))
+	await Capturas.foto(self, carpeta, "%02d_girada" % (botones.size() + NAVES.size() + 1), 0.5)
 	get_tree().quit()
-
-
-func _foto(carpeta: String, nombre: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

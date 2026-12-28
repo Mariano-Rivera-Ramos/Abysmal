@@ -6,6 +6,10 @@ extends RefCounted
 const C_LOGO := Color(0.86, 0.93, 0.95)
 const C_TEXTO := Color(0.62, 0.72, 0.75)
 const C_BRASA := Color(1.0, 0.55, 0.25)
+const C_CARMESI := Color(0.95, 0.16, 0.1)
+## Lo tuyo y lo enemigo en los mapas y en el HUD.
+const C_PROPIO := Color(0.25, 0.82, 0.88)
+const C_ENEMIGO := Color(1.0, 0.54, 0.16)
 
 
 static func texto(t: String, tamano: int, color: Color) -> Label:
@@ -54,9 +58,9 @@ static func opciones(valores: Dictionary, actual: Callable, elegir: Callable, re
 ## La fila de opciones con los tres niveles de dificultad.
 static func dificultades(actual: Callable, elegir: Callable, refrescos: Array[Callable]) -> HBoxContainer:
 	var niveles := {}
-	var perfiles: Array = preload("res://escenas/escena_mapa.gd").PERFILES
-	for i in perfiles.size():
-		niveles[i] = [perfiles[i].nombre, perfiles[i].descripcion]
+	for i in AjustesBatalla.PERFILES.size():
+		var p := AjustesBatalla.PERFILES[i]
+		niveles[i] = [p.nombre, p.descripcion]
 	return opciones(niveles, actual, elegir, refrescos)
 
 

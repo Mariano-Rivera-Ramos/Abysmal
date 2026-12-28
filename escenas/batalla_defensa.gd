@@ -87,8 +87,7 @@ func _texto_victoria() -> String:
 ## armada y cómo va la batalla.
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	await _esperar(0.5)
 	crear_flota(tamano_inicial)
 	reiniciar_con_dificultad(2)

@@ -13,8 +13,8 @@ const MUESTRAS := [[1, "Pequeño"], [2, "Pequeño"], [3, "Mediano"], [4, "Median
 const COLUMNAS := 4
 const LADO := 440
 const MARGEN := 10
-const C_PROPIO := Color(0.25, 0.82, 0.88)
-const C_ENEMIGO := Color(1.0, 0.54, 0.16)
+const C_PROPIO := PiezasMenu.C_PROPIO
+const C_ENEMIGO := PiezasMenu.C_ENEMIGO
 const C_VIVA := Color(0.45, 1.0, 0.35)
 const C_MUERTA := Color(0.6, 0.62, 0.65)
 
@@ -27,7 +27,7 @@ func _ready() -> void:
 	_dibujo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dibujo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_dibujo)
-	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta == "":
 		_mostrar(0)
 		return

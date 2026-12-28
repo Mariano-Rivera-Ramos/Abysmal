@@ -118,7 +118,7 @@ func _ready() -> void:
 
 ## Las capturas, siempre en el mismo nivel, para poder compararlas.
 func _nivel_inicial() -> int:
-	return AjustesBatalla.dificultad if _argumento("--capturas") == "" else AjustesBatalla.POR_DEFECTO
+	return AjustesBatalla.dificultad if Capturas.argumento("--capturas") == "" else AjustesBatalla.POR_DEFECTO
 
 
 ## El jugador cambia de dificultad desde la batalla: queda elegida y se reinicia.
@@ -227,7 +227,7 @@ func _revisar_final() -> void:
 
 
 func perfil_de(i: int) -> PerfilDificultad:
-	return PERFILES[i]
+	return AjustesBatalla.PERFILES[i]
 
 
 # --- Flota enemiga --------------------------------------------------------------------
@@ -273,14 +273,10 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 	var lista: Array[MotorNave] = []
 	for i in disenos.size():
 		var d: DisenoNave = disenos[i]
-		var n: Node3D = d.casco.modelo.instantiate()
-		n.name = "%s enemiga %s %d" % [nombre, d.casco.nombre, i + 1]
-		add_child(n)
-		n.global_position = Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z)
-		n.rotation.y = PI * 0.5
-		var arm := ArmamentoNave.montar(n, d, 1, _afinacion_enemiga())
-		arm.impacto.connect(_al_impacto.bind(n.name))
-		var m := MotorNave.montar(n, d.casco)
+		var arm := FabricaNaves.crear(self, d, 1, Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z), PI * 0.5,
+				"%s enemiga %s %d" % [nombre, d.casco.nombre, i + 1], _afinacion_enemiga())
+		arm.impacto.connect(_al_impacto.bind(arm.nave.name))
+		var m := MotorNave.montar(arm.nave, d.casco)
 		m.mapa = _mapa.get_node("Relieve")
 		arm.giro_grados_s = m.giro_grados_s
 		arm.hundida.connect(_al_hundirse_enemiga)
@@ -340,7 +336,7 @@ func _crear_arca() -> void:
 ## Tu flota del astillero, con los módulos que elegiste. Las capturas usan las de
 ## fábrica, para que salgan siempre igual.
 func _disenos_flota(n: int) -> Array[DisenoNave]:
-	return FlotaJugador.equipar(super(n), _argumento("--capturas") != "")
+	return FlotaJugador.equipar(super(n), Capturas.argumento("--capturas") != "")
 
 
 func _nombre_nave(diseno: DisenoNave) -> String:
@@ -466,8 +462,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	if "--solo-final" in OS.get_cmdline_user_args():
 		await _capturar_final(carpeta)
 		get_tree().quit()
@@ -586,10 +581,7 @@ func _capturar_ping(carpeta: String) -> void:
 	await _esperar(12.0)
 	vision.contactos.clear()
 	vision.identificadas.clear()
-	var quien: Node3D = null
-	for n in enemigos():
-		if quien == null or MotorNave.distancia_plana(n.global_position, _centro_flota()) < MotorNave.distancia_plana(quien.global_position, _centro_flota()):
-			quien = n
+	var quien := MotorNave.mas_cercana(enemigos(), _centro_flota())
 	var p := PingSonar.lanzar(quien)
 	if p == null:
 		p = PingSonar.ultimo_de(quien)  # acaba de hacer uno por su cuenta

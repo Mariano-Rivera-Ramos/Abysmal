@@ -168,10 +168,8 @@ func _colocar(g: GrupoFlota, punto: Vector3, rumbo: float) -> void:
 
 ## Una nave en el agua, con sus armas y su motor.
 func _botar(d: DisenoNave, bando: int, afinacion: Afinacion = null) -> MotorNave:
-	var n: Node3D = d.casco.modelo.instantiate()
-	_pantalla.add_child(n)
-	ArmamentoNave.montar(n, d, bando, afinacion)
-	return MotorNave.montar(n, d.casco)
+	var arm := FabricaNaves.crear(_pantalla, d, bando, Vector3.ZERO, 0.0, "", afinacion)
+	return MotorNave.montar(arm.nave, d.casco)
 
 
 ## Una de las que se mandan, con su aro y su nombre.
