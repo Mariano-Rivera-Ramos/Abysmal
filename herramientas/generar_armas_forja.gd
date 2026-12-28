@@ -37,6 +37,7 @@ func _init() -> void:
 	laser.ruido_en_vuelo = 6.0
 	laser.arco_grados = 12.0  # en parábola: cae al suelo si falla
 	laser.sonido = load(DIR_SONIDOS + "canon_ligero.tres")
+	laser.sonido_disparo = load(DIR_SONIDOS + "canonazo_ligero.tres")
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
 	# El de la torreta mediana: igual, con menos daño.
 	var laser_ligero: ProyectilDef = laser.duplicate()
@@ -53,6 +54,7 @@ func _init() -> void:
 	laser_pesado.ruido_en_vuelo = 8.0
 	laser_pesado.arco_grados = 12.0
 	laser_pesado.sonido = load(DIR_SONIDOS + "canon_pesado.tres")
+	laser_pesado.sonido_disparo = load(DIR_SONIDOS + "canonazo_pesado.tres")
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
 	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 80.0)

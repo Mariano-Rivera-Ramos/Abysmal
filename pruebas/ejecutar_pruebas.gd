@@ -2145,6 +2145,14 @@ func _prueba_sonidos() -> void:
 		escena.add_child(im)
 		_comprobar(absf(im.segundos_hasta_reventar() - sonido.golpe) < 0.002, "revienta a la vez que se ve (%.3f s y %.3f)" % [sonido.golpe, im.segundos_hasta_reventar()])
 		im.free()
+	var canonazos := {
+		"forja/torreta_mediana": "canonazo_ligero", "forja/torreta_doble": "canonazo_ligero", "forja/torreta_triple": "canonazo_pesado",
+		"forja/antiproximidad": "", "forja/tubo_torpedos": "", "hadal/flak_mediano": "",
+	}
+	for id: String in canonazos:
+		var disparo: SonidoDef = (load("res://datos/armas/%s.tres" % id) as ArmaDef).proyectil.sonido_disparo
+		var sale := disparo.resource_path.get_file().get_basename() if disparo else ""
+		_comprobar(sale == canonazos[id] and (disparo == null or (disparo.tomas.size() == 3 and not disparo.tomas.has(null) and disparo.bus == Sonidos.BUS_DISPAROS and AudioServer.get_bus_index(disparo.bus) > 0)), "%s dispara con «%s» (sale «%s»)" % [id, canonazos[id], sale])
 	var tubo: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
 	_comprobar(GeneradorExplosiones.receta_arma(tubo, ExplosionDef.Detonacion.DERRIBO).sonido == GeneradorExplosiones.SONIDO_DERRIBO, "el torpedo derribado tiene el suyo")
 	var toma: AudioStream = Sonidos.TORPEDO.otra_toma()
@@ -2161,6 +2169,10 @@ func _prueba_sonidos() -> void:
 	await physics_frame
 	await process_frame
 	_comprobar(s._voces.size() == 1 and s._voces[0].playing and s._voces[0].get_playback_position() >= 0.09, "si revienta antes, la toma empieza adelantada (%.3f s, al menos 0,09)" % s._voces[0].get_playback_position())
+	for i in Sonidos.MAX_DISPAROS * 2:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/canonazo_pesado.tres"))
+	var disparos := s._voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.bus == Sonidos.BUS_DISPAROS).size()
+	_comprobar(disparos == Sonidos.MAX_DISPAROS and s._voces.size() == disparos + 1, "los disparos no pasan de %d voces (%d) y no cortan la explosión" % [Sonidos.MAX_DISPAROS, disparos])
 	for i in Sonidos.MAX_VOCES * 2:
 		Sonidos.tocar(escena, Vector3.ZERO, Sonidos.CANON_LIGERO)
 	_comprobar(s._voces.size() == Sonidos.MAX_VOCES, "no pasa de %d voces" % Sonidos.MAX_VOCES)

@@ -42,3 +42,5 @@ extends Resource
 @export_range(0.0, 200.0, 0.1) var radio_explosion: float = 3.0
 ## Lo que se oye al estallar. Vacío = nada.
 @export var sonido: SonidoDef
+## Lo que se oye al dispararlo una torreta. Vacío = nada.
+@export var sonido_disparo: SonidoDef

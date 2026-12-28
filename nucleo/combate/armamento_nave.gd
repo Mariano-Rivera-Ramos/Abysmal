@@ -764,6 +764,7 @@ func _disparar_torreta(t: Dictionary, c: int) -> void:
 	if arma.espoleta:
 		d.espoleta = maxf(arma.segundos_de_vuelo(boca, adelantado) + randf_range(-arma.error_espoleta, arma.error_espoleta), 0.0)
 	EfectosArmas.fogonazo(_mundo(), boca, r * 0.9, _color().lerp(Color.WHITE, 0.3), arma.luz_fogonazo, 0.12, 3.0, dir, 6.0)
+	Sonidos.tocar(nave, boca, arma.proyectil.sonido_disparo)
 
 
 func _disparo(arma: ArmaDef, boca: Vector3, dir: Vector3, solo_visual: bool) -> DisparoArma:

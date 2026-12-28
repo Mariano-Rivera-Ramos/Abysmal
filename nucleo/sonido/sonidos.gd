@@ -10,6 +10,9 @@ class_name Sonidos
 extends Node3D
 
 const MAX_VOCES := 24
+## De ellas, las que pueden ser disparos: así no les quitan el sitio a las explosiones.
+const MAX_DISPAROS := 8
+const BUS_DISPAROS := &"Disparos"
 const BUS_SONAR := &"Sonar"
 const CANON_LIGERO := preload("res://datos/sonidos/canon_ligero.tres")
 const CANON_PESADO := preload("res://datos/sonidos/canon_pesado.tres")
@@ -44,7 +47,7 @@ static func de_explosion(radio: float) -> SonidoDef:
 func _tocar(punto: Vector3, sonido: SonidoDef, desde: float) -> void:
 	var camara := get_viewport().get_camera_3d()
 	var oido := camara.global_position if camara else punto
-	var voz := _voz_para(_fuerza(sonido.volumen, sonido.metros_pleno, oido.distance_to(punto)), oido)
+	var voz := _voz_para(_fuerza(sonido.volumen, sonido.metros_pleno, oido.distance_to(punto)), oido, sonido.bus)
 	if voz == null:
 		return
 	voz.stream = sonido.otra_toma()
@@ -58,11 +61,14 @@ func _tocar(punto: Vector3, sonido: SonidoDef, desde: float) -> void:
 
 
 ## Una voz libre o, sin ninguna, la que menos se oye desde `oido` si es menos que
-## `fuerza`. Al ping no se le corta: solo hay uno cada varios segundos y avisa de algo.
-func _voz_para(fuerza: float, oido: Vector3) -> AudioStreamPlayer3D:
+## `fuerza`. Con el cupo de disparos lleno, un disparo solo le quita el sitio a otro.
+## Al ping no se le corta: solo hay uno cada varios segundos y avisa de algo.
+func _voz_para(fuerza: float, oido: Vector3, bus: StringName) -> AudioStreamPlayer3D:
+	var disparos := _voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.playing and v.bus == BUS_DISPAROS)
+	var sin_cupo := bus == BUS_DISPAROS and disparos.size() >= MAX_DISPAROS
 	var floja: AudioStreamPlayer3D = null
 	var menos := fuerza
-	for v in _voces:
+	for v: AudioStreamPlayer3D in (disparos if sin_cupo else _voces):
 		if not v.playing:
 			return v
 		if v.bus == BUS_SONAR:
@@ -73,7 +79,7 @@ func _voz_para(fuerza: float, oido: Vector3) -> AudioStreamPlayer3D:
 		if f < menos:
 			menos = f
 			floja = v
-	if _voces.size() >= MAX_VOCES:
+	if sin_cupo or _voces.size() >= MAX_VOCES:
 		return floja
 	var nueva := AudioStreamPlayer3D.new()
 	# Sin el filtro de agudos con la distancia: las tomas ya suenan a través del agua.
