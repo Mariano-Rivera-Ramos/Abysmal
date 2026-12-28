@@ -22,7 +22,7 @@ metal = tomas(D, '378558', (0.779, 0.920, 1.322, 1.648)) + tomas(E, '422623', (0
 
 capas = [rec('base-hadal', [take(f'implosion_hadal_{i:02d}') for i in (1, 2, 3)], 0.0, DURACION, env=clip(DURACION, 0.0, 0.3))]
 # La primera placa cede con el golpe todavía encima; nada empieza antes, o rompería el silencio.
-capas += fracturas(metal, ESTALLIDO + 0.10, 3.4, 5, semilla=7, cents=-2100, gain=1, corte=900, largo=0.9)
+capas += fracturas(metal, ESTALLIDO + 0.10, 3.4, 5, semilla=7, cents=-2100, gain=-3, corte=900, largo=0.9)
 capas += fracturas(hielo, ESTALLIDO + 0.16, 4.3, 13, semilla=11, cents=-1500, gain=12, corte=900)
 
 save(sys.argv[1], 'Implosión de Hadal con hielo real', [

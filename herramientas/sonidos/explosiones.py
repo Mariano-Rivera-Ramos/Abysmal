@@ -132,16 +132,18 @@ def variantes(carpeta, sonido):
 def tapar(carpeta, sonido, desde, subir=0.0, cruce=0.18):
     """Apaga los agudos, como BAJO_AGUA, solo a partir de un instante: `chain` cambiaría también lo de antes.
 
-    `subir` repone en dB el volumen que se va con los agudos: tapado no quiere decir más flojo.
+    `subir` repone en dB, por encima de 250 Hz, el volumen que se va con los agudos. En los graves inflaría la cola del golpe.
     """
     archivos = variantes(carpeta, sonido)
     for ruta in archivos:
         x, formato = wav.read(ruta)
         filtro = butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos')
+        medios = butter(1, 250, 'highpass', fs=formato['rate'], output='sos')
+        tapado = sosfilt(filtro, x, axis=0)
+        tapado += (10 ** (subir / 20) - 1) * sosfilt(medios, tapado, axis=0)
         t = np.arange(len(x)) / formato['rate']
         apagado = np.clip((t - desde) / cruce, 0, 1)[:, None]
-        wav.write(ruta, x * (1 - apagado) + sosfilt(filtro, x, axis=0) * apagado * 10 ** (subir / 20), rate=formato['rate'], bits=formato['bits'],
-                  dither=False)
+        wav.write(ruta, x * (1 - apagado) + tapado * apagado, rate=formato['rate'], bits=formato['bits'], dither=False)
     print(f'{len(archivos)} archivos tapados desde {desde} s')
 
 
