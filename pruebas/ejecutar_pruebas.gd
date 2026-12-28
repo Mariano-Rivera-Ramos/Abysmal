@@ -2610,7 +2610,7 @@ func _prueba_zonas_forja() -> void:
 					if x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == lado[0] and hacia.length() <= alcance and giro <= deg_to_rad(x.arco_grados * 0.5):
 						cubren += 1
 				peor = mini(peor, cubren)
-		var minimo := 1 if nombre == "crisol" else 2  # con 2 por lado en 180 m, cada una cubre su mitad
+		var minimo := 1 if nombre == "crisol" else 2  # con 2 por lado y 112 m, a sus puntas solo llega una
 		_comprobar(peor >= minimo, "%s: a cada tramo del costado lo cubren al menos %d antiproximidad (%d)" % [nombre, minimo, peor])
 		# Estribor y luego babor, de proa a popa: las flotas guardadas recuerdan cada módulo por su número.
 		var orden_mal := _antiprox_desordenadas(a)
@@ -4703,5 +4703,14 @@ func _prueba_flota_jugador() -> void:
 			leidos[a.anclaje_id] = a.modulo.resource_path
 		_comprobar(leidos == esperado, "un Crisol guardado con 10 antiproximidad no las mezcla, %s %s" % [vez, leidos])
 		FlotaJugador.guardar()
+	# En el Martillo, los números de antes (6) y los de ahora se pisan; aquí, en el formato más antiguo.
+	vieja = FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
+	vieja.store_string(JSON.stringify([{"casco": martillo, "modulos": {"anc_antiprox_02": doble, "anc_antiprox_03": chispas, "anc_antiprox_04": doble, "anc_antiprox_05": chispas}}]))
+	vieja.close()
+	FlotaJugador.ruta = FlotaJugador.ruta
+	leidos = {}
+	for a in FlotaJugador.naves()[1].asignaciones:
+		leidos[a.anclaje_id] = a.modulo.resource_path
+	_comprobar(leidos == {"anc_antiprox_02": chispas, "anc_antiprox_03": doble}, "un Martillo guardado con 6 antiproximidad no las mezcla %s" % [leidos])
 	_borrar_flota_de_prueba()
 	FlotaJugador.ruta = FlotaJugador.ruta
