@@ -39,7 +39,7 @@ Con identificación progresiva (dificultades altas), los contactos empiezan como
 | Escucha pasiva | ~1.500 m |
 | Ping activo | 1.000 m (1.300 m con el sonar reforzado del Ascua) |
 | Distancia a la que se oye un ping | 2.200 m |
-| Antiproximidad | ~150 m |
+| Antiproximidad | ~112 m |
 
 Un ping se oye mucho más lejos de lo que revela: quien lo lanza se delata ante naves que él no ve.
 

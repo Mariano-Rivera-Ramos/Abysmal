@@ -32,7 +32,7 @@ const NAVES := {
 		"lore": "Nave de línea del Coro de Hadal. Su proa en cruz es la lápida que cada tripulación talla para sí antes de zarpar.",
 	},
 	"tenebrario": {
-		"nombre": "Tenebrario", "copia": "crisol", "torretas": ["flak_doble_pesado", "flak_doble_pesado"], "tubos": 0, "antiprox": 10, "gema": "gema_titan", "aliento": "apagavelas",
+		"nombre": "Tenebrario", "copia": "crisol", "torretas": ["flak_doble_pesado", "flak_doble_pesado"], "tubos": 0, "antiprox": 8, "gema": "gema_titan", "aliento": "apagavelas",
 		"huella": ["casco colosal", "basílica con torres", "faroles en alto", "tonelaje insignia"],
 		"lore": "Arca del Coro de Hadal, una basílica con casco. Sus faroles se apagan uno a uno durante el oficio, como las velas del candelabro que le da el nombre.",
 	},

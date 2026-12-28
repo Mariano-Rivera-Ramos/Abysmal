@@ -9,7 +9,7 @@ point_count = 2
 
 [resource]
 script = ExtResource("2_7nquf")
-alcance_max = 150.0
+alcance_max = 112.5
 cadencia = 240.0
 proyectil = ExtResource("1_cn5t6")
 ruido_disparo = 12.0
@@ -21,7 +21,7 @@ caida_dano = SubResource("Curve_gkqee")
 nombre = "Red de chispas"
 tipo = 6
 anclaje_compatible = 7
-lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 150 m."
+lore = "Dispara sola: torpedos, minas, enjambre y naves a menos de 112 m."
 nivel = 3
 tonelaje_minimo = 1
 energia = 4.0

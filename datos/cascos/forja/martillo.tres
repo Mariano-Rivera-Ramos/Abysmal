@@ -9,7 +9,7 @@
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(3.8040547, 3.029316, -16.514658)
+posicion = Vector3(4.690554, 4.9104238, -2.7850165)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -18,7 +18,7 @@ zona = "estribor"
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_02"
 tipo = 7
-posicion = Vector3(4.690554, 4.9104238, -2.7850165)
+posicion = Vector3(4.690554, 4.9104238, 5.6677527)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -27,39 +27,21 @@ zona = "estribor"
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_03"
 tipo = 7
-posicion = Vector3(4.690554, 4.9104238, 5.6677527)
-rotacion = Vector3(0, -1.5707964, 0)
-arco_grados = 240.0
-zona = "estribor"
-
-[sub_resource type="Resource" id="Resource_aok1h"]
-script = ExtResource("1_a1c35")
-id = "anc_antiprox_04"
-tipo = 7
-posicion = Vector3(-3.810168, 3.029316, -16.514658)
-rotacion = Vector3(0, 1.5707964, 0)
-arco_grados = 240.0
-zona = "babor"
-
-[sub_resource type="Resource" id="Resource_1bnw0"]
-script = ExtResource("1_a1c35")
-id = "anc_antiprox_05"
-tipo = 7
 posicion = Vector3(-4.690554, 4.9104238, -2.7850165)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
 
-[sub_resource type="Resource" id="Resource_kumjf"]
+[sub_resource type="Resource" id="Resource_aok1h"]
 script = ExtResource("1_a1c35")
-id = "anc_antiprox_06"
+id = "anc_antiprox_04"
 tipo = 7
 posicion = Vector3(-4.690554, 4.9104238, 5.6677527)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
 
-[sub_resource type="Resource" id="Resource_7lold"]
+[sub_resource type="Resource" id="Resource_1bnw0"]
 script = ExtResource("1_a1c35")
 id = "anc_motor_01"
 tipo = 2
@@ -68,14 +50,14 @@ rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "popa"
 
-[sub_resource type="Resource" id="Resource_mowni"]
+[sub_resource type="Resource" id="Resource_kumjf"]
 script = ExtResource("1_a1c35")
 id = "anc_nucleo_01"
 tipo = 5
 arco_grados = 0.0
 zona = "ciudadela"
 
-[sub_resource type="Resource" id="Resource_divta"]
+[sub_resource type="Resource" id="Resource_7lold"]
 script = ExtResource("1_a1c35")
 id = "anc_purga_01"
 tipo = 9
@@ -84,7 +66,7 @@ rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "torre"
 
-[sub_resource type="Resource" id="Resource_frstd"]
+[sub_resource type="Resource" id="Resource_mowni"]
 script = ExtResource("1_a1c35")
 id = "anc_purga_02"
 tipo = 9
@@ -93,7 +75,7 @@ rotacion = Vector3(1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "babor"
 
-[sub_resource type="Resource" id="Resource_mqoah"]
+[sub_resource type="Resource" id="Resource_divta"]
 script = ExtResource("1_a1c35")
 id = "anc_sensor_01"
 tipo = 3
@@ -101,7 +83,7 @@ posicion = Vector3(0, 12.214984, -2.9315963)
 arco_grados = 360.0
 zona = "torre"
 
-[sub_resource type="Resource" id="Resource_rh8ry"]
+[sub_resource type="Resource" id="Resource_frstd"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_01"
 posicion = Vector3(0, 4.568404, -11.140066)
@@ -109,7 +91,7 @@ arco_grados = 300.0
 tamano_maximo = 2
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_0jgu3"]
+[sub_resource type="Resource" id="Resource_mqoah"]
 script = ExtResource("1_a1c35")
 id = "anc_torreta_02"
 posicion = Vector3(0, 4.7149835, 14.902281)
@@ -118,7 +100,7 @@ arco_grados = 300.0
 tamano_maximo = 2
 zona = "popa"
 
-[sub_resource type="Resource" id="Resource_erc4n"]
+[sub_resource type="Resource" id="Resource_rh8ry"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_01"
 tipo = 1
@@ -127,7 +109,7 @@ rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_er7s1"]
+[sub_resource type="Resource" id="Resource_0jgu3"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_02"
 tipo = 1
@@ -136,7 +118,7 @@ rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_h6jqa"]
+[sub_resource type="Resource" id="Resource_erc4n"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_03"
 tipo = 1
@@ -145,7 +127,7 @@ rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Resource" id="Resource_oksu5"]
+[sub_resource type="Resource" id="Resource_er7s1"]
 script = ExtResource("1_a1c35")
 id = "anc_tubo_04"
 tipo = 1
@@ -154,15 +136,15 @@ rotacion = Vector3(-1.5707964, 0, 0)
 arco_grados = 0.0
 zona = "proa"
 
-[sub_resource type="Curve" id="Curve_kvdxe"]
+[sub_resource type="Curve" id="Curve_h6jqa"]
 _limits = [0.0, 40.0, 0.0, 1.0]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 40), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Resource" id="Resource_cptmh"]
+[sub_resource type="Resource" id="Resource_oksu5"]
 script = ExtResource("2_lwsto")
 ruido_base = 14.0
-ruido_por_velocidad = SubResource("Curve_kvdxe")
+ruido_por_velocidad = SubResource("Curve_h6jqa")
 luz_base = 8.0
 eco_base = 5.0
 huella = PackedStringArray("proa de ariete", "dos chimeneas", "torretas a proa y popa", "tonelaje medio")
@@ -177,8 +159,8 @@ modelo = ExtResource("3_xclpc")
 masa_toneladas = 3200.0
 velocidad_max = 25.0
 giro_grados_s = 40.0
-anclajes = Array[ExtResource("1_a1c35")]([SubResource("Resource_aviwu"), SubResource("Resource_mi7yv"), SubResource("Resource_i4wgj"), SubResource("Resource_aok1h"), SubResource("Resource_1bnw0"), SubResource("Resource_kumjf"), SubResource("Resource_7lold"), SubResource("Resource_mowni"), SubResource("Resource_divta"), SubResource("Resource_frstd"), SubResource("Resource_mqoah"), SubResource("Resource_rh8ry"), SubResource("Resource_0jgu3"), SubResource("Resource_erc4n"), SubResource("Resource_er7s1"), SubResource("Resource_h6jqa"), SubResource("Resource_oksu5")])
-firma = SubResource("Resource_cptmh")
+anclajes = Array[ExtResource("1_a1c35")]([SubResource("Resource_aviwu"), SubResource("Resource_mi7yv"), SubResource("Resource_i4wgj"), SubResource("Resource_aok1h"), SubResource("Resource_1bnw0"), SubResource("Resource_kumjf"), SubResource("Resource_7lold"), SubResource("Resource_mowni"), SubResource("Resource_divta"), SubResource("Resource_frstd"), SubResource("Resource_mqoah"), SubResource("Resource_rh8ry"), SubResource("Resource_0jgu3"), SubResource("Resource_erc4n"), SubResource("Resource_er7s1")])
+firma = SubResource("Resource_oksu5")
 potencia_nucleo = 400.0
 huecos_utilidad_trasera = 2
 lore = "Nave de línea de la Forja de Batis y grueso de su flota. Su proa de ariete le da el nombre; choca a media distancia con una torreta doble a proa, otra a popa y cuatro tubos de torpedos."

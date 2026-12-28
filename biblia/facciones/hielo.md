@@ -26,7 +26,7 @@ En discusión: su mitología y el resto de su economía.
 | --- | --- | --- | --- | --- |
 | **Vigilia** | Ligera | 2 medianas | 2 | 4 |
 | **Sepulcro** | Media | 2 dobles | 2 | 4 |
-| **Tenebrario** (Arca) | Insignia | 2 dobles pesadas y la [Apagavelas](#apagavelas) a proa | — | 10 |
+| **Tenebrario** (Arca) | Insignia | 2 dobles pesadas y la [Apagavelas](#apagavelas) a proa | — | 8 |
 
 Casco y velocidad, en prueba, son los de Ascua, Martillo y Crisol. Cada tubo del Tenebrario se compara con uno del Crisol; el Crisol lleva más tubos (cinco frente a cuatro) y por eso tiene más ataque.
 
