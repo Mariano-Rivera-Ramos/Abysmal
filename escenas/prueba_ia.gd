@@ -24,7 +24,6 @@ const POS_GUARNICION := POS_ARCA + Vector3(120, 0, -230)
 const RADIO_DEFENSA := 800.0
 
 var _texto_ia: Label
-var _disparos_ia := 0
 
 
 func _ready() -> void:
@@ -82,43 +81,5 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # --- Prueba automática ------------------------------------------------------------
 
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	await _esperar(0.5)
-	crear_flota(10)
-	for i in [2, 0]:
-		reiniciar_con_dificultad(i)
-		print("--- ", AjustesBatalla.PERFILES[i].nombre)
-		# 1. Tu flota quieta y callada: en Línea no deben saber nada de ti.
-		await _esperar(8.0)
-		print("Localizadas con tu flota quieta: ", oidos.rastros().size())
-		_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1800.0, -60.0)
-		await _esperar(0.5)
-		await _foto(carpeta, "%d_1_en_su_puesto" % i)
-		# 2. Avanzas a toda máquina: te oyen, vienen y disparan.
-		ordenar(_centro_flota().lerp(ias[0].centro(), 0.5), NAN, false, GrupoFlota.TODA)
-		var t := 0.0
-		while t < 60.0 and ias[0].estado != IaFlota.Estado.ATACA:
-			await _esperar(0.5)
-			t += 0.5
-		print("Empieza a atacar a los %.1f s" % t)
-		await _esperar(12.0)
-		_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1300.0, -55.0)
-		await _esperar(0.5)
-		await _foto(carpeta, "%d_2_atacan" % i)
-		_disparos_ia = 0
-		for n in enemigos():
-			if n != arca.nave:
-				_disparos_ia += ArmamentoNave.de(n).disparos_hechos
-		var dano := 0.0
-		for m in motores:
-			dano += ArmamentoNave.de(m.nave).dano_recibido
-		print("Disparos enemigos: %d · daño a tu flota: %.0f · FPS: %d" % [_disparos_ia, dano, Engine.get_frames_per_second()])
-		# 3. Sigue la batalla: se hunden naves de los dos bandos.
-		await _esperar(60.0)
-		_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1300.0, -55.0)
-		await _esperar(0.5)
-		await _foto(carpeta, "%d_3_un_minuto_despues" % i)
-		print("Un minuto después: %d naves tuyas y %d enemigas a flote, %d pecios" % [motores.size(), enemigos().size(), get_tree().get_nodes_in_group(Hundimiento.GRUPO).size()])
-	get_tree().quit()
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/ia.gd"

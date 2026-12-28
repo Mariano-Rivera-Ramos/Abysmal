@@ -43,7 +43,6 @@ func _preparar_ventana() -> void:
 
 
 func _montar_batalla() -> void:
-	ArmamentoNave.naves_hundibles = false  # que no se vacíe la escena a media medida
 	var nombre := "forja"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--faccion="):
@@ -55,6 +54,7 @@ func _montar_batalla() -> void:
 	_e = load("res://herramientas/batalla_medida.tscn").instantiate()
 	_e.naves.assign(faccion.naves)
 	add_child(_e)
+	ReglasPartida.actual.naves_hundibles = false  # que no se vacíe la escena a media medida
 	await _espera(1.0)
 	_e.crear_flota(20)
 	_e.disparo_automatico = false

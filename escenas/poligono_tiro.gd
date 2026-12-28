@@ -47,10 +47,9 @@ var _seguido: Node3D
 
 
 func _ready() -> void:
-	ArmamentoNave.fuego_amigo = true
-	ArmamentoNave.blindaje_por_zonas = false
+	ReglasPartida.actual = ReglasPartida.new()
 	# Los blancos aguantan todo: aquí se miran los disparos.
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 	var xs := [-110.0, 0.0, 160.0]
 	for i in 3:
 		var arm := FabricaNaves.crear(self, DISENOS[i], 0, Vector3(xs[i], 0.0, 0.0), 0.0, NOMBRES[i])
@@ -71,7 +70,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	ArmamentoNave.naves_hundibles = true
+	ReglasPartida.actual = ReglasPartida.new()
 
 
 ## Los blancos en abanico delante de los tiradores, mirándolos.

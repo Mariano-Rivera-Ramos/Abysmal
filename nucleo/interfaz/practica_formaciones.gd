@@ -39,7 +39,7 @@ var _aros := {}
 var _pantalla := SubViewport.new()
 var _pivote := Node3D.new()
 var _brazo := Node3D.new()
-var _camara := Camera3D.new()
+var camara := Camera3D.new()
 var _dibujo := DibujoOrdenes.new(-6.0)
 var _mat_aro := DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 var _raton := Vector2.ZERO
@@ -67,8 +67,8 @@ func _init() -> void:
 func _crear_mundo() -> void:
 	_crear_luz()
 	_crear_suelo()
-	_camara.fov = 45.0
-	_brazo.add_child(_camara)
+	camara.fov = 45.0
+	_brazo.add_child(camara)
 	_pivote.add_child(_brazo)
 	_pantalla.add_child(_pivote)
 	encuadrar()
@@ -122,7 +122,7 @@ func _crear_suelo() -> void:
 
 ## Vuelve a la vista de siempre, con la flota en el centro.
 func encuadrar() -> void:
-	MandoCamara.encuadrar(_camara, grupo.destino, 220.0, -55.0)
+	MandoCamara.encuadrar(camara, grupo.destino, 220.0, -55.0)
 
 
 # --- Flota ----------------------------------------------------------------------
@@ -244,7 +244,7 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if has_focus():
-		MandoCamara.teclas(_camara, delta, _camara.position.z)
+		MandoCamara.teclas(camara, delta, camara.position.z)
 	_pivote.position = centro + (_pivote.position - centro).limit_length(RADIO_CAMARA)
 	for m in motores:
 		_aros[m].visible = m in seleccion
@@ -259,7 +259,7 @@ func _process(delta: float) -> void:
 # --- Entrada --------------------------------------------------------------------
 
 func _gui_input(e: InputEvent) -> void:
-	MandoCamara.entrada(e, _camara, ZOOM)
+	MandoCamara.entrada(e, camara, ZOOM)
 	if e is InputEventMouse:
 		_raton = e.position
 	if MandoCamara.ambos_botones(e):
@@ -271,7 +271,7 @@ func _gui_input(e: InputEvent) -> void:
 				if e.pressed:
 					_recuadro.empezar(e.position)
 				elif _recuadro.activo():
-					var elegidas := _recuadro.soltar(e.position, motores, _camara, seleccion, e.shift_pressed)
+					var elegidas := _recuadro.soltar(e.position, motores, camara, seleccion, e.shift_pressed)
 					if not elegidas.is_empty():
 						seleccion = elegidas
 			MOUSE_BUTTON_RIGHT:
@@ -284,7 +284,7 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion:
 		_recuadro.estirar(e.position)
 	elif e is InputEventKey and e.keycode == KEY_F and e.pressed:
-		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+		MandoCamara.ir_a(camara, MotorNave.centro_de(seleccion))
 	elif MandoCamara.doble_retroceso(e):
 		encuadrar()
 	# Sin esto, la rueda movería el texto de al lado y las flechas, el foco.
@@ -293,7 +293,7 @@ func _gui_input(e: InputEvent) -> void:
 
 
 func _punto_del_agua(pos: Vector2) -> Variant:
-	return Plane(Vector3.UP, 0.0).intersects_ray(_camara.project_ray_origin(pos), _camara.project_ray_normal(pos))
+	return Plane(Vector3.UP, 0.0).intersects_ray(camara.project_ray_origin(pos), camara.project_ray_normal(pos))
 
 
 ## Lo que pasaría al soltar el arrastre derecho en `pos` (FormacionFlota.frente).

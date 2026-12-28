@@ -59,7 +59,7 @@ func _ronda_ataque() -> Array[Vector3]:
 func _crear_arca() -> void:
 	super()
 	var m := MotorNave.de(arca.nave)
-	m.mapa = _mapa.get_node("Relieve")
+	m.mapa = relieve()
 	m.process_mode = Node.PROCESS_MODE_INHERIT
 	arca.giro_grados_s = m.giro_grados_s
 
@@ -83,42 +83,5 @@ func _texto_victoria() -> String:
 
 # --- Capturas ------------------------------------------------------------------------
 
-## Tu flota se queda quieta y se defiende sola. Imprime cuánto tarda en llegar la
-## armada y cómo va la batalla.
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	await _esperar(0.5)
-	crear_flota(tamano_inicial)
-	reiniciar_con_dificultad(2)
-	# Que disparen solas y que la batalla pueda terminar.
-	_automatico = false
-	_vista(_centro_flota(), 1500.0, -60.0)
-	await _esperar(1.5)
-	await _foto(carpeta, "01_al_empezar")
-	vision.activa = false
-	_vista(ias[0].centro(), 1300.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "02_armada_sin_niebla")
-	vision.activa = true
-	# La travesía, acelerada.
-	Engine.time_scale = 4.0
-	var t := await _hasta(func(): return ias[0].estado == IaFlota.Estado.ATACA or terminada, 420.0)
-	Engine.time_scale = 1.0
-	print("La armada %s a los %.0f s" % ["ataca" if ias[0].estado == IaFlota.Estado.ATACA else "NO ha atacado", t])
-	for i in 4:
-		await _esperar(20.0)
-		if not terminada:
-			_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1500.0, -60.0)
-			await _esperar(0.3)
-		await _foto(carpeta, "%02d_batalla" % (3 + i))
-		print("%d naves tuyas · %d enemigas · daño al Crisol enemigo %.0f · FPS %d" % [motores.size(), enemigos().size(), arca.dano_recibido, Engine.get_frames_per_second()])
-		if terminada:
-			break
-	Engine.time_scale = 4.0
-	await _hasta(func(): return terminada, 300.0)
-	Engine.time_scale = 1.0
-	print("Resultado: ", "sin terminar" if not terminada else ("victoria" if _objetivo_cumplido() else "derrota"))
-	await _esperar(1.0)
-	await _foto(carpeta, "07_final")
-	get_tree().quit()
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/defensa.gd"

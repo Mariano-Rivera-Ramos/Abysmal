@@ -44,19 +44,6 @@ const T_REENCENDIDO := 0.8
 enum Bateria { FUERA, PREPARANDO, LISTA }
 enum EstadoAliento { SIN_ALIENTO, LISTO, CARGANDO, APAGON, ESPERA }
 
-## Con fuego amigo (desde dificultad media) los disparos y el Aliento
-## dañan también a las naves del propio bando.
-static var fuego_amigo := true
-## Tiro con anticipación: torretas y proa apuntan a donde estará el blanco
-## cuando llegue el disparo, no a donde está. Solo se apaga para medir.
-static var anticipar := true
-## Las naves se hunden al agotar el casco. Se apaga donde los blancos
-## tienen que aguantar (polígono de tiro, mediciones, recorrido guiado).
-static var naves_hundibles := true
-## Cada zona del casco quita su parte del daño (Staff y Línea). Lo pone la
-## escena según PerfilDificultad.blindaje_por_zonas.
-static var blindaje_por_zonas := false
-
 var nave: Node3D
 var diseno: DisenoNave
 var afinacion: Afinacion
@@ -173,7 +160,7 @@ static func choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: N
 		if n == excluir:
 			continue
 		var arm := de(n)
-		if arm == null or (arm.bando == bando_ and not fuego_amigo):
+		if arm == null or (arm.bando == bando_ and not ReglasPartida.actual.fuego_amigo):
 			continue
 		if cuenta.is_valid() and not cuenta.call(n):
 			continue
@@ -518,7 +505,7 @@ static func centro_global_de(n: Node3D) -> Vector3:
 ## Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
 ## Lo que no se mueve por sí mismo devuelve cero.
 static func velocidad_de(n: Node3D) -> Vector3:
-	if n == null or not anticipar:
+	if n == null or not ReglasPartida.actual.anticipar:
 		return Vector3.ZERO
 	var m := MotorNave.de(n)
 	if m:
@@ -799,7 +786,7 @@ func _danar_area(punto: Vector3, distancia: float, arma: ArmaDef, ya_herida: Nod
 	var d_tiro := minf(distancia, arma.alcance_max)
 	for n in RejillaEspacial.cerca(punto, arma.radio_explosion_a(d_tiro), RejillaEspacial.Capa.NAVE):
 		var arm := de(n)
-		if arm == null or (arm.bando == bando and not fuego_amigo):
+		if arm == null or (arm.bando == bando and not ReglasPartida.actual.fuego_amigo):
 			continue
 		var local: Vector3 = (n as Node3D).global_transform.affine_inverse() * punto
 		var cercano := local.clamp(arm.caja.position, arm.caja.end)
@@ -831,7 +818,7 @@ func casco_max() -> float:
 ## Se busca una vez por impacto (_herir). Biblia:
 ## naves.md#zonas-del-casco.
 func blindaje_en(punto: Vector3, area := false) -> float:
-	if not blindaje_por_zonas or esta_hundida or diseno == null or diseno.casco == null:
+	if not ReglasPartida.actual.blindaje_por_zonas or esta_hundida or diseno == null or diseno.casco == null:
 		return 0.0
 	return diseno.casco.blindaje_de_zona(zona_golpeada(punto, area)) / 100.0
 
@@ -863,7 +850,7 @@ func recibir_dano(dano: float, blindaje := 0.0) -> void:
 	dano_recibido += dano * (1.0 - blindaje)
 	herida.emit(nave)
 	# Con margen: las sumas dejan restos de redondeo.
-	if naves_hundibles and dano_recibido >= casco_max() - 0.001:
+	if ReglasPartida.actual.naves_hundibles and dano_recibido >= casco_max() - 0.001:
 		Hundimiento.hundir(self)
 
 

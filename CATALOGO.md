@@ -55,7 +55,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `color_luz(color: Color, t: float, duracion: float) -> Color`: Color de esa luz: nace casi blanca y se enfría al color del elemento en la primera mitad de su vida.
 - `fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0, luz_corta := false) -> Destello`: Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en estrella y el humo de Effekseer, que salen hacia `direccion`.
 - `soltar_y_borrar(emisor: GeometryInstance3D, despues: float)`: Se borra sola cuando acaba de emitir.
-- `escena_de(nodo: Node) -> Node`: La escena de `nodo` (o su pantallita): lo compartido que cuelga de ella se va con ella.
+- `escena_de(nodo: Node) -> Node`: La batalla en curso de `nodo`, su pantallita o su escena: lo compartido que cuelga de ella se va con ella.
 - `textura(ruta: String) -> Texture2D`: Textura que se queda cargada.
 - `preparar()`: Carga lo que usan los estallidos al montar las naves, no en el primer disparo.
 - `a_gpu(p: CPUParticles3D, zona: AABB) -> GPUParticles3D`: El mismo emisor, calculado en la GPU: con muchas explosiones a la vez, las burbujas en CPU se comían el fotograma.

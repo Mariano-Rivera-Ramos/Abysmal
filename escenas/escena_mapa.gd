@@ -10,19 +10,20 @@ const PLANO := 30.0
 const RADIO_CLIC := 30.0
 
 @onready var _mapa: Node3D = $MapaPrueba
-@onready var _camara: Camera3D = $Pivote/Brazo/Camara
+@onready var camara: Camera3D = $Pivote/Brazo/Camara
 @onready var _pivote: Node3D = $Pivote
 @onready var _brazo: Node3D = $Pivote/Brazo
 @onready var _texto: Label = $Interfaz/Texto
 ## La vista con la que se abre la escena: a ella vuelve el doble Retroceso.
 @onready var _centro_inicial := _pivote.position
-@onready var _distancia_inicial := _camara.position.z
+@onready var _distancia_inicial := camara.position.z
 @onready var _inclinacion_inicial := _brazo.rotation_degrees.x
 
 ## Solo en las escenas que llaman a _montar_vision.
 var vision: SistemaVision
 var marcas: MarcasContacto
-var _nivel := 0
+var nivel := 0
+var _reglas: ReglasPartida
 ## Prueba: en Línea, quitar los círculos de luz (realce de lo que ves, luz de
 ## lectura) y dejar las luces del mundo sobre una luz general tenue.
 var _solo_luz_natural := false
@@ -30,22 +31,34 @@ var _solo_luz_natural := false
 ## Zoom: metros de la cámara a su pivote.
 var _distancia: float:
 	get:
-		return _camara.position.z
+		return camara.position.z
 	set(v):
-		_camara.position.z = v
+		camara.position.z = v
 var _zoom_limites := MandoCamara.ZOOM
 var _inclinacion_limites := MandoCamara.INCLINACION
 
 
+# La escena que la sustituye puede haber puesto ya las suyas.
+func _exit_tree() -> void:
+	if _reglas and ReglasPartida.actual == _reglas:
+		ReglasPartida.actual = ReglasPartida.new()
+
+
+func relieve() -> MapaAbismo:
+	return _mapa.get_node("Relieve")
+
+
 # --- Niebla de guerra -----------------------------------------------------------
 
-func _montar_vision(nivel: int) -> void:
-	_nivel = nivel
+func _montar_vision(i: int) -> void:
+	nivel = i
 	vision = SistemaVision.new()
 	vision.name = "Vision"
-	vision.perfil = AjustesBatalla.PERFILES[nivel].duplicate()
-	_aplicar_reglas()
-	vision.mapa = _mapa.get_node("Relieve")
+	vision.perfil = AjustesBatalla.PERFILES[i].duplicate()
+	_reglas = ReglasPartida.new()
+	_reglas.poner_dificultad(vision.perfil)
+	ReglasPartida.actual = _reglas
+	vision.mapa = relieve()
 	add_child(vision)
 	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
 	_aplicar_luz_natural()
@@ -55,16 +68,10 @@ func _montar_vision(nivel: int) -> void:
 
 
 func poner_nivel(i: int) -> void:
-	_nivel = i
+	nivel = i
 	vision.perfil = AjustesBatalla.PERFILES[i].duplicate()
-	_aplicar_reglas()
+	_reglas.poner_dificultad(vision.perfil)
 	_aplicar_luz_natural()
-
-
-## Las reglas del nivel que valen para los dos bandos.
-func _aplicar_reglas() -> void:
-	ArmamentoNave.blindaje_por_zonas = vision.perfil.blindaje_por_zonas
-	RocaBatalla.amortigua_sonar = vision.perfil.roca_amortigua_sonar
 
 
 ## Armchair y Staff llevan siempre la luz general tenue; quitar los
@@ -88,7 +95,7 @@ func _crear_luz_de_trabajo() -> DirectionalLight3D:
 # --- Cámara ---------------------------------------------------------------------
 
 func _entrada_camara(e: InputEvent) -> void:
-	MandoCamara.entrada(e, _camara, _zoom_limites, _inclinacion_limites)
+	MandoCamara.entrada(e, camara, _zoom_limites, _inclinacion_limites)
 	if MandoCamara.doble_retroceso(e):
 		_vista(_centro_predeterminado(), _distancia_inicial, _inclinacion_inicial)
 
@@ -99,9 +106,9 @@ func _centro_predeterminado() -> Vector3:
 
 
 ## Punto del plano de las naves bajo el cursor; null si apunta al horizonte.
-func _punto_bajo_raton(pos: Vector2) -> Variant:
-	var origen := _camara.project_ray_origin(pos)
-	var dir := _camara.project_ray_normal(pos)
+func punto_bajo_raton(pos: Vector2) -> Variant:
+	var origen := camara.project_ray_origin(pos)
+	var dir := camara.project_ray_normal(pos)
 	if dir.y > -0.01:
 		return null
 	return origen + dir * ((PLANO - origen.y) / dir.y)
@@ -109,10 +116,10 @@ func _punto_bajo_raton(pos: Vector2) -> Variant:
 
 ## Píxeles del cursor a algo de `radio` metros que está en `p`; INF si no lo toca.
 func _distancia_clic(cursor: Vector2, p: Vector3, radio: float) -> float:
-	if _camara.is_position_behind(p):
+	if camara.is_position_behind(p):
 		return INF
-	var s := _camara.unproject_position(p)
-	var borde := _camara.unproject_position(p + _camara.global_basis.x * radio)
+	var s := camara.unproject_position(p)
+	var borde := camara.unproject_position(p + camara.global_basis.x * radio)
 	var d := s.distance_to(cursor)
 	return d if d < maxf(s.distance_to(borde), RADIO_CLIC) else INF
 
@@ -138,4 +145,4 @@ func _foto(carpeta: String, nombre: String) -> void:
 
 
 func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:
-	MandoCamara.encuadrar(_camara, centro, distancia, inclinacion)
+	MandoCamara.encuadrar(camara, centro, distancia, inclinacion)

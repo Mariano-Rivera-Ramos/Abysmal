@@ -129,7 +129,7 @@ func _prueba_punteria_bengalas() -> void:
 	# Separados más que RADIO_CLIC en píxeles fijos: la ventana sin pantalla es diminuta.
 	var centro: Vector2 = arbol.root.get_visible_rect().size * 0.5
 	var donde := [centro - Vector2(40, 0), centro, centro + Vector2(40, 0)]
-	var en_agua := func() -> int: return e.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
+	var en_agua := func() -> int: return e.partida.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
 	var recargar := func() -> void:
 		for m in e.motores:
 			ArmamentoNave.de(m.nave).espera_bengala = 0.0
@@ -214,7 +214,7 @@ func _prueba_punteria_aliento() -> void:
 	e.vision.activa = true
 	# A un punto del agua, sin enemigo debajo: la nave gira hacia él y el derecho cancela.
 	var pos := Vector2(960, 850)
-	var punto: Vector3 = e._punto_bajo_raton(pos)
+	var punto: Vector3 = e.punto_bajo_raton(pos)
 	arm.objetivo = null
 	_clic(p, pos)
 	_comprobar(arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO and not p.activa(), "el clic izquierdo dispara y deja de apuntar")
@@ -314,11 +314,11 @@ func _prueba_arrastre() -> void:
 	escena.set_process(false)
 	for nodo in escena.motores + escena.grupos:
 		nodo.set_physics_process(false)
-	var camara: Camera3D = escena._camara
+	var camara: Camera3D = escena.camara
 	var medio: Vector2 = escena.get_viewport().get_visible_rect().size * 0.5
 	# Hacia dónde mira en pantalla lo que se pide arrastrando de `a` a `b`.
 	var mira := func(a: Vector2, b: Vector2) -> Vector2:
-		escena._der_desde = escena._punto_bajo_raton(a)
+		escena._der_desde = escena.punto_bajo_raton(a)
 		escena._der_pantalla = a
 		var v: Dictionary = escena._vista_arrastre(b)
 		if v.is_empty():
@@ -367,7 +367,7 @@ func _prueba_arrastre() -> void:
 	# Con la cámara tumbada y el cursor por encima del horizonte no se pierde.
 	escena._brazo.rotation.x = deg_to_rad(-15.0)
 	var arriba := Vector2(medio.x, 1.0)
-	_comprobar(escena._punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
+	_comprobar(escena.punto_bajo_raton(arriba) == null and mira.call(medio, arriba).y < -0.9, "con el cursor por encima del horizonte sigue apuntando")
 	# Los dos botones a la vez: el mapa sigue al ratón, sin elegir ni dar órdenes.
 	escena._der_desde = null
 	escena.seleccion = escena.motores.duplicate()

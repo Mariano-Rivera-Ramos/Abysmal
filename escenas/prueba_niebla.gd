@@ -45,7 +45,7 @@ var _compilaciones := 0
 func _ready() -> void:
 	_flotas()
 	_montar_vision(0)
-	_mapa.get_node("Atmosfera").camara = _camara
+	_mapa.get_node("Atmosfera").camara = camara
 	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
@@ -82,7 +82,7 @@ func _nave(diseno: DisenoNave, pos: Vector3, bando: int, afin: Afinacion, giro_y
 func _process(delta: float) -> void:
 	if _midiendo:
 		_medir(delta)
-	MandoCamara.teclas(_camara, delta, _distancia, false)
+	MandoCamara.teclas(camara, delta, _distancia, false)
 	_mover_flota(delta)
 	_elegir_blancos()
 	_actualizar_texto()
@@ -130,7 +130,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if MandoCamara.ambos_botones(e):
 		_der_pulsado = false
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT:
-		var p: Variant = _punto_bajo_raton(e.position)
+		var p: Variant = punto_bajo_raton(e.position)
 		if not e.pressed and _der_pulsado and p != null:
 			mover_flota_a(p)
 		_der_pulsado = e.pressed
@@ -145,7 +145,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_M:
 				enemigo_avanza()
 			KEY_B:
-				var p: Variant = _punto_bajo_raton(get_viewport().get_mouse_position())
+				var p: Variant = punto_bajo_raton(get_viewport().get_mouse_position())
 				if p != null:
 					lanzar_bengala(p)
 			KEY_A:
@@ -154,7 +154,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				vision.activa = not vision.activa
 			KEY_L:
 				_realce = not _realce
-				vision.perfil.realce_lectura = AjustesBatalla.PERFILES[_nivel].realce_lectura if _realce else 0.0
+				vision.perfil.realce_lectura = AjustesBatalla.PERFILES[nivel].realce_lectura if _realce else 0.0
 			KEY_O:
 				_solo_luz_natural = not _solo_luz_natural
 				_aplicar_luz_natural()

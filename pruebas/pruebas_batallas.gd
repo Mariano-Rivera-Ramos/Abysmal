@@ -3,6 +3,8 @@ extends "res://pruebas/base_pruebas.gd"
 
 
 func todas() -> void:
+	_prueba_guiones_de_captura()
+	await _prueba_reglas_partida()
 	await _prueba_ia_flota()
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
@@ -10,6 +12,44 @@ func todas() -> void:
 	await _prueba_escaramuza()
 	await _prueba_editor()
 	await _prueba_editor_hadal()
+
+
+## Los guiones de `escenas/capturas/` solo se abren al sacar capturas: que al menos compilen.
+func _prueba_guiones_de_captura() -> void:
+	print("Guiones de captura")
+	var hay := 0
+	for f in DirAccess.get_files_at("res://escenas/capturas"):
+		if f.ends_with(".gd"):
+			hay += 1
+			var guion := load("res://escenas/capturas/" + f) as GDScript
+			_comprobar(guion != null and guion.can_instantiate(), "%s se abre" % f)
+	_comprobar(hay > 0, "hay guiones de captura (%d)" % hay)
+
+
+## Cada batalla pone las reglas de su dificultad y no se las deja a la siguiente.
+func _prueba_reglas_partida() -> void:
+	print("Reglas de la partida")
+	var fuego := AjustesBatalla.PERFILES.map(func(p: PerfilDificultad) -> bool: return p.fuego_amigo)
+	_comprobar(fuego == [false, true, true], "fuego amigo desde Staff, no en Armchair (%s)" % str(fuego))
+	var escena := load("res://escenas/prueba_ataque_arca.tscn") as PackedScene
+	var una := escena.instantiate()
+	arbol.root.add_child(una)
+	for i in fuego.size():
+		una.poner_nivel(i)
+		_comprobar(ReglasPartida.actual.fuego_amigo == fuego[i], "la batalla en %s lo pone así" % AjustesBatalla.PERFILES[i].nombre)
+	ReglasPartida.actual.naves_hundibles = false
+	una.poner_nivel(0)
+	_comprobar(not ReglasPartida.actual.naves_hundibles, "cambiar de dificultad no toca las demás reglas")
+	var otra := escena.instantiate()
+	arbol.root.add_child(otra)
+	_comprobar(ReglasPartida.actual.naves_hundibles, "la batalla siguiente estrena reglas")
+	var suyas := ReglasPartida.actual
+	una.queue_free()
+	await arbol.process_frame
+	_comprobar(ReglasPartida.actual == suyas, "y que se vaya la anterior no se las quita")
+	otra.queue_free()
+	await arbol.process_frame
+	_comprobar(ReglasPartida.actual != suyas and ReglasPartida.actual.naves_hundibles and ReglasPartida.actual.fuego_amigo, "sin batalla vuelven las de serie")
 
 
 ## La batalla termina cuando un bando se queda sin naves, y se puede repetir.
@@ -40,7 +80,35 @@ func _prueba_final_batalla() -> void:
 	e.arca.recibir_dano(10000.0)
 	e._revisar_final()
 	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria") and _textos(e.hud._final).contains("Naves perdidas: 1 de %d" % cuantas), "hundir el Crisol es victoria aunque queden otras, y cuenta las perdidas")
+	# Lo que la batalla deja por el camino: roca mordida, efectos en el agua y una recarga a medias.
+	var relieve: MapaAbismo = e.relieve()
+	var g := relieve.relieve
+	var roca := Vector3.INF
+	for i in g.abierto.size():
+		if g.abierto[i] == 0 and g.dist_a_abierto[i] > 30.0:
+			roca = Vector3(g.origen.x + (i % g.puntos.x) * g.resolucion, 0, g.origen.y + (i / g.puntos.x) * g.resolucion)
+			break
+	relieve.morder(relieve.global_position + roca, 60.0, 500.0)
+	relieve._process(0.0)
+	var mordida := relieve.es_navegable(relieve.global_position + roca)
+	EfectosArmas.explosion(e.partida, e.salida(), 20.0, Color.WHITE, 10.0, 60.0)
+	SistemaVision.destello_revelador(e.arca.nave.global_position, 100.0, 60.0)
+	e.vision._calcular(1.0)
+	var alumbrado: bool = e.vision.visibilidad_en(e.pos_arca()) > 0.5
+	Sonidos.tocar(e.arca.nave, e.pos_arca(), Sonidos.TORPEDO)
+	await arbol.process_frame
+	var restos := []
+	restos.append_array(e.find_children("Sonidos", "", true, false))
+	var suena := not restos.is_empty()
+	restos.append_array(e.find_children("Rafagas*", "GPUParticles3D", true, false))
+	var crisol_viejo: ArmamentoNave = e.arca
 	e.repetir_batalla()
+	_comprobar(suena and restos.all(func(n: Variant) -> bool: return not is_instance_valid(n)), "repetir corta las burbujas y los sonidos de antes")
+	e.vision._calcular(0.1)
+	_comprobar(alumbrado and e.vision.visibilidad_en(e.pos_arca()) < 0.1 and not e.vision.explorado_en(e.pos_arca()), "y lo que se veía no queda alumbrado ni explorado")
+	_comprobar(e.partida.get_children().all(func(n: Node) -> bool: return not (n is ExplosionSubmarina or n is Torpedo or n is DisparoArma)), "repetir no deja nada de antes en el agua")
+	_comprobar(mordida and not relieve.es_navegable(relieve.global_position + roca), "la roca vuelve a estar entera")
+	_comprobar(not is_instance_valid(crisol_viejo) and e.arca.dano_recibido == 0.0 and e.arca.nave.name == "Arca enemiga", "y el Crisol enemigo es otro, sin nada de lo que llevaba")
 	await arbol.process_frame
 	e._revisar_final()
 	_comprobar(not e.terminada and e.hud._final == null and e.motores.size() == cuantas and e.enemigos().size() == 6, "repetir empieza otra batalla entera")
@@ -131,7 +199,7 @@ func _prueba_batalla_defensa() -> void:
 	for x in [e.oidos, ia, ia.grupo] + ia.grupo.motores:
 		x.set_physics_process(false)
 	var t := 0.0
-	var cerca := func() -> bool: return MotorNave.distancia_plana(e.arca.nave.global_position, e._centro_flota()) < 700.0
+	var cerca := func() -> bool: return MotorNave.distancia_plana(e.arca.nave.global_position, e.centro_flota()) < 700.0
 	while t < 420.0 and not cerca.call():
 		e.oidos.paso(1.0 / 30.0)
 		ia.paso(1.0 / 30.0)
@@ -228,7 +296,7 @@ func _prueba_escaramuza() -> void:
 	FlotaJugador.ruta = FlotaJugador.ruta
 	var en_roca: Array = (propias + e.enemigos()).filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
 	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
-	_comprobar(e._nivel == 1, "con la dificultad elegida")
+	_comprobar(e.nivel == 1, "con la dificultad elegida")
 	var r: GeneradorRelieve = e.mapa.relieve.relieve
 	var distintos := 0
 	for i in r.abierto.size():
@@ -331,7 +399,7 @@ func _prueba_editor() -> void:
 	_comprobar(not p.poner(FlotaJugador.ASCUA, 1, Vector3(99999, 0, 0), 1.0), "ni fuera del mapa")
 	_comprobar(p.poner(FlotaJugador.MARTILLO, 1, sitio + Vector3(0, 0, -120), 2.0) and not p.empezar.disabled, "con otra más ya se puede empezar")
 	# Con el ratón: poner arrastrando, mover y quitar.
-	var agua := func(lugar: Vector3) -> Vector2: return p._camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
+	var agua := func(lugar: Vector3) -> Vector2: return p.camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
 	var libre := sitio + Vector3(-250, 0, 0)
 	p.elegir_pincel(FlotaJugador.ASCUA, 0)
 	p._pulsar_izquierdo(agua.call(libre))
@@ -372,7 +440,7 @@ func _prueba_editor() -> void:
 			return ArmamentoNave.de(naves[i]).diseno.casco == colocadas[i].diseno.casco and MotorNave.distancia_plana(naves[i].global_position, colocadas[i].posicion) < 1.0 and is_equal_approx(naves[i].rotation.y, colocadas[i].rumbo))
 	var propias := func() -> Array: return e.motores.map(func(m): return m.nave)
 	var rivales := func() -> Array: return e.objetivos().map(func(a): return a.nave)
-	_comprobar(en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1) and e._nivel == 0, "la batalla empieza con cada nave donde se puso y la dificultad elegida")
+	_comprobar(en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1) and e.nivel == 0, "la batalla empieza con cada nave donde se puso y la dificultad elegida")
 	# Una tuya a tiro dispara: el enemigo ni se mueve ni responde.
 	var arm := ArmamentoNave.de(e.motores[1].nave)
 	arm.nave.global_position = e.arca.nave.global_position + Vector3(-300, 0, 0)

@@ -133,7 +133,7 @@ func _atravesar(antes: float, hasta: float) -> void:
 		var torpedo := n as Torpedo
 		if arm == null and torpedo == null:
 			continue
-		if (arm.bando if arm else torpedo.bando) == bando and not ArmamentoNave.fuego_amigo:
+		if (arm.bando if arm else torpedo.bando) == bando and not ReglasPartida.actual.fuego_amigo:
 			continue
 		# El punto del casco más cercano al eje del pulso.
 		var punto := n.global_position

@@ -15,6 +15,8 @@ extends Resource
 @export var gemas_pueden_fracturarse: bool = false
 ## Las criaturas que cazan por sonido reaccionan al ruido.
 @export var criaturas_reaccionan_al_ruido: bool = false
+## Los disparos y las superarmas alcanzan también a las naves del propio bando.
+@export var fuego_amigo: bool = false
 ## Cada zona del casco (proa, costados, popa...) quita su parte del daño.
 @export var blindaje_por_zonas: bool = false
 ## Desde la roca el sonido va a mitad de velocidad (llega menos lejos), y lo que

@@ -65,7 +65,7 @@ class Contacto:
 	var torpedo := false
 	var direccion := Vector3.FORWARD
 	## La nave que mejor la oye tiene roca por medio: su marca sale con trazo
-	## discontinuo. Nunca si la roca no amortigua (RocaBatalla.amortigua_sonar).
+	## discontinuo. Nunca si la roca no amortigua (ReglasPartida.actual.roca_amortigua_sonar).
 	var tras_roca := false
 	## instance_id de la unidad (para agrupar sus contactos).
 	var id := 0
@@ -251,6 +251,13 @@ func olvidar_todo() -> void:
 	identificadas.clear()
 	_pos_previa.clear()
 	_ruido.clear()
+	_huellas.clear()
+	# Sin esto, lo que se veía hace un momento se desvanece y vuelve a contar como explorado.
+	for i in _activas:
+		_visible[i] = 0.0
+		_datos[i * 2] = 0
+	_activas.clear()
+	_destellos = _destellos.filter(func(d: Array) -> bool: return not zona.has_point(Vector2(d[0].x, d[0].z)))
 	_reiniciar_memoria()
 
 
@@ -790,8 +797,8 @@ func _actualizar_capa(delta: float) -> void:
 	naves.resize(MAX_ONDAS)
 	_mat.set_shader_parameter("naves", naves)
 	_mat.set_shader_parameter("cantidad_naves", cantidad)
-	_mat.set_shader_parameter("freno_roca", RocaBatalla.atenuacion_sonar if RocaBatalla.amortigua_sonar else 1.0)
-	if RocaBatalla.amortigua_sonar and activa and cantidad > 0:
+	_mat.set_shader_parameter("freno_roca", RocaBatalla.atenuacion_sonar if ReglasPartida.actual.roca_amortigua_sonar else 1.0)
+	if ReglasPartida.actual.roca_amortigua_sonar and activa and cantidad > 0:
 		_perfil_roca.actualizar(oyentes, delta / periodo_barrido, _t_barrido == 0.0)
 	var t := _t_barrido / duracion_onda
 	_mat.set_shader_parameter("radio_pulso", t * alcance_escucha if t < 1.0 else -1.0)
@@ -863,6 +870,11 @@ func ping_oido(ping: PingSonar, quien: int) -> void:
 
 # --- Sonar ---------------------------------------------------------------------------
 
+## Si una luz o un disparo a su lado la delata todavía.
+func hace_ruido(nave: Node3D) -> bool:
+	return _ruido.has(nave)
+
+
 ## La nave que dispara cerca de una luz hace ruido unos segundos.
 func _ruido_cerca(p: Vector3) -> void:
 	for u in RejillaEspacial.cerca(p, 120.0):
@@ -897,7 +909,7 @@ func _sonar(delta: float) -> void:
 		if oye[0] <= alcance_escucha:
 			# Ida y vuelta: el eco tarda en volver lo mismo que la onda en llegar.
 			var c := _nuevo_contacto(u, 2.0 * oye[0] / alcance_escucha * duracion_onda)
-			c.tras_roca = RocaBatalla.amortigua_sonar and RocaBatalla.tapa_sonar(oye[1], u.global_position)
+			c.tras_roca = ReglasPartida.actual.roca_amortigua_sonar and RocaBatalla.tapa_sonar(oye[1], u.global_position)
 			if not perfil.identificacion_progresiva:
 				identificadas[u] = true
 	# Torpedos enemigos: siempre hacen ruido, así que pitan en cada barrido

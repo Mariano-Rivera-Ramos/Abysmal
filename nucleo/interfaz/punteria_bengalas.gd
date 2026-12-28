@@ -132,7 +132,7 @@ func _poner_zona(pos: Vector2, doble: bool) -> void:
 	if not zonas.is_empty() and (zonas.size() >= disponibles() or _sobre_ultima(pos)):
 		disparar()
 		return
-	var p: Variant = escena._punto_bajo_raton(pos)
+	var p: Variant = escena.punto_bajo_raton(pos)
 	if p != null:
 		zonas.append(p)
 
@@ -173,7 +173,7 @@ func _draw() -> void:
 		draw_circle(s, 2.5, COLOR)
 		_rayado(cam, zonas[i], alcance, 0.9)
 	if zonas.size() < hay:
-		var p: Variant = escena._punto_bajo_raton(_raton)
+		var p: Variant = escena.punto_bajo_raton(_raton)
 		if p != null:
 			_rayado(cam, p, alcance, 0.55)
 	# Un círculo por bengala: llenos los que quedan, huecos los ya puestos.

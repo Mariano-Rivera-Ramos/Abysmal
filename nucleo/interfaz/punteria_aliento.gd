@@ -48,7 +48,7 @@ func siguiente() -> void:
 	arca = arcas[_turno]
 	_clic.olvidar()
 	_raton = escena.get_viewport().get_mouse_position()
-	MandoCamara.ir_a(escena._camara, arca.nave.global_position)
+	MandoCamara.ir_a(escena.camara, arca.nave.global_position)
 
 
 func cancelar() -> void:
@@ -101,7 +101,7 @@ func _enemigo() -> Node3D:
 
 
 func _punto(enemigo: Node3D) -> Variant:
-	return ArmamentoNave.centro_global_de(enemigo) if enemigo else escena._punto_bajo_raton(_raton)
+	return ArmamentoNave.centro_global_de(enemigo) if enemigo else escena.punto_bajo_raton(_raton)
 
 
 ## Qué se puede hacer ahora, para el aviso de la interfaz ("" si no se apunta).

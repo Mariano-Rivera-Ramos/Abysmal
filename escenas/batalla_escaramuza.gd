@@ -18,8 +18,6 @@ const CARMESI := preload("res://datos/afinaciones/carmesi_fuego.tres")
 const TECLAS_DE_PRUEBA: Array[Key] = [KEY_J, KEY_L, KEY_N, KEY_R, KEY_T, KEY_V, KEY_X, KEY_Z]
 
 var mapa: MapaEscaramuza
-## Los torpedos o el Aliento han mordido la roca: ya no es igual para los dos.
-var _roca_mordida := false
 var _faccion := FlotaJugador.faccion
 
 
@@ -43,20 +41,6 @@ func _enter_tree() -> void:
 	mapa.name = "MapaPrueba"
 	add_child(mapa)
 	move_child(mapa, 0)
-
-
-func _ready() -> void:
-	super()
-	mapa.relieve.relieve_mordido.connect(func(_zona): _roca_mordida = true)
-
-
-func reiniciar_con_dificultad(i: int) -> void:
-	if _roca_mordida:
-		mapa.relieve.regenerar()
-		# La niebla relee las alturas de todo el mapa.
-		mapa.relieve.relieve_mordido.emit(Rect2(-mapa.relieve.tamano * 0.5, mapa.relieve.tamano))
-		_roca_mordida = false
-	super(i)
 
 
 func _avisar_ataque() -> void:
@@ -115,50 +99,5 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # --- Capturas ------------------------------------------------------------------------
 
-## El mapa entero sin niebla, las dos salidas y la batalla acelerada: tu flota va
-## al centro y pelea sola.
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	await _esperar(0.5)
-	reiniciar_con_dificultad(1)
-	print("Mapa %d: %d rutas, relieve en %d ms, avisos %s" % [AjustesEscaramuza.semilla, mapa.rutas, mapa.relieve.ultima_duracion_ms, mapa.relieve.avisos])
-	hud.visible = false
-	vision.activa = false
-	_luz.visible = true
-	_vista(Vector3.ZERO, mapa.relieve.tamano.y * 1.25, -88.0)
-	await _esperar(1.5)
-	await _foto(carpeta, "01_mapa_entero")
-	_vista(_centro_flota(), 1500.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "02_tu_salida")
-	_vista(ias[0].centro(), 1500.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "03_salida_enemiga")
-	_luz.visible = false
-	vision.activa = true
-	hud.visible = true
-	_vista(_centro_flota(), 1500.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "04_al_empezar")
-	ordenar(salida() + Vector3(500, 0, 0), NAN, false, GrupoFlota.TODA)
-	# Que disparen solas y que la batalla pueda terminar.
-	_automatico = false
-	Engine.time_scale = 4.0
-	var t := await _hasta(func(): return ias[0].estado == IaFlota.Estado.ATACA or terminada, 420.0)
-	Engine.time_scale = 1.0
-	print("La flota enemiga %s a los %.0f s" % ["ataca" if ias[0].estado == IaFlota.Estado.ATACA else "NO ha atacado", t])
-	for i in 2:
-		await _esperar(15.0)
-		if not terminada:
-			_vista(_centro_flota().lerp(ias[0].centro(), 0.5), 1500.0, -60.0)
-			await _esperar(0.3)
-		await _foto(carpeta, "%02d_batalla" % (5 + i))
-		print("%d naves tuyas · %d enemigas · FPS %d" % [motores.size(), enemigos().size(), Engine.get_frames_per_second()])
-	Engine.time_scale = 4.0
-	await _hasta(func(): return terminada, 420.0)
-	Engine.time_scale = 1.0
-	print("Resultado: ", "sin terminar" if not terminada else ("victoria" if _objetivo_cumplido() else "derrota"))
-	await _esperar(1.0)
-	await _foto(carpeta, "07_final")
-	get_tree().quit()
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/escaramuza.gd"

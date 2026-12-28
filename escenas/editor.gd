@@ -60,7 +60,7 @@ var _refrescos: Array[Callable] = []
 
 
 func _ready() -> void:
-	_mapa.get_node("Atmosfera").camara = _camara
+	_mapa.get_node("Atmosfera").camara = camara
 	_crear_luz_de_trabajo()
 	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
@@ -79,7 +79,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	MandoCamara.teclas(_camara, delta, _distancia)
+	MandoCamara.teclas(camara, delta, _distancia)
 	_seguir_cursor()
 	for n: AjustesEditor.NaveColocada in _modelos:
 		_pintar(_modelos[n], n.diseno, n.rumbo, _mat_elegida if n == _elegida else _mat_bandos[n.bando])
@@ -121,9 +121,9 @@ func vaciar(bando: int) -> void:
 
 ## ¿Cabe ahí, mire hacia donde mire, sin tocar la roca ni otra nave que no sea `salvo`?
 func puede_ponerse(diseno: DisenoNave, punto: Vector3, salvo: AjustesEditor.NaveColocada = null) -> bool:
-	var relieve: MapaAbismo = _mapa.get_node("Relieve")
+	var suelo := relieve()
 	var radio: float = _radio(diseno.casco)
-	if not relieve.es_navegable(punto) or not RutasMapa.de(relieve).cabe(punto, radio):
+	if not suelo.es_navegable(punto) or not RutasMapa.de(suelo).cabe(punto, radio):
 		return false
 	return not AjustesEditor.naves.any(func(n: AjustesEditor.NaveColocada) -> bool:
 		return n != salvo and MotorNave.distancia_plana(n.posicion, punto) < radio + _radio(n.diseno.casco))
@@ -195,7 +195,7 @@ func _seguir_cursor() -> void:
 	if _fantasma == null:
 		return
 	var cursor := get_viewport().get_mouse_position()
-	var punto: Variant = _izq_agua if _izq_pantalla != null else _punto_bajo_raton(cursor)
+	var punto: Variant = _izq_agua if _izq_pantalla != null else punto_bajo_raton(cursor)
 	_fantasma.visible = punto != null and (_izq_pantalla != null or not _sobre_panel(cursor))
 	if punto != null:
 		_fantasma.position = Vector3(punto.x, PLANO, punto.z)
@@ -227,7 +227,7 @@ func _soltar_de_lista(cursor: Vector2) -> void:
 	# Esc a medio arrastre ya la soltó.
 	if _pincel == null:
 		return
-	var punto: Variant = null if _sobre_panel(cursor) else _punto_bajo_raton(cursor)
+	var punto: Variant = null if _sobre_panel(cursor) else punto_bajo_raton(cursor)
 	var puesta: bool = punto != null and poner(_pincel, _bando, punto, _rumbos[_bando])
 	elegir_pincel(null, _bando)
 	if puesta:
@@ -239,7 +239,7 @@ func _sobre_panel(cursor: Vector2) -> bool:
 
 
 func _pulsar_izquierdo(cursor: Vector2) -> void:
-	var punto: Variant = _punto_bajo_raton(cursor)
+	var punto: Variant = punto_bajo_raton(cursor)
 	if punto == null:
 		return
 	_izq_pantalla = cursor
@@ -253,7 +253,7 @@ func _arrastrar(cursor: Vector2) -> void:
 	if not _moviendo and cursor.distance_to(_izq_pantalla) < ARRASTRE:
 		return
 	_moviendo = true
-	var punto: Variant = _punto_bajo_raton(cursor)
+	var punto: Variant = punto_bajo_raton(cursor)
 	if punto == null:
 		return
 	if _pincel:

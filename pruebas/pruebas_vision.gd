@@ -112,21 +112,21 @@ func _prueba_niebla() -> void:
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
 	# La cresta oeste queda en medio: a 900 m la roca amortigua el ruido.
-	RocaBatalla.amortigua_sonar = true
+	ReglasPartida.actual.roca_amortigua_sonar = true
 	enemiga.global_position += Vector3(0, 0, 30)
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: tras la cresta, a 900 m, la roca tapa a la que se mueve")
-	RocaBatalla.amortigua_sonar = false
+	ReglasPartida.actual.roca_amortigua_sonar = false
 	enemiga.global_position += Vector3(0, 0, 30)
 	_barrer(v)
-	RocaBatalla.amortigua_sonar = true
+	ReglasPartida.actual.roca_amortigua_sonar = true
 	_comprobar(v.contactos.size() == 1, "sonar: si la roca no amortigua, a 900 m se la oye a través (%d)" % v.contactos.size())
 	v.contactos.clear()
 	# Más cerca (650 m) se oye aunque haya roca en medio.
 	enemiga.global_position = Vector3(-650, 30, -650)
 	v._pos_previa[enemiga] = enemiga.global_position
 	for k in 3:
-		RocaBatalla.amortigua_sonar = k == 2
+		ReglasPartida.actual.roca_amortigua_sonar = k == 2
 		enemiga.global_position += Vector3(0, 0, 30)
 		_barrer(v)
 	_comprobar(v.contactos.size() == 3, "sonar: la que se mueve deja un punto por barrido (%d)" % v.contactos.size())

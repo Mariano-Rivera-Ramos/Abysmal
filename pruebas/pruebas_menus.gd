@@ -167,7 +167,7 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "Ataque lleva a la batalla de ataque")
 	await arbol.process_frame
 	var b := arbol.current_scene
-	_comprobar(b._nivel == 0 and not ArmamentoNave.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b._nivel)
+	_comprobar(b.nivel == 0 and not ReglasPartida.actual.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b.nivel)
 	b.hud.pausar()
 	_comprobar(arbol.paused and b.hud._pausa.can_process(), "Esc para la batalla y su panel sigue vivo")
 	b.hud.reanudar()
@@ -185,9 +185,9 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena(TITULO) and AjustesBatalla.dificultad == 1, "y al cambiarlo se vuelve al título")
 	_entrar("Escenarios")
 	_entrar("Defensa")
-	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and arbol.current_scene._nivel == 1, "Defensa lleva a la defensa, ya en Staff")
+	_comprobar(await _hasta_escena("res://escenas/batalla_defensa.tscn") and arbol.current_scene.nivel == 1, "Defensa lleva a la defensa, ya en Staff")
 	arbol.current_scene.hud._botones["dificultad_0"].pressed.emit()
-	_comprobar(arbol.current_scene._nivel == 0 and AjustesBatalla.dificultad == 0, "y cambiar el rango en la batalla también lo guarda")
+	_comprobar(arbol.current_scene.nivel == 0 and AjustesBatalla.dificultad == 0, "y cambiar el rango en la batalla también lo guarda")
 	arbol.current_scene.volver_al_titulo()
 	_comprobar(await _hasta_escena(TITULO), "y se vuelve")
 	_entrar("‹  Volver")
@@ -299,13 +299,13 @@ func _prueba_camara_glosario(p: PracticaFormaciones) -> void:
 	for orden in [[MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]]:
 		p.encuadrar()
 		# Empieza sobre una nave: el clic a medias tampoco la elige.
-		var nave := p._camara.unproject_position(p.motores[0].nave.global_position)
+		var nave := p.camara.unproject_position(p.motores[0].nave.global_position)
 		_dos_botones(p._gui_input, orden, nave, Vector2(40, 0))
 		_comprobar(p._pivote.position.x < destino.x - 1.0 and p.seleccion.size() == 4 and p.grupo.destino == destino, "con los dos botones se mueve el mapa (%.0f m), sin elegir naves ni mandarlas" % (p._pivote.position.x - destino.x))
 	p.encuadrar()
-	var cerca := p._camara.position.z
+	var cerca := p.camara.position.z
 	p._gui_input(_evento_clic(medio, MOUSE_BUTTON_WHEEL_DOWN, false))
-	_comprobar(p._camara.position.z > cerca, "la rueda aleja (de %.0f a %.0f m)" % [cerca, p._camara.position.z])
+	_comprobar(p.camara.position.z > cerca, "la rueda aleja (de %.0f a %.0f m)" % [cerca, p.camara.position.z])
 	var girar := InputEventMouseMotion.new()
 	girar.relative = Vector2(100, 0)
 	girar.button_mask = MOUSE_BUTTON_MASK_MIDDLE

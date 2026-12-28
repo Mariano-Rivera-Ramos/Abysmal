@@ -123,11 +123,11 @@ func _ready() -> void:
 
 # Nadie se hunde en la demostración: el bucle repara a todas al empezar.
 func _enter_tree() -> void:
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 
 
 func _exit_tree() -> void:
-	ArmamentoNave.naves_hundibles = true
+	ReglasPartida.actual.naves_hundibles = true
 
 
 func _nave(d: DisenoNave) -> MotorNave:
@@ -139,7 +139,7 @@ func _nave(d: DisenoNave) -> MotorNave:
 ## Caben las dos flotas sea cual sea la forma de la columna.
 func encuadrar() -> void:
 	var alto: float = _guion.ancho * (size.y / size.x if size.x > 0.0 else 1.0)
-	MandoCamara.encuadrar(_camara, centro, alto * 0.5 / tan(deg_to_rad(_camara.fov) * 0.5), -58.0)
+	MandoCamara.encuadrar(camara, centro, alto * 0.5 / tan(deg_to_rad(camara.fov) * 0.5), -58.0)
 
 
 func ordenar(punto: Vector3, rumbo := NAN, marcha := GrupoFlota.SIGILO) -> void:

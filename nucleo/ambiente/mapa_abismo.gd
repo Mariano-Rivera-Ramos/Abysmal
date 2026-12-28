@@ -169,6 +169,8 @@ var _contenedor: Node3D
 var _pendiente := false
 var _espera := 0.0
 var _mordido := false
+## Hay mordiscos desde la última vez que se generó.
+var _danado := false
 var _brecha := false
 var _zona_mordida := Rect2()
 var _trozos_sucios := {}
@@ -256,6 +258,7 @@ func morder(punto: Vector3, radio: float, profundidad: float) -> bool:
 func _anotar_mordisco(zona: Rect2, abre: bool) -> void:
 	_zona_mordida = zona if not _mordido else _zona_mordida.merge(zona)
 	_mordido = true
+	_danado = true
 	_brecha = _brecha or abre
 
 
@@ -280,6 +283,17 @@ func _aplicar_mordiscos() -> void:
 		brecha_abierta.emit(zona)
 
 
+## Deja la roca sin mordiscos. En Terrain3D no: el terreno esculpido no se puede volver a generar.
+func reparar() -> void:
+	if not _danado or _usa_terreno():
+		return
+	_mordido = false
+	_brecha = false
+	_trozos_sucios.clear()
+	regenerar()
+	relieve_mordido.emit(Rect2(global_position.x - tamano.x * 0.5, global_position.z - tamano.y * 0.5, tamano.x, tamano.y))
+
+
 ## Pide regenerar dentro de un momento (agrupa muchos cambios seguidos).
 func pedir_regeneracion() -> void:
 	if not is_inside_tree():
@@ -295,6 +309,7 @@ func regenerar() -> void:
 	var t0 := Time.get_ticks_msec()
 	relieve = generar_relieve()
 	_construir()
+	_danado = false
 	ultima_duracion_ms = Time.get_ticks_msec() - t0
 	regenerado.emit()
 

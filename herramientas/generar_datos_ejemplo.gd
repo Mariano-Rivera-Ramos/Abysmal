@@ -108,6 +108,7 @@ func _dificultades() -> void:
 	b.vision = Tipos.Vision.LINEA_DE_VISION
 	b.identificacion_progresiva = true
 	b.ping_delata = true
+	b.fuego_amigo = true
 	b.blindaje_por_zonas = true
 	b.penalizacion_sin_arca = 0.5
 	b.radio_vision = 354.0
@@ -123,6 +124,7 @@ func _dificultades() -> void:
 	c.ping_delata = true
 	c.gemas_pueden_fracturarse = true
 	c.criaturas_reaccionan_al_ruido = true
+	c.fuego_amigo = true
 	c.blindaje_por_zonas = true
 	c.roca_amortigua_sonar = true
 	c.penalizacion_sin_arca = 1.0
