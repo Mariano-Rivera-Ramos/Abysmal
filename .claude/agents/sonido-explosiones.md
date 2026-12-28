@@ -30,10 +30,10 @@ Toda explosión se diseña en tres tiempos, y cada uno tiene su nivel aparte. So
 - **Batis:** detonación que se abre y agua hirviendo hasta calmarse. Sin metal: las placas y remaches sonaban a martillos.
 - **Mina:** la más grande y larga, con mucha onda. En agua libre no hay metal.
 
-**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), martillazos, sonidos cortos o tan graves que en el
-móvil casi no se oyen,
-exceso de agua o burbujas, retumbar largo, música o ambiente, fuego de aire o de película de guerra e imitar la carga sísmica de
-Star Wars. La burbuja de gas se comprime una vez y se deshace: no vuelve a estallar.
+**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), martillazos, sonidos cortos o tan
+graves que en el móvil casi no se oyen, exceso de agua o burbujas (salvo el hervor de Batis), retumbar largo, música o ambiente,
+fuego de aire o de película de guerra e imitar la carga sísmica de Star Wars. La burbuja de gas se comprime una vez y se deshace: no
+vuelve a estallar.
 
 ## Cómo se hace
 
@@ -73,11 +73,11 @@ explosiones, va a las piezas.
 - sfx-skill filtra y limita cada sonido entero, así que ensucia el silencio (−38 a −45 dB en Hadal). Por eso existe `callar`. Y nada
   de `room` en su `chain`: su eco lo llenaría.
 - Con `vary` en el tiempo, el estallido se mueve. No lo uses si hay un segundo fijado por el efecto visual.
-- `limit_db` por defecto (6) aplasta el golpe y deja la succión más fuerte que el colapso. Con 1 o 2 basta.
+- `limit_db` por defecto (6) aplasta el golpe y deja la succión más fuerte que el colapso. De 1 a 3 basta.
 - Las grabaciones llegan niveladas por su momento más fuerte. Compara el nivel por tramos con la versión anterior: metal grave
   demasiado alto suena a segunda explosión, y demasiado bajo desaparece bajo la base.
 - Mariano escucha en el móvil: lo que no pase de 250 Hz no existe para él. Eso lo pone `rugido`, no subir el volumen.
-- Las grabaciones de agua hirviendo en cacerola llevan una nota metálica fija (rayas horizontales). Las de caldero no.
+- Muchas grabaciones de agua hirviendo llevan la nota metálica de la cacerola (rayas horizontales): elige las que no.
 - Una capa grave que entra de golpe después del estallido suena a segundo impacto: que suba despacio.
 - El medidor caza fallos ya vistos; que pase no significa que guste.
 

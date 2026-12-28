@@ -47,7 +47,7 @@ def golpe(t, alto=110.0, bajo=35.0, largo=0.9, gain=0.0):
 def burbuja(t, crece=0.8, tono=54.0, gain=-6.0):
     """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas)."""
     empuje = [[0, 0], [0.35 * crece, 1, 'cos'], [crece, 0.25, 'cos'], [1.15 * crece, 0, 'cos']]
-    # Sin ataque: en cuanto entra de golpe suena a segundo impacto.
+    # Sube despacio: si entra de golpe suena a segundo impacto.
     cierre = [[0, 0], [0.45 * crece, 1, 'db'], [2.8 * crece, 0]]
     return [
         noise(t, 1.15 * crece, 'brown', env=empuje, filt=lp(5 * tono), gain=gain),
@@ -63,7 +63,7 @@ def rugido(t, abre=1400.0, largo=2.4, gain=0.0):
     for color, nivel, cola in (('white', 0, 0.8), ('pink', 3, 1.0)):
         dura = cola * largo
         capas.append(noise(t, dura, color, env=[[0, 0], [0.03, 1], [0.12 * dura, 0.85, 'db'], [dura, 0]], gain=gain + nivel,
-                           filt={'type': 'lowpass', 'cutoff': [p for p in corte if p[0] < dura] + [[dura, 160]], 'q': 0.7071}))
+                           filt=lp([p for p in corte if p[0] < dura] + [[dura, 160]])))
     return capas
 
 
