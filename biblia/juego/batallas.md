@@ -40,7 +40,7 @@ Las batallas en tiempo real: uno de los dos momentos del juego (el otro es el **
 
 **Estado: En prueba** (escena `escenas/prueba_movimiento.tscn`)
 
-- Las naves se mueven de proa o de popa, sin derrapar: giran, aceleran y frenan con los valores de su chasis. **Giran en marcha**, en arco: al girar no bajan del 70 % de la velocidad que llevaban, salvo si se apartan de otra nave o de la roca, o si el destino está de lado y tan cerca que el arco no pasaría por él. La formación hace lo mismo.
+- Las naves se mueven de proa o de popa, sin derrapar: giran, aceleran y frenan con los valores de su chasis.
 - **La marcha atrás vale lo mismo que avanzar:** es igual de rápida, y cada nave va de proa o de popa según lo que le pida **menos giro**. Si el destino queda detrás, retrocede sin dar la vuelta y sigue mirando hacia donde miraba; la formación entera hace lo mismo. Si al arrastrar se pide que acabe mirando hacia otro lado, ese giro también cuenta. En una ruta puede cambiar de sentido en un recodo cerrado, como quien maniobra.
 - **Marchas:** un clic manda en **sigilo** (la mitad de la velocidad máxima): el sonar pasivo enemigo no la oye moverse, pero disparar la delata y, si viene de más rápido, se la oye hasta que frena. Doble clic manda a **toda máquina**.
 - **Sobremarcha:** +30 % sobre toda máquina durante **20 s** como mucho. Después el motor se recalienta y no se puede volver a pedir hasta que se enfría del todo (otros 20 s). Se puede apagar antes y el calor baja poco a poco. En formación, si una nave se recalienta, la sobremarcha se apaga para todo el grupo.

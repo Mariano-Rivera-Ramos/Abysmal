@@ -812,7 +812,7 @@ func paso(delta: float) -> void:
 	_giro_actual = clampf(error / maxf(delta, 0.001), -_giro_max, _giro_max)
 	rumbo = wrapf(rumbo + _giro_actual * delta, -PI, PI)
 	# Velocidad: esperar a las que no han llegado a su puesto, frenar al llegar
-	# y aflojar un poco mientras la formación gira hacia la marcha.
+	# y no avanzar de lado mientras la formación gira hacia la marcha.
 	var objetivo := 0.0
 	if moviendo:
 		var espera := clampf(1.0 - (_retraso() - separacion * 0.3) / separacion, 0.0, 1.0)
@@ -820,7 +820,7 @@ func paso(delta: float) -> void:
 		_esperando = _esperando + delta if espera < 0.3 else 0.0
 		if _esperando > 6.0:
 			espera = 1.0
-		var de_frente := clampf(cos(error), MotorNave.PASO_EN_GIRO, 1.0) if queda > separacion * 0.5 else 1.0
+		var de_frente := clampf(cos(error), 0.0, 1.0) if queda > separacion * 0.5 else 1.0
 		objetivo = minf(_vel_max, sqrt(2.0 * _acel * queda)) * espera * de_frente
 	velocidad = move_toward(velocidad, objetivo, _acel * delta)
 	if moviendo:

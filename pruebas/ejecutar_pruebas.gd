@@ -3447,17 +3447,6 @@ func _prueba_movimiento() -> void:
 		a.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
-	# Con el destino de lado gira en arco, sin pararse.
-	a.velocidad = a.velocidad_max
-	a.ir_a(a.nave.global_position + a.proa().cross(Vector3.UP) * 400.0)
-	var minima := INF
-	for k in 60 * 3:
-		a.paso(1.0 / 60.0)
-		minima = minf(minima, a.velocidad)
-	_comprobar(minima > a.velocidad_max * 0.65 and absf(a.proa().signed_angle_to(a._destino - a.nave.global_position, Vector3.UP)) < 0.1, "gira 90° en marcha sin bajar del 65 %% de su velocidad (%.1f m/s)" % minima)
-	a.ir_a(a.nave.global_position)
-	for k in 60 * 5:
-		a.paso(1.0 / 60.0)
 	# Marcha atrás: tan rápida como avanzar, y sin dar la vuelta.
 	var rumbo_antes := a.nave.rotation.y
 	var atras_fin := a.nave.global_position - a.proa() * 400.0

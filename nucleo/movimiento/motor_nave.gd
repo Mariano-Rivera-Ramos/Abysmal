@@ -23,10 +23,6 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
-## Al girar en marcha no baja de esta fracción de la velocidad que quería; si se aparta
-## de otra nave o de la roca frena más, para no echársele encima mientras gira.
-const PASO_EN_GIRO := 0.7
-const PASO_AL_APARTARSE := 0.25
 ## Para despegarse de la roca retrocede a esta fracción de su velocidad máxima, al
 ## menos DESPEGUE_MIN segundos y hasta que le quepa el giro (DESPEGUE_MAX como mucho).
 const DESPEGUE := 0.3
@@ -374,7 +370,6 @@ func paso(delta: float) -> void:
 			tope = minf(tope, sqrt(2.0 * aceleracion * FRENO * maxf(d - LLEGADA * 0.5, 0.0)))
 		querida = querida.limit_length(tope)
 	var otras := _otras()
-	var directa := querida
 	querida = _rodear(querida, punto if _activo else pos, otras)
 	if not _activo and querida != Vector3.ZERO:
 		# Parada y sin órdenes: se aparta y luego vuelve a donde estaba.
@@ -398,14 +393,13 @@ func paso(delta: float) -> void:
 		else:
 			_sentido = sentido_hacia(rumbo_de(querida), nave.rotation.y, _sentido, _rumbo if _activo else NAN)
 		giro = (proa() * _sentido).signed_angle_to(querida, Vector3.UP)
-		# Gira sin pararse. Si el destino está de lado y cerca, solo va tan rápido
-		# como para que el arco pase por él, en vez de dar vueltas a su alrededor.
-		if querida.is_equal_approx(directa):
-			var seno := sin(minf(absf(giro), PI * 0.5))
-			var del_arco := _vel_destino.length() + deg_to_rad(giro_grados_s) * d / maxf(2.0 * seno, 0.01)
-			objetivo_vel = minf(querida.length() * clampf(cos(giro), PASO_EN_GIRO, 1.0), del_arco) * _sentido
-		else:
-			objetivo_vel = querida.length() * clampf(cos(giro), PASO_AL_APARTARSE, 1.0) * _sentido
+		# Con el destino de lado, avanza poco y gira: describe un arco corto en
+		# vez de dar vueltas alrededor del punto.
+		var radio_giro := maxf(absf(velocidad), 1.0) / deg_to_rad(giro_grados_s)
+		var avance := clampf(cos(giro), 0.25, 1.0)
+		if absf(giro) > PI / 3.0 and d < radio_giro * 2.0:
+			avance = 0.0
+		objetivo_vel = querida.length() * avance * _sentido
 		if _despegue > 0.0:
 			if _despegue < DESPEGUE_MAX - DESPEGUE_MIN and _cabe_girar(giro):
 				_despegue = 0.0
@@ -424,8 +418,13 @@ func paso(delta: float) -> void:
 		objetivo_vel = 0.0
 	var max_giro := deg_to_rad(giro_grados_s) * delta
 	var giro_paso := clampf(giro, -max_giro, max_giro)
+	# No gira si con el giro la proa o la popa entran en la roca.
 	if mapa and giro_paso != 0.0:
-		giro_paso = _girar_junto_a_roca(giro_paso)
+		var medio := proa() * largo * 0.5
+		var girado := medio.rotated(Vector3.UP, giro_paso)
+		var p0 := nave.global_position
+		if (_libre(p0 + medio) and not _libre(p0 + girado)) or (_libre(p0 - medio) and not _libre(p0 - girado)):
+			giro_paso = 0.0
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
 	var acel := aceleracion * (FRENO if frena and not a_oscuras else 1.0)
@@ -672,22 +671,6 @@ func _separar(otras: Array[MotorNave]) -> void:
 			var mover: Vector3 = (h.dir as Vector3) * -float(h.holgura) * parte
 			if mapa == null or _libre(nave.global_position + mover):
 				nave.global_position += mover
-
-
-## Lo que puede girar de `giro_paso` sin meter la proa ni la popa en la roca. Si una de
-## las dos la toca, la nave pivota sobre ella (se corre un poco); si no puede, 0.
-func _girar_junto_a_roca(giro_paso: float) -> float:
-	var medio := proa() * largo * 0.5
-	var girado := medio.rotated(Vector3.UP, giro_paso)
-	var p0 := nave.global_position
-	var proa_libre := _libre(p0 + medio)
-	var popa_libre := _libre(p0 - medio)
-	for corrido: Vector3 in [Vector3.ZERO, medio - girado, girado - medio]:
-		var p := p0 + corrido
-		if (not proa_libre or _libre(p + girado)) and (not popa_libre or _libre(p - girado)):
-			nave.global_position = p
-			return giro_paso
-	return 0.0
 
 
 ## ¿Puede girar `giro` radianes en el sitio sin que la proa ni la popa toquen roca?
