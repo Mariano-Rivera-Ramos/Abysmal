@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-27 | Batallas: si una orden cambia el rumbo de la formación más de 90°, [se rehace](juego/batallas.md#movimiento-y-formaciones): cada nave toma el puesto que le queda más cerca, sea del tamaño que sea. Entre naves iguales pasa la de puesto más bajo, y si la líder se hunde la formación gira al paso de las de fuera. |
 | 2026-12-27 | Batallas: la nave más grande [lidera la formación](juego/batallas.md#movimiento-y-formaciones). En los recodos la formación ya no se para a girar en bloque: gira con la líder, y las demás van a su puesto por su cuenta, acelerando o frenando. Al dar media vuelta en el sitio los cascos ya no se rozan. |
 | 2026-12-27 | Batallas: las naves [se forman de camino](juego/batallas.md#movimiento-y-formaciones). Antes iban primero a su puesto, aunque quedara hacia atrás, y la formación no salía hasta tenerlas; ahora van desde el principio hacia su sitio final. |
 | 2026-12-27 | Batallas: la [marcha atrás](juego/batallas.md#movimiento-y-formaciones) es tan rápida como el avance (antes, 30 %) y tiene la misma prioridad: si el destino queda detrás, la nave o la formación retrocede en vez de dar la vuelta, también en las rutas. El Crisol y el Tenebrario giran un 25 % más rápido: media vuelta en 12 s (antes 15 s). |

@@ -3389,24 +3389,17 @@ func _prueba_despegue() -> void:
 	_prueba_recodo_con_lider()
 	_prueba_punta_en_la_roca()
 	_prueba_giro_sin_rozarse()
+	_prueba_marcha_sin_rozarse()
+	_prueba_media_vuelta_repetida()
+	_prueba_formacion_sin_lider()
+	_prueba_formacion_rehecha()
 
 
 ## En un recodo cerrado la formación gira con la más grande, sin pararse a que las de
 ## fuera den la vuelta, y llega formada.
 func _prueba_recodo_con_lider() -> void:
 	for caso: Array in [["crisol", 120.0, 155.0], ["martillo", 90.0, 70.0]]:
-		var lista: Array[MotorNave] = []
-		for nombre in [caso[0], "martillo", "ascua", "ascua", "ascua"]:
-			lista.append(_nave_de_medidas(nombre, Vector3(lista.size() * 70, 0, 0)))
-		var g := GrupoFlota.new()
-		root.add_child(g)
-		g.set_physics_process(false)
-		g.formar(lista, FormacionFlota.Tipo.LINEA, 160.0)
-		g.rumbo = 0.0
-		var puestos := g.puestos_mundo()
-		for i in lista.size():
-			g.motores[i].nave.global_position = puestos[i]
-			g.motores[i].nave.rotation.y = 0.0
+		var g := _grupo_formado([caso[0], "martillo", "ascua", "ascua", "ascua"], FormacionFlota.Tipo.LINEA, Vector3.ZERO, 160.0, 0.0)
 		var recodo := g.centro + Vector3(0, 0, -500)
 		g.mover_a(recodo + MotorNave.dir_de(deg_to_rad(caso[1])) * 700.0)
 		g._ruta_centro = PackedVector3Array([g.centro, recodo, g.destino])
@@ -3422,53 +3415,149 @@ func _prueba_recodo_con_lider() -> void:
 			if g._tramo_centro == 2 and MotorNave.distancia_plana(g.centro, g.destino) > 250.0:
 				minima = minf(minima, g.velocidad / g._vel_max)
 				lejos = maxf(lejos, MotorNave.distancia_plana(g.centro, g.motores[0].nave.global_position))
-		_comprobar(minima > 0.25, "%s, recodo de %.0f°: la formación no se para (mínimo, %.0f %% de su marcha)" % [caso[0], caso[1], minima * 100.0], "GrupoFlota.paso")
+		_comprobar(minima > 0.25 and is_finite(minima), "%s, recodo de %.0f°: la formación no se para (mínimo, %.0f %% de su marcha)" % [caso[0], caso[1], minima * 100.0], "GrupoFlota.paso")
 		_comprobar(lejos < 100.0, "y la líder va con el centro (a %.0f m como mucho)" % lejos)
 		_comprobar(t < caso[2], "y llegan formadas antes de %.0f s (%.0f s)" % [caso[2], t])
-		for m in lista:
-			m.nave.free()
-		g.free()
+		_borrar_grupo(g)
 
 
 ## Al girar la formación en el sitio, ningún casco roza a otro ni las naves dudan entre
 ## ir de proa y de popa.
 func _prueba_giro_sin_rozarse() -> void:
-	for flota: Array in [["crisol", "martillo", "martillo", "ascua", "ascua", "ascua"], ["martillo", "martillo", "ascua", "ascua", "ascua"]]:
+	for flota: Array in [FLOTA_CON_CRISOL, FLOTA_LIGERA]:
 		for tipo: FormacionFlota.Tipo in FormacionFlota.NOMBRES:
 			for grados: float in [90.0, 180.0]:
-				var lista: Array[MotorNave] = []
-				for nombre in flota:
-					lista.append(_nave_de_medidas(nombre, Vector3(lista.size() * 70, 0, 0)))
-				var g := GrupoFlota.new()
-				root.add_child(g)
-				g.set_physics_process(false)
-				g.formar(lista, tipo, 160.0)
-				g.rumbo = 0.0
-				var puestos := g.puestos_mundo()
-				for i in lista.size():
-					g.motores[i].nave.global_position = puestos[i]
-					g.motores[i].nave.rotation.y = 0.0
+				var g := _grupo_formado(flota, tipo, Vector3.ZERO, 160.0, 0.0)
 				g.mover_a(g.centro, deg_to_rad(grados))
-				var holgura := INF
-				var cambios := 0
-				var iban := lista.map(func(_m): return 0.0)
-				var t := 0.0
-				while t < 90.0 and (t < 1.0 or g.ocupado() or g.desorden() > 15.0 or absf(wrapf(g.rumbo - g.rumbo_final, -PI, PI)) > 0.01):
-					_simular_grupo(g, 1.0 / 30.0, func(): return false)
-					t += 1.0 / 30.0
-					for i in lista.size():
-						var v := lista[i].velocidad
-						if absf(v) > 1.0:
-							if v * iban[i] < 0.0:
-								cambios += 1
-							iban[i] = v
-						for j in i:
-							holgura = minf(holgura, lista[i].holgura_con(lista[j]).holgura)
-				_comprobar(holgura >= MotorNave.MARGEN_NAVES and t < 45.0 and cambios <= lista.size(),
-						"%s, %s, giro de %.0f° en el sitio: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [flota[0], FormacionFlota.NOMBRES[tipo], grados, holgura, t, float(cambios) / lista.size()], "GrupoFlota._encarar")
-				for m in lista:
-					m.nave.free()
-				g.free()
+				var r := _medir_roces(g, 90.0)
+				_comprobar(r.holgura >= MotorNave.MARGEN_NAVES and r.t < 45.0 and r.inversiones <= flota.size(),
+						"%s, %s, giro de %.0f° en el sitio: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [flota[0], FormacionFlota.NOMBRES[tipo], grados, r.holgura, r.t, r.inversiones / float(flota.size())], "GrupoFlota._encarar")
+				_borrar_grupo(g)
+
+
+## Tampoco al dar la vuelta mientras la formación se mueve.
+func _prueba_marcha_sin_rozarse() -> void:
+	var t := FormacionFlota.Tipo
+	for caso: Array in [
+			[FLOTA_CON_CRISOL, t.LINEA, true], [FLOTA_CON_CRISOL, t.CUNA, true], [FLOTA_LIGERA, t.COLUMNA, true],
+			[FLOTA_LIGERA, t.CUNA, true], [FLOTA_CON_CRISOL, t.DESPLIEGUE, false], [FLOTA_CON_CRISOL, t.ESCOLTA, false]]:
+		var g := _grupo_formado(caso[0], caso[1], Vector3.ZERO, 160.0, 0.0)
+		if caso[2]:
+			g.mover_a(g.centro + Vector3(0, 0, 900), PI)
+		else:
+			g.mover_a(g.centro + Vector3(900, 0, 0))
+		var r := _medir_roces(g, 200.0)
+		_comprobar(r.holgura >= MotorNave.MARGEN_NAVES and r.t < 125.0 and r.inversiones <= g.motores.size() * 2,
+				"%s, %s, 900 m %s: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [caso[0][0], FormacionFlota.NOMBRES[caso[1]], "atrás y media vuelta" if caso[2] else "de lado", r.holgura, r.t, r.inversiones / float(g.motores.size())], "MotorNave._rodear y _apartarse")
+		_borrar_grupo(g)
+
+
+## Repetir la orden de media vuelta no hace saltar los puestos lo que la primera dejó.
+func _prueba_media_vuelta_repetida() -> void:
+	for flota: Array in [FLOTA_CON_CRISOL, FLOTA_LIGERA]:
+		var g := _grupo_formado(flota, FormacionFlota.Tipo.LINEA, Vector3.ZERO, 160.0, 0.0)
+		g.mover_a(g.centro, PI)
+		var holgura := INF
+		var salto := 0.0
+		for k in 5:
+			holgura = minf(holgura, _medir_roces(g, 1.5).holgura)
+			var antes := g.rumbo
+			g.mover_a(g.centro, PI)
+			salto = maxf(salto, absf(wrapf(g.rumbo - antes, -PI, PI)))
+		holgura = minf(holgura, _medir_roces(g, 90.0).holgura)
+		_comprobar(rad_to_deg(salto) < 5.0 and holgura >= MotorNave.MARGEN_NAVES,
+				"%s, media vuelta pedida seis veces: los puestos no saltan (%.0f°) ni se rozan (%.1f m)" % [flota[0], rad_to_deg(salto), holgura], "GrupoFlota._encarar")
+		_borrar_grupo(g)
+
+
+## En una media vuelta los puestos se reparten otra vez, a la más cercana y sin mirar la
+## talla; con un cambio de rumbo menor, no. Y una nave que ya está donde va, no duda.
+func _prueba_formacion_rehecha() -> void:
+	for flota: Array in [FLOTA_CON_CRISOL, FLOTA_LIGERA]:
+		var g := _grupo_formado(flota, FormacionFlota.Tipo.LINEA, Vector3.ZERO, 160.0, 0.0)
+		var sitios := g.motores.map(func(m): return m.nave.global_position)
+		var naves := g.motores.duplicate()
+		g.mover_a(g.centro, PI)
+		_medir_roces(g, 60.0)
+		var lejos := 0.0
+		for i in naves.size():
+			lejos = maxf(lejos, MotorNave.distancia_plana(sitios[i], naves[i].nave.global_position))
+		_comprobar(lejos < 20.0 and g.motores[0] == naves[0], "%s, Línea: en una media vuelta cada nave gira en su sitio (se mueve %.0f m)" % [flota[0], lejos], "GrupoFlota._rehacer_formacion")
+		_borrar_grupo(g)
+	var g := _grupo_formado(FLOTA_LIGERA, FormacionFlota.Tipo.ESCOLTA, Vector3.ZERO, 160.0, 0.0)
+	var martillo := g.motores[1]
+	g.mover_a(g.centro, PI * 0.5)
+	_comprobar(g.motores[1] == martillo, "en un cuarto de vuelta los puestos siguen por tamaño")
+	_medir_roces(g, 60.0)
+	g.mover_a(g.centro, -PI * 0.5)
+	_comprobar(g.motores[1] != martillo and g.motores[0].tamano == martillo.tamano, "en media vuelta un Ascua toma el puesto de un Martillo; la líder sigue en el centro")
+	g.cambiar(FormacionFlota.Tipo.CUNA, 160.0)
+	_comprobar(g.motores[1] == martillo, "y al elegir formación vuelven a repartirse por tamaño")
+	g.quitar(g.motores[2])
+	var huecos := g._locales.duplicate()
+	g.mover_a(g.centro, PI * 0.5)
+	_comprobar(g._locales == huecos, "si falta una nave, la media vuelta no cierra su hueco")
+	_borrar_grupo(g)
+	# Una nave que ya está casi en su sitio de llegada mientras la formación viene.
+	g = _grupo_formado(FLOTA_CON_CRISOL, FormacionFlota.Tipo.CUNA, Vector3.ZERO, 160.0, 0.0)
+	g.mover_a(Vector3(0, 0, -400), 0.0)
+	var m := g.motores[1]
+	m.nave.global_position = g.puestos_finales()[1] + Vector3(-3, 0, -8)
+	m.nave.rotation.y = deg_to_rad(100.0)
+	var antes := m._sentido
+	var cambios := 0
+	for paso in 30 * 30:
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+		if m._sentido != antes:
+			cambios += 1
+			antes = m._sentido
+	_comprobar(cambios <= 2, "la que ya está junto a su sitio de llegada no duda (%d cambios de sentido)" % cambios, "GrupoFlota._hacia_el_final")
+	_borrar_grupo(g)
+
+
+## Sin la líder no queda nadie en el centro: la formación gira al paso de las de fuera.
+func _prueba_formacion_sin_lider() -> void:
+	for hundida in [false, true]:
+		var g := _grupo_formado(FLOTA_CON_CRISOL, FormacionFlota.Tipo.LINEA, Vector3.ZERO, 160.0, 0.0)
+		var lider := g.motores[0]
+		if hundida:
+			lider.nave.free()
+			g.paso(1.0 / 30.0)
+		else:
+			g.quitar(lider)
+		g.mover_a(g.centro + Vector3(0, 0, -300))
+		g._ruta_centro = PackedVector3Array([g.centro, Vector3(0, 0, -300), Vector3(600, 0, -300)])
+		g.destino = Vector3(600, 0, -300)
+		g._sentidos = PackedFloat32Array([1, 1, 1])
+		var giro := 0.0
+		for paso in 30 * 40:
+			_simular_grupo(g, 1.0 / 30.0, func(): return false)
+			giro = maxf(giro, absf(g._giro_actual))
+		_comprobar(g.motores.size() == 5 and giro > 0.0 and giro <= g._giro_max * 1.001,
+				"si la líder %s, la formación gira al paso de las de fuera (%.0f°/s)" % ["se hunde" if hundida else "sale del grupo", rad_to_deg(giro)], "GrupoFlota._limites")
+		if not hundida:
+			lider.nave.free()
+		_borrar_grupo(g)
+
+
+## Mueve el grupo hasta que llega y se forma, o `tope` segundos: {t, holgura (la menor
+## entre dos cascos), inversiones (de avance a retroceso o al revés, a más de 1 m/s)}.
+func _medir_roces(g: GrupoFlota, tope: float) -> Dictionary:
+	var r := {"t": 0.0, "holgura": INF, "inversiones": 0}
+	var iban := g.motores.map(func(_m): return 0.0)
+	var naves := g.motores.duplicate()
+	while r.t < tope and (r.t < 1.0 or g.ocupado() or g.desorden() > 15.0 or absf(wrapf(g.rumbo - g.rumbo_final, -PI, PI)) > 0.01):
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+		r.t += 1.0 / 30.0
+		for i in naves.size():
+			var v: float = naves[i].velocidad
+			if absf(v) > 1.0:
+				if v * iban[i] < 0.0:
+					r.inversiones += 1
+				iban[i] = v
+			for j in i:
+				r.holgura = minf(r.holgura, naves[i].holgura_con(naves[j]).holgura)
+	return r
 
 
 ## Junto a la roca: ni da por bueno un giro en el que la punta la roza, ni duda entre
@@ -3569,11 +3658,16 @@ func _prueba_puesto_de_camino() -> void:
 		g.free()
 
 
-## Un grupo ya formado en su sitio, mirando a +X.
-func _grupo_formado(flota: Array, tipo: FormacionFlota.Tipo, en := Vector3.ZERO, separacion := 160.0) -> GrupoFlota:
+const FLOTA_CON_CRISOL := ["crisol", "martillo", "martillo", "ascua", "ascua", "ascua"]
+const FLOTA_LIGERA := ["martillo", "martillo", "ascua", "ascua", "ascua"]
+
+
+## Un grupo ya formado en su sitio, mirando a +X o a `rumbo`.
+func _grupo_formado(flota: Array, tipo: FormacionFlota.Tipo, en := Vector3.ZERO, separacion := 160.0, rumbo := -PI * 0.5) -> GrupoFlota:
 	var lista: Array[MotorNave] = []
 	for nombre in flota:
 		lista.append(_nave_de_medidas(nombre, en))
+		lista[-1].nave.rotation.y = rumbo
 	var g := GrupoFlota.new()
 	root.add_child(g)
 	g.set_physics_process(false)
