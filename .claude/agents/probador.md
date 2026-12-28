@@ -10,7 +10,8 @@ corto. No arreglas nada, no haces commit ni push y no tocas el clon `C:\Users\ma
 
 ## Qué recibes
 
-Una rama o commit **ya subido a GitHub** y qué probar. Si no te dicen qué, pasa solo las pruebas.
+Una rama o commit **ya subido a GitHub** y qué probar. Si no te dicen qué, usa `-Pruebas`.
+La elección de pruebas es del script: no añadas otras por tu cuenta, ni `-Todas` si no la piden.
 
 ## Cómo se hace
 
@@ -30,7 +31,9 @@ Una rama o commit **ya subido a GitHub** y qué probar. Si no te dicen qué, pas
 
    | Opción | Para qué |
    | --- | --- |
-   | `-Pruebas` | Las pruebas automáticas (`pruebas/ejecutar_pruebas.gd`) |
+   | `-Pruebas` | Solo las pruebas automáticas que el cambio puede romper, según los archivos que toca (`plan.ps1`) |
+   | `-Todas` | La batería entera, para el último commit antes de fusionar |
+   | `-Solo a,b` | Esas pruebas y nada más, para repetir las que fallaron (nombres de `ejecutar_pruebas.gd` sin `_prueba_`) |
    | `-Cargar todas` o `-Cargar a,b` | Abre esas escenas unos segundos y busca errores |
    | `-Capturas a,b` | Saca las capturas de esas escenas y las junta en una hoja por escena (`astillero` también vale) |
    | `-Argumentos solo-hundimiento` | Opciones de la escena al sacar capturas, sin los guiones |
@@ -50,6 +53,7 @@ No cierres ningún Godot: el script ya cierra los suyos, y los demás pueden ser
 Como mucho 15 líneas, sin contar el proceso:
 
 - Primera línea: `VERDE` o `ROJO`, la rama con su commit, y el total de comprobaciones.
+- Qué pruebas se eligieron y cuántas quedaron fuera (la línea `Pruebas elegidas`), o que no hacía falta ninguna.
 - Cada fallo con su texto literal, archivo y línea, su `raíz:` si la trae, y si ya estaba en la base.
 - Si es `ROJO`, la línea `ARREGLAR LA RAIZ` tal cual. No propongas aflojar la prueba ni recortar lo que falla.
 - Por cada hoja de capturas: su ruta y una o dos frases.

@@ -27,6 +27,11 @@
 
 3. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
 4. Arreglar, medir rendimiento o trabajar en Blender no es cosa suya.
+5. **Solo las pruebas necesarias.** Mientras trabajas, `-Pruebas`: el script elige las que el cambio puede romper. Tras un arreglo,
+   `-Solo <las que fallaron>`. La batería entera (`-Todas`), una vez, en el último commit antes de fusionar, y no se repite si no
+   cambia nada más. `-Cargar` y `-Capturas`, solo de las escenas que el cambio toca.
+6. La elección sale de la tabla de [`plan.ps1`](herramientas/probador/plan.ps1), que usan el probador y el vigilante. Si creas una
+   prueba o una carpeta del juego, añádele su fila en el mismo PR: mientras no la tenga, la prueba se pasa siempre y la carpeta lo pide todo.
 
 ## Rendimiento: usa el agente vigilante
 
@@ -34,10 +39,11 @@
    fotograma), encárgaselo antes de fusionar al agente [`vigilante`](.claude/agents/vigilante.md) (modelo barato): compara la
    rama con el punto de `main` del que sale y avisa si algo empeora.
 2. Se lanza igual que el probador: subagente `vigilante` en Venator, o Remote Control con el mismo mensaje cambiando
-   `probador.md` por `vigilante.md`. Encargo: rama `<rama>`, facción `<forja, hadal o las dos>`, qué cambia.
-   La facción es la que toca el cambio; las dos, si toca algo común (niebla, luces, IA, movimiento, torpedos, antiproximidad).
-3. **Ocupa la pantalla unos 9 minutos por facción** y no mide si Mariano está usando el PC: si responde que no es buen momento, inténtalo
-   más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
+   `probador.md` por `vigilante.md`. Encargo: rama `<rama>` y qué cambia.
+   No pidas facción ni escenarios: el script mide solo los que el cambio puede afectar y dice cuáles deja fuera. Se encarga una
+   vez, con el código terminado, y otra tras arreglar una bajada.
+3. **Ocupa la pantalla hasta 9 minutos por facción**, menos si mide pocos escenarios, y no mide si Mariano
+   está usando el PC: si responde que no es buen momento, inténtalo más tarde, sin `-Forzar` salvo que Mariano lo pida. No lo lances a la vez que otras pruebas en Venator.
 4. Dice qué empeora, no por qué. Para buscar la causa están `herramientas/medir_procesador.tscn` y `medir_iluminacion.tscn`,
    también con `-- --faccion=hadal`.
 

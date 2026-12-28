@@ -1,5 +1,6 @@
 ## Pruebas de los datos base. Uso:
-## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd
+## godot --headless --path . -s res://pruebas/ejecutar_pruebas.gd [-- --solo=movimiento,ping]
+## Con --solo pasa esas funciones, sin su `_prueba_`. Cuáles pide cada cambio: herramientas/probador/plan.ps1
 extends SceneTree
 
 ## Ancho y largo de los modelos de la Forja (m), para las pruebas sin modelo.
@@ -24,6 +25,26 @@ func _initialize() -> void:
 	FlotaJugador.ruta = "user://prueba_flota.json"
 	AjustesBatalla.ruta = "user://prueba_ajustes.cfg"
 	_borrar_flota_de_prueba()
+	var solo := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--solo="):
+			solo = a.get_slice("=", 1).split(",", false)
+	for nombre in solo:
+		var prueba := "_prueba_" + nombre
+		_comprobar(has_method(prueba), "existe %s" % prueba)
+		if has_method(prueba):
+			await call(prueba)
+	if solo.is_empty():
+		await _todas()
+	_borrar_flota_de_prueba()
+	if _fallos > 0:
+		print(ARREGLAR_LA_RAIZ)
+	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
+	quit(1 if _fallos > 0 else 0)
+
+
+## plan.ps1 lee esta lista para elegir: una llamada por línea.
+func _todas() -> void:
 	_prueba_diseno_valido()
 	_prueba_diseno_invalido()
 	_prueba_firma_por_estado()
@@ -89,11 +110,6 @@ func _initialize() -> void:
 	await _prueba_glosario()
 	await _prueba_ayuda_en_batalla()
 	await _prueba_titulo()
-	_borrar_flota_de_prueba()
-	if _fallos > 0:
-		print(ARREGLAR_LA_RAIZ)
-	print("\n%d de %d comprobaciones pasaron." % [_total - _fallos, _total])
-	quit(1 if _fallos > 0 else 0)
 
 
 ## Un barrido del sonar ya, sin esperar a que le toque.
