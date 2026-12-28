@@ -6,6 +6,9 @@
 ## nave sigue su puesto. El centro espera a las que se quedan lejos del suyo, salvo
 ## a las rápidas, que lo alcanzan en marcha.
 ##
+## Las naves toman su puesto de camino: al salir una orden los puestos ya miran hacia
+## la marcha y ninguna se aleja de su sitio final para colocarse (`_hacia_el_final`).
+##
 ## Uso:
 ##   var g := GrupoFlota.new()
 ##   add_child(g)
@@ -29,6 +32,13 @@ const MARCHA := 0.85
 const HOLGURA_GIRO := 0.7
 ## Las que corren al menos esto más que la formación la alcanzan sin que espere.
 const ALCANZA := 1.5
+## Camino a su puesto, cada nave avanza hacia su sitio final al menos a esta fracción
+## de la velocidad de la formación...
+const AVANCE_MINIMO := 0.4
+## ...y se corre de lado como mucho esto por cada metro que avanza.
+const DE_LADO := 1.5
+## Por mucho que se retrase una nave, el centro no baja de esta fracción.
+const ESPERA_MINIMA := 0.3
 ## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
 ## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
 const SIGILO := 0.5
@@ -166,6 +176,8 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 		rumbo_ = _rumbo_de_marcha(avance, rumbo, _sentido)
 	destino = Vector3(punto.x, centro.y, punto.z)
 	rumbo_final = rumbo_
+	if en_formacion and _repartir(destino, rumbo_final):
+		_rehacer_cola()
 	var sin_ruta_: Array[MotorNave] = []
 	var rutas_naves := {}
 	_ruta_centro = PackedVector3Array()
@@ -198,6 +210,8 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 	_tramo_centro = 1
 	var camino := PackedVector3Array([centro, destino]) if _ruta_centro.size() < 2 else _ruta_centro
 	_sentidos = MotorNave.planear_sentidos(camino, rumbo, _sentido, rumbo_final)
+	if en_formacion:
+		_encarar(camino)
 	_planes.clear()
 	if mapa and not _ruta_centro.is_empty() and en_formacion:
 		var finales := puestos_mundo(destino, rumbo_final)
@@ -217,6 +231,26 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 	if not sin_ruta_.is_empty():
 		sin_ruta.emit(sin_ruta_)
 	return sin_ruta_
+
+
+## Pone los puestos mirando ya hacia la salida de `camino` (o como van a acabar, si
+## no da tiempo a más), para que las naves vayan a donde la formación va a estar y no
+## a donde está.
+func _encarar(camino: PackedVector3Array) -> void:
+	var salida := camino[1] - camino[0]
+	salida.y = 0.0
+	# Lo que llevaba en otra dirección no sirve para esta.
+	velocidad *= maxf(MotorNave.dir_de(rumbo).dot(salida.normalized()) * _sentido, 0.0)
+	_sentido = _sentidos[1]
+	var de_marcha := MotorNave.rumbo_de(salida * _sentido)
+	rumbo = de_marcha if RutasMapa.largo(camino) > _metros_de_giro(de_marcha) else rumbo_final
+
+
+## Metros antes del destino en los que la formación, si va mirando a `desde`, empieza a
+## girar hacia su rumbo final para llegar ya colocada.
+func _metros_de_giro(desde: float) -> float:
+	var segundos := absf(wrapf(rumbo_final - desde, -PI, PI)) / maxf(_giro_max, 0.001)
+	return maxf(separacion * 0.5, _vel_max * segundos)
 
 
 ## Rumbo con el que llega una marcha sin rumbo pedido: el del avance o, si queda
@@ -518,8 +552,9 @@ static func _linea_libre(rutas: RutasMapa, a: Vector3, b: Vector3) -> bool:
 
 ## Cada 0,2 s: la nave lejos de su puesto con roca en medio, o que lleva 6 s
 ## sin acercarse y casi parada, pasa a ir por su propia ruta; la que ya lo tiene a la vista
-## y cerca vuelve a seguir la formación.
-func _vigilar_rezagadas() -> void:
+## y cerca vuelve a seguir la formación. La que va por delante, según la dirección
+## `marcha_` del centro, no vuelve atrás por la roca: la formación ya la alcanza.
+func _vigilar_rezagadas(marcha_: Vector3) -> void:
 	var mapa := _mapa()
 	if mapa == null or _ultimos.size() != motores.size():
 		return
@@ -542,21 +577,52 @@ func _vigilar_rezagadas() -> void:
 		_progreso[m] = p
 		# Sin acercarse durante 6 s y casi parada (no solo girando despacio).
 		var atascada: bool = p[1] > 6.0 and absf(m.velocidad) < 2.0
-		if d > lejos and (atascada or not _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5)):
+		var delante := moviendo and (_ultimos[i] - pos).dot(marcha_) < 0.0
+		if d > lejos and (atascada or (not delante and not _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5))):
 			_rezagadas[m] = 0.0
 			_progreso.erase(m)
 
 
-## Cuánto le falta para su puesto a la más retrasada de las que no podrían
-## alcanzar a la formación en marcha (m).
-func _retraso() -> float:
+## Cuánto va por detrás de su puesto, en la dirección `marcha_`, la más retrasada de
+## las que no podrían alcanzar a la formación en marcha (m).
+func _retraso(marcha_: Vector3) -> float:
 	var peor := 0.0
 	if _ultimos.size() == motores.size():
 		for i in motores.size():
 			var m := motores[i]
 			if m.velocidad_max * m.factor() < _vel_max * ALCANZA:
-				peor = maxf(peor, MotorNave.distancia_plana(m.nave.global_position, _ultimos[i]))
+				peor = maxf(peor, (_ultimos[i] - m.nave.global_position).dot(marcha_))
 	return peor
+
+
+## El punto al que va la nave `i` para tomar su puesto `p`, que se mueve a `v`, sin
+## alejarse de `final`, su sitio de llegada: la que va por delante afloja y deja que la formación la
+## alcance, y la que está a un lado se acerca en diagonal. `marcha_`: hacia dónde va
+## el centro; `en_recodo`: aún no va derecho al destino.
+func _hacia_el_final(i: int, p: Vector3, v: Vector3, final: Vector3, marcha_: Vector3, en_recodo: bool) -> Vector3:
+	var pos := motores[i].nave.global_position
+	var al_final := final - pos
+	al_final.y = 0.0
+	var falta := al_final.length()
+	if falta < MotorNave.LLEGADA:
+		return p
+	var dir := marcha_ if en_recodo else al_final / falta
+	if _planes.size() == motores.size():
+		# Con roca, por su camino, que ya la rodea.
+		for q in _resto_de(_planes[i], pos):
+			if MotorNave.distancia_plana(q, pos) > 25.0:
+				dir = Vector3(q.x - pos.x, 0.0, q.z - pos.z).normalized()
+				break
+	# La velocidad que pediría MotorNave.paso para ir a `p`.
+	var querida := v + (p - pos) * MotorNave.GANANCIA
+	querida.y = 0.0
+	var avance := querida.dot(dir)
+	var de_lado := querida - dir * avance
+	avance = maxf(avance, minf(_vel_max * AVANCE_MINIMO, falta * MotorNave.GANANCIA))
+	querida = dir * avance + de_lado.limit_length(avance * DE_LADO)
+	var punto := pos + (querida - v) / MotorNave.GANANCIA
+	punto.y = p.y
+	return punto
 
 
 ## Cuánto se ha alejado de su puesto la nave más desordenada (m).
@@ -627,13 +693,18 @@ func _recalcular() -> void:
 	var medidas := FormacionFlota.medidas_de(motores)
 	separacion = maxf(separacion, FormacionFlota.separacion_minima(tipo, medidas))
 	_locales = FormacionFlota.puestos(tipo, motores.size(), separacion, medidas)
-	_repartir()
+	_repartir(centro, rumbo)
 	_limites()
 	_planes.clear()
 	for m in _rezagadas.keys():
 		if not is_instance_valid(m) or not m in motores:
 			_rezagadas.erase(m)
-	# Las órdenes en cola dependen de la formación y de cuántas son.
+	_rehacer_cola()
+
+
+## Las órdenes en cola dependen de la formación, de cuántas son y de quién va en cada
+## puesto.
+func _rehacer_cola() -> void:
 	var desde := destino
 	var rumbo_antes := rumbo_final
 	var antes: Array = puestos_finales() if not cola.is_empty() else []
@@ -644,12 +715,14 @@ func _recalcular() -> void:
 		antes = orden.puestos
 
 
-## Entre naves iguales, cada una toma el puesto que le queda más a mano, para que
-## no se crucen al formar. El puesto 1 no se cambia.
-func _repartir() -> void:
-	var puestos := _crudos(centro, rumbo)
+## Entre naves iguales, cada una toma el puesto que le queda más a mano con la
+## formación en `en` mirando a `rumbo_`, para que no se crucen. El puesto 1 no se cambia.
+## Devuelve si alguna ha cambiado de puesto.
+func _repartir(en: Vector3, rumbo_: float) -> bool:
+	var puestos := _crudos(en, rumbo_)
 	var coste := func(m: MotorNave, i: int) -> float:
 		return Vector2(m.nave.global_position.x - puestos[i].x, m.nave.global_position.z - puestos[i].z).length_squared()
+	var alguna := false
 	var cambio := true
 	while cambio:
 		cambio = false
@@ -661,6 +734,8 @@ func _repartir() -> void:
 					motores[i] = b
 					motores[j] = a
 					cambio = true
+					alguna = true
+	return alguna
 
 
 ## Cambia la marcha (SIGILO o TODA) sin tocar el destino ni las rutas.
@@ -802,7 +877,8 @@ func paso(delta: float) -> void:
 	# Rumbo que busca la formación: el de la marcha (o el contrario, de popa)
 	# mientras falta camino, el final al llegar.
 	var buscado := rumbo_final
-	if moviendo and queda > separacion * 0.5:
+	var en_marcha := moviendo and queda > _metros_de_giro(MotorNave.rumbo_de(hacia * _sentido))
+	if en_marcha:
 		if _sentido != _sentidos[_tramo_centro]:
 			# Hay que parar para arrancar al revés.
 			_sentido = -_sentido
@@ -815,12 +891,12 @@ func paso(delta: float) -> void:
 	# y no avanzar de lado mientras la formación gira hacia la marcha.
 	var objetivo := 0.0
 	if moviendo:
-		var espera := clampf(1.0 - (_retraso() - separacion * 0.3) / separacion, 0.0, 1.0)
+		var espera := clampf(1.0 - (_retraso(hacia.normalized()) - separacion * 0.3) / separacion, ESPERA_MINIMA, 1.0)
 		# Si una no puede llegar (roca en medio), a los 6 s se marcha sin ella.
-		_esperando = _esperando + delta if espera < 0.3 else 0.0
+		_esperando = _esperando + delta if espera <= ESPERA_MINIMA else 0.0
 		if _esperando > 6.0:
 			espera = 1.0
-		var de_frente := clampf(cos(error), 0.0, 1.0) if queda > separacion * 0.5 else 1.0
+		var de_frente := clampf(cos(error), 0.0, 1.0) if en_marcha else 1.0
 		objetivo = minf(_vel_max, sqrt(2.0 * _acel * queda)) * espera * de_frente
 	velocidad = move_toward(velocidad, objetivo, _acel * delta)
 	if moviendo:
@@ -850,11 +926,12 @@ func paso(delta: float) -> void:
 		for i in motores.size():
 			crudos[i] += _correcciones[i]
 		_ultimos = crudos
-		_vigilar_rezagadas()
+		_vigilar_rezagadas(hacia)
 	else:
 		for i in motores.size():
 			crudos[i] += _correcciones[i]
 		_ultimos = crudos
+	var finales := puestos_finales()
 	for i in motores.size():
 		var r := b * _locales[i]
 		var p := _ultimos[i]
@@ -871,4 +948,6 @@ func paso(delta: float) -> void:
 				else:
 					m.ir_a(p, rumbo)
 			continue
+		if moviendo:
+			p = _hacia_el_final(i, p, v, finales[i], hacia.normalized(), intermedio)
 		m.seguir(p, v, rumbo)

@@ -55,6 +55,7 @@ func _initialize() -> void:
 	_prueba_formaciones()
 	_prueba_crisol_con_chicas()
 	_prueba_despegue()
+	_prueba_puesto_de_camino()
 	await _prueba_movimiento()
 	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
@@ -3370,6 +3371,50 @@ func _prueba_recodo_de_grupo() -> void:
 	g.free()
 
 
+## Al recibir una orden, las naves toman su puesto mientras van a su sitio final: ninguna
+## se aleja de él para formarse antes.
+func _prueba_puesto_de_camino() -> void:
+	print("Tomar el puesto de camino")
+	var flota := ["crisol", "martillo", "martillo", "ascua", "ascua", "ascua"]
+	var azar := RandomNumberGenerator.new()
+	# Formación, si sale ya formada, avance y rumbo final (NAN = el de la marcha).
+	for caso: Array in [
+			["formada en Cuña, 900 m de lado", FormacionFlota.Tipo.CUNA, true, Vector3(0, 0, 900), NAN],
+			["formada en Línea, 900 m de lado mirando como estaba", FormacionFlota.Tipo.LINEA, true, Vector3(0, 0, 900), -PI * 0.5],
+			["dispersa a Cuña, 900 m al frente", FormacionFlota.Tipo.CUNA, false, Vector3(900, 0, 0), NAN],
+			["dispersa a Escolta, 900 m atrás", FormacionFlota.Tipo.ESCOLTA, false, Vector3(-900, 0, 0), NAN]]:
+		azar.seed = 7
+		var lista: Array[MotorNave] = []
+		for nombre in flota:
+			lista.append(_nave_de_medidas(nombre, Vector3(azar.randf_range(-300, 300), 0, azar.randf_range(-300, 300))))
+		var g := GrupoFlota.new()
+		root.add_child(g)
+		g.set_physics_process(false)
+		g.formar(lista, caso[1], 160.0)
+		if caso[2]:
+			var puestos := g.puestos_mundo()
+			for i in g.motores.size():
+				g.motores[i].nave.global_position = puestos[i]
+		g.mover_a(g.centro + caso[3], caso[4])
+		var finales := g.puestos_finales().duplicate()
+		var falta := func(i: int) -> float: return MotorNave.distancia_plana(g.motores[i].nave.global_position, finales[i])
+		var antes := range(finales.size()).map(falta)
+		var alejado := finales.map(func(_p): return 0.0)
+		var t := 0.0
+		while t < 250.0 and (t < 1.0 or g.ocupado() or g.desorden() > 15.0):
+			_simular_grupo(g, 1.0 / 30.0, func(): return false)
+			for i in finales.size():
+				var ahora: float = falta.call(i)
+				alejado[i] += maxf(ahora - antes[i], 0.0)
+				antes[i] = ahora
+			t += 1.0 / 30.0
+		_comprobar(t < 125.0, "%s: llegan formadas antes de 125 s (%.0f s)" % [caso[0], t])
+		_comprobar(alejado.max() < 60.0, "%s: ninguna se aleja 60 m de su sitio final (%.0f m)" % [caso[0], alejado.max()], "GrupoFlota._hacia_el_final")
+		for m in lista:
+			m.nave.free()
+		g.free()
+
+
 ## Avanza `g` y sus naves hasta que se cumpla `fin` o pasen `tope` segundos. Devuelve
 ## los segundos que han pasado.
 func _simular_grupo(g: GrupoFlota, tope: float, fin: Callable) -> float:
@@ -3677,7 +3722,8 @@ func _salida_de_formacion(g: GrupoFlota, en_marcha: bool) -> void:
 			for m in todas:
 				m.paso(1.0 / 60.0)
 	var suelta := g.motores[1]
-	var quedan: Array[MotorNave] = todas.duplicate()
+	# En el orden de ahora: la orden puede haber cambiado de puesto a naves iguales.
+	var quedan: Array[MotorNave] = g.motores.duplicate()
 	quedan.erase(suelta)
 	var finales := g.puestos_finales().duplicate()
 	finales.remove_at(1)
