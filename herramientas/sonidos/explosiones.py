@@ -4,7 +4,7 @@ Cada función devuelve capas ya colocadas en segundos. También es una herramien
 
     python explosiones.py base <script.py> <carpeta> [--variaciones 3] [--ajuste NOMBRE=VALOR ...]
     python explosiones.py callar <carpeta_render> <sonido> <desde> <hasta>
-    python explosiones.py tapar <carpeta_render> <sonido> <desde> [--subir dB]
+    python explosiones.py tapar <carpeta_render> <sonido> [--subir dB]
     python explosiones.py escuchar <carpeta_render> <carpeta_nueva>
 """
 import argparse
@@ -129,22 +129,22 @@ def variantes(carpeta, sonido):
     return archivos
 
 
-def tapar(carpeta, sonido, desde, subir=0.0, cruce=0.18):
-    """Apaga los agudos, como BAJO_AGUA, solo a partir de un instante: `chain` cambiaría también lo de antes.
+def tapar(carpeta, sonido, subir=0.0):
+    """Apaga los agudos como BAJO_AGUA, en un render ya hecho y sin que suene más flojo.
 
     `subir` repone en dB, por encima de 250 Hz, el volumen que se va con los agudos. En los graves inflaría la cola del golpe.
     """
-    archivos = variantes(carpeta, sonido)
-    for ruta in archivos:
+    listos = []
+    for ruta in variantes(carpeta, sonido):
         x, formato = wav.read(ruta)
-        filtro = butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos')
-        medios = butter(1, 250, 'highpass', fs=formato['rate'], output='sos')
-        tapado = sosfilt(filtro, x, axis=0)
-        tapado += (10 ** (subir / 20) - 1) * sosfilt(medios, tapado, axis=0)
-        t = np.arange(len(x)) / formato['rate']
-        apagado = np.clip((t - desde) / cruce, 0, 1)[:, None]
-        wav.write(ruta, x * (1 - apagado) + tapado * apagado, rate=formato['rate'], bits=formato['bits'], dither=False)
-    print(f'{len(archivos)} archivos tapados desde {desde} s')
+        x = sosfilt(butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos'), x, axis=0)
+        medios = sosfilt(butter(1, 250, 'highpass', fs=formato['rate'], output='sos'), x, axis=0)
+        listos.append((ruta, x + (10 ** (subir / 20) - 1) * medios, formato))
+    # La misma ganancia para todas las variantes: si no, dejarían de sonar igual de fuertes entre sí.
+    ganancia = min(1.0, 10 ** (-1.2 / 20) / max(np.abs(x).max() for _, x, _ in listos))
+    for ruta, x, formato in listos:
+        wav.write(ruta, x * ganancia, rate=formato['rate'], bits=formato['bits'], dither=False)
+    print(f'{len(listos)} archivos tapados, {20 * np.log10(ganancia):.1f} dB')
 
 
 def callar(carpeta, sonido, desde, hasta):
@@ -186,7 +186,6 @@ def main():
     t = orden.add_parser('tapar')
     t.add_argument('carpeta', type=Path)
     t.add_argument('sonido')
-    t.add_argument('desde', type=float)
     t.add_argument('--subir', type=float, default=0.0)
     e = orden.add_parser('escuchar')
     e.add_argument('render', type=Path)
@@ -195,7 +194,7 @@ def main():
     if a.orden == 'base':
         base(a.script, a.carpeta, a.variaciones, {k: json.loads(v) for k, v in (t.split('=') for t in a.ajuste)})
     elif a.orden == 'tapar':
-        tapar(a.carpeta, a.sonido, a.desde, a.subir)
+        tapar(a.carpeta, a.sonido, a.subir)
     elif a.orden == 'escuchar':
         escuchar(a.render, a.copia)
     else:

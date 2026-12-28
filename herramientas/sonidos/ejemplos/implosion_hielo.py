@@ -3,8 +3,8 @@
 Antes, la base como paquete propio:
     $PY explosiones.py base <implosion_hadal.py> /tmp/base-hadal --variaciones 3 --ajuste FRACTURE_BALANCE=0.35
     sfx samples --add /tmp/base-hadal --licence own --pack base-hadal
-Después del render, en este orden. El hielo suena tapado por el agua; la succión y el golpe, no:
-    $PY explosiones.py tapar <render> implosion_hielo 1.02 --subir 4.5
+Después del render, en este orden. Todo pasa por la misma agua: si solo se tapa el hielo, parecen dos audios:
+    $PY explosiones.py tapar <render> implosion_hielo --subir 4.5
     $PY explosiones.py callar <render> implosion_hielo 0.815 0.860
 """
 import sys
