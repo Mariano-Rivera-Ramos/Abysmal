@@ -10,7 +10,7 @@ class_name Sonidos
 extends Node3D
 
 const MAX_VOCES := 24
-## De ellas, las que pueden ser disparos: así no les quitan el sitio a las explosiones.
+## De ellas, las que pueden ser disparos.
 const MAX_DISPAROS := 8
 const BUS_DISPAROS := &"Disparos"
 const BUS_SONAR := &"Sonar"
@@ -61,7 +61,7 @@ func _tocar(punto: Vector3, sonido: SonidoDef, desde: float) -> void:
 
 
 ## Una voz libre o, sin ninguna, la que menos se oye desde `oido` si es menos que
-## `fuerza`. Con el cupo de disparos lleno, un disparo solo le quita el sitio a otro.
+## `fuerza`. Un disparo solo le quita el sitio a otro disparo.
 ## Al ping no se le corta: solo hay uno cada varios segundos y avisa de algo.
 func _voz_para(fuerza: float, oido: Vector3, bus: StringName) -> AudioStreamPlayer3D:
 	var disparos := _voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.playing and v.bus == BUS_DISPAROS)
@@ -71,7 +71,7 @@ func _voz_para(fuerza: float, oido: Vector3, bus: StringName) -> AudioStreamPlay
 	for v: AudioStreamPlayer3D in (disparos if sin_cupo else _voces):
 		if not v.playing:
 			return v
-		if v.bus == BUS_SONAR:
+		if v.bus == BUS_SONAR or (bus == BUS_DISPAROS and v.bus != BUS_DISPAROS):
 			continue
 		# Todas se van apagando: cuenta lo que les queda.
 		var queda := 1.0 - v.get_playback_position() / maxf(v.stream.get_length(), 0.01)

@@ -2172,12 +2172,17 @@ func _prueba_sonidos() -> void:
 	for i in Sonidos.MAX_DISPAROS * 2:
 		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/canonazo_pesado.tres"))
 	var disparos := s._voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.bus == Sonidos.BUS_DISPAROS).size()
-	_comprobar(disparos == Sonidos.MAX_DISPAROS and s._voces.size() == disparos + 1, "los disparos no pasan de %d voces (%d) y no cortan la explosión" % [Sonidos.MAX_DISPAROS, disparos])
+	_comprobar(disparos == Sonidos.MAX_DISPAROS and s._voces.size() == disparos + 1, "los disparos no pasan de %d voces (%d, y %d en total)" % [Sonidos.MAX_DISPAROS, disparos, s._voces.size()])
 	for i in Sonidos.MAX_VOCES * 2:
 		Sonidos.tocar(escena, Vector3.ZERO, Sonidos.CANON_LIGERO)
 	_comprobar(s._voces.size() == Sonidos.MAX_VOCES, "no pasa de %d voces" % Sonidos.MAX_VOCES)
 	Sonidos.tocar(escena, Vector3.ZERO, Sonidos.TORPEDO)
 	_comprobar(s._voces.any(func(v: AudioStreamPlayer3D) -> bool: return Sonidos.TORPEDO.tomas.has(v.stream)), "con todas ocupadas, un torpedo le quita el sitio a un cañón")
+	var en_explosiones := func() -> int: return s._voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.bus == &"Explosiones").size()
+	var antes: int = en_explosiones.call()
+	for i in Sonidos.MAX_VOCES:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/canonazo_pesado.tres"))
+	_comprobar(en_explosiones.call() == antes, "con todas ocupadas, ningún disparo corta una explosión (de %d quedan %d)" % [antes, en_explosiones.call()])
 	Sonidos.tocar(escena, Vector3.ZERO, PingSonar.SONIDO)
 	for i in Sonidos.MAX_VOCES * 2:
 		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/aliento.tres"))

@@ -67,6 +67,7 @@ func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: fl
 	p.radio_luz_impacto = luz
 	p.duracion_luz_impacto = 0.8
 	p.sonido = load("res://datos/sonidos/%s.tres" % sonido)
+	p.sonido_disparo = null
 	return Comun.guardar(p, PROYECTILES + id + ".tres")
 
 
