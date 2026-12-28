@@ -112,6 +112,7 @@ func _prueba_niebla() -> void:
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
 	# La cresta oeste queda en medio: a 900 m la roca amortigua el ruido.
+	RocaBatalla.amortigua_sonar = true
 	enemiga.global_position += Vector3(0, 0, 30)
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: tras la cresta, a 900 m, la roca tapa a la que se mueve")

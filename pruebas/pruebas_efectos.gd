@@ -148,7 +148,9 @@ func _prueba_sellar_disco() -> void:
 
 func _prueba_rafagas() -> void:
 	print("Ráfagas de partículas")
-	var raiz := Node3D.new()
+	# En su propio mundo: los emisores se comparten con cualquier estallido que quede vivo de otra prueba.
+	var raiz := SubViewport.new()
+	raiz.own_world_3d = true
 	arbol.root.add_child(raiz)
 	for i in 30:
 		EfectosArmas.impacto(raiz, Vector3.ZERO, 8.0, Color.RED, 60.0, 0.9, Vector3.RIGHT)
@@ -167,7 +169,7 @@ func _prueba_rafagas() -> void:
 		"la luz y el foco se van al apagarse, antes que la bola")
 	var emisores := raiz.find_children("*", "GPUParticles3D", true, false)
 	_comprobar(emisores.size() == 2, "60 estallidos comparten dos emisores (%d)" % emisores.size())
-	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.get_world_3d().scenario, true]]
+	var b: RafagasParticulas = RafagasParticulas._emisores[[raiz.find_world_3d().scenario, true]]
 	_comprobar(b.visible and b._siguiente == 30 * (18 + 3), "cada burbuja tiene su sitio")
 	var suben := true
 	for i in b._siguiente:
