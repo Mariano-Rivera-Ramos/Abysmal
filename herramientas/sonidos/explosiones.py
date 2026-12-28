@@ -18,6 +18,9 @@ from sfxkit import bp, clip, decay, hp, lp, noise, rec, take, thump, tone
 from sfxlib import wav
 
 SR = 48000
+# `chain` de un sonido tapado por el agua: por encima de 750 Hz solo quedan siseo y brillos de metal, y sin graves de 250 a 700 un
+# móvil no lo oye.
+BAJO_AGUA = {'eq': {'low_cut_hz': 26, 'high_cut_hz': 750}}
 
 
 def succion(fin, tono=118.0, gain=-8.0):
@@ -56,18 +59,19 @@ def burbuja(t, crece=0.8, tono=54.0, gain=-6.0):
     ]
 
 
-def rugido(t, abre=1400.0, largo=2.4, gain=0.0):
+def rugido(t, abre=800.0, largo=2.4, gain=0.0):
     """El gas abriéndose y el agua cerrándolo: es lo que se oye de una explosión en un altavoz de móvil."""
-    corte = [[0, 250, 'exp'], [0.07, abre, 'exp'], [0.35 * largo, 0.45 * abre, 'exp'], [largo, 160]]
+    corte = [[0, 220, 'exp'], [0.07, abre, 'exp'], [0.35 * largo, 0.45 * abre, 'exp'], [largo, 160]]
     capas = []
-    for color, nivel, cola in (('white', 0, 0.8), ('pink', 3, 1.0)):
+    # Sin ruido blanco: al cerrarse el filtro suena a plato de batería.
+    for color, nivel, cola in (('pink', 3, 0.8), ('brown', 0, 1.0)):
         dura = cola * largo
         capas.append(noise(t, dura, color, env=[[0, 0], [0.03, 1], [0.12 * dura, 0.85, 'db'], [dura, 0]], gain=gain + nivel,
                            filt=lp([p for p in corte if p[0] < dura] + [[dura, 160]])))
     return capas
 
 
-def hervor(tomas, t, largo, gain=0.0, cents=-1300, corte=1700.0, sube=0.25):
+def hervor(tomas, t, largo, gain=0.0, cents=-1700, corte=900.0, sube=0.25):
     """Agua hirviendo contra el calor. Bajada de tono: que sea una masa que hierve, no una cacerola."""
     return [rec(tomas[0]['library'], tomas, t, largo, cents=cents, gain=gain, filt=lp(corte),
                 env=[[0, 0], [sube, 1, 'cos'], [0.45 * largo, 0.7, 'cos'], [largo, 0, 'cos']])]
