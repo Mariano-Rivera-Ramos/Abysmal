@@ -91,7 +91,7 @@ func _lanzar_torpedo() -> void:
 	t.direccion = -fuera
 	t.color = _color
 	t.bando = 0
-	_e.add_child(t)
+	_e.partida.add_child(t)
 	t.global_position = ArmamentoNave.centro_global_de(_e.arca.nave) + fuera * DISTANCIA_TORPEDOS
 
 
@@ -103,11 +103,11 @@ func _cerca_del_arca(azar: RandomNumberGenerator) -> Vector3:
 ## tamaño que tengan en la versión que se mide.
 func _estallido(p: Vector3, grande: bool) -> void:
 	if grande:
-		EfectosArmas.explosion(_e, p, TUBO.proyectil.radio_explosion, _color, 120.0, 2.5)
+		EfectosArmas.explosion(_e.partida, p, TUBO.proyectil.radio_explosion, _color, 120.0, 2.5)
 	elif _torreta.dano_en_borde > 0.0:  # flak, como DisparoArma._estallar
-		GeneradorExplosiones.detonar(_e, p, GeneradorExplosiones.receta_arma(_torreta, ExplosionDef.Detonacion.FLAK), 1.0, _color)
+		GeneradorExplosiones.detonar(_e.partida, p, GeneradorExplosiones.receta_arma(_torreta, ExplosionDef.Detonacion.FLAK), 1.0, _color)
 	else:
-		EfectosArmas.impacto(_e, p, _torreta.proyectil.radio_explosion, _color, 60.0, 0.9)
+		EfectosArmas.impacto(_e.partida, p, _torreta.proyectil.radio_explosion, _color, 60.0, 0.9)
 
 
 func _p95(a: Array) -> float:
