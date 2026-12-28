@@ -23,6 +23,12 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
+## Metros que corre la punta entre dos comprobaciones de si cabe el giro.
+const PASO_CABE := 2.0
+## Al esquivar la roca, lo que pesa apartarse del desvío que ya llevaba, frente a desviarse.
+const PESO_ESQUIVE := 0.5
+## Al girar en marcha no baja de esta fracción de su velocidad.
+const PASO_EN_GIRO := 0.25
 ## Una orden que se desvía esto de la anterior va a otro lado (radianes).
 const OTRA_DIRECCION := PI / 4.0
 ## Para despegarse de la roca retrocede a esta fracción de su velocidad máxima, al
@@ -108,6 +114,8 @@ var _sitio_fijo := Vector3.ZERO
 ## Hacia dónde la mandaba la orden con la que se atascó.
 var _hacia_orden := Vector3.ZERO
 var _atascada := 0.0
+## Por dónde esquivaba la roca en el paso anterior (cero = no esquivaba).
+var _esquive := Vector3.ZERO
 
 
 ## Pone a una nave el motor de su casco.
@@ -412,7 +420,7 @@ func paso(delta: float) -> void:
 		# Con el destino de lado, avanza poco y gira: describe un arco corto en
 		# vez de dar vueltas alrededor del punto.
 		var radio_giro := maxf(absf(velocidad), 1.0) / deg_to_rad(giro_grados_s)
-		var avance := clampf(cos(giro), 0.25, 1.0)
+		var avance := clampf(cos(giro), PASO_EN_GIRO, 1.0)
 		if absf(giro) > PI / 3.0 and d < radio_giro * 2.0:
 			avance = 0.0
 		objetivo_vel = querida.length() * avance * _sentido
@@ -695,7 +703,7 @@ func _separar(otras: Array[MotorNave]) -> void:
 ## ¿Puede girar `giro` radianes en el sitio sin que la proa ni la popa toquen roca?
 func _cabe_girar(giro: float) -> bool:
 	var medio := proa() * largo * 0.5
-	var pasos := ceili(absf(giro) / deg_to_rad(10.0))
+	var pasos := ceili(absf(giro) * largo * 0.5 / PASO_CABE)
 	for i in range(1, pasos + 1):
 		var girado := medio.rotated(Vector3.UP, giro * i / pasos)
 		if not (_libre(nave.global_position + girado) and _libre(nave.global_position - girado)):
@@ -716,12 +724,23 @@ func _esquivar_roca(querida: Vector3) -> Vector3:
 	var pos := nave.global_position
 	var dir := querida.normalized()
 	if _rayo_libre(pos, dir, alcance) >= alcance:
+		_esquive = Vector3.ZERO
 		return querida
+	# El desvío más corto, con ventaja para el que ya llevaba: si no, dos salidas
+	# parecidas se turnan y la nave cambia de sentido sin avanzar.
+	var mejor := INF
+	var elegida := Vector3.ZERO
 	for grados in [20, -20, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150]:
 		var otra := dir.rotated(Vector3.UP, deg_to_rad(grados))
-		var libre := _rayo_libre(pos, otra, alcance)
-		if libre >= alcance:
-			return otra * querida.length()
+		var coste := absf(deg_to_rad(grados))
+		if _esquive != Vector3.ZERO:
+			coste += otra.angle_to(_esquive) * PESO_ESQUIVE
+		if coste < mejor and _rayo_libre(pos, otra, alcance) >= alcance:
+			mejor = coste
+			elegida = otra
+	_esquive = elegida
+	if elegida != Vector3.ZERO:
+		return elegida * querida.length()
 	# Todo tapado: gira hacia el lado más abierto casi parada.
 	var izq := _rayo_libre(pos, dir.rotated(Vector3.UP, PI / 2), alcance)
 	var der := _rayo_libre(pos, dir.rotated(Vector3.UP, -PI / 2), alcance)

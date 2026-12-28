@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-27 | Batallas: la nave más grande [lidera la formación](juego/batallas.md#movimiento-y-formaciones). En los recodos la formación ya no se para a girar en bloque: gira con la líder, y las demás van a su puesto por su cuenta, acelerando o frenando. |
 | 2026-12-27 | Batallas: las naves [se forman de camino](juego/batallas.md#movimiento-y-formaciones). Antes iban primero a su puesto, aunque quedara hacia atrás, y la formación no salía hasta tenerlas; ahora van desde el principio hacia su sitio final. |
 | 2026-12-27 | Batallas: la [marcha atrás](juego/batallas.md#movimiento-y-formaciones) es tan rápida como el avance (antes, 30 %) y tiene la misma prioridad: si el destino queda detrás, la nave o la formación retrocede en vez de dar la vuelta, también en las rutas. El Crisol y el Tenebrario giran un 25 % más rápido: media vuelta en 12 s (antes 15 s). |
 | 2026-12-27 | Armas: [puntería](tecnologia/armas.md#puntería) recalculada para el tamaño de los cascos nuevos de la Forja, con los mismos objetivos (80 % y 75 %). Desvío: mediana 0,28° (antes 0,23°), doble 0,86° (antes 0,93°), triple y doble pesada 0,81° (antes 0,88°); igual en Hadal. La doble inteligente acierta a un Ascua casi la mitad de los tiros a su alcance máximo (antes, un tercio). |

@@ -1,9 +1,10 @@
 ## Un grupo de naves que se mueve en formación.
 ##
 ## La formación tiene un centro que avanza a la velocidad de la nave más lenta
-## (un poco menos, para que todas puedan seguirla) y gira como un todo; si el
-## destino queda detrás, retrocede entera sin dar la vuelta. Cada
-## nave sigue su puesto. El centro afloja si alguna se queda muy atrás, salvo
+## (un poco menos, para que todas puedan seguirla); si el destino queda detrás,
+## retrocede entera sin dar la vuelta. La más grande (`motores[0]`) es la líder: va en
+## el centro, y en los recodos el rumbo gira con ella, sin pararse a esperar a las de
+## fuera. Las demás giran por su cuenta y aceleran o frenan hacia su puesto. El centro afloja si alguna se queda muy atrás, salvo
 ## por las rápidas, que lo alcanzan en marcha.
 ##
 ## Las naves toman su puesto de camino: al salir una orden los puestos ya miran hacia
@@ -72,6 +73,8 @@ var _locales: Array[Vector3] = []
 var _vel_max := 10.0
 var _acel := 1.0
 var _giro_max := 0.5
+## Lo que gira la líder: en marcha los puestos giran con ella, no con la de más afuera.
+var _giro_lider := 0.5
 var _giro_actual := 0.0
 ## Segundos esperando a naves que no llegan a su puesto (por ejemplo, tapado por roca).
 var _esperando := 0.0
@@ -783,6 +786,7 @@ func _limites() -> void:
 	_vel_max = INF
 	_acel = INF
 	_giro_max = INF
+	_giro_lider = deg_to_rad(motores[0].giro_grados_s) if not motores.is_empty() else 0.5
 	for i in motores.size():
 		var m := motores[i]
 		m.marcha = marcha
@@ -893,10 +897,12 @@ func paso(delta: float) -> void:
 			velocidad = 0.0
 		buscado = MotorNave.rumbo_de(hacia * _sentido)
 	var error := wrapf(buscado - rumbo, -PI, PI)
-	_giro_actual = clampf(error / maxf(delta, 0.001), -_giro_max, _giro_max)
+	# En marcha, al paso de la líder; al llegar, despacio, para acabar formadas.
+	var giro_tope := _giro_lider if en_marcha else _giro_max
+	_giro_actual = clampf(error / maxf(delta, 0.001), -giro_tope, giro_tope)
 	rumbo = wrapf(rumbo + _giro_actual * delta, -PI, PI)
 	# Velocidad: esperar a las que no han llegado a su puesto, frenar al llegar
-	# y no avanzar de lado mientras la formación gira hacia la marcha.
+	# y aflojar en los recodos lo mismo que afloja la líder al girar.
 	var objetivo := 0.0
 	if moviendo:
 		var espera := clampf(1.0 - (_retraso(hacia.normalized()) - separacion * 0.3) / separacion, ESPERA_MINIMA, 1.0)
@@ -904,7 +910,7 @@ func paso(delta: float) -> void:
 		_esperando = _esperando + delta if espera <= ESPERA_MINIMA else 0.0
 		if _esperando > 6.0:
 			espera = 1.0
-		var de_frente := clampf(cos(error), 0.0, 1.0) if en_marcha else 1.0
+		var de_frente := clampf(cos(error), MotorNave.PASO_EN_GIRO, 1.0) if en_marcha else 1.0
 		objetivo = minf(_vel_max, sqrt(2.0 * _acel * queda)) * espera * de_frente
 	velocidad = move_toward(velocidad, objetivo, _acel * delta)
 	if moviendo:
@@ -943,8 +949,11 @@ func paso(delta: float) -> void:
 	for i in motores.size():
 		var r := b * _locales[i]
 		var p := _ultimos[i]
-		# Velocidad del puesto: la del centro más la del giro (ω × r).
-		var v := vel_centro + Vector3(_giro_actual * r.z, 0.0, -_giro_actual * r.x)
+		# Velocidad del puesto: la del centro. Al girar para llegar, más la del giro
+		# (ω × r); en un recodo no: cada una lo corta por su cuenta.
+		var v := vel_centro
+		if not en_marcha:
+			v += Vector3(_giro_actual * r.z, 0.0, -_giro_actual * r.x)
 		var m := motores[i]
 		if _rezagadas.has(m):
 			_rezagadas[m] -= delta

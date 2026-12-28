@@ -3385,6 +3385,74 @@ func _prueba_despegue() -> void:
 		m.nave.free()
 	mapa.free()
 	_prueba_recodo_de_grupo()
+	_prueba_recodo_con_lider()
+	_prueba_punta_en_la_roca()
+
+
+## En un recodo cerrado la formación gira con la más grande, sin pararse a que las de
+## fuera den la vuelta, y llega formada.
+func _prueba_recodo_con_lider() -> void:
+	for caso: Array in [["crisol", 120.0, 155.0], ["martillo", 90.0, 70.0]]:
+		var lista: Array[MotorNave] = []
+		for nombre in [caso[0], "martillo", "ascua", "ascua", "ascua"]:
+			lista.append(_nave_de_medidas(nombre, Vector3(lista.size() * 70, 0, 0)))
+		var g := GrupoFlota.new()
+		root.add_child(g)
+		g.set_physics_process(false)
+		g.formar(lista, FormacionFlota.Tipo.LINEA, 160.0)
+		g.rumbo = 0.0
+		var puestos := g.puestos_mundo()
+		for i in lista.size():
+			g.motores[i].nave.global_position = puestos[i]
+			g.motores[i].nave.rotation.y = 0.0
+		var recodo := g.centro + Vector3(0, 0, -500)
+		g.mover_a(recodo + MotorNave.dir_de(deg_to_rad(caso[1])) * 700.0)
+		g._ruta_centro = PackedVector3Array([g.centro, recodo, g.destino])
+		g._sentidos = PackedFloat32Array([1, 1, 1])
+		g._sentido = 1.0
+		g.rumbo = 0.0
+		var minima := INF
+		var lejos := 0.0
+		var t := 0.0
+		while t < 250.0 and (g.ocupado() or g.desorden() > 20.0):
+			_simular_grupo(g, 1.0 / 30.0, func(): return false)
+			t += 1.0 / 30.0
+			if g._tramo_centro == 2 and MotorNave.distancia_plana(g.centro, g.destino) > 250.0:
+				minima = minf(minima, g.velocidad / g._vel_max)
+				lejos = maxf(lejos, MotorNave.distancia_plana(g.centro, g.motores[0].nave.global_position))
+		_comprobar(minima > 0.25, "%s, recodo de %.0f°: la formación no se para (mínimo, %.0f %% de su marcha)" % [caso[0], caso[1], minima * 100.0], "GrupoFlota.paso")
+		_comprobar(lejos < 100.0, "y la líder va con el centro (a %.0f m como mucho)" % lejos)
+		_comprobar(t < caso[2], "y llegan formadas antes de %.0f s (%.0f s)" % [caso[2], t])
+		for m in lista:
+			m.nave.free()
+		g.free()
+
+
+## Junto a la roca: ni da por bueno un giro en el que la punta la roza, ni duda entre
+## las dos salidas.
+func _prueba_punta_en_la_roca() -> void:
+	var mapa := _mapa_con_tallas(400.0)
+	root.add_child(mapa)
+	var m := _nave_de_medidas("crisol", Vector3(-300, 0, 0))
+	m.mapa = mapa
+	var medio := Vector3(0, 0, -m.largo * 0.5)
+	while m._libre(m.nave.global_position + medio):
+		m.nave.global_position.z -= 0.1
+	m.nave.rotation.y = deg_to_rad(45.0)
+	_comprobar(not m._cabe_girar(deg_to_rad(-90.0)), "no le cabe un giro en el que la punta roza la roca a medio camino")
+	m.nave.global_position.z += 1.0
+	_comprobar(m._cabe_girar(deg_to_rad(-90.0)), "y un metro más atrás sí")
+	m.nave.global_position.z -= 40.0
+	var cambios := 0
+	var antes := 0.0
+	for k in 20:
+		var salida := m._esquivar_roca(Vector3(0, 0, -10).rotated(Vector3.UP, deg_to_rad(12.0 if k % 2 == 0 else -12.0)))
+		if signf(salida.x) * antes < 0.0:
+			cambios += 1
+		antes = signf(salida.x)
+	_comprobar(cambios == 0, "de frente a la roca elige un lado y lo mantiene (%d cambios)" % cambios)
+	m.nave.free()
+	mapa.free()
 
 
 ## Un grupo cuya ruta cambia de proa a popa en un recodo no se pasa de él.
