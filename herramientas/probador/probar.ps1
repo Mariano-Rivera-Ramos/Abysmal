@@ -95,7 +95,11 @@ if ($Pruebas) {
 		$r = Lanzar "rama" "pruebas_rama.txt" $orden $TopePruebas
 		$total = $r.Lineas | Where-Object { $_ -match "\d+ de \d+ comprobaciones pasaron" } | Select-Object -Last 1
 		if (-not $total) { $script:rojo = $true; $total = "NO LLEGO AL FINAL" }
+		# Godot 4.7.2 a veces revienta al cerrarse (0xC0000005) con las pruebas ya acabadas: se avisa, pero su resultado vale.
+		$malCierre = $r.Codigo -eq -1073741819 -and "$total" -match "(\d+) de (\d+)" -and $Matches[1] -eq $Matches[2]
+		if ($malCierre) { $r.Codigo = 0 }
 		Write-Output "Pruebas: $("$total".Trim()) $(Estado $r)"
+		if ($malCierre) { Write-Output "    aviso: Godot revento al cerrarse, despues de pasar todas las pruebas" }
 		if ($rb) { Write-Output "  En la base: $("$($rb.Lineas | Where-Object { $_ -match 'comprobaciones pasaron' } | Select-Object -Last 1)".Trim())" }
 		$fallosBase = $(if ($rb) { @($rb.Lineas | Where-Object { $_ -match "^\s*FALLA " } | ForEach-Object { $_.Trim() }) } else { @() })
 		$seccion = ""
