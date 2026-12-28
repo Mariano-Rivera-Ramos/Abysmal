@@ -27,7 +27,7 @@ La Forja empieza con **tres cascos**, sus plantillas ligera, media e insignia (v
 | --- | --- | --- | --- | --- |
 | **Ascua** | Ligera | Exploración; busca al enemigo con sonar activo reforzado (ping de 1.300 m en vez de 1.000; la Forja no se esconde, así que delatarse le importa poco) | 1× | 1 torreta mediana de ráfagas, 2 tubos de torpedos, 4 antiproximidad (2 por lado) |
 | **Martillo** | Media | De línea; el grueso de la flota, choque a media distancia | 4× | 2 torretas dobles de ráfagas, 4 tubos de torpedos (2 por lado), 4 antiproximidad (2 por lado) |
-| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble pesada en la popa (detrás de las chimeneas, mirando hacia atrás), 4 antiproximidad (2 por lado), **sin torpedos** |
+| **Crisol** | Insignia (el Arca) | Acorazado o dreadnought; la nave más grande, blindada e imponente | 12× | Aliento de Batis (integrado en el frente de la proa, no como pieza añadida), 1 torreta triple de ráfagas delante de la torre y 1 doble pesada en la popa (detrás de las chimeneas, mirando hacia atrás), 8 antiproximidad (4 por lado), **sin torpedos** |
 
 Potencia del núcleo *(puede ajustarse)*: **Ascua 100, Martillo 400, Crisol 1.200**. El casco es un tercio de esa potencia, menos en el Ascua, que tiene 20 (las torretas grandes le aciertan poco). Las naves no llevan escudo *(en prueba)*.
 
@@ -85,7 +85,7 @@ Las tres naves de la Forja comparten las mismas zonas (ver [las reglas de daño]
 
 Quedarse de lado expone las defensas de un solo flanco; enseñar la popa expone el motor.
 
-En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van en los costados, dos por lado, una hacia proa y otra hacia popa (el arte conceptual dibuja más), y con su alcance ningún tramo del costado queda sin cubrir. Por eso los costados siguen por fuera de la proa y la popa en una franja exterior del casco: un impacto en esa franja cuenta como costado. Las torretas delantera y trasera, en el centro, quedan en la proa y la popa. En el Crisol, los conductos que purgan el Aliento van por fuera de los costados, de la boca a la torre, y las dos chimeneas grandes, en la torre.
+En los modelos, cada zona es una caja `zona_<nombre>` en Blender (proa, babor, estribor, torre, popa, vientre). Las antiproximidad van en los costados, donde las pone el arte conceptual (casi todas hacia el centro), y con su alcance ningún tramo del costado queda sin cubrir. Por eso los costados siguen por fuera de la proa y la popa en una franja exterior del casco: un impacto en esa franja cuenta como costado. Las torretas delantera y trasera, en el centro, quedan en la proa y la popa. En el Crisol, los conductos que purgan el Aliento van por fuera de los costados, de la boca a la torre, y las dos chimeneas grandes, en la torre.
 
 ### Módulos
 

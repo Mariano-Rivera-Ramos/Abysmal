@@ -1631,7 +1631,7 @@ func _prueba_modelo_crisol() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble pesada en la popa)")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 8, "8 antiproximidad (4 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) == 2, "una chimenea de purga por torreta")
 	var aliento := casco.buscar_anclaje("anc_aliento_01")
@@ -2562,7 +2562,8 @@ func _antiprox_desordenadas(anclajes: Array[Anclaje]) -> PackedStringArray:
 
 
 ## Por qué están mal repartidas las antiproximidad ("" si están bien): cada una con
-## su pareja en el otro costado, y las de un costado a lo largo de un cuarto de la nave.
+## su pareja en el otro costado, y las de un costado sin amontonarse: van juntas en el
+## dibujo de la Forja, pero ocupan al menos una décima parte de la nave.
 func _antiprox_mal_repartidas(anclajes: Array[Anclaje], largo: float) -> String:
 	var ap := anclajes.filter(func(x): return x.tipo == Tipos.TipoAnclaje.ANTIPROX)
 	var z := []
@@ -2572,7 +2573,7 @@ func _antiprox_mal_repartidas(anclajes: Array[Anclaje], largo: float) -> String:
 			return "%s no tiene pareja en el otro costado" % x.id
 		z.append(x.posicion.z)
 	var tramo: float = z.max() - z.min()
-	return "" if tramo >= largo * 0.25 else "solo ocupan %.0f m de %.0f" % [tramo, largo]
+	return "" if tramo >= largo * 0.1 else "solo ocupan %.0f m de %.0f" % [tramo, largo]
 
 
 func _prueba_zonas_forja() -> void:
@@ -2610,8 +2611,7 @@ func _prueba_zonas_forja() -> void:
 					if x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == lado[0] and hacia.length() <= alcance and giro <= deg_to_rad(x.arco_grados * 0.5):
 						cubren += 1
 				peor = mini(peor, cubren)
-		var minimo := 1 if nombre == "crisol" else 2  # con 2 por lado y 112 m, a sus puntas solo llega una
-		_comprobar(peor >= minimo, "%s: a cada tramo del costado lo cubren al menos %d antiproximidad (%d)" % [nombre, minimo, peor])
+		_comprobar(peor >= 2, "%s: ningún tramo del costado queda sin al menos 2 antiproximidad (%d)" % [nombre, peor])
 		# Estribor y luego babor, de proa a popa: las flotas guardadas recuerdan cada módulo por su número.
 		var orden_mal := _antiprox_desordenadas(a)
 		_comprobar(orden_mal.is_empty(), "%s: las antiproximidad se numeran por estribor y luego por babor, de proa a popa %s" % [nombre, orden_mal])
@@ -2731,7 +2731,7 @@ func _prueba_armas_forja() -> void:
 		var errores := d.validar()
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
-		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 7}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 11}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
 
 
 ## La puntería de la biblia (armas.md#puntería): a su alcance máximo, cada
@@ -4695,7 +4695,7 @@ func _prueba_flota_jugador() -> void:
 	vieja = FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
 	vieja.store_string(JSON.stringify({"faccion": "forja", "naves": [{"casco": FlotaJugador.CRISOL.casco.resource_path, "modulos": {"anc_antiprox_02": doble, "anc_antiprox_03": doble, "anc_antiprox_05": chispas, "anc_antiprox_10": doble}}]}))
 	vieja.close()
-	var esperado := {"anc_antiprox_02": chispas, "anc_antiprox_04": doble}
+	var esperado := {"anc_antiprox_01": doble, "anc_antiprox_02": doble, "anc_antiprox_04": chispas, "anc_antiprox_08": doble}
 	for vez: String in ["al leerla", "y después de guardarla otra vez"]:
 		FlotaJugador.ruta = FlotaJugador.ruta
 		leidos = {}
@@ -4711,6 +4711,6 @@ func _prueba_flota_jugador() -> void:
 	leidos = {}
 	for a in FlotaJugador.naves()[1].asignaciones:
 		leidos[a.anclaje_id] = a.modulo.resource_path
-	_comprobar(leidos == {"anc_antiprox_02": chispas, "anc_antiprox_03": doble}, "un Martillo guardado con 6 antiproximidad no las mezcla %s" % [leidos])
+	_comprobar(leidos == {"anc_antiprox_01": doble, "anc_antiprox_02": chispas, "anc_antiprox_03": chispas}, "un Martillo guardado con 6 antiproximidad no las mezcla %s" % [leidos])
 	_borrar_flota_de_prueba()
 	FlotaJugador.ruta = FlotaJugador.ruta

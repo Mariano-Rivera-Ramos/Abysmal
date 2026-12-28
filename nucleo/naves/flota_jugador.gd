@@ -30,12 +30,12 @@ const HUECOS_NUEVOS := {"res://datos/cascos/forja/martillo.tres": {"anc_tubo_03"
 ## Sube al renumerar huecos: las flotas guardadas con una menor pasan por HUECOS_RENUMERADOS.
 const VERSION := 2
 
-## Las antiproximidad del Arca y las medianas pasaron a 4 y los números que siguen son
-## otros sitios: cada una se queda con lo que llevaba la de su sitio (casco -> {ahora: antes}).
+## Al quitar antiproximidad, los números que quedan son otros sitios: cada una se queda
+## con lo que llevaba la de su sitio (casco -> {ahora: antes}).
 const HUECOS_RENUMERADOS := {
-	"res://datos/cascos/forja/crisol.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_05", "anc_antiprox_03": "anc_antiprox_06", "anc_antiprox_04": "anc_antiprox_10"},
+	"res://datos/cascos/forja/crisol.tres": {"anc_antiprox_01": "anc_antiprox_02", "anc_antiprox_02": "anc_antiprox_03", "anc_antiprox_03": "anc_antiprox_04", "anc_antiprox_04": "anc_antiprox_05", "anc_antiprox_05": "anc_antiprox_07", "anc_antiprox_06": "anc_antiprox_08", "anc_antiprox_07": "anc_antiprox_09", "anc_antiprox_08": "anc_antiprox_10"},
 	"res://datos/cascos/hadal/tenebrario.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_05", "anc_antiprox_03": "anc_antiprox_06", "anc_antiprox_04": "anc_antiprox_10"},
-	"res://datos/cascos/forja/martillo.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_03", "anc_antiprox_03": "anc_antiprox_04", "anc_antiprox_04": "anc_antiprox_06"},
+	"res://datos/cascos/forja/martillo.tres": {"anc_antiprox_01": "anc_antiprox_02", "anc_antiprox_02": "anc_antiprox_03", "anc_antiprox_03": "anc_antiprox_05", "anc_antiprox_04": "anc_antiprox_06"},
 }
 
 ## Dónde se guarda. Las pruebas usan otra, para no tocar la del jugador.
