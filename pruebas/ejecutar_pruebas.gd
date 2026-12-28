@@ -2112,7 +2112,9 @@ func _prueba_sonidos() -> void:
 		var sonido: SonidoDef = arma.proyectil.sonido
 		_comprobar(sonido != null and sonido.resource_path.get_file() == casos[id] + ".tres" and sonido.tomas.size() == 3 and not sonido.tomas.has(null), "%s suena a %s, con tres tomas (sale %s)" % [id, casos[id], sonido.resource_path.get_file() if sonido else "nada"])
 		_comprobar(AudioServer.get_bus_index(sonido.bus) > 0, "su bus existe (%s)" % sonido.bus)
-		if arma.dano_en_borde <= 0.0:
+		# Solo el flak es una implosión: lo demás revienta en el acto.
+		if not id.begins_with("hadal/"):
+			_comprobar(sonido.golpe == 0.0, "%s suena en cuanto estalla (golpe a los %.3f s)" % [id, sonido.golpe])
 			continue
 		var im := ImplosionHelada.new()
 		im.radio = arma.proyectil.radio_explosion
