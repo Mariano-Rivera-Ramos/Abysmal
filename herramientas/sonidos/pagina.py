@@ -1,0 +1,55 @@
+"""Página para escuchar sonidos en el móvil y anotar qué cambiar: python pagina.py <pagina.json> <salida.html>. Necesita ffmpeg.
+
+pagina.json, con las rutas desde su carpeta:
+    {"titulo": "Batis, ronda 4", "color": "#ff9a4d", "boton": "Disparar", "grupos": [{"nombre": "Por tamaño", "sonidos": [
+        {"nombre": "Cañón pesado", "nota": "Radio de 16,5 m.", "wav": "wav/canon_0?.wav"}]}]}
+
+`wav` y `antes` (la ronda anterior, para comparar) son patrones: cada archivo es una variante. Por sonido, además:
+`db` volumen según el tamaño, `bola` píxeles del dibujo, `golpe` segundos hasta el estallido, `bucle` si suena sin parar.
+"""
+import base64
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from sfxlib import wav
+
+OPCIONALES = {'db': 0, 'bola': 32, 'golpe': 0.0, 'bucle': False}
+
+
+def variantes(carpeta, patron, bucle):
+    rutas = sorted(carpeta.glob(patron))
+    if not rutas:
+        raise SystemExit(f'no hay WAV en {carpeta / patron}')
+    # El MP3 añade un hueco al principio y al final, que en un bucle se oiría en cada vuelta.
+    formato = ['-c:a', 'pcm_s16le', '-f', 'wav'] if bucle else ['-b:a', '128k', '-f', 'mp3']
+    tomas, picos = [], []
+    for ruta in rutas:
+        audio = subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta, *formato, '-'], check=True, capture_output=True).stdout
+        tomas.append(base64.b64encode(audio).decode())
+        x = np.abs(wav.read(ruta)[0]).max(axis=1)
+        picos.append([round(100 * float(tramo.max()) ** 0.7) for tramo in np.array_split(x, 110)])
+    return {'tomas': tomas, 'picos': picos}
+
+
+def main(entrada, salida):
+    carpeta = entrada.resolve().parent
+    datos = {'boton': 'Disparar', 'color': '#ff9a4d', **json.loads(entrada.read_text())}
+    for grupo in datos['grupos']:
+        for i, s in enumerate(grupo['sonidos']):
+            s = {**OPCIONALES, **s}
+            s.update(variantes(carpeta, s.pop('wav'), s['bucle']))
+            if 'antes' in s:
+                s['antes'] = variantes(carpeta, s['antes'], s['bucle'])
+            grupo['sonidos'][i] = s
+    html = (Path(__file__).parent / 'plantilla.html').read_text().replace('__TITULO__', datos['titulo']).replace('__COLOR__', datos['color'])
+    salida.write_text(html.replace('__DATOS__', json.dumps(datos, ensure_ascii=False).replace('</', '<\\/')))
+    print(f'{salida}: {salida.stat().st_size / 1e6:.1f} MB')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

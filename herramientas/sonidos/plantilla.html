@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITULO__</title>
+<style>
+:root { --fondo: #070b12; --panel: #0f1622; --linea: #243044; --tinta: #e9eef6; --suave: #9aa8bd; --color: __COLOR__; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.45 system-ui, -apple-system, sans-serif;
+       padding: 0 16px calc(84px + env(safe-area-inset-bottom)); }
+header, main { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 20px 0 4px; }
+h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+p { margin: 0; }
+.suave { color: var(--suave); font-size: .9rem; }
+.mandos { border-bottom: 1px solid var(--linea); padding: 12px 0; margin-top: 12px;
+          display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; }
+.mandos output { min-width: 4em; text-align: right; font-variant-numeric: tabular-nums; }
+.mandos .fila { grid-column: 1 / -1; }
+#parar { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); background: var(--fondo); border-color: var(--suave); }
+input[type=range] { width: 100%; height: 32px; accent-color: var(--color); margin: 0; }
+input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--color); vertical-align: -5px; margin: 0 8px 0 0; }
+button { font: inherit; font-weight: 600; min-height: 48px; border-radius: 10px; border: 1px solid var(--linea); background: transparent; color: var(--tinta);
+         padding: 0 16px; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .4; }
+button:active { border-color: var(--color); }
+button:focus-visible { outline: 2px solid var(--color); outline-offset: 2px; }
+.lleno { background: var(--color); border-color: var(--color); color: #0b0f16; }
+.tarjeta { background: var(--panel); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: grid; grid-template: auto 1fr / 64px 1fr; gap: 4px 14px; }
+.burbuja { width: 64px; height: 64px; display: grid; place-items: center; grid-row: span 2; }
+.burbuja i { display: block; border-radius: 50%; background: var(--color); opacity: .85; }
+.tarjeta h3 { font-size: 1.05rem; margin: 0; }
+.onda { grid-column: 1 / -1; width: 100%; height: 44px; display: block; margin: 6px 0; }
+.botones { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.version { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button[aria-pressed=true] { border-color: var(--color); color: var(--color); }
+details { grid-column: 1 / -1; }
+summary { padding: 11px 0; cursor: pointer; color: var(--suave); }
+summary.escrito { color: var(--color); }
+.pedidos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pedidos button { min-height: 44px; padding: 0 12px; font-weight: 400; }
+textarea { width: 100%; font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 10px; resize: vertical; }
+#opinion textarea { min-height: 7em; margin: 8px 0; }
+#aviso { color: var(--color); }
+@media (prefers-reduced-motion: no-preference) {
+  .burbuja i.suena { animation: late .5s ease-out; }
+  @keyframes late { 0% { transform: scale(.55); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>__TITULO__</h1>
+  <p class="suave">Mejor con auriculares: el altavoz del móvil no saca los graves.</p>
+  <p id="aviso" role="status"></p>
+  <div class="mandos">
+    <label for="separa">Entre disparos</label><input type="range" id="separa" min="0.05" max="1" step="0.05" value="0.15"><output id="separaVe"></output>
+    <label for="volumen">Volumen</label><input type="range" id="volumen" min="0" max="100" value="70"><output id="volumenVe"></output>
+    <label class="fila"><input type="checkbox" id="silencio" checked>1 s de silencio antes</label>
+  </div>
+</header>
+<main>
+  <div id="lista"></div>
+  <section id="opinion">
+    <h2>Tus notas para Claude</h2>
+    <p class="suave">Se escriben solas con lo que marques en cada sonido. Cópialas y pégalas en el hilo.</p>
+    <textarea id="notas" readonly aria-label="Tus notas para Claude"></textarea>
+    <button id="copiar" class="lleno">Copiar mis notas</button>
+  </section>
+</main>
+<button id="parar">Parar</button>
+<script type="application/json" id="datos">__DATOS__</script>
+<script>
+const DATOS = JSON.parse(document.getElementById('datos').textContent);
+const $ = id => document.getElementById(id);
+const sonidos = [];
+const activos = new Set();
+let ctx, salida, listo;
+
+function nivel() { return (Number($('volumen').value) / 100) ** 2; }
+
+function preparar() {
+  if (ctx) { if (ctx.state !== 'running') ctx.resume(); return listo; }
+  // En iPhone, que suene aunque el interruptor esté en silencio.
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  salida = ctx.createGain();
+  salida.gain.value = nivel();
+  // Ocho explosiones encima suman más de lo que cabe: el limitador evita que distorsione.
+  const limite = new DynamicsCompressorNode(ctx, { threshold: -6, knee: 4, ratio: 20, attack: 0.002, release: 0.2 });
+  salida.connect(limite).connect(ctx.destination);
+  $('aviso').textContent = 'Cargando los sonidos…';
+  listo = Promise.all(sonidos.flatMap(s => s.versiones).map(async v => {
+    v.audios = await Promise.all(v.tomas.map(b64 => ctx.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer)));
+  })).then(() => { $('aviso').textContent = ''; }, () => { $('aviso').textContent = 'Este navegador no pudo abrir los sonidos.'; throw new Error('audio'); });
+  return listo;
+}
+
+function otraToma(s) {
+  const cuantas = s.version.audios.length;
+  // Nunca la misma dos veces seguidas, si hay más de una.
+  s.ultima = s.ultima < 0 || cuantas === 1 ? Math.floor(Math.random() * cuantas) : (s.ultima + 1 + Math.floor(Math.random() * (cuantas - 1))) % cuantas;
+  return s.ultima;
+}
+
+async function disparar(s, veces) {
+  await preparar();
+  if (s.def.bucle) parar();
+  const inicio = ctx.currentTime + 0.05 + ($('silencio').checked ? 1 : 0);
+  for (let k = 0; k < veces; k++) {
+    const n = otraToma(s);
+    const cuando = inicio + k * Number($('separa').value);
+    const fuente = new AudioBufferSourceNode(ctx, { buffer: s.version.audios[n], loop: s.def.bucle });
+    const g = new GainNode(ctx, { gain: 10 ** (s.def.db / 20) });
+    fuente.connect(g).connect(salida);
+    fuente.start(cuando);
+    const golpe = setTimeout(() => s.late(n), 1000 * (cuando + s.def.golpe - ctx.currentTime));
+    const una = { fuente, golpe };
+    activos.add(una);
+    fuente.onended = () => activos.delete(una);
+  }
+}
+
+function parar() {
+  for (const { fuente, golpe } of activos) { clearTimeout(golpe); fuente.stop(); }
+  activos.clear();
+}
+
+function elemento(etiqueta, clase, texto) {
+  const e = document.createElement(etiqueta);
+  if (clase) e.className = clase;
+  if (texto) e.textContent = texto;
+  return e;
+}
+
+function pintar(lienzo, picos) {
+  const w = lienzo.width = lienzo.clientWidth * devicePixelRatio, h = lienzo.height = lienzo.clientHeight * devicePixelRatio;
+  const c = lienzo.getContext('2d');
+  c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color');
+  const paso = w / picos.length;
+  picos.forEach((p, i) => { const a = Math.max(devicePixelRatio, p / 100 * h); c.fillRect(i * paso, (h - a) / 2, Math.max(1, paso * 0.7), a); });
+}
+
+const PEDIDOS = ['Me gusta', 'Más grave', 'Más agudo', 'Más fuerte', 'Más flojo', 'Más corto', 'Más largo', 'Más tapado', 'Más claro', 'Menos metálico'];
+const CLAVE = 'notas: ' + DATOS.titulo;
+// Abierta desde la app del iPhone la página puede no tener donde guardar: entonces las notas duran lo que la página.
+let guardado = {};
+try { guardado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch {}
+
+function opinar(s) {
+  const caja = elemento('details'), titulo = elemento('summary'), pedidos = elemento('div', 'pedidos'), texto = elemento('textarea');
+  const nota = s.nota = guardado[s.def.nombre] || { marcas: [], texto: '' };
+  const cambia = () => {
+    const lista = [...nota.marcas, nota.texto.trim()].filter(Boolean);
+    titulo.textContent = lista.length ? 'Tu nota: ' + lista.join(', ') : 'Darle dirección';
+    titulo.classList.toggle('escrito', lista.length > 0);
+    resumir();
+  };
+  for (const p of PEDIDOS) {
+    const b = elemento('button', '', p);
+    b.setAttribute('aria-pressed', nota.marcas.includes(p));
+    b.onclick = () => {
+      nota.marcas = nota.marcas.includes(p) ? nota.marcas.filter(m => m !== p) : [...nota.marcas, p];
+      b.setAttribute('aria-pressed', nota.marcas.includes(p));
+      cambia();
+    };
+    pedidos.append(b);
+  }
+  texto.rows = 2;
+  texto.placeholder = 'Con tus palabras: a qué te suena, qué le sobra…';
+  texto.setAttribute('aria-label', 'Tu nota sobre ' + s.def.nombre);
+  texto.value = nota.texto;
+  texto.oninput = () => { nota.texto = texto.value; cambia(); };
+  caja.append(titulo, pedidos, texto);
+  s.cambia = cambia;
+  return caja;
+}
+
+function resumir() {
+  const lineas = sonidos.filter(s => s.nota.marcas.length || s.nota.texto.trim())
+    .map(s => `- ${s.def.nombre}: ${[s.nota.marcas.join(', ').toLowerCase(), s.nota.texto.trim()].filter(Boolean).join('. ')}`);
+  $('notas').value = lineas.length ? `Sobre «${DATOS.titulo}»:\n${lineas.join('\n')}` : '';
+  $('copiar').disabled = !lineas.length;
+  try { localStorage.setItem(CLAVE, JSON.stringify(Object.fromEntries(sonidos.map(s => [s.def.nombre, s.nota])))); } catch {}
+}
+
+async function copiar() {
+  try { await navigator.clipboard.writeText($('notas').value); }
+  catch {
+    $('notas').select();
+    if (!document.execCommand('copy')) { $('copiar').textContent = 'Mantén pulsado el texto para copiarlo'; return; }
+  }
+  $('copiar').textContent = 'Copiado';
+  setTimeout(() => { $('copiar').textContent = 'Copiar mis notas'; }, 2000);
+}
+
+function tarjeta(def) {
+  const versiones = [{ nombre: 'Ahora', tomas: def.tomas, picos: def.picos }];
+  if (def.antes) versiones.push({ nombre: 'Antes', ...def.antes });
+  const s = { def, versiones, version: versiones[0], ultima: -1 };
+  const caja = elemento('article', 'tarjeta');
+  const hueco = elemento('div', 'burbuja'), bola = elemento('i');
+  bola.style.width = bola.style.height = def.bola + 'px';
+  hueco.append(bola);
+  const onda = elemento('canvas', 'onda');
+  const botones = elemento('div', 'botones');
+  for (const veces of def.bucle ? [1] : [1, 8]) {
+    const b = elemento('button', veces === 1 ? 'lleno' : '', veces === 1 ? DATOS.boton : `${DATOS.boton} ${veces}`);
+    b.setAttribute('aria-label', b.textContent + ': ' + def.nombre);
+    b.onclick = () => disparar(s, veces);
+    botones.append(b);
+  }
+  caja.append(hueco, elemento('h3', '', def.nombre), elemento('p', 'suave', def.nota), onda);
+  if (versiones.length > 1) {
+    const fila = elemento('div', 'version');
+    for (const v of versiones) {
+      const b = elemento('button', '', v.nombre);
+      b.setAttribute('aria-pressed', v === s.version);
+      b.onclick = () => {
+        s.version = v;
+        s.ultima = -1;
+        for (const otro of fila.children) otro.setAttribute('aria-pressed', otro === b);
+        s.pinta();
+      };
+      fila.append(b);
+    }
+    caja.append(fila);
+  }
+  caja.append(botones, opinar(s));
+  s.late = n => { pintar(onda, s.version.picos[n]); bola.classList.remove('suena'); void bola.offsetWidth; bola.classList.add('suena'); };
+  s.pinta = () => pintar(onda, s.version.picos[Math.max(0, s.ultima)]);
+  sonidos.push(s);
+  return caja;
+}
+
+for (const grupo of DATOS.grupos) {
+  const seccion = elemento('section');
+  seccion.append(elemento('h2', '', grupo.nombre));
+  seccion.append(...grupo.sonidos.map(tarjeta));
+  $('lista').append(seccion);
+}
+function pintarTodo() { for (const s of sonidos) s.pinta(); }
+function mostrar() {
+  $('separaVe').textContent = Number($('separa').value).toFixed(2).replace('.', ',') + ' s';
+  $('volumenVe').textContent = $('volumen').value + ' %';
+  if (salida) salida.gain.setTargetAtTime(nivel(), ctx.currentTime, 0.02);
+}
+$('separa').oninput = $('volumen').oninput = mostrar;
+$('parar').onclick = parar;
+$('copiar').onclick = copiar;
+addEventListener('resize', pintarTodo);
+mostrar();
+for (const s of sonidos) s.cambia();
+pintarTodo();
+</script>
+</body>
+</html>
