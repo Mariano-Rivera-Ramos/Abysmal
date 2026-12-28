@@ -146,8 +146,8 @@ func _prueba_blindaje() -> void:
 	print("Blindaje por zonas")
 	var perfiles := ["couch_general", "comandante", "abisal"].map(func(x): return (load("res://datos/dificultad/%s.tres" % x) as PerfilDificultad).blindaje_por_zonas)
 	_comprobar(perfiles == [false, true, true], "activo en Staff y Línea, no en Armchair")
-	var antes := ArmamentoNave.blindaje_por_zonas
-	ArmamentoNave.blindaje_por_zonas = true
+	var antes := ReglasPartida.actual.blindaje_por_zonas
+	ReglasPartida.actual.blindaje_por_zonas = true
 	for nombre in ["ascua", "martillo", "crisol"]:
 		var d := DisenoNave.new()
 		d.casco = load("res://datos/cascos/forja/%s.tres" % nombre)
@@ -173,9 +173,9 @@ func _prueba_blindaje() -> void:
 		_comprobar(is_equal_approx(arm.casco_max(), {"ascua": 20.0, "martillo": 400.0 / 3.0, "crisol": 400.0}[nombre]), "%s: casco %.0f" % [nombre, arm.casco_max()])
 		arm._herir(nave, 10.0, 0.0, "", t * golpes.proa)
 		_comprobar(is_equal_approx(arm.dano_recibido, 10.0 * (1.0 - de_proa)), "%s: el blindaje cuenta desde el primer golpe" % nombre)
-		ArmamentoNave.blindaje_por_zonas = false
+		ReglasPartida.actual.blindaje_por_zonas = false
 		_comprobar(arm.blindaje_en(t * golpes.proa) == 0.0, "%s: en Armchair no hay blindaje" % nombre)
-		ArmamentoNave.blindaje_por_zonas = true
+		ReglasPartida.actual.blindaje_por_zonas = true
 		var t0 := Time.get_ticks_usec()
 		for i in 10000:
 			arm.blindaje_en(t * golpes.proa)
@@ -183,7 +183,7 @@ func _prueba_blindaje() -> void:
 		_comprobar(us < 200.0, "%s: buscar la zona cuesta %.1f microsegundos por impacto" % [nombre, us],
 			"ArmamentoNave.zona_golpeada recorre de más; comprobar menos impactos no lo arregla")
 		nave.free()
-	ArmamentoNave.blindaje_por_zonas = antes
+	ReglasPartida.actual.blindaje_por_zonas = antes
 
 
 func _prueba_armas_forja() -> void:
@@ -387,12 +387,12 @@ func _prueba_aliados_en_trayectoria() -> void:
 		await arbol.physics_frame
 		var hay := tirador.aliado_en_trayectoria(doble, boca, Vector3(0, 0, -800) if c[0].z < -650 else blanco) != null
 		_comprobar(hay == c[2], c[3])
-	ArmamentoNave.fuego_amigo = false
+	ReglasPartida.actual.fuego_amigo = false
 	naves[1].global_position = Vector3(0, 0, -120)
 	otra.bando = 0
 	await arbol.physics_frame
 	_comprobar(tirador.aliado_en_trayectoria(doble, boca, blanco) != null, "sin fuego amigo (fácil) se comprueba igual")
-	ArmamentoNave.fuego_amigo = true
+	ReglasPartida.actual.fuego_amigo = true
 	for n in naves:
 		n.queue_free()
 
@@ -402,7 +402,7 @@ func _prueba_aliados_en_trayectoria() -> void:
 func _prueba_aliento() -> void:
 	print("Aliento de Batis")
 	# Aquí se mide el daño: los blancos tienen que aguantarlo.
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 	RocaBatalla.mapa = null
 	var d: DisenoNave = load("res://datos/cascos/forja/diseno_crisol.tres")
 	# En su propia escena: con ella se van también las ráfagas de partículas.
@@ -427,18 +427,18 @@ func _prueba_aliento() -> void:
 		_comprobar(r.dano[0] > 0.0 and r.dano[1] == 0.0, "a la de detrás no le llega")
 		dano.append(r.dano[0])
 	_comprobar(dano[1] < dano[0], "de lejos hace menos daño (%.0f y %.0f)" % dano)
-	ArmamentoNave.fuego_amigo = false
+	ReglasPartida.actual.fuego_amigo = false
 	arms[1].bando = 0
 	var aliada := await _disparo_aliento(arms, def)
 	_comprobar(aliada.dano[0] == 0.0 and aliada.dano[1] > 0.0, "sin fuego amigo pasa de largo a la aliada")
-	ArmamentoNave.fuego_amigo = true
+	ReglasPartida.actual.fuego_amigo = true
 	arms[1].bando = 1
 	naves[1].global_position = Vector3(3000, 0, 0)
 	naves[2].global_position = Vector3(0, 0, -def.alcance_max - 400.0)
 	var vacio := await _disparo_aliento(arms, def)
 	_comprobar(not vacio.choco and vacio.dano == [0.0, 0.0], "si no topa con nada no estalla ni daña")
 	_comprobar(RayoAliento.grosor_a(0.0, 100.0) == 1.0 and RayoAliento.grosor_a(100.0, 100.0) == 0.0, "se estrecha hasta quedar en nada")
-	ArmamentoNave.naves_hundibles = true
+	ReglasPartida.actual.naves_hundibles = true
 	escena.queue_free()
 	await arbol.process_frame
 
@@ -468,7 +468,7 @@ func _prueba_apagavelas() -> void:
 	arbol.root.add_child(tor)
 	tor.set_physics_process(false)
 	tor.global_position = arca._aliento.anc.global_position + Vector3(0, 0, -200)
-	ArmamentoNave.fuego_amigo = false
+	ReglasPartida.actual.fuego_amigo = false
 	await _pulso_apagavelas(arca, def)
 	_comprobar(crisol.sin_energia() and lejana.sin_energia(), "atraviesa la primera nave y apaga también la de detrás")
 	_comprobar(lejana.segundos_sin_energia() < crisol.segundos_sin_energia(), "de lejos el apagón dura menos (%.1f y %.1f s)" % [crisol.segundos_sin_energia(), lejana.segundos_sin_energia()])
@@ -493,7 +493,7 @@ func _prueba_apagavelas() -> void:
 	_comprobar(not lejana.sin_energia(), "la energía vuelve")
 	m.paso(0.5)
 	_comprobar(not is_equal_approx(lejana.nave.rotation.y, rumbo), "y vuelve a gobernar")
-	ArmamentoNave.fuego_amigo = true
+	ReglasPartida.actual.fuego_amigo = true
 	await _pulso_apagavelas(arca, def)
 	_comprobar(aliada.sin_energia(), "con fuego amigo también apaga a la aliada")
 	for a in todas:
@@ -699,8 +699,8 @@ func _prueba_flak() -> void:
 	var vecina := _montar_nave(_martillo_con({}), Vector3(7400 + blanco.caja.size.x + 5.0, 0, 0), 1)
 	RejillaEspacial.refrescar_ya()
 	# Las escenas de batalla probadas antes dejan puesto el blindaje de su dificultad.
-	var con_zonas := ArmamentoNave.blindaje_por_zonas
-	ArmamentoNave.blindaje_por_zonas = false
+	var con_zonas := ReglasPartida.actual.blindaje_por_zonas
+	ReglasPartida.actual.blindaje_por_zonas = false
 	var c := blanco.caja
 	var costado := blanco.nave.global_transform * Vector3(c.end.x, c.get_center().y, c.get_center().z)
 	tirador._al_impactar(blanco.nave, costado, 0.0, arma)
@@ -733,7 +733,7 @@ func _prueba_flak() -> void:
 		im._process(im._vida)
 		_comprobar(im.is_queued_for_deletion(), "y se va")
 	mundo.free()
-	ArmamentoNave.blindaje_por_zonas = con_zonas
+	ReglasPartida.actual.blindaje_por_zonas = con_zonas
 	for arm in [tirador, blanco, vecina]:
 		arm.nave.free()
 
@@ -790,15 +790,15 @@ func _prueba_torpedos_de_modulo() -> void:
 	print("Torpedos guiados y perforantes")
 	# Perforante: el blindaje de la zona no cuenta.
 	var arm := _montar_nave(_martillo_con({}), Vector3(6000, 0, 0), 1)
-	var con_blindaje := ArmamentoNave.blindaje_por_zonas
-	ArmamentoNave.blindaje_por_zonas = true
+	var con_blindaje := ReglasPartida.actual.blindaje_por_zonas
+	ReglasPartida.actual.blindaje_por_zonas = true
 	var proa := arm.nave.global_transform * Vector3(arm.caja.get_center().x, arm.caja.get_center().y, arm.caja.position.z)
 	arm._herir(arm.nave, 40.0, 0.0, "", proa)
 	var normal := arm.dano_recibido
 	arm.dano_recibido = 0.0
 	arm._herir(arm.nave, 40.0, 0.0, "", proa, false, true)
 	_comprobar(normal < 40.0 and is_equal_approx(arm.dano_recibido, 40.0), "el que atraviesa el blindaje pega entero: 40 en vez de %.0f" % normal)
-	ArmamentoNave.blindaje_por_zonas = con_blindaje
+	ReglasPartida.actual.blindaje_por_zonas = con_blindaje
 	_comprobar(is_equal_approx(HudBatalla.vida(arm), 1.0 - 40.0 / arm.casco_max()), "y la barra del casco baja (%.2f)" % HudBatalla.vida(arm))
 	arm.dano_recibido = 0.0
 	_comprobar(HudBatalla.vida(arm) == 1.0, "reparar la deja entera")

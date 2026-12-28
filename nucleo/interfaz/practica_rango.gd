@@ -123,11 +123,11 @@ func _ready() -> void:
 
 # Nadie se hunde en la demostración: el bucle repara a todas al empezar.
 func _enter_tree() -> void:
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 
 
 func _exit_tree() -> void:
-	ArmamentoNave.naves_hundibles = true
+	ReglasPartida.actual.naves_hundibles = true
 
 
 func _nave(d: DisenoNave) -> MotorNave:

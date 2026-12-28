@@ -167,7 +167,7 @@ func _prueba_titulo() -> void:
 	_comprobar(await _hasta_escena("res://escenas/prueba_ui_batalla.tscn"), "Ataque lleva a la batalla de ataque")
 	await arbol.process_frame
 	var b := arbol.current_scene
-	_comprobar(b._nivel == 0 and not ArmamentoNave.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b._nivel)
+	_comprobar(b._nivel == 0 and not ReglasPartida.actual.blindaje_por_zonas, "que empieza con las reglas de Armchair (nivel %d)" % b._nivel)
 	b.hud.pausar()
 	_comprobar(arbol.paused and b.hud._pausa.can_process(), "Esc para la batalla y su panel sigue vivo")
 	b.hud.reanudar()

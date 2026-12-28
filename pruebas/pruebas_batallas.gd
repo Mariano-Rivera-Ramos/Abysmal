@@ -3,6 +3,7 @@ extends "res://pruebas/base_pruebas.gd"
 
 
 func todas() -> void:
+	await _prueba_reglas_partida()
 	await _prueba_ia_flota()
 	await _prueba_final_batalla()
 	await _prueba_reaccion_enemiga()
@@ -10,6 +11,32 @@ func todas() -> void:
 	await _prueba_escaramuza()
 	await _prueba_editor()
 	await _prueba_editor_hadal()
+
+
+## Cada batalla pone las reglas de su dificultad y no se las deja a la siguiente.
+func _prueba_reglas_partida() -> void:
+	print("Reglas de la partida")
+	var fuego := AjustesBatalla.PERFILES.map(func(p: PerfilDificultad) -> bool: return p.fuego_amigo)
+	_comprobar(fuego == [false, true, true], "fuego amigo desde Staff, no en Armchair (%s)" % str(fuego))
+	var escena := load("res://escenas/prueba_ataque_arca.tscn") as PackedScene
+	var una := escena.instantiate()
+	arbol.root.add_child(una)
+	for i in fuego.size():
+		una.poner_nivel(i)
+		_comprobar(ReglasPartida.actual.fuego_amigo == fuego[i], "la batalla en %s lo pone así" % AjustesBatalla.PERFILES[i].nombre)
+	ReglasPartida.actual.naves_hundibles = false
+	una.poner_nivel(0)
+	_comprobar(not ReglasPartida.actual.naves_hundibles, "cambiar de dificultad no toca las demás reglas")
+	var otra := escena.instantiate()
+	arbol.root.add_child(otra)
+	_comprobar(ReglasPartida.actual.naves_hundibles, "la batalla siguiente estrena reglas")
+	var suyas := ReglasPartida.actual
+	una.queue_free()
+	await arbol.process_frame
+	_comprobar(ReglasPartida.actual == suyas, "y que se vaya la anterior no se las quita")
+	otra.queue_free()
+	await arbol.process_frame
+	_comprobar(ReglasPartida.actual != suyas and ReglasPartida.actual.naves_hundibles and ReglasPartida.actual.fuego_amigo, "sin batalla vuelven las de serie")
 
 
 ## La batalla termina cuando un bando se queda sin naves, y se puede repetir.

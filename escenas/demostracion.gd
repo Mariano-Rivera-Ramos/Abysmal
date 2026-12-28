@@ -98,7 +98,7 @@ func _crear_martillo_escolta() -> void:
 ## Las naves solo se hunden en el juego libre: el recorrido las necesita
 ## enteras. Cada capítulo repone las que falten y empieza sin daño.
 func _reponer_naves() -> void:
-	ArmamentoNave.naves_hundibles = _cap == TITULOS.size() - 1
+	ReglasPartida.actual.naves_hundibles = _cap == TITULOS.size() - 1
 	var sin_arca := arca.esta_hundida
 	var sin_martillo := martillo_enemigo.esta_hundida
 	Hundimiento.limpiar(self, 1)
@@ -127,10 +127,6 @@ func _al_hundirse_enemiga(n: Node3D) -> void:
 	if n == arca.nave and _patrulla:
 		_patrulla.kill()
 		_patrulla = null
-
-
-func _exit_tree() -> void:
-	ArmamentoNave.naves_hundibles = true
 
 
 func _crear_interfaz() -> void:

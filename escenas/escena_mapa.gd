@@ -23,6 +23,7 @@ const RADIO_CLIC := 30.0
 var vision: SistemaVision
 var marcas: MarcasContacto
 var _nivel := 0
+var _reglas: ReglasPartida
 ## Prueba: en Línea, quitar los círculos de luz (realce de lo que ves, luz de
 ## lectura) y dejar las luces del mundo sobre una luz general tenue.
 var _solo_luz_natural := false
@@ -37,6 +38,12 @@ var _zoom_limites := MandoCamara.ZOOM
 var _inclinacion_limites := MandoCamara.INCLINACION
 
 
+# La escena que la sustituye puede haber puesto ya las suyas.
+func _exit_tree() -> void:
+	if _reglas and ReglasPartida.actual == _reglas:
+		ReglasPartida.actual = ReglasPartida.new()
+
+
 # --- Niebla de guerra -----------------------------------------------------------
 
 func _montar_vision(nivel: int) -> void:
@@ -44,7 +51,9 @@ func _montar_vision(nivel: int) -> void:
 	vision = SistemaVision.new()
 	vision.name = "Vision"
 	vision.perfil = AjustesBatalla.PERFILES[nivel].duplicate()
-	_aplicar_reglas()
+	_reglas = ReglasPartida.new()
+	_reglas.poner_dificultad(vision.perfil)
+	ReglasPartida.actual = _reglas
 	vision.mapa = _mapa.get_node("Relieve")
 	add_child(vision)
 	_solo_luz_natural = "--sin-circulos" in OS.get_cmdline_user_args()
@@ -57,14 +66,8 @@ func _montar_vision(nivel: int) -> void:
 func poner_nivel(i: int) -> void:
 	_nivel = i
 	vision.perfil = AjustesBatalla.PERFILES[i].duplicate()
-	_aplicar_reglas()
+	_reglas.poner_dificultad(vision.perfil)
 	_aplicar_luz_natural()
-
-
-## Las reglas del nivel que valen para los dos bandos.
-func _aplicar_reglas() -> void:
-	ArmamentoNave.blindaje_por_zonas = vision.perfil.blindaje_por_zonas
-	RocaBatalla.amortigua_sonar = vision.perfil.roca_amortigua_sonar
 
 
 ## Armchair y Staff llevan siempre la luz general tenue; quitar los

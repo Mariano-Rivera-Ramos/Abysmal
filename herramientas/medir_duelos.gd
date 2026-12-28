@@ -65,13 +65,13 @@ func _initialize() -> void:
 	await process_frame
 	var pedidas := PackedStringArray()
 	var hechos := {}
-	ArmamentoNave.blindaje_por_zonas = true
+	ReglasPartida.actual.blindaje_por_zonas = true
 	# Nadie cae: así se miden a la vez los dos sentidos, también el de la nave que pierde.
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 	for a in OS.get_cmdline_user_args():
 		var valor := a.get_slice("=", 1)
 		if a.begins_with("--blindaje="):
-			ArmamentoNave.blindaje_por_zonas = valor == "si"
+			ReglasPartida.actual.blindaje_por_zonas = valor == "si"
 		elif a.begins_with("--naves="):
 			pedidas = valor.split(",")
 		elif a.begins_with("--hechos="):

@@ -874,7 +874,7 @@ func _capturar(carpeta: String) -> void:
 		get_tree().quit()
 		return
 	# El resto de la secuencia necesita al Arca entera hasta el final.
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 	if "--solo-angulo" in OS.get_cmdline_user_args():
 		await _capturar_angulo(carpeta)
 		get_tree().quit()

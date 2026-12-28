@@ -484,7 +484,7 @@ func _capturar(carpeta: String) -> void:
 		get_tree().quit()
 		return
 	# Mide y fotografía con los blancos enteros.
-	ArmamentoNave.naves_hundibles = false
+	ReglasPartida.actual.naves_hundibles = false
 	await _esperar(0.5)
 	if "--punteria" in OS.get_cmdline_user_args():
 		await _medir_punteria(carpeta)
@@ -672,7 +672,7 @@ func _medir_punteria(carpeta: String) -> void:
 	_texto.visible = false
 	crear_flota(10)
 	for anticipar in [false, true]:
-		ArmamentoNave.anticipar = anticipar
+		ReglasPartida.actual.anticipar = anticipar
 		reiniciar_con_dificultad(0)
 		_patrullar_martillo()
 		await _esperar(1.0)
@@ -689,4 +689,4 @@ func _medir_punteria(carpeta: String) -> void:
 		var nombre := "con_anticipacion" if anticipar else "sin_anticipacion"
 		print("Puntería %s: %d impactos de %d disparos (%.1f %%), %.0f de daño en 40 s" % [nombre, impactos_martillo, disparos, 100.0 * impactos_martillo / maxf(disparos, 1.0), dano_martillo])
 		await _foto(carpeta, "punteria_%s" % nombre)
-	ArmamentoNave.anticipar = true
+	ReglasPartida.actual.anticipar = true
