@@ -346,7 +346,7 @@ func _capturar(carpeta: String) -> void:
 	_alternar_escenarios()
 	get_window().size = Vector2i(1152, 648)
 	await Capturas.foto(self, carpeta, "07_ventana_pequena", 0.5)
-	get_window().size = Vector2i(1920, 1080)
+	get_window().size = Capturas.VENTANA
 	for i in NAVES.size():
 		cambiar_nave(1)
 		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]

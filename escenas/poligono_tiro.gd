@@ -237,10 +237,7 @@ func _captura(carpeta: String, nombre: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("Captura (sin imagen): ", nombre, "  daño: ", _blancos.map(func(b): return roundi(b.dano_recibido)))
 		return
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	img.save_png(carpeta.path_join(nombre + ".png"))
-	print("Captura: ", nombre)
+	await Capturas.foto(self, carpeta, nombre)
 
 
 func _esperar(segundos: float) -> void:
