@@ -56,6 +56,10 @@ func _initialize() -> void:
 		print("  FALLA no existe _prueba_%s" % nombre)
 		fallos += 1
 		total += 1
+	if total == 0:
+		print("  FALLA no hay ninguna prueba en res://pruebas")
+		fallos += 1
+		total += 1
 	BasePruebas._borrar_flota_de_prueba()
 	if fallos > 0:
 		print(ARREGLAR_LA_RAIZ)
