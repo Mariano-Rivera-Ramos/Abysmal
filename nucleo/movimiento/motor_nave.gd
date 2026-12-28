@@ -661,14 +661,13 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 	var fin := _fuera_del_casco(meta, popa_m, proa_m, r)
 	puntos.append(fin)
 	var delante := proa() * _sentido
-	var mejor := INF
-	var elegida := Vector3.ZERO
+	var hilos: Array[PackedVector3Array] = []
+	var costes := PackedFloat32Array()
 	for s: float in [1.0, -1.0]:
 		# Un hilo tenso por ese lado: de cada punto, al que deja a los demás dentro.
+		var hilo := PackedVector3Array([inicio])
 		var p := inicio
 		var largo_rodeo := 0.0
-		var salida := Vector3.ZERO
-		var roca := false
 		for paso_hilo in puntos.size():
 			var sig := p
 			for q in puntos:
@@ -676,23 +675,30 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 					continue
 				if sig == p or (sig - p).cross(q - p).y * s > 0.0:
 					sig = q
-			if paso_hilo == 0:
-				salida = (sig - p).normalized()
-			var tramo := sig.distance_to(p)
-			largo_rodeo += tramo
-			# La roca puede cortar el rodeo en cualquier tramo, no solo a la salida.
-			if mapa and not roca and tramo > 0.5:
-				roca = _rayo_libre(p, (sig - p) / tramo, tramo) < tramo
+			largo_rodeo += sig.distance_to(p)
 			p = sig
+			hilo.append(p)
 			if sig == fin:
 				break
-		var coste := largo_rodeo - PREMIO_RUMBO * salida.dot(delante)
-		if roca:
-			coste += CASTIGO_ROCA
-		if coste < mejor:
-			mejor = coste
-			elegida = salida
-	return elegida
+		hilos.append(hilo)
+		costes.append(largo_rodeo - PREMIO_RUMBO * (hilo[1] - inicio).normalized().dot(delante))
+	# Buscar roca cuesta: si el lado más corto está libre, el otro no se mira.
+	var corto := 0 if costes[0] <= costes[1] else 1
+	var otro := 1 - corto
+	if _corta_roca(hilos[corto]) and (costes[otro] < costes[corto] + CASTIGO_ROCA and not _corta_roca(hilos[otro])):
+		corto = otro
+	return (hilos[corto][1] - inicio).normalized()
+
+
+## ¿Corta la roca algún tramo de `hilo`? No basta con mirar la salida.
+func _corta_roca(hilo: PackedVector3Array) -> bool:
+	if mapa == null:
+		return false
+	for i in range(1, hilo.size()):
+		var tramo := hilo[i].distance_to(hilo[i - 1])
+		if tramo > 0.5 and _rayo_libre(hilo[i - 1], (hilo[i] - hilo[i - 1]) / tramo, tramo) < tramo:
+			return true
+	return false
 
 
 ## `p`, o si está a menos de `r` metros del eje del casco, el borde más cercano.
@@ -710,8 +716,9 @@ static func _fuera_del_casco(p: Vector3, popa_m: Vector3, proa_m: Vector3, r: fl
 func _apartarse(otras: Array[MotorNave]) -> Vector3:
 	var empuje := Vector3.ZERO
 	var margen := MARGEN_NAVES + ancho
+	var barro := absf(velocidad) + absf(_omega) * largo * 0.5
 	for m in otras:
-		var barrido := absf(m.velocidad) + absf(velocidad) + (absf(m._omega) * m.largo + absf(_omega) * largo) * 0.5
+		var barrido := barro + absf(m.velocidad) + absf(m._omega) * m.largo * 0.5
 		if not _puede_estar_a(m, margen + barrido * PREVER) or _me_cede_el_paso(m):
 			continue
 		var h := holgura_con(m)
@@ -787,6 +794,9 @@ func _esquivar_roca(querida: Vector3) -> Vector3:
 
 ## Metros libres de roca desde `desde` en la dirección `dir`, hasta `alcance`.
 func _rayo_libre(desde: Vector3, dir: Vector3, alcance: float) -> float:
+	# En agua abierta no hace falta mirar punto a punto.
+	if RutasMapa.de(mapa).agua_segura(desde) > alcance + ancho * 0.5:
+		return alcance
 	var paso := 10.0
 	var d := paso
 	while d <= alcance:

@@ -118,6 +118,12 @@ func holgura_en(p: Vector3) -> float:
 	return dist_roca[c.y * celdas.x + c.x]
 
 
+## Metros alrededor de `p` en los que seguro que no hay roca. `dist_roca` mide por la
+## rejilla, hasta un 8 % de más en diagonal y entre centros de celda: aquí se descuenta.
+func agua_segura(p: Vector3) -> float:
+	return holgura_en(p) / 1.0824 - CELDA * 1.5
+
+
 ## ¿Cabe aquí una nave que necesita `holgura` metros hasta la roca?
 func cabe(p: Vector3, holgura: float) -> bool:
 	return holgura_en(p) >= _redondear(holgura)

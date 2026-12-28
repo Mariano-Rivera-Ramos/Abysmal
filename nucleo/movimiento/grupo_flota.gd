@@ -27,7 +27,8 @@ signal sin_ruta(naves: Array[MotorNave])
 
 const GRUPO := &"grupos_flota"
 
-## Segundos entre dos rutas de una rezagada cuando su puesto ya no se mueve.
+## Segundos entre dos rutas de una rezagada: si su puesto se ha movido y si no.
+const REPASO := 2.0
 const REPASO_QUIETA := 20.0
 
 ## Fracción de la velocidad de la más lenta a la que marcha la formación.
@@ -47,9 +48,9 @@ const ESPERA_MINIMA := 0.3
 const RECODO := 25.0
 ## Al girar en el sitio los puestos saltan como mucho esto; el resto lo giran al paso de
 ## la formación. De golpe, en media vuelta todas cruzarían por el centro a la vez.
+const SALTO_EN_EL_SITIO := deg_to_rad(97.0)
 ## Si la formación cambia de rumbo más que esto, se reparten otra vez todos los puestos.
 const MEDIA_VUELTA := deg_to_rad(95.0)
-const SALTO_EN_EL_SITIO := deg_to_rad(97.0)
 ## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
 ## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
 const SIGILO := 0.5
@@ -117,7 +118,8 @@ var _atascado := 0.0
 ## Camino de cada nave en la orden actual (en formación), ya rodeando la roca.
 var _planes: Array[PackedVector3Array] = []
 ## Naves que se han quedado atrás tras la roca: van por su propia ruta hasta su
-## puesto (segundos hasta rehacerla) y vuelven a la formación al alcanzarlo.
+## puesto y vuelven a la formación al alcanzarlo. {nave: [segundos desde que se midió su
+## ruta, el puesto al que iba]}.
 var _rezagadas := {}
 ## Para ver si una nave se acerca a su puesto: {nave: [mejor distancia, segundos sin mejorar]}.
 var _progreso := {}
@@ -249,6 +251,8 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 	_progreso.clear()
 	for m in motores:
 		m.orden_nueva(destino)
+		if _rezagadas.has(m):
+			_rezagadas[m][0] = INF  # la orden nueva pide ruta ya
 	moviendo = not motores.is_empty()
 	if motores.is_empty():
 		pass
@@ -629,7 +633,7 @@ func _vigilar_rezagadas(marcha_: Vector3) -> void:
 		var atascada: bool = p[1] > 6.0 and absf(m.velocidad) < 2.0
 		var delante := moviendo and (_ultimos[i] - pos).dot(marcha_) < 0.0
 		if d > lejos and (atascada or (not delante and not _linea_cabe(rutas, pos, _ultimos[i], m.ancho * 0.5))):
-			_rezagadas[m] = 0.0
+			_rezagadas[m] = [INF, Vector3.INF]
 			_progreso.erase(m)
 
 
@@ -830,6 +834,8 @@ func _repartir(en: Vector3, rumbo_: float, todas := false) -> bool:
 					motores[j] = a
 					cambio = true
 					alguna = true
+	for i in motores.size():
+		motores[i].turno = i
 	return alguna
 
 
@@ -1045,11 +1051,14 @@ func paso(delta: float) -> void:
 			v += Vector3(_giro_actual * r.z, 0.0, -_giro_actual * r.x)
 		var m := motores[i]
 		if _rezagadas.has(m):
-			_rezagadas[m] -= delta
-			if _rezagadas[m] <= 0.0:
-				# Con el puesto quieto sigue la ruta que lleva: medirla otra vez a media
-				# maniobra le cambiaba la proa por la popa y no salía de la roca.
-				_rezagadas[m] = 2.0 if moviendo else REPASO_QUIETA
+			var repaso: Array = _rezagadas[m]
+			repaso[0] += delta
+			# Con el puesto quieto sigue la ruta que lleva: medirla otra vez a media
+			# maniobra le cambiaba la proa por la popa y no salía de la roca.
+			var movido := MotorNave.distancia_plana(p, repaso[1]) > MotorNave.LLEGADA
+			if repaso[0] >= (REPASO if movido else REPASO_QUIETA):
+				repaso[0] = 0.0
+				repaso[1] = p
 				var ruta := RutasMapa.de(_mapa()).ruta(m.nave.global_position, p, m.holgura())
 				if ruta.size() > 1:
 					m.ir_por(ruta, rumbo)

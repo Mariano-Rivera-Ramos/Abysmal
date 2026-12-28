@@ -3393,6 +3393,7 @@ func _prueba_despegue() -> void:
 	_prueba_media_vuelta_repetida()
 	_prueba_formacion_sin_lider()
 	_prueba_formacion_rehecha()
+	_prueba_rezagada_orden_nueva()
 
 
 ## En un recodo cerrado la formación gira con la más grande, sin pararse a que las de
@@ -3513,6 +3514,43 @@ func _prueba_formacion_rehecha() -> void:
 			antes = m._sentido
 	_comprobar(cambios <= 2, "la que ya está junto a su sitio de llegada no duda (%d cambios de sentido)" % cambios, "GrupoFlota._hacia_el_final")
 	_borrar_grupo(g)
+
+
+## Una rezagada tras la roca, con la formación ya parada, atiende enseguida una orden nueva.
+func _prueba_rezagada_orden_nueva() -> void:
+	var mapa := MapaAbismo.new()
+	mapa.tamano = Vector2(3000, 3000)
+	mapa.resolucion = 20.0
+	mapa.despliegues = PackedVector2Array()
+	var meseta := FormacionMeseta.new()
+	meseta.radio = 300.0
+	meseta.altura = 200.0
+	meseta.alargamiento = 1.0
+	meseta.irregularidad = 0.0
+	mapa.add_child(meseta)
+	root.add_child(mapa)
+	var g := _grupo_formado(FLOTA_LIGERA, FormacionFlota.Tipo.ESCOLTA, Vector3(-800, 0, 0), 160.0, 0.0)
+	for m in g.motores:
+		m.mapa = mapa
+	var ultima: MotorNave = g.motores[-1]
+	ultima.nave.global_position = Vector3(700, 0, 0)
+	for paso in 90:
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+	var iba := MotorNave.distancia_plana(ultima._destino, g.puestos_mundo()[-1])
+	_comprobar(g._rezagadas.has(ultima) and not g.moviendo and iba < 30.0, "con la formación parada, la que está tras la roca va por su ruta al puesto")
+	g.mover_a(Vector3(-800, 0, 600), 0.0)
+	for paso in 6:
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+	var i := g.motores.find(ultima)
+	var hasta_el_nuevo := MotorNave.distancia_plana(ultima._destino, g.puestos_mundo()[i])
+	_comprobar(g._rezagadas.has(ultima) and hasta_el_nuevo < 30.0 and MotorNave.distancia_plana(g._rezagadas[ultima][1], g._ultimos[i]) < 30.0, "y con una orden nueva cambia de ruta enseguida (a %.0f m del puesto)" % hasta_el_nuevo)
+	# Con la formación andando el puesto apenas se ha movido: que lo siga.
+	for paso in 30 * 10:
+		_simular_grupo(g, 1.0 / 30.0, func(): return false)
+	if g._rezagadas.has(ultima):
+		_comprobar(MotorNave.distancia_plana(ultima._destino, g._ultimos[g.motores.find(ultima)]) < 80.0, "y 10 s después va al puesto nuevo, no al viejo")
+	_borrar_grupo(g)
+	mapa.free()
 
 
 ## Sin la líder no queda nadie en el centro: la formación gira al paso de las de fuera.
