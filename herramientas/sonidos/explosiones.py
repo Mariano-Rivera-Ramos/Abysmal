@@ -4,12 +4,14 @@ Cada función devuelve capas ya colocadas en segundos. También es una herramien
 
     python explosiones.py base <script.py> <carpeta> [--variaciones 3] [--ajuste NOMBRE=VALOR ...]
     python explosiones.py callar <carpeta_render> <sonido> <desde> <hasta>
+    python explosiones.py escuchar <carpeta_render> <carpeta_nueva>
 """
 import argparse
 import importlib.util
 import json
 import random
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -133,6 +135,15 @@ def callar(carpeta, sonido, desde, hasta):
     print(f'{len(archivos)} archivos con silencio exacto de {desde} a {hasta} s')
 
 
+def escuchar(render, copia, silencio=1.0):
+    """Copia un render con silencio delante y detrás de cada WAV: el móvil se come el principio. El original, para el juego, no se toca."""
+    shutil.copytree(render, copia)
+    for ruta in copia.rglob('*.wav'):
+        x, formato = wav.read(ruta)
+        hueco = round(silencio * formato['rate'])
+        wav.write(ruta, np.pad(x, ((hueco, hueco), (0, 0))), rate=formato['rate'], bits=formato['bits'], dither=False)
+
+
 def main():
     p = argparse.ArgumentParser(description='Herramientas para explosiones submarinas')
     orden = p.add_subparsers(dest='orden', required=True)
@@ -146,9 +157,14 @@ def main():
     c.add_argument('sonido')
     c.add_argument('desde', type=float)
     c.add_argument('hasta', type=float)
+    e = orden.add_parser('escuchar')
+    e.add_argument('render', type=Path)
+    e.add_argument('copia', type=Path)
     a = p.parse_args()
     if a.orden == 'base':
         base(a.script, a.carpeta, a.variaciones, {k: json.loads(v) for k, v in (t.split('=') for t in a.ajuste)})
+    elif a.orden == 'escuchar':
+        escuchar(a.render, a.copia)
     else:
         callar(a.carpeta, a.sonido, a.desde, a.hasta)
 

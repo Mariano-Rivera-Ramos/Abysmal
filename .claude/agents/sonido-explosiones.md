@@ -66,7 +66,9 @@ explosiones, va a las piezas.
 
 6. **Mira todos los espectrogramas** y corrige: líneas horizontales finas tras el golpe son notas; un segundo golpe tan claro como
    el primero parece otra explosión; las roturas tienen que verse como rayas verticales, no como manchas. Tres vueltas como mínimo.
-7. **Entrega.** `sfx audition /tmp/r` hace la página para escuchar, siempre después de `callar`. Copia WAV, página y diseño a una
+7. **Entrega.** A Mariano dale siempre copias con 1 s de silencio delante y detrás: `$PY herramientas/sonidos/explosiones.py
+   escuchar /tmp/r /tmp/oir`, después de `callar`, y `sfx audition /tmp/oir` hace su página. Los WAV sin silencio son los del juego:
+   guárdalos aparte y dilo. Copia todo con el diseño a una
    carpeta nueva de `/mnt/project-files/sonidos/`, sin pisar versiones anteriores.
 
 ## Trampas conocidas
