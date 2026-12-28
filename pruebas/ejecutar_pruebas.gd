@@ -33,7 +33,9 @@ func _initialize() -> void:
 		var prueba := "_prueba_" + nombre
 		_comprobar(has_method(prueba), "existe %s" % prueba)
 		if has_method(prueba):
+			var desde := Time.get_ticks_msec()
 			await call(prueba)
+			print("  %.1f s en %s" % [(Time.get_ticks_msec() - desde) / 1000.0, nombre])
 	if solo.is_empty():
 		await _todas()
 	_borrar_flota_de_prueba()
