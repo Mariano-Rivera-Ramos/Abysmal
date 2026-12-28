@@ -78,6 +78,13 @@
 3. Hace maquetas de concepto. Para que la nave pelee en Godot, sigue con la skill
    [`nave-jugable`](.claude/skills/nave-jugable/SKILL.md).
 
+## Sonidos de explosiones: usa el agente sonidista
+
+1. **Si Mariano pide el sonido de algo que revienta bajo el agua**, o cambiar uno, encárgaselo al agente
+   [`sonido-explosiones`](.claude/agents/sonido-explosiones.md) (subagente, en la nube y sin Venator). Encargo: qué revienta, facción,
+   tamaño, duración y el segundo en que estalla el efecto visual, si lo hay.
+2. Nadie mete sonidos en el juego hasta que Mariano lo pida.
+
 ## La copia de Mariano
 
 - Para poner al día `C:\Users\maria\Godot\Abysmal`, usa siempre la skill
