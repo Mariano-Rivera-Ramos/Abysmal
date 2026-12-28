@@ -23,6 +23,12 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
+## Metros que corre la punta entre dos comprobaciones de si cabe el giro.
+const PASO_CABE := 2.0
+## Al esquivar la roca, lo que pesa apartarse del desvío que ya llevaba, frente a desviarse.
+const PESO_ESQUIVE := 0.5
+## Al girar en marcha no baja de esta fracción de su velocidad.
+const PASO_EN_GIRO := 0.25
 ## Una orden que se desvía esto de la anterior va a otro lado (radianes).
 const OTRA_DIRECCION := PI / 4.0
 ## Para despegarse de la roca retrocede a esta fracción de su velocidad máxima, al
@@ -36,8 +42,12 @@ const VELOCIDAD_TAPADA := 1.0
 const MARGEN_ROCA := 10.0
 ## Metros de agua que deja una nave con las demás, además de su ancho.
 const MARGEN_NAVES := 8.0
+## Segundos por delante con los que cuenta al apartarse de una nave que se le acerca.
+const PREVER := 1.5
+## Casi parada, segundos que mantiene ir de proa o de popa antes de cambiar otra vez.
+const SENTIDO_MIN := 1.0
 ## Las chicas rodean a las grandes de su bando a esta distancia del casco (m)...
-const MARGEN_RODEO := 10.0
+const MARGEN_RODEO := 16.0
 ## ...cuentan con lo que la grande va a avanzar en estos segundos...
 const AVISO_PASO := 12.0
 ## ...y miran si se cruza en estos metros de camino.
@@ -108,6 +118,13 @@ var _sitio_fijo := Vector3.ZERO
 ## Hacia dónde la mandaba la orden con la que se atascó.
 var _hacia_orden := Vector3.ZERO
 var _atascada := 0.0
+## Por dónde esquivaba la roca en el paso anterior (cero = no esquivaba).
+var _esquive := Vector3.ZERO
+## Puesto en su formación (0, la líder): entre naves iguales, la de número más alto cede.
+var turno := 0
+## Lo que está girando (rad/s) y lo que falta para poder cambiar de sentido (s).
+var _omega := 0.0
+var _t_sentido := 0.0
 
 
 ## Pone a una nave el motor de su casco.
@@ -179,6 +196,8 @@ static func de(n: Node) -> MotorNave:
 ## Ir a `punto` y, al llegar, girar hasta mirar a `rumbo` (radianes, como
 ## rotation.y; NAN = como llegue).
 func ir_a(punto: Vector3, rumbo := NAN) -> void:
+	if distancia_plana(punto, _destino) > LLEGADA:
+		_salir_de_proa()
 	_ruta = PackedVector3Array()
 	_destino = punto
 	_vel_destino = Vector3.ZERO
@@ -191,6 +210,8 @@ func ir_por(ruta: PackedVector3Array, rumbo := NAN) -> void:
 	if ruta.size() <= 1:
 		ir_a(ruta[0] if ruta.size() == 1 else nave.global_position, rumbo)
 		return
+	if distancia_plana(ruta[ruta.size() - 1], _destino) > LLEGADA:
+		_salir_de_proa()
 	_ruta = ruta
 	_tramo = 1
 	_sentidos = planear_sentidos(ruta, nave.rotation.y, _sentido, rumbo)
@@ -218,7 +239,14 @@ func orden_nueva(punto: Vector3) -> void:
 	if atascada and _hacia_orden != Vector3.ZERO and hacia.angle_to(_hacia_orden) < OTRA_DIRECCION:
 		return
 	_hacia_orden = hacia
+	_salir_de_proa()
 	soltar_despegue()
+
+
+## Una nave quieta no va ya de popa: en la duda, sale de proa.
+func _salir_de_proa() -> void:
+	if absf(velocidad) < 0.5:
+		_sentido = 1.0
 
 
 ## Olvida el atasco en el que estuviera.
@@ -390,7 +418,8 @@ func paso(delta: float) -> void:
 	if not _activo and querida != Vector3.ZERO:
 		# Parada y sin órdenes: se aparta y luego vuelve a donde estaba.
 		ir_a(pos, nave.rotation.y)
-	querida += _apartarse(otras)
+	var cerca := _cercanas(otras)
+	querida += _apartarse(cerca)
 	querida = _esquivar_roca(querida)
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
@@ -399,6 +428,7 @@ func paso(delta: float) -> void:
 		_despegue -= delta
 		if _despegue <= 0.0:
 			_cambiar_de_extremo()
+	_t_sentido -= delta
 	if _sentido_fijo != 0.0 and distancia_plana(pos, _sitio_fijo) > largo:
 		_sentido_fijo = 0.0
 	if querida.length() > 0.6 and not (llegado and querida.length() < 2.0):
@@ -407,12 +437,15 @@ func paso(delta: float) -> void:
 		elif intermedio:
 			_sentido = _sentidos[_tramo]
 		else:
-			_sentido = sentido_hacia(rumbo_de(querida), nave.rotation.y, _sentido, _rumbo if _activo else NAN)
+			var nuevo := sentido_hacia(rumbo_de(querida), nave.rotation.y, _sentido, _rumbo if _activo else NAN)
+			if nuevo != _sentido and (_t_sentido <= 0.0 or absf(velocidad) > 2.0):
+				_sentido = nuevo
+				_t_sentido = SENTIDO_MIN
 		giro = (proa() * _sentido).signed_angle_to(querida, Vector3.UP)
 		# Con el destino de lado, avanza poco y gira: describe un arco corto en
 		# vez de dar vueltas alrededor del punto.
 		var radio_giro := maxf(absf(velocidad), 1.0) / deg_to_rad(giro_grados_s)
-		var avance := clampf(cos(giro), 0.25, 1.0)
+		var avance := clampf(cos(giro), PASO_EN_GIRO, 1.0)
 		if absf(giro) > PI / 3.0 and d < radio_giro * 2.0:
 			avance = 0.0
 		objetivo_vel = querida.length() * avance * _sentido
@@ -422,7 +455,9 @@ func paso(delta: float) -> void:
 			else:
 				objetivo_vel = _sentido_despegue * velocidad_max * DESPEGUE
 	else:
-		_sentido = 1.0
+		# Con una orden conserva el sentido: si la empujan un poco en su sitio, no duda.
+		if not _activo:
+			_sentido = 1.0
 		var quieta := _rumbo_quieta(delta)
 		if not is_nan(quieta):
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
@@ -442,6 +477,7 @@ func paso(delta: float) -> void:
 		if (_libre(p0 + medio) and not _libre(p0 + girado)) or (_libre(p0 - medio) and not _libre(p0 - girado)):
 			giro_paso = 0.0
 	nave.rotate_y(giro_paso)
+	_omega = giro_paso / maxf(delta, 0.0001)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
 	var acel := aceleracion * (FRENO if frena and not a_oscuras else 1.0)
 	var limite := velocidad_max * maxf(factor(), 1.0)
@@ -466,7 +502,7 @@ func paso(delta: float) -> void:
 		nave.global_position = siguiente
 		if sentido == _sentido:
 			_atascada = 0.0
-	_separar(otras)
+	_separar(cerca)
 	_luces_motor(a_oscuras)
 
 
@@ -496,7 +532,7 @@ func grueso() -> float:
 
 
 ## Distancia entre cascos (negativa si se meten uno en otro) y dirección para
-## apartarse de la otra nave.
+## apartarse de la otra nave. `mio` y `suyo`: los puntos más cercanos de cada eje.
 func holgura_con(otra: MotorNave) -> Dictionary:
 	var a := segmento()
 	var b := otra.segmento()
@@ -507,7 +543,13 @@ func holgura_con(otra: MotorNave) -> Dictionary:
 		lejos = nave.global_position - otra.nave.global_position
 		lejos.y = 0.0
 		d = 0.0
-	return {"holgura": d - grueso() - otra.grueso(), "dir": lejos.normalized() if lejos.length() > 0.01 else Vector3.RIGHT}
+	return {"holgura": d - grueso() - otra.grueso(), "dir": lejos.normalized() if lejos.length() > 0.01 else Vector3.RIGHT, "mio": cerca[0], "suyo": cerca[1]}
+
+
+## Velocidad de ese punto del casco: la de avance más la del giro (la punta barre).
+func _velocidad_en(p: Vector3) -> Vector3:
+	var r := p - nave.global_position
+	return proa() * velocidad + Vector3(_omega * r.z, 0.0, -_omega * r.x)
 
 
 ## Las demás naves de su mundo 3D: la práctica del glosario tiene el suyo, y puede
@@ -520,6 +562,22 @@ func _otras() -> Array[MotorNave]:
 	for n: Node3D in get_tree().get_nodes_in_group(GRUPO):
 		if n != nave and not n.is_queued_for_deletion() and n.get_world_3d() == mundo:
 			lista.append(de(n))
+	return lista
+
+
+## Las que pueden acabar tan cerca que haya que apartarse o separarse de ellas. Se mira una
+## vez por paso; las demás, casi todas, ya no se vuelven a mirar.
+func _cercanas(otras: Array[MotorNave]) -> Array[MotorNave]:
+	var lista: Array[MotorNave] = []
+	var p := nave.global_position
+	var fijo := maxf(largo, ancho) * 0.5 + MARGEN_NAVES + ancho + 5.0 + (absf(velocidad) + absf(_omega) * largo * 0.5) * PREVER
+	for m in otras:
+		var q := m.nave.global_position
+		var alcance := fijo + maxf(m.largo, m.ancho) * 0.5 + (absf(m.velocidad) + absf(m._omega) * m.largo * 0.5) * PREVER
+		var x := p.x - q.x
+		var z := p.z - q.z
+		if x * x + z * z < alcance * alcance:
+			lista.append(m)
 	return lista
 
 
@@ -542,7 +600,7 @@ func _es_de_mi_bando(m: MotorNave) -> bool:
 ## ¿Tiene `m` que quitarse del camino de esta nave? Las chicas ceden el paso a las
 ## grandes de su bando, y las grandes no se desvían ni frenan por ellas.
 func _me_cede_el_paso(m: MotorNave) -> bool:
-	return m.tamano < tamano and _es_de_mi_bando(m)
+	return (m.tamano < tamano or (turno < m.turno and m.tamano == tamano)) and _es_de_mi_bando(m)
 
 
 ## La velocidad que lleva a `hasta` sin cruzarse con las naves más grandes de su
@@ -557,7 +615,13 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 	var proa_m := Vector3.ZERO
 	var radio_m := 0.0
 	var tapa := false
+	var corre := _vel_destino.length()
 	for m in otras:
+		# Lo barato primero: esto se mira en cada paso con cada pareja de naves.
+		if m.tamano < tamano or (m.tamano == tamano and m.turno >= turno):
+			continue
+		if distancia_plana(pos, m.nave.global_position) > m.grueso() + (largo + m.largo) * 0.5 + MARGEN_RODEO + (absf(m.velocidad) + corre) * AVISO_PASO + MIRA_RODEO:
+			continue
 		if not m._me_cede_el_paso(self):
 			continue
 		# La grande, estirada por delante con lo que avanzará respecto a `hasta`.
@@ -620,14 +684,13 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 	var fin := _fuera_del_casco(meta, popa_m, proa_m, r)
 	puntos.append(fin)
 	var delante := proa() * _sentido
-	var mejor := INF
-	var elegida := Vector3.ZERO
+	var hilos: Array[PackedVector3Array] = []
+	var costes := PackedFloat32Array()
 	for s: float in [1.0, -1.0]:
 		# Un hilo tenso por ese lado: de cada punto, al que deja a los demás dentro.
+		var hilo := PackedVector3Array([inicio])
 		var p := inicio
 		var largo_rodeo := 0.0
-		var salida := Vector3.ZERO
-		var roca := false
 		for paso_hilo in puntos.size():
 			var sig := p
 			for q in puntos:
@@ -635,23 +698,30 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 					continue
 				if sig == p or (sig - p).cross(q - p).y * s > 0.0:
 					sig = q
-			if paso_hilo == 0:
-				salida = (sig - p).normalized()
-			var tramo := sig.distance_to(p)
-			largo_rodeo += tramo
-			# La roca puede cortar el rodeo en cualquier tramo, no solo a la salida.
-			if mapa and not roca and tramo > 0.5:
-				roca = _rayo_libre(p, (sig - p) / tramo, tramo) < tramo
+			largo_rodeo += sig.distance_to(p)
 			p = sig
+			hilo.append(p)
 			if sig == fin:
 				break
-		var coste := largo_rodeo - PREMIO_RUMBO * salida.dot(delante)
-		if roca:
-			coste += CASTIGO_ROCA
-		if coste < mejor:
-			mejor = coste
-			elegida = salida
-	return elegida
+		hilos.append(hilo)
+		costes.append(largo_rodeo - PREMIO_RUMBO * (hilo[1] - inicio).normalized().dot(delante))
+	# Buscar roca cuesta: si el lado más corto está libre, el otro no se mira.
+	var corto := 0 if costes[0] <= costes[1] else 1
+	var otro := 1 - corto
+	if _corta_roca(hilos[corto]) and (costes[otro] < costes[corto] + CASTIGO_ROCA and not _corta_roca(hilos[otro])):
+		corto = otro
+	return (hilos[corto][1] - inicio).normalized()
+
+
+## ¿Corta la roca algún tramo de `hilo`? No basta con mirar la salida.
+func _corta_roca(hilo: PackedVector3Array) -> bool:
+	if mapa == null:
+		return false
+	for i in range(1, hilo.size()):
+		var tramo := hilo[i].distance_to(hilo[i - 1])
+		if tramo > 0.5 and _rayo_libre(hilo[i - 1], (hilo[i] - hilo[i - 1]) / tramo, tramo) < tramo:
+			return true
+	return false
 
 
 ## `p`, o si está a menos de `r` metros del eje del casco, el borde más cercano.
@@ -669,12 +739,17 @@ static func _fuera_del_casco(p: Vector3, popa_m: Vector3, proa_m: Vector3, r: fl
 func _apartarse(otras: Array[MotorNave]) -> Vector3:
 	var empuje := Vector3.ZERO
 	var margen := MARGEN_NAVES + ancho
+	var barro := absf(velocidad) + absf(_omega) * largo * 0.5
 	for m in otras:
-		if not _puede_estar_a(m, margen) or _me_cede_el_paso(m):
+		var barrido := barro + absf(m.velocidad) + absf(m._omega) * m.largo * 0.5
+		if not _puede_estar_a(m, margen + barrido * PREVER) or _me_cede_el_paso(m):
 			continue
 		var h := holgura_con(m)
-		if h.holgura < margen:
-			empuje += (h.dir as Vector3) * (margen - float(h.holgura)) * 0.8
+		var relativa := m._velocidad_en(h.suyo) - _velocidad_en(h.mio)
+		# Lo que quedará entre los dos cascos si siguen acercándose así.
+		var quedara: float = h.holgura - maxf(relativa.dot(h.dir), 0.0) * PREVER
+		if quedara < margen:
+			empuje += (h.dir as Vector3) * (margen - quedara) * 0.8
 	return empuje.limit_length(velocidad_max * 0.5)
 
 
@@ -695,7 +770,7 @@ func _separar(otras: Array[MotorNave]) -> void:
 ## ¿Puede girar `giro` radianes en el sitio sin que la proa ni la popa toquen roca?
 func _cabe_girar(giro: float) -> bool:
 	var medio := proa() * largo * 0.5
-	var pasos := ceili(absf(giro) / deg_to_rad(10.0))
+	var pasos := ceili(absf(giro) * largo * 0.5 / PASO_CABE)
 	for i in range(1, pasos + 1):
 		var girado := medio.rotated(Vector3.UP, giro * i / pasos)
 		if not (_libre(nave.global_position + girado) and _libre(nave.global_position - girado)):
@@ -711,17 +786,29 @@ func _libre(p: Vector3) -> bool:
 ## y frena según lo cerca que esté la roca.
 func _esquivar_roca(querida: Vector3) -> Vector3:
 	if mapa == null or querida.length() < 0.1:
+		_esquive = Vector3.ZERO
 		return querida
 	var alcance := largo * 0.5 + maxf(absf(velocidad), 5.0) * 3.0
 	var pos := nave.global_position
 	var dir := querida.normalized()
 	if _rayo_libre(pos, dir, alcance) >= alcance:
+		_esquive = Vector3.ZERO
 		return querida
+	# El desvío más corto, con ventaja para el que ya llevaba: si no, dos salidas
+	# parecidas se turnan y la nave cambia de sentido sin avanzar.
+	var mejor := INF
+	var elegida := Vector3.ZERO
 	for grados in [20, -20, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150]:
 		var otra := dir.rotated(Vector3.UP, deg_to_rad(grados))
-		var libre := _rayo_libre(pos, otra, alcance)
-		if libre >= alcance:
-			return otra * querida.length()
+		var coste := absf(deg_to_rad(grados))
+		if _esquive != Vector3.ZERO:
+			coste += otra.angle_to(_esquive) * PESO_ESQUIVE
+		if coste < mejor and _rayo_libre(pos, otra, alcance) >= alcance:
+			mejor = coste
+			elegida = otra
+	_esquive = elegida
+	if elegida != Vector3.ZERO:
+		return elegida * querida.length()
 	# Todo tapado: gira hacia el lado más abierto casi parada.
 	var izq := _rayo_libre(pos, dir.rotated(Vector3.UP, PI / 2), alcance)
 	var der := _rayo_libre(pos, dir.rotated(Vector3.UP, -PI / 2), alcance)
@@ -730,6 +817,9 @@ func _esquivar_roca(querida: Vector3) -> Vector3:
 
 ## Metros libres de roca desde `desde` en la dirección `dir`, hasta `alcance`.
 func _rayo_libre(desde: Vector3, dir: Vector3, alcance: float) -> float:
+	# En agua abierta no hace falta mirar punto a punto.
+	if RutasMapa.de(mapa).agua_segura(desde) > alcance + ancho * 0.5:
+		return alcance
 	var paso := 10.0
 	var d := paso
 	while d <= alcance:
