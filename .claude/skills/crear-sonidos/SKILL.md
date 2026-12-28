@@ -24,7 +24,7 @@ Mira por este orden y combina; empezar de cero es lo último.
 
 | Qué | Dónde | Para qué |
 | --- | --- | --- |
-| Aprobados y sus diseños | PF: `sonidos/agente-explosiones/` · `herramientas/sonidos/ejemplos/` | Partir de lo que ya le gustó |
+| Aprobados y sus diseños | PF: `sonidos/<nombre>/direccion.md` dice cuáles son y dónde están · `herramientas/sonidos/ejemplos/` | Partir de lo que ya le gustó |
 | Piezas | `herramientas/sonidos/explosiones.py` | Golpe, rugido, burbuja, hervor, fracturas, tapar bajo el agua |
 | Síntesis en Python | PF: `sonidos/implosion-hadal/`, `explosion-batis/`, `desde-cero/`, `sintesis/` | Base propia: `explosiones.py base` saca variantes. No se editan |
 | Tamaños de esas síntesis | PF: `sonidos/paginas/sonidos_por_tamano.py` | Qué parámetros cambiar para hacerlas más grandes o pequeñas |
@@ -60,6 +60,7 @@ $PY herramientas/sonidos/pagina.py <carpeta>/pagina.json <carpeta>/<nombre>.html
 - Agrupa por tamaño y pon los torpedos aparte. Color: Forja `#ff9a4d`, Hadal `#8fd0ff`.
 - Desde la segunda ronda, `antes` apunta a los WAV de la anterior en lo que haya cambiado, y la nota dice qué cambió.
 - `golpe` es el segundo en que estalla. Con `bucle` no hay «Disparar 8». Cambia `boton` si no es un disparo («Tocar», «Encender»).
+- Hay otro generador, el de PF `sonidos/paginas/`, de antes de esta skill: no lo uses, solo sirve para rehacer aquellas dos páginas.
 - El segundo de silencio delante lo pone la página: los WAV van sin él, listos para el juego.
 - Si cambias `plantilla.html`, prueba todos los botones con Playwright en tamaño iPhone antes de entregar.
 

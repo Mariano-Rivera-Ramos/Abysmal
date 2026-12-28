@@ -1,4 +1,6 @@
-"""Página para escuchar sonidos en el móvil y anotar qué cambiar: python pagina.py <pagina.json> <salida.html>. Necesita ffmpeg.
+"""Página para escuchar sonidos en el móvil y anotar qué cambiar: python pagina.py <pagina.json> <salida.html>.
+
+Necesita ffmpeg y el entorno de preparar.sh, con $SFX en PYTHONPATH.
 
 pagina.json, con las rutas desde su carpeta:
     {"titulo": "Batis, ronda 4", "color": "#ff9a4d", "boton": "Disparar", "grupos": [{"nombre": "Por tamaño", "sonidos": [
@@ -37,6 +39,9 @@ def variantes(carpeta, patron, bucle):
 def main(entrada, salida):
     carpeta = entrada.resolve().parent
     datos = {'boton': 'Disparar', 'color': '#ff9a4d', **json.loads(entrada.read_text())}
+    nombres = [s['nombre'] for grupo in datos['grupos'] for s in grupo['sonidos']]
+    if len(set(nombres)) < len(nombres):
+        raise SystemExit('hay nombres repetidos: en las notas de Mariano no se sabría de cuál habla')
     for grupo in datos['grupos']:
         for i, s in enumerate(grupo['sonidos']):
             s = {**OPCIONALES, **s}

@@ -116,7 +116,8 @@ async function disparar(s, veces) {
     const g = new GainNode(ctx, { gain: 10 ** (s.def.db / 20) });
     fuente.connect(g).connect(salida);
     fuente.start(cuando);
-    const golpe = setTimeout(() => s.late(n), 1000 * (cuando + s.def.golpe - ctx.currentTime));
+    const picos = s.version.picos[n];
+    const golpe = setTimeout(() => s.late(picos), 1000 * (cuando + s.def.golpe - ctx.currentTime));
     const una = { fuente, golpe };
     activos.add(una);
     fuente.onended = () => activos.delete(una);
@@ -229,7 +230,7 @@ function tarjeta(def) {
     caja.append(fila);
   }
   caja.append(botones, opinar(s));
-  s.late = n => { pintar(onda, s.version.picos[n]); bola.classList.remove('suena'); void bola.offsetWidth; bola.classList.add('suena'); };
+  s.late = picos => { pintar(onda, picos); bola.classList.remove('suena'); void bola.offsetWidth; bola.classList.add('suena'); };
   s.pinta = () => pintar(onda, s.version.picos[Math.max(0, s.ultima)]);
   sonidos.push(s);
   return caja;
