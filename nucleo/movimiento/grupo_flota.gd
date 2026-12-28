@@ -225,7 +225,7 @@ func mover_a(punto: Vector3, rumbo_ := NAN, marcha_ := NAN) -> Array[MotorNave]:
 			_planes.append(_plan_nave(i, ruta_c, _sentidos, motores[i].nave.global_position, finales[i]))
 	_progreso.clear()
 	for m in motores:
-		m.soltar_despegue()
+		m.orden_nueva(destino)
 	moviendo = not motores.is_empty()
 	if motores.is_empty():
 		pass

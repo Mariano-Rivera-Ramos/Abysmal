@@ -23,6 +23,8 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
+## Una orden que se desvía esto de la anterior va a otro lado (radianes).
+const OTRA_DIRECCION := PI / 4.0
 ## Para despegarse de la roca retrocede a esta fracción de su velocidad máxima, al
 ## menos DESPEGUE_MIN segundos y hasta que le quepa el giro (DESPEGUE_MAX como mucho).
 const DESPEGUE := 0.3
@@ -103,6 +105,8 @@ var _sentido_despegue := -1.0
 ## hace falta) hasta alejarse su largo de donde se atascó.
 var _sentido_fijo := 0.0
 var _sitio_fijo := Vector3.ZERO
+## Hacia dónde la mandaba la orden con la que se atascó.
+var _hacia_orden := Vector3.ZERO
 var _atascada := 0.0
 
 
@@ -205,7 +209,19 @@ func seguir(punto: Vector3, vel: Vector3, rumbo := NAN) -> void:
 	_activo = true
 
 
-## Olvida el atasco en el que estuviera: con una orden nueva ya no importa.
+## Orden nueva hacia `punto`. Si va a otro lado, olvida el atasco; si es la misma marcha
+## corregida (perseguir a quien se mueve), sigue despegándose.
+func orden_nueva(punto: Vector3) -> void:
+	var hacia := punto - nave.global_position
+	hacia.y = 0.0
+	var atascada := _despegue > 0.0 or _atascada > 0.0 or _sentido_fijo != 0.0
+	if atascada and _hacia_orden != Vector3.ZERO and hacia.angle_to(_hacia_orden) < OTRA_DIRECCION:
+		return
+	_hacia_orden = hacia
+	soltar_despegue()
+
+
+## Olvida el atasco en el que estuviera.
 func soltar_despegue() -> void:
 	_despegue = 0.0
 	_atascada = 0.0
@@ -611,7 +627,7 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 		var p := inicio
 		var largo_rodeo := 0.0
 		var salida := Vector3.ZERO
-		var tramo := 0.0
+		var roca := false
 		for paso_hilo in puntos.size():
 			var sig := p
 			for q in puntos:
@@ -620,14 +636,17 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 				if sig == p or (sig - p).cross(q - p).y * s > 0.0:
 					sig = q
 			if paso_hilo == 0:
-				tramo = sig.distance_to(p)
 				salida = (sig - p).normalized()
-			largo_rodeo += sig.distance_to(p)
+			var tramo := sig.distance_to(p)
+			largo_rodeo += tramo
+			# La roca puede cortar el rodeo en cualquier tramo, no solo a la salida.
+			if mapa and not roca and tramo > 0.5:
+				roca = _rayo_libre(p, (sig - p) / tramo, tramo) < tramo
 			p = sig
 			if sig == fin:
 				break
 		var coste := largo_rodeo - PREMIO_RUMBO * salida.dot(delante)
-		if mapa and _rayo_libre(pos, salida, tramo) < tramo:
+		if roca:
 			coste += CASTIGO_ROCA
 		if coste < mejor:
 			mejor = coste
