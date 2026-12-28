@@ -100,7 +100,8 @@ la mitad de la vida del efecto.
   Tapado no es más flojo: repón con `--subir` el volumen que se va con los agudos.
 - En batalla suenan muchas a la vez y la cola de una tapa el golpe de la siguiente. Mira «ocho seguidas» en el medidor: 8 dB o más, que se
   ganan con más rugido y una cola más baja. No vale para Hadal, que empieza en succión.
-- Muchas grabaciones de agua hirviendo llevan la nota metálica de la cacerola (rayas horizontales): elige las que no. El ruido
+- Nada grabado en una olla, un caldero o un fregadero, aunque el espectrograma parezca limpio: la pared resuena siempre en la misma
+  nota (415 Hz en Batis) y suena a aluminio golpeado. Para el hervor, agua abierta bajada de tono, como los rápidos 82084 y 349067. El ruido
   blanco que se cierra suena a plato de batería.
 - Una capa grave que entra de golpe después del estallido suena a segundo impacto: que suba despacio.
 - El medidor caza fallos ya vistos; que pase no significa que guste.

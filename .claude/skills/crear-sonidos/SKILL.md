@@ -79,7 +79,7 @@ Cambia solo lo que pide y compara lo demás por medidas con la ronda anterior: s
 | --- | --- |
 | Más grave, tapado, «muffeado», como bajo el agua | Quitar agudos sobre 750 Hz **a todo el sonido** y reponer volumen con `tapar --subir`. No es bajarlo |
 | No se oye, se distingue poco | Falta energía entre 250 y 700 Hz, lo que saca un móvil. No es subir el volumen |
-| Suena a martillo, disco, xilófono | Una capa con notas sueltas: busca la raya horizontal en el espectrograma y quita esa capa |
+| Suena a martillo, disco, xilófono | Una capa con notas sueltas: busca la raya horizontal en el espectrograma y quita esa capa. Si no se ve, mira en qué recipiente se grabó: compara el espectro medio de las variantes y busca el pico que se repite |
 | Se pierden cuando suenan muchas | Más cuerpo en el golpe y menos cola |
 | Suenan a audios distintos | Las partes no pasan por el mismo filtro ni tienen el mismo volumen |
 | No concuerda con la explosión | Sacar los tiempos del código del efecto, no de la intuición |
