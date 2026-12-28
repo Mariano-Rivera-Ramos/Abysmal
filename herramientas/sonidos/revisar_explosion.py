@@ -10,11 +10,15 @@ import sys
 
 import numpy as np
 from scipy.ndimage import median_filter
+from scipy.signal import butter, sosfilt
 from sfxlib import wav
 
 NOTA_MAX_DB = 40.0    # Las rechazadas por sonar a xilófono dan de 58 a 66; las aceptadas, por debajo de 31.
 CUERPO_MIN = 0.12     # Parte de la energía del golpe entre 80 y 200 Hz; por debajo solo avisa: el torpedo aprobado baja de ahí.
 AGUDO_MAX = 0.05      # Parte de la energía total por encima de 4 kHz: más ya suena a aire, no a agua.
+
+MOVIL_MIN_DB = -24.0  # Lo que llega a un altavoz de móvil. La primera mina, «casi no se oye», daba -28 dB y 0,1 s;
+MOVIL_MIN_S = 0.4     # las explosiones aceptadas, de -20 a -14 dB y más de 0,5 s.
 
 
 def leer(ruta):
@@ -26,6 +30,14 @@ def energia(x, sr, bajo, alto):
     p = np.abs(np.fft.rfft(x)) ** 2
     f = np.fft.rfftfreq(len(x), 1 / sr)
     return p[(f >= bajo) & (f < alto)].sum() / (p.sum() + 1e-20)
+
+
+def en_movil(x, sr):
+    """Nivel máximo y segundos audibles sin los graves que un altavoz pequeño no reproduce."""
+    x = sosfilt(butter(4, 250, "highpass", fs=sr, output="sos"), x)
+    n = round(0.05 * sr)
+    db = 20 * np.log10(np.sqrt(np.mean(x[:len(x) // n * n].reshape(-1, n) ** 2, axis=1)) + 1e-9)
+    return db.max(), np.sum(db > -35) * 0.05
 
 
 def nota_suelta(x, sr):
@@ -62,13 +74,16 @@ def revisar(ruta, golpe, silencio):
             fallos.append("el estallido no empieza justo al acabar el silencio")
     cuerpo = energia(x[g:g + round(0.25 * sr)], sr, 80, 200)
     agudo = energia(x, sr, 4000, sr / 2)
+    nivel, segundos = en_movil(x, sr)
     nota, hz, t = nota_suelta(x[g + round(0.1 * sr):], sr)
+    if nivel < MOVIL_MIN_DB or segundos < MOVIL_MIN_S:
+        fallos.append("en un móvil casi no se oye: falta rugido por encima de 250 Hz")
     if agudo > AGUDO_MAX:
         fallos.append("demasiado agudo para sonar bajo el agua")
     if nota > NOTA_MAX_DB:
         fallos.append(f"se oye una nota suelta de {hz:.0f} Hz a los {golpe + 0.1 + t:.2f} s")
     print(f"{ruta}: golpe {golpe:.3f} s, cuerpo {cuerpo:.0%}, agudo {agudo:.1%}, nota {nota:.0f} dB ({hz:.0f} Hz), "
-          f"pico {20 * np.log10(np.abs(x).max() + 1e-12):.1f} dB")
+          f"móvil {nivel:.0f} dB y {segundos:.1f} s, pico {20 * np.log10(np.abs(x).max() + 1e-12):.1f} dB")
     if cuerpo < CUERPO_MIN:
         print("  OJO: poco cuerpo entre 80 y 200 Hz, en altavoces pequeños se puede perder")
     for fallo in fallos:

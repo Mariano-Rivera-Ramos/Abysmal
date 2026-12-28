@@ -27,10 +27,11 @@ Toda explosión se diseña en tres tiempos, y cada uno tiene su nivel aparte. So
 
 - **Torpedo:** explosión submarina genérica, común a todas las facciones.
 - **Hadal:** implosión, compresión y fractura de hielo. Nunca una explosión corriente.
-- **Batis:** detonación expansiva, presión y metal industrial. Nada de campanas.
-- **Mina:** grande, lenta y con mucha onda. En agua libre no hay metal.
+- **Batis:** detonación que se abre y agua hirviendo hasta calmarse. Sin metal: las placas y remaches sonaban a martillos.
+- **Mina:** la más grande y larga, con mucha onda. En agua libre no hay metal.
 
-**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), golpe flojo en altavoces pequeños,
+**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), martillazos, sonidos cortos o tan graves que en el
+móvil casi no se oyen,
 exceso de agua o burbujas, retumbar largo, música o ambiente, fuego de aire o de película de guerra e imitar la carga sísmica de
 Star Wars. La burbuja de gas se comprime una vez y se deshace: no vuelve a estallar.
 
@@ -50,7 +51,8 @@ explosiones, va a las piezas.
    base` saca sus variantes con los niveles que le pidas, y se importan con `sfx samples --add <carpeta> --licence own --pack <nombre>`.
 3. **Busca grabaciones** con `sfx samples --find "ice crack" --passing` y sus golpes con `--events`. Solo CC0 o nuestras.
    Que sean cortas y secas, y bájalas de 900 a 2.000 cents: un cubito de hielo se vuelve una placa.
-4. **Diseña** en un script como los ejemplos: succión si toca, `frente`, `golpe`, `burbuja` o `fracturas`. Tres variantes como mínimo.
+4. **Diseña** en un script como los ejemplos: succión si toca, `frente`, `golpe`, `rugido`, `burbuja`, `hervor` o
+   `fracturas`. Tres variantes como mínimo.
 5. **Render y silencio.**
 
    ```sh
@@ -74,6 +76,9 @@ explosiones, va a las piezas.
 - `limit_db` por defecto (6) aplasta el golpe y deja la succión más fuerte que el colapso. Con 1 o 2 basta.
 - Las grabaciones llegan niveladas por su momento más fuerte. Compara el nivel por tramos con la versión anterior: metal grave
   demasiado alto suena a segunda explosión, y demasiado bajo desaparece bajo la base.
+- Mariano escucha en el móvil: lo que no pase de 250 Hz no existe para él. Eso lo pone `rugido`, no subir el volumen.
+- Las grabaciones de agua hirviendo en cacerola llevan una nota metálica fija (rayas horizontales). Las de caldero no.
+- Una capa grave que entra de golpe después del estallido suena a segundo impacto: que suba despacio.
 - El medidor caza fallos ya vistos; que pase no significa que guste.
 
 ## Dónde se ejecuta

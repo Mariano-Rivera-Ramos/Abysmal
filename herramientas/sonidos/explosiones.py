@@ -47,12 +47,30 @@ def golpe(t, alto=110.0, bajo=35.0, largo=0.9, gain=0.0):
 def burbuja(t, crece=0.8, tono=54.0, gain=-6.0):
     """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas)."""
     empuje = [[0, 0], [0.35 * crece, 1, 'cos'], [crece, 0.25, 'cos'], [1.15 * crece, 0, 'cos']]
-    cierre = [[0, 0], [0.09, 1, 'db'], [1.9 * crece, 0]]
+    # Sin ataque: en cuanto entra de golpe suena a segundo impacto.
+    cierre = [[0, 0], [0.45 * crece, 1, 'db'], [2.8 * crece, 0]]
     return [
         noise(t, 1.15 * crece, 'brown', env=empuje, filt=lp(5 * tono), gain=gain),
-        noise(t + crece, 1.9 * crece, 'brown', env=cierre, filt=lp(4 * tono), gain=gain - 1),
-        tone(t + crece, 1.9 * crece, [[0, 1.2 * tono, 'exp'], [1.9 * crece, 0.7 * tono]], env=cierre, gain=gain - 4),
+        noise(t + 0.75 * crece, 2.8 * crece, 'brown', env=cierre, filt=lp(4 * tono), gain=gain - 4),
+        tone(t + 0.75 * crece, 2.8 * crece, [[0, 1.2 * tono, 'exp'], [2.8 * crece, 0.7 * tono]], env=cierre, gain=gain - 8),
     ]
+
+
+def rugido(t, abre=1400.0, largo=2.4, gain=0.0):
+    """El gas abriéndose y el agua cerrándolo: es lo que se oye de una explosión en un altavoz de móvil."""
+    corte = [[0, 250, 'exp'], [0.07, abre, 'exp'], [0.35 * largo, 0.45 * abre, 'exp'], [largo, 160]]
+    capas = []
+    for color, nivel, cola in (('white', 0, 0.8), ('pink', 3, 1.0)):
+        dura = cola * largo
+        capas.append(noise(t, dura, color, env=[[0, 0], [0.03, 1], [0.12 * dura, 0.85, 'db'], [dura, 0]], gain=gain + nivel,
+                           filt={'type': 'lowpass', 'cutoff': [p for p in corte if p[0] < dura] + [[dura, 160]], 'q': 0.7071}))
+    return capas
+
+
+def hervor(tomas, t, largo, gain=0.0, cents=-1300, corte=1700.0, sube=0.25):
+    """Agua hirviendo contra el calor. Bajada de tono: que sea una masa que hierve, no una cacerola."""
+    return [rec(tomas[0]['library'], tomas, t, largo, cents=cents, gain=gain, filt=lp(corte),
+                env=[[0, 0], [sube, 1, 'cos'], [0.45 * largo, 0.7, 'cos'], [largo, 0, 'cos']])]
 
 
 def fracturas(tomas, desde, hasta, cantidad, semilla, cents=-900, gain=-6.0, corte=2600.0, largo=0.5):
