@@ -26,7 +26,7 @@ def variantes(carpeta, patron, bucle):
     if not rutas:
         raise SystemExit(f'no hay WAV en {carpeta / patron}')
     # El MP3 añade un hueco al principio y al final, que en un bucle se oiría en cada vuelta.
-    formato = ['-c:a', 'pcm_s16le', '-f', 'wav'] if bucle else ['-b:a', '128k', '-f', 'mp3']
+    formato = ['-c:a', 'pcm_s16le', '-f', 'wav'] if bucle else ['-b:a', '64k', '-f', 'mp3']
     tomas, picos = [], []
     for ruta in rutas:
         audio = subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta, *formato, '-'], check=True, capture_output=True).stdout

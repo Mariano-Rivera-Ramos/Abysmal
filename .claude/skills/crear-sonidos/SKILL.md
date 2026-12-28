@@ -69,7 +69,8 @@ $PY herramientas/sonidos/pagina.py <carpeta>/pagina.json <carpeta>/<nombre>.html
 En PF, `sonidos/<nombre>/ronda-<n>/`: WAV, diseño, `pagina.json` y página. No pises una ronda. En `sonidos/<nombre>/direccion.md`, una
 línea por ronda: qué pidió con sus palabras, qué cambiaste y qué quedó aprobado. Léelo antes de tocar un sonido que ya existe.
 
-Entrega la página adjunta y, en pocas líneas, qué cambió, qué es nuevo y qué debería juzgar de oído.
+Crea la página también como Artifact (la herramienta que publica desde archivos, con la página como `index.html`) y entrega el enlace junto
+al archivo: una de 2,5 MB no se le abrió a Mariano en el iPhone como archivo adjunto. Con el enlace o el archivo, en pocas líneas, qué cambió, qué es nuevo y qué debería juzgar de oído.
 
 ## 6. Traducir su dirección
 
