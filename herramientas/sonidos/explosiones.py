@@ -4,20 +4,28 @@ Cada función devuelve capas ya colocadas en segundos. También es una herramien
 
     python explosiones.py base <script.py> <carpeta> [--variaciones 3] [--ajuste NOMBRE=VALOR ...]
     python explosiones.py callar <carpeta_render> <sonido> <desde> <hasta>
+    python explosiones.py tapar <carpeta_render> <sonido> [--subir dB]
+    python explosiones.py escuchar <carpeta_render> <carpeta_nueva>
 """
 import argparse
 import importlib.util
 import json
 import random
 import re
+import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
 from sfxkit import bp, clip, decay, hp, lp, noise, rec, take, thump, tone
+from scipy.signal import butter, sosfilt
 from sfxlib import wav
 
 SR = 48000
+# `chain` de un sonido tapado por el agua: por encima de 750 Hz solo quedan siseo y brillos de metal, y sin graves de 250 a 700 un
+# móvil no lo oye.
+CORTE_AGUA = 750
+BAJO_AGUA = {'eq': {'low_cut_hz': 26, 'high_cut_hz': CORTE_AGUA}}
 
 
 def succion(fin, tono=118.0, gain=-8.0):
@@ -44,15 +52,39 @@ def golpe(t, alto=110.0, bajo=35.0, largo=0.9, gain=0.0):
     ]
 
 
-def burbuja(t, crece=0.8, tono=54.0, gain=-6.0):
-    """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas)."""
+def burbuja(t, crece=0.8, tono=54.0, gain=-6.0, cierre=None):
+    """La burbuja de gas crece y se comprime: un empuje largo y un cierre blando. No vuelve a estallar (biblia, armas).
+
+    `cierre`: segundos, desde `t`, en que empieza a comprimirse, en que ya no está y en que se deja de oír. Los marca el efecto visual.
+    """
+    empieza, cerrada, calla = cierre or (0.75 * crece, 1.2 * crece, 3.55 * crece)
+    dura = calla - empieza
     empuje = [[0, 0], [0.35 * crece, 1, 'cos'], [crece, 0.25, 'cos'], [1.15 * crece, 0, 'cos']]
-    cierre = [[0, 0], [0.09, 1, 'db'], [1.9 * crece, 0]]
+    # Sube despacio: si entra de golpe suena a segundo impacto.
+    apaga = [[0, 0], [cerrada - empieza, 1, 'db'], [dura, 0]]
     return [
         noise(t, 1.15 * crece, 'brown', env=empuje, filt=lp(5 * tono), gain=gain),
-        noise(t + crece, 1.9 * crece, 'brown', env=cierre, filt=lp(4 * tono), gain=gain - 1),
-        tone(t + crece, 1.9 * crece, [[0, 1.2 * tono, 'exp'], [1.9 * crece, 0.7 * tono]], env=cierre, gain=gain - 4),
+        noise(t + empieza, dura, 'brown', env=apaga, filt=lp(4 * tono), gain=gain - 4),
+        tone(t + empieza, dura, [[0, 1.2 * tono, 'exp'], [dura, 0.7 * tono]], env=apaga, gain=gain - 8),
     ]
+
+
+def rugido(t, abre=800.0, largo=2.4, gain=0.0):
+    """El gas abriéndose y el agua cerrándolo: es lo que se oye de una explosión en un altavoz de móvil."""
+    corte = [[0, 220, 'exp'], [0.07, abre, 'exp'], [0.35 * largo, 0.45 * abre, 'exp'], [largo, 160]]
+    capas = []
+    # Sin ruido blanco: al cerrarse el filtro suena a plato de batería.
+    for color, nivel, cola in (('pink', 3, 0.8), ('brown', 0, 1.0)):
+        dura = cola * largo
+        capas.append(noise(t, dura, color, env=[[0, 0], [0.03, 1], [0.12 * dura, 0.85, 'db'], [dura, 0]], gain=gain + nivel,
+                           filt=lp([p for p in corte if p[0] < dura] + [[dura, 160]])))
+    return capas
+
+
+def hervor(tomas, t, largo, gain=0.0, cents=-1700, corte=900.0, sube=0.25):
+    """Agua hirviendo contra el calor. Bajada de tono: que sea una masa que hierve, no una cacerola."""
+    return [rec(tomas[0]['library'], tomas, t, largo, cents=cents, gain=gain, filt=lp(corte),
+                env=[[0, 0], [sube, 1, 'cos'], [0.45 * largo, 0.7, 'cos'], [largo, 0, 'cos']])]
 
 
 def fracturas(tomas, desde, hasta, cantidad, semilla, cents=-900, gain=-6.0, corte=2600.0, largo=0.5):
@@ -95,11 +127,34 @@ def base(script, carpeta, variaciones, ajustes):
         wav.write(carpeta / f'{Path(script).stem}_{i:02d}.wav', mod.synthesize(mod.variation_params(i)), rate=SR, dither=False)
 
 
-def callar(carpeta, sonido, desde, hasta):
-    """Deja a cero exacto un tramo de todas las variantes: el filtro y el limitador de sfx-skill siempre dejan un resto."""
+def variantes(carpeta, sonido):
     archivos = [r for r in sorted(carpeta.rglob('*.wav')) if re.fullmatch(rf'{re.escape(sonido)}(_\d+)?', r.stem)]
     if not archivos:
         raise SystemExit(f'no hay WAV de {sonido} en {carpeta}')
+    return archivos
+
+
+def tapar(carpeta, sonido, subir=0.0):
+    """Apaga los agudos como BAJO_AGUA, en un render ya hecho y sin que suene más flojo.
+
+    `subir` repone en dB, por encima de 250 Hz, el volumen que se va con los agudos. En los graves inflaría la cola del golpe.
+    """
+    listos = []
+    for ruta in variantes(carpeta, sonido):
+        x, formato = wav.read(ruta)
+        x = sosfilt(butter(4, CORTE_AGUA, 'lowpass', fs=formato['rate'], output='sos'), x, axis=0)
+        medios = sosfilt(butter(1, 250, 'highpass', fs=formato['rate'], output='sos'), x, axis=0)
+        listos.append((ruta, x + (10 ** (subir / 20) - 1) * medios, formato))
+    # La misma ganancia para todas las variantes: si no, dejarían de sonar igual de fuertes entre sí.
+    ganancia = min(1.0, 10 ** (-1.2 / 20) / max(np.abs(x).max() for _, x, _ in listos))
+    for ruta, x, formato in listos:
+        wav.write(ruta, x * ganancia, rate=formato['rate'], bits=formato['bits'], dither=False)
+    print(f'{len(listos)} archivos tapados, {20 * np.log10(ganancia):.1f} dB')
+
+
+def callar(carpeta, sonido, desde, hasta):
+    """Deja a cero exacto un tramo de todas las variantes: el filtro y el limitador de sfx-skill siempre dejan un resto."""
+    archivos = variantes(carpeta, sonido)
     for ruta in archivos:
         x, formato = wav.read(ruta)
         a, b, bajada = (round(t * formato['rate']) for t in (desde, hasta, 0.005))
@@ -109,6 +164,15 @@ def callar(carpeta, sonido, desde, hasta):
         x[a:b] = 0
         wav.write(ruta, x, rate=formato['rate'], bits=formato['bits'], dither=False)
     print(f'{len(archivos)} archivos con silencio exacto de {desde} a {hasta} s')
+
+
+def escuchar(render, copia, silencio=1.0):
+    """Copia un render con silencio delante y detrás de cada WAV: el móvil se come el principio. El original, para el juego, no se toca."""
+    shutil.copytree(render, copia)
+    for ruta in copia.rglob('*.wav'):
+        x, formato = wav.read(ruta)
+        hueco = round(silencio * formato['rate'])
+        wav.write(ruta, np.pad(x, ((hueco, hueco), (0, 0))), rate=formato['rate'], bits=formato['bits'], dither=False)
 
 
 def main():
@@ -124,9 +188,20 @@ def main():
     c.add_argument('sonido')
     c.add_argument('desde', type=float)
     c.add_argument('hasta', type=float)
+    t = orden.add_parser('tapar')
+    t.add_argument('carpeta', type=Path)
+    t.add_argument('sonido')
+    t.add_argument('--subir', type=float, default=0.0)
+    e = orden.add_parser('escuchar')
+    e.add_argument('render', type=Path)
+    e.add_argument('copia', type=Path)
     a = p.parse_args()
     if a.orden == 'base':
         base(a.script, a.carpeta, a.variaciones, {k: json.loads(v) for k, v in (t.split('=') for t in a.ajuste)})
+    elif a.orden == 'tapar':
+        tapar(a.carpeta, a.sonido, a.subir)
+    elif a.orden == 'escuchar':
+        escuchar(a.render, a.copia)
     else:
         callar(a.carpeta, a.sonido, a.desde, a.hasta)
 

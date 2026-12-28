@@ -27,12 +27,14 @@ Toda explosión se diseña en tres tiempos, y cada uno tiene su nivel aparte. So
 
 - **Torpedo:** explosión submarina genérica, común a todas las facciones.
 - **Hadal:** implosión, compresión y fractura de hielo. Nunca una explosión corriente.
-- **Batis:** detonación expansiva, presión y metal industrial. Nada de campanas.
-- **Mina:** grande, lenta y con mucha onda. En agua libre no hay metal.
+- **Batis:** detonación que se abre y agua hirviendo hasta calmarse. Sin metal: las placas y remaches sonaban a martillos.
+- **Mina:** la más grande y larga, con mucha onda. En agua libre no hay metal.
 
-**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), golpe flojo en altavoces pequeños,
-exceso de agua o burbujas, retumbar largo, música o ambiente, fuego de aire o de película de guerra e imitar la carga sísmica de
-Star Wars. La burbuja de gas se comprime una vez y se deshace: no vuelve a estallar.
+**Lo que Mariano ya rechazó o pidió evitar:** notas sueltas que se quedan sonando («xilófono»), martillazos, brillo metálico
+«como de un disco», sonidos cortos o tan
+graves que en el móvil casi no se oyen, exceso de agua o burbujas (salvo el hervor de Batis), retumbar largo, música o ambiente,
+fuego de aire o de película de guerra e imitar la carga sísmica de Star Wars. La burbuja de gas se comprime una vez y se deshace: no
+vuelve a estallar.
 
 ## Cómo se hace
 
@@ -50,11 +52,13 @@ explosiones, va a las piezas.
    base` saca sus variantes con los niveles que le pidas, y se importan con `sfx samples --add <carpeta> --licence own --pack <nombre>`.
 3. **Busca grabaciones** con `sfx samples --find "ice crack" --passing` y sus golpes con `--events`. Solo CC0 o nuestras.
    Que sean cortas y secas, y bájalas de 900 a 2.000 cents: un cubito de hielo se vuelve una placa.
-4. **Diseña** en un script como los ejemplos: succión si toca, `frente`, `golpe`, `burbuja` o `fracturas`. Tres variantes como mínimo.
+4. **Diseña** en un script como los ejemplos: succión si toca, `frente`, `golpe`, `rugido`, `burbuja`, `hervor` o
+   `fracturas`. Tres variantes como mínimo.
 5. **Render y silencio.**
 
    ```sh
    $PY <diseño>.py /tmp/d.json && sfx render /tmp/d.json --output /tmp/r --no-page
+   $PY herramientas/sonidos/explosiones.py tapar /tmp/r <sonido> --subir 4.5        # si no lleva BAJO_AGUA
    $PY herramientas/sonidos/explosiones.py callar /tmp/r <sonido> 0.815 0.860   # solo si hay silencio
    sfx check /tmp/r
    $PY herramientas/sonidos/revisar_explosion.py /tmp/r/master/*.wav --golpe 0.860 --silencio 0.815 0.860
@@ -63,17 +67,43 @@ explosiones, va a las piezas.
 
 6. **Mira todos los espectrogramas** y corrige: líneas horizontales finas tras el golpe son notas; un segundo golpe tan claro como
    el primero parece otra explosión; las roturas tienen que verse como rayas verticales, no como manchas. Tres vueltas como mínimo.
-7. **Entrega.** `sfx audition /tmp/r` hace la página para escuchar, siempre después de `callar`. Copia WAV, página y diseño a una
+7. **Entrega.** A Mariano dale siempre copias con 1 s de silencio delante y detrás: `$PY herramientas/sonidos/explosiones.py
+   escuchar /tmp/r /tmp/oir`, después de `callar`, y `sfx audition /tmp/oir` hace su página. Los WAV sin silencio son los del juego:
+   guárdalos aparte y dilo. Copia todo con el diseño a una
    carpeta nueva de `/mnt/project-files/sonidos/`, sin pisar versiones anteriores.
+
+## Tiempos del efecto visual
+
+A bocajarro. Lejos del tirador la explosión encoge y dura menos. Si cambian los datos o el código, vuelve a sacarlos de ahí.
+
+| Explosión | Instantes, en segundos | De dónde sale |
+| --- | --- | --- |
+| Cañón de la Forja | Estalla en 0, se borra en 1,4 a 1,5 y el vapor sube hasta 2,5. Sin burbuja de gas | `impacto.gd` |
+| Torpedo de la Forja | Estalla en 0, el gas se comprime desde 1,6 y se borra en 2,8; quedan burbujas sueltas | `explosion.gd`, radio 28 |
+| Aliento de Batis | Estalla en 0, se comprime desde 2,15 y se borra en 3,7 | `explosion.gd`, radio 60 |
+| Flak de Hadal | Revienta en 0,81 (ligero), 0,86 (mediano) o 0,90 (pesado); a alcance máximo, hasta 0,07 antes. Copos hasta 4 s después | `implosion.gd` |
+
+El sonido de Hadal revienta en 0,860. Cuando entre en el juego, tiene que empezar adelantado o retrasado lo que falte para que coincida con
+la mitad de la vida del efecto.
 
 ## Trampas conocidas
 
 - sfx-skill filtra y limita cada sonido entero, así que ensucia el silencio (−38 a −45 dB en Hadal). Por eso existe `callar`. Y nada
   de `room` en su `chain`: su eco lo llenaría.
 - Con `vary` en el tiempo, el estallido se mueve. No lo uses si hay un segundo fijado por el efecto visual.
-- `limit_db` por defecto (6) aplasta el golpe y deja la succión más fuerte que el colapso. Con 1 o 2 basta.
+- `limit_db` por defecto (6) aplasta el golpe y deja la succión más fuerte que el colapso. De 1 a 3 basta.
 - Las grabaciones llegan niveladas por su momento más fuerte. Compara el nivel por tramos con la versión anterior: metal grave
   demasiado alto suena a segunda explosión, y demasiado bajo desaparece bajo la base.
+- Mariano escucha en el móvil: lo que no pase de 250 Hz no existe para él. Eso lo pone `rugido`, no subir el volumen.
+- Quiere las explosiones graves y tapadas por el agua: `chain=BAJO_AGUA`. Entre 250 y 700 Hz se juega que se oigan sin sonar a aire.
+  En Hadal se hace con `explosiones.py tapar` después del render. Tapa siempre el sonido entero: una parte tapada y otra no
+  parecen dos audios distintos.
+  Tapado no es más flojo: repón con `--subir` el volumen que se va con los agudos.
+- En batalla suenan muchas a la vez y la cola de una tapa el golpe de la siguiente. Mira «ocho seguidas» en el medidor: 8 dB o más, que se
+  ganan con más rugido y una cola más baja. No vale para Hadal, que empieza en succión.
+- Muchas grabaciones de agua hirviendo llevan la nota metálica de la cacerola (rayas horizontales): elige las que no. El ruido
+  blanco que se cierra suena a plato de batería.
+- Una capa grave que entra de golpe después del estallido suena a segundo impacto: que suba despacio.
 - El medidor caza fallos ya vistos; que pase no significa que guste.
 
 ## Dónde se ejecuta
