@@ -332,6 +332,13 @@ static func soltar_y_borrar(emisor: GeometryInstance3D, despues: float) -> void:
 	t.timeout.connect(emisor.queue_free)
 
 
+## La escena de `nodo` (o su pantallita): lo compartido que cuelga de ella se va con ella.
+static func escena_de(nodo: Node) -> Node:
+	while not nodo is SubViewport and nodo.get_parent() != nodo.get_tree().root:
+		nodo = nodo.get_parent()
+	return nodo
+
+
 # --- Rendimiento ----------------------------------------------------------------
 
 static var _texturas := {}

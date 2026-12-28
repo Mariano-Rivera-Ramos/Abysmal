@@ -33,6 +33,7 @@ const ESPERA := 10.0
 ## Luz de la gema que hace ping: solo se ve, no abre la niebla.
 const ENERGIA_LUZ := 6.0
 const SEGUNDOS_LUZ := 0.8
+const SONIDO := preload("res://datos/sonidos/ping.tres")
 
 var emisor: Node3D
 var bando := 0
@@ -63,6 +64,9 @@ static func lanzar(nave: Node3D) -> PingSonar:
 	nave.get_parent().add_child(p)
 	if arm:
 		p._encender(arm)
+	# Solo los tuyos: el del enemigo se ve, pero no suena, para no saturar.
+	if p.bando == EfectosArmas.bando_jugador:
+		Sonidos.tocar(nave, p.origen, SONIDO)
 	return p
 
 

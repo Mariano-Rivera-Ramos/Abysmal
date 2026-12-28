@@ -14,13 +14,13 @@ function Queda { $TopeTotal - [int]$reloj.Elapsed.TotalSeconds }
 # Por consola directa: con Write-Output el mensaje se perderia dentro de una asignacion.
 function Parar([string]$motivo) { [Console]::WriteLine("NO SE PUDO PROBAR: $motivo"); exit 2 }
 
-# Lanza Godot con tope de tiempo. Si lo pasa, cierra solo ese proceso y sus hijos.
+# Lanza Godot sin sonido (el PC es de Mariano) y con tope de tiempo. Si lo pasa, cierra solo ese proceso y sus hijos.
 # $vigilar (opcional) se llama cada medio segundo; si devuelve un texto, corta y queda en Corte.
 function Lanzar([string]$copia, [string]$registro, [string]$orden, [int]$tope, [scriptblock]$vigilar = $null) {
 	$dir = Join-Path $Raiz $copia
 	$log = Join-Path $Salida $registro
 	$t = [System.Diagnostics.Stopwatch]::StartNew()
-	$p = Start-Process -FilePath $Godot -ArgumentList ("--path `"$dir`" " + $orden) -WorkingDirectory $dir -PassThru -NoNewWindow `
+	$p = Start-Process -FilePath $Godot -ArgumentList ("--audio-driver Dummy --path `"$dir`" " + $orden) -WorkingDirectory $dir -PassThru -NoNewWindow `
 		-RedirectStandardOutput $log -RedirectStandardError "$log.err"
 	$null = $p.Handle  # sin esto, ExitCode sale vacio
 	$corte = $null

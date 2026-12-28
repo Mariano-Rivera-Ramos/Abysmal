@@ -7,6 +7,7 @@ const Comun := preload("res://herramientas/datos_comun.gd")
 
 const DIR_ARMAS := "res://datos/armas/forja/"
 const DIR_PROY := "res://datos/proyectiles/forja/"
+const DIR_SONIDOS := "res://datos/sonidos/"
 ## Datos del astillero de cada arma: nivel, tonelaje mínimo, energía por montura y efecto
 ## (biblia, naves.md: requisitos de un módulo).
 const ASTILLERO := {
@@ -35,6 +36,7 @@ func _init() -> void:
 	laser.duracion_luz_impacto = 0.9
 	laser.ruido_en_vuelo = 6.0
 	laser.arco_grados = 12.0  # en parábola: cae al suelo si falla
+	laser.sonido = load(DIR_SONIDOS + "canon_ligero.tres")
 	_guardar(laser, DIR_PROY + "laser_rafaga.tres")
 	# El de la torreta mediana: igual, con menos daño.
 	var laser_ligero: ProyectilDef = laser.duplicate()
@@ -50,6 +52,7 @@ func _init() -> void:
 	laser_pesado.duracion_luz_impacto = 1.1
 	laser_pesado.ruido_en_vuelo = 8.0
 	laser_pesado.arco_grados = 12.0
+	laser_pesado.sonido = load(DIR_SONIDOS + "canon_pesado.tres")
 	_guardar(laser_pesado, DIR_PROY + "laser_rafaga_pesado.tres")
 	# Torpedo: igual para todas las facciones. No ilumina su trayectoria.
 	var torpedo := _proyectil("torpedo", "Torpedo de la Forja", 60.0, 80.0)
@@ -60,6 +63,7 @@ func _init() -> void:
 	torpedo.radio_explosion = 28.0
 	torpedo.radio_luz_impacto = 120.0
 	torpedo.duracion_luz_impacto = 2.5
+	torpedo.sonido = load(DIR_SONIDOS + "torpedo.tres")
 	_guardar(torpedo, DIR_PROY + "torpedo.tres")
 	var metralla := _proyectil("metralla_antiprox", "Metralla antiproximidad", 450.0, 4.0)
 	metralla.largo_trazo = 3.0
@@ -73,6 +77,7 @@ func _init() -> void:
 	bola.radio_explosion = 80.0
 	bola.radio_luz_impacto = 260.0
 	bola.duracion_luz_impacto = 5.0
+	bola.sonido = load(DIR_SONIDOS + "aliento.tres")
 	_guardar(bola, DIR_PROY + "aliento.tres")
 
 	# Torretas de ráfagas (daño por ráfaga a corta distancia: 3 / 8 / 15; la doble pesada, 10).

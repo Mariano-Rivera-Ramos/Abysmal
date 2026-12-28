@@ -65,11 +65,7 @@ static func soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO) -> 
 			r._montar(TAMANO_BURBUJAS, p.mesh, p.material_override, p.scale_amount_curve)
 		else:
 			r._montar(TAMANO_CHISPAS, p.mesh, EfectosArmas.material_aditivo(Color.WHITE, 1.0), null)
-		# En la escena del estallido (o en su pantallita), para que se vaya con ella.
-		var padre: Node = donde
-		while not padre is SubViewport and padre.get_parent() != donde.get_tree().root:
-			padre = padre.get_parent()
-		padre.add_child(r)
+		EfectosArmas.escena_de(donde).add_child(r)
 	r._anotar(donde.global_position, p, subida)
 	p.free()
 

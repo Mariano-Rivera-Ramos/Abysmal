@@ -14,7 +14,7 @@
 | Rejilla de vecinos para todo lo que se mueve (naves, torpedos, minas, drones, criaturas, enjambre, titanes) | `RejillaEspacial`: impactos, antiproximidad, Aliento y sonar ya la usan | Criaturas, minas y drones aún no existen; colisiones entre naves |
 | Daño al casco | Vida única del casco y hundimiento al agotarla (`Hundimiento`); blindaje por zona golpeada en Staff y Línea (`ArmamentoNave.blindaje_en`) | Peso del blindaje, efectos de facción por zona, estados de módulo, ciudadela, capas por dificultad |
 | Dificultad por sistemas | `PerfilDificultad` (incluye los parámetros de visión y el realce de lectura) | Quitar `penalizacion_sin_arca` (coordinación aparcada); población y suministros |
-| Sonar | Barrido y contactos en `SistemaVision`; ping de los dos bandos en `PingSonar` (alcance en `CascoDef.alcance_ping`); la IA, en `OidosBando` | Eco distinto según las gemas; sonido |
+| Sonar | Barrido y contactos en `SistemaVision`; ping de los dos bandos en `PingSonar` (alcance en `CascoDef.alcance_ping`); la IA, en `OidosBando`; el tuyo suena (`Sonidos`) | Eco distinto según las gemas |
 | Batallas: final e IA estándar | Victoria al hundir el Arca enemiga y derrota sin naves (`escenas/prueba_ui_batalla.gd`); `IaFlota` y `OidosBando`, con grupos que esperan hasta que los atacan | Otros objetivos de batalla; retirada, sigilo, Aliento, bengalas y decidir cuándo hacer ping en la IA; almirantes |
 | Facciones, ciudades, economía, población, investigación | — | `FaccionDef`, `CiudadDef` con huecos, recursos, tripulación, tecnologías |
 | Coro de Hadal | Vigilia, Sepulcro y Tenebrario; flak en área (`ArmaDef.dano_en_borde`) | Escarcha (en espera), blindaje agrietado, superarma, módulos |

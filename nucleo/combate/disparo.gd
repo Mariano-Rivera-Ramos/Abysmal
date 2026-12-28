@@ -154,6 +154,7 @@ func _estallar(punto: Vector3, normal: Vector3, separacion: float, en_roca := fa
 		var receta := GeneradorExplosiones.receta_arma(arma, ExplosionDef.Detonacion.FLAK)
 		GeneradorExplosiones.detonar(get_parent(), punto, receta, GeneradorExplosiones.escala_a_distancia(arma, d), color, normal)
 		return
+	Sonidos.tocar(self, punto, p.sonido)
 	var radio_luz := arma.radio_luz_a_distancia(d)
 	EfectosArmas.impacto(get_parent(), punto + normal * p.radio_explosion * separacion,
 		p.radio_explosion * radio_luz / maxf(p.radio_luz_impacto, 0.001), color, radio_luz, arma.duracion_luz_a_distancia(d), normal, en_roca)
