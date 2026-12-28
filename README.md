@@ -256,8 +256,8 @@ Ruido = ruido del casco + ruido por velocidad + Σ (potencia de la gema × ruido
 ```sh
 # Pruebas
 godot --headless --fixed-fps 60 --path . -s res://pruebas/ejecutar_pruebas.gd
-# Probar una rama subida en Windows, en copias aparte (las pruebas que pide el cambio, escenas y capturas; -Todas pasa la batería entera)
-powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/probar.ps1 -Ref mi-rama -Pruebas -Cargar todas
+# Probar una rama subida en Windows, en copias aparte: elige las pruebas y escenas según lo que cambia (-Final, antes de fusionar)
+powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/probar.ps1 -Ref mi-rama
 # Comparar los FPS de una rama subida con los de su base (solo donde el cambio puede notarse; hasta 9 minutos por facción, sin tocar el PC)
 powershell -NoProfile -ExecutionPolicy Bypass -File herramientas/probador/medir.ps1 -Ref mi-rama
 # Lo mismo con las naves y armas de Hadal en los dos bandos
