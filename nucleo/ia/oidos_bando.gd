@@ -1,10 +1,10 @@
 ## Lo que un bando sabe del enemigo por su sonar y su vista, sin dibujar nada.
-## Es la percepción de la IA: con las mismas reglas que la niebla del jugador
-## (SistemaVision), para que la IA no haga trampas. Ver
+## Es la percepción de la IA: con las mismas reglas (Percepcion) que la
+## niebla del jugador, para que la IA no haga trampas. Ver
 ## biblia/juego/sonar-y-vision.md y biblia/juego/batallas.md#ia-estándar.
 ##
-##   Oído   barrido cada 2 s: oye a quien se mueve (no en sigilo) o hace ruido
-##          con disparos e impactos, a 1.500 m; tras la roca, la mitad (según la dificultad).
+##   Oído   barrido cada 2 s: oye a quien se mueve (no en sigilo) o dispara
+##          o carga la superarma, a 1.500 m; tras la roca, la mitad (según la dificultad).
 ##   Vista  el radio de visión del perfil de dificultad alrededor de cada nave
 ##          (en Staff tapan la roca y los cascos que no son suyos) y todo lo que alumbra una luz.
 ##   Ping   lo que revelan los de su bando (PingSonar) y dónde está quien lanza
@@ -34,30 +34,21 @@ class Rastro:
 	var edad := 0.0
 	var a_la_vista := false
 
-## Radio alrededor de una luz en el que una nave cuenta como ruidosa (el mismo
-## que SistemaVision).
-const RUIDO_LUZ := 120.0
-
 @export var bando := 1
 @export var perfil: PerfilDificultad
-@export var periodo_barrido := 2.0
-@export var alcance_escucha := 1500.0
-## Barridos sin oírla ni verla hasta perder el rastro (biblia: 5).
-@export var barridos_por_punto := 5
-@export var velocidad_ruidosa := 1.0
-@export var radio_minimo_luz := 50.0
 ## Segundos entre comprobaciones de vista.
 @export var intervalo_vista := 0.25
 
 var _rastros := {}
 var _pos_previa := {}
-var _ruido := {}
 var _t_barrido := 0.0
 var _t_vista := 0.0
 
 
 func _ready() -> void:
 	add_to_group(PingSonar.GRUPO_OYENTES)
+	if perfil == null:
+		perfil = PerfilDificultad.new()
 
 
 func _physics_process(delta: float) -> void:
@@ -69,19 +60,15 @@ func paso(delta: float) -> void:
 	for id in _rastros.keys():
 		var r: Rastro = _rastros[id]
 		r.edad += delta
-		if not ArmamentoNave.viva(r.unidad) or r.edad > periodo_barrido * barridos_por_punto:
+		if not ArmamentoNave.viva(r.unidad) or r.edad > Percepcion.PERIODO_BARRIDO * Percepcion.BARRIDOS_POR_PUNTO:
 			_rastros.erase(id)
-	for id in _ruido.keys():
-		_ruido[id] -= delta
-		if _ruido[id] <= 0.0:
-			_ruido.erase(id)
 	_t_vista -= delta
 	if _t_vista <= 0.0:
 		_t_vista = intervalo_vista
 		_mirar()
 	_t_barrido -= delta
 	if _t_barrido <= 0.0:
-		_t_barrido = periodo_barrido
+		_t_barrido = Percepcion.PERIODO_BARRIDO
 		_escuchar()
 
 
@@ -97,7 +84,7 @@ func rastros() -> Array[Rastro]:
 ## ¿Sabe dónde está ahora? A la vista u oída en el último barrido: se le puede
 ## disparar. Si no, solo se sabe dónde estuvo.
 func fijo(r: Rastro) -> bool:
-	return r.a_la_vista or r.edad <= periodo_barrido * 1.1
+	return r.a_la_vista or r.edad <= Percepcion.PERIODO_BARRIDO * 1.1
 
 
 ## [naves propias, naves enemigas]
@@ -121,33 +108,15 @@ func _bandos() -> Array:
 
 func _mirar() -> void:
 	var bandos := _bandos()
-	# Luces que abren la niebla: [posición, radio].
-	var luces: Array = []
-	var factor_luz := perfil.revelado_por_luz if perfil else 0.8
-	for l in get_tree().get_nodes_in_group(SistemaVision.GRUPO_LUZ):
-		var luz := l as OmniLight3D
-		if luz == null or not luz.is_visible_in_tree() or luz.light_energy <= 0.01:
-			continue
-		var fuerza := clampf(luz.light_energy / 2.0, 0.0, 1.0)
-		luces.append([luz.global_position, maxf(luz.omni_range * factor_luz, radio_minimo_luz) * sqrt(fuerza)])
-	var ahora := Time.get_ticks_msec()
-	for d in SistemaVision._destellos:
-		if d[2] >= ahora:
-			luces.append([d[0], maxf(float(d[1]) * factor_luz, radio_minimo_luz)])
+	var luces := Percepcion.luces(get_tree(), perfil)
 	var cascos: Array[ArmamentoNave] = []
-	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
-		cascos = SistemaVision.cascos_que_tapan(bandos[1], bando)
+	if perfil.vision == Tipos.Vision.LINEA_DE_VISION:
+		cascos = Percepcion.cascos_que_tapan(bandos[1], bando)
 	for u: Node3D in bandos[1]:
 		var pos := ArmamentoNave.centro_global_de(u)
 		var arm := ArmamentoNave.de(u)
 		var cuerpo := arm.radio_en_planta() if arm else 0.0
-		var visto := false
-		for l in luces:
-			var d := MotorNave.distancia_plana(l[0], pos)
-			if d <= RUIDO_LUZ + cuerpo:
-				_ruido[u.get_instance_id()] = periodo_barrido
-			if d <= l[1] + cuerpo:
-				visto = true
+		var visto := luces.any(func(l: Array) -> bool: return MotorNave.distancia_plana(l[0], pos) <= l[1] + cuerpo)
 		if not visto:
 			visto = bandos[0].any(func(p: Node3D) -> bool: return _ve(p, pos, cuerpo) and not _tapada(p, u, cascos))
 		if visto:
@@ -158,17 +127,9 @@ func _mirar() -> void:
 
 ## ¿La nave propia `p` ve ese punto con su propio radio de visión?
 func _ve(p: Node3D, pos: Vector3, cuerpo: float) -> bool:
-	var radio := 450.0
-	if p.has_meta(SistemaVision.META_RADIO):
-		radio = float(p.get_meta(SistemaVision.META_RADIO))
-	elif perfil:
-		radio = perfil.radio_vision
-	var arm := ArmamentoNave.de(p)
-	if perfil and perfil.vision == Tipos.Vision.CASI_NULA and arm and arm.sin_energia():
-		radio *= 0.3
-	if MotorNave.distancia_plana(p.global_position, pos) > radio + cuerpo:
+	if MotorNave.distancia_plana(p.global_position, pos) > Percepcion.radio_vision(p, perfil) + cuerpo:
 		return false
-	if perfil and perfil.vision == Tipos.Vision.LINEA_DE_VISION:
+	if perfil.vision == Tipos.Vision.LINEA_DE_VISION:
 		return RocaBatalla.libre(p.global_position, pos, 0.0, cuerpo, 10.0)
 	return true
 
@@ -186,7 +147,7 @@ func _tapada(p: Node3D, u: Node3D, cascos: Array[ArmamentoNave]) -> bool:
 		puntos.append(u.global_transform * Vector3(c.x, c.y, arm.caja.position.z))
 		puntos.append(u.global_transform * Vector3(c.x, c.y, arm.caja.end.z))
 	return puntos.all(func(q: Vector3) -> bool:
-		return cascos.any(func(o: ArmamentoNave) -> bool: return o != arm and SistemaVision.casco_tapa(o, desde, q)))
+		return cascos.any(func(o: ArmamentoNave) -> bool: return o != arm and Percepcion.casco_tapa(o, desde, q)))
 
 
 func _escuchar() -> void:
@@ -195,16 +156,16 @@ func _escuchar() -> void:
 	var oidos := PackedFloat32Array()
 	for p: Node3D in bandos[0]:
 		puestos.append(p.global_position)
-		oidos.append(SistemaVision.oido_de(p))
+		oidos.append(Percepcion.oido_de(p))
 	var previas := _pos_previa
 	_pos_previa = {}
 	for u: Node3D in bandos[1]:
 		var id := u.get_instance_id()
 		_pos_previa[id] = u.global_position
 		var previa: Vector3 = previas.get(id, u.global_position)
-		if not (_ruido.has(id) or SistemaVision.se_oye_mover(u, previa, periodo_barrido, velocidad_ruidosa)):
+		if not Percepcion.suena(u, previa.distance_to(u.global_position)):
 			continue
-		if SistemaVision.distancia_escucha(puestos, u.global_position, alcance_escucha, oidos) <= alcance_escucha:
+		if Percepcion.distancia_escucha(puestos, u.global_position, Percepcion.ALCANCE_ESCUCHA, oidos) <= Percepcion.ALCANCE_ESCUCHA:
 			_apuntar(u, false)
 
 
@@ -216,23 +177,29 @@ func ping_revela(ping: PingSonar, u: Node3D) -> void:
 
 ## Sus naves han oído un ping enemigo.
 func ping_oido(ping: PingSonar, quien: int) -> void:
-	if quien == bando and (perfil == null or perfil.ping_delata):
-		_apuntar(ping.emisor, false)
+	if quien == bando and perfil.ping_delata:
+		var r: Rastro = _rastros.get(ping.emisor.get_instance_id())
+		if r == null or not r.a_la_vista:
+			# Se sabe de dónde salió la onda, no dónde está ahora.
+			_apuntar(ping.emisor, false, ping.origen)
 
 
-func _apuntar(u: Node3D, vista: bool) -> void:
+## `donde`: dónde se la oyó, si no es donde está ahora.
+func _apuntar(u: Node3D, vista: bool, donde := Vector3.INF) -> void:
+	if donde == Vector3.INF:
+		donde = u.global_position
 	var id := u.get_instance_id()
 	var r: Rastro = _rastros.get(id)
 	if r == null:
 		r = Rastro.new()
 		r.unidad = u
 		r.id = id
-		r.posicion = u.global_position
+		r.posicion = donde
 		_rastros[id] = r
 	elif r.edad >= 0.2:
-		var v := (u.global_position - r.posicion) / r.edad
+		var v := (donde - r.posicion) / r.edad
 		v.y = 0.0
 		r.velocidad = v
-	r.posicion = u.global_position
+	r.posicion = donde
 	r.edad = 0.0
 	r.a_la_vista = vista or r.a_la_vista

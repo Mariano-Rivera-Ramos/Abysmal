@@ -224,7 +224,7 @@ func _te_descubre() -> bool:
 
 ## Lo que oiría el sonar: alguna nave tuya en marcha y sin ir en sigilo.
 func _haces_ruido() -> bool:
-	return motores.any(func(m: MotorNave) -> bool: return absf(m.velocidad) > _vision.velocidad_ruidosa and not m.en_sigilo())
+	return motores.any(func(m: MotorNave) -> bool: return Percepcion.se_oye_mover(m.nave))
 
 
 func _atacar() -> void:

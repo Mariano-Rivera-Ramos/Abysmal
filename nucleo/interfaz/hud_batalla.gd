@@ -63,8 +63,6 @@ var _boton_plegar: Button
 ## El jugador las sacó de su esquina.
 var _ordenes_movidas := false
 var _firma_flota := ""
-## Nave -> segundo de la batalla en que disparó por última vez.
-var _ultimo_disparo := {}
 var _firma_grupos := ""
 ## 0 = todas; si no, índice del grupo + 1.
 var _pestana := 0
@@ -224,7 +222,6 @@ func _crear_ayuda_y_dificultad() -> void:
 ## Vuelve a poner el reloj a cero (al reiniciar el escenario).
 func reiniciar() -> void:
 	_t_batalla = 0.0
-	_ultimo_disparo.clear()
 	_terminada = false
 	_cerrar_final()
 
@@ -581,25 +578,9 @@ func _ayuda_bengalas() -> String:
 ## Lo que el sonar enemigo puede captar de una nave: 0 oculta · 1 en el sonar ·
 ## 2 delatada.
 func nivel_sonar(m: MotorNave) -> int:
-	var arm := ArmamentoNave.de(m.nave)
-	if escena.vision.hace_ruido(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
+	if Percepcion.se_delata(m.nave) or escena.vision.delatada_por_ping(m.nave):
 		return 2
-	# Disparó en el último barrido: una torreta brilló (fogonazo) o un tubo
-	# acaba de lanzar.
-	if arm:
-		var barrido: float = escena.vision.periodo_barrido
-		if arm.torretas.any(func(t): return t.brillo > 0.5):
-			_ultimo_disparo[m] = _t_batalla
-		if _t_batalla - _ultimo_disparo.get(m, -INF) < barrido:
-			return 2
-		for t in arm.tubos:
-			if t.espera > (t.arma as ArmaDef).segundos_por_ciclo() - barrido:
-				return 2
-	if escena.vision.delatada_por_ping(m.nave):
-		return 2
-	if not m.en_sigilo() and absf(m.velocidad) > escena.vision.velocidad_ruidosa:
-		return 1
-	return 0
+	return 1 if Percepcion.se_oye_mover(m.nave) else 0
 
 
 func _actualizar_medidor_sonar() -> void:
@@ -850,8 +831,8 @@ class Minimapa extends Control:
 		var vision: SistemaVision = esc.vision
 		# Barrido del sonar: una línea que da la vuelta en cada periodo.
 		var centro := _pantalla(esc.centro_flota())
-		var ang: float = fmod(hud._t_batalla, vision.periodo_barrido) / vision.periodo_barrido * TAU - PI * 0.5
-		var alcance := 1500.0 / _lado * q.size.x
+		var ang: float = fmod(hud._t_batalla, Percepcion.PERIODO_BARRIDO) / Percepcion.PERIODO_BARRIDO * TAU - PI * 0.5
+		var alcance := Percepcion.ALCANCE_ESCUCHA / _lado * q.size.x
 		draw_arc(centro, alcance, 0, TAU, 48, Color(HudBatalla.C_CIAN, 0.15), 1.0)
 		draw_line(centro, centro + Vector2.from_angle(ang) * alcance, Color(HudBatalla.C_CIAN, 0.5), 1.5)
 		# Ondas de los pings: tuyos y enemigos que se oyen.

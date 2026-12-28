@@ -38,6 +38,7 @@ $Tabla = @(
 	@("^nucleo/movimiento/dibujo_ordenes", "arrastre interfaz", "tranquilo", "una"),
 	@("^nucleo/movimiento/", "movimiento niebla apagavelas interfaz modulos_en_batalla batallas menus", "tranquilo batalla", "una"),
 	@("^nucleo/ia/", "ia_flota ping batallas", "", "una"),
+	@("^nucleo/vision/percepcion", "*", "tranquilo batalla", "una"),
 	@("^nucleo/vision/", "vision gestor_luces efectos_armas bengala puntos_gema apagavelas modulos_en_batalla batallas ia_flota", "tranquilo batalla", "una"),
 	@("^nucleo/espacio/", "*", "tranquilo batalla", "una"),
 	@("^nucleo/luces/", "gestor_luces", "tranquilo batalla explosiones antiproximidad", "dos"),
