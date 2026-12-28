@@ -2731,7 +2731,7 @@ func _prueba_armas_forja() -> void:
 		var errores := d.validar()
 		var armas := d.asignaciones.filter(func(a): return a.modulo is ArmaDef).size()
 		_comprobar(errores.is_empty(), "diseño %s válido con sus armas %s" % [n, errores])
-		_comprobar(armas == {"ascua": 7, "martillo": 12, "crisol": 13}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
+		_comprobar(armas == {"ascua": 7, "martillo": 10, "crisol": 7}[n], "diseño %s monta todas sus armas (%d)" % [n, armas])
 
 
 ## La puntería de la biblia (armas.md#puntería): a su alcance máximo, cada
