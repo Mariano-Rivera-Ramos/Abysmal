@@ -102,7 +102,7 @@ if ($auto) {
 	if ($escenas -ne "todas") {
 		$escenas = @($escenas) + @(if ($previa) { $previa.escenas })
 		if ($desde -ne $sha) { $escenas += Escenas-Tocadas $archivos $sha }
-		if ($Final -and -not $nada) { $escenas += $EscenasSinPrueba }
+		if ($e.Todas -or ($Final -and -not $nada)) { $escenas += $EscenasSinPrueba }
 		$escenas = @($escenas | Where-Object { $_ -and (Test-Path (Join-Path $Raiz "rama\escenas\$_.tscn")) } | Sort-Object -Unique)
 	}
 	if ($nada) {

@@ -35,7 +35,7 @@ Mariano pida con sus palabras, copiadas en el encargo.
 
    | Opción | Para qué |
    | --- | --- |
-   | (ninguna) | Rama en marcha: las pruebas que puede romper lo que cambió desde la última pasada, las que fallaron entonces y las escenas tocadas o que quedaron mal |
+   | (ninguna) | Rama en marcha: las pruebas que puede romper lo que cambió desde la última pasada, las que fallaron entonces y las escenas tocadas o que quedaron mal. Si le tocan todas las pruebas, también las escenas que ninguna abre |
    | `-Final` | Rama lista para fusionar: la batería entera, y todas las escenas que ninguna prueba abre, salvo que ya la pasara y no haya cambiado nada que prueben |
    | `-Capturas a,b` | Además, las capturas de esas escenas en una hoja por escena (`astillero` también vale). Solo si el encargo pregunta por algo que se ve: elige tú la escena donde se vea. |
    | `-Argumentos solo-hundimiento` | Opciones de la escena al sacar capturas, sin los guiones |
