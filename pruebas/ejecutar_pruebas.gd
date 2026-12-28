@@ -3512,7 +3512,9 @@ func _prueba_formacion_rehecha() -> void:
 	_comprobar(g.motores[1] != martillo and g.motores[0].tamano == martillo.tamano, "en media vuelta un Ascua toma el puesto de un Martillo; la líder sigue en el centro")
 	g.cambiar(FormacionFlota.Tipo.CUNA, 160.0)
 	_comprobar(g.motores[1] == martillo, "y al elegir formación vuelven a repartirse por tamaño")
-	g.quitar(g.motores[2])
+	var suelta := g.motores[2]
+	g.quitar(suelta)
+	suelta.nave.free()
 	var huecos := g._locales.duplicate()
 	g.mover_a(g.centro, PI * 0.5)
 	_comprobar(g._locales == huecos, "si falta una nave, la media vuelta no cierra su hueco")
