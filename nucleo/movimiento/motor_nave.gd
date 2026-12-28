@@ -418,7 +418,8 @@ func paso(delta: float) -> void:
 	if not _activo and querida != Vector3.ZERO:
 		# Parada y sin órdenes: se aparta y luego vuelve a donde estaba.
 		ir_a(pos, nave.rotation.y)
-	querida += _apartarse(otras)
+	var cerca := _cercanas(otras)
+	querida += _apartarse(cerca)
 	querida = _esquivar_roca(querida)
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
@@ -501,7 +502,7 @@ func paso(delta: float) -> void:
 		nave.global_position = siguiente
 		if sentido == _sentido:
 			_atascada = 0.0
-	_separar(otras)
+	_separar(cerca)
 	_luces_motor(a_oscuras)
 
 
@@ -564,6 +565,22 @@ func _otras() -> Array[MotorNave]:
 	return lista
 
 
+## Las que pueden acabar tan cerca que haya que apartarse o separarse de ellas. Se mira una
+## vez por paso; las demás, casi todas, ya no se vuelven a mirar.
+func _cercanas(otras: Array[MotorNave]) -> Array[MotorNave]:
+	var lista: Array[MotorNave] = []
+	var p := nave.global_position
+	var fijo := maxf(largo, ancho) * 0.5 + MARGEN_NAVES + ancho + 5.0 + (absf(velocidad) + absf(_omega) * largo * 0.5) * PREVER
+	for m in otras:
+		var q := m.nave.global_position
+		var alcance := fijo + maxf(m.largo, m.ancho) * 0.5 + (absf(m.velocidad) + absf(m._omega) * m.largo * 0.5) * PREVER
+		var x := p.x - q.x
+		var z := p.z - q.z
+		if x * x + z * z < alcance * alcance:
+			lista.append(m)
+	return lista
+
+
 ## ¿Puede el casco de `m` estar a menos de `margen`? Descarta las lejanas con
 ## una resta (cada casco cabe en un círculo de radio largo/2), sin calcular la
 ## distancia exacta entre cascos.
@@ -598,7 +615,13 @@ func _rodear(querida: Vector3, hasta: Vector3, otras: Array[MotorNave]) -> Vecto
 	var proa_m := Vector3.ZERO
 	var radio_m := 0.0
 	var tapa := false
+	var corre := _vel_destino.length()
 	for m in otras:
+		# Lo barato primero: esto se mira en cada paso con cada pareja de naves.
+		if m.tamano < tamano or (m.tamano == tamano and m.turno >= turno):
+			continue
+		if distancia_plana(pos, m.nave.global_position) > m.grueso() + (largo + m.largo) * 0.5 + MARGEN_RODEO + (absf(m.velocidad) + corre) * AVISO_PASO + MIRA_RODEO:
+			continue
 		if not m._me_cede_el_paso(self):
 			continue
 		# La grande, estirada por delante con lo que avanzará respecto a `hasta`.
