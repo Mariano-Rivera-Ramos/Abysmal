@@ -3337,9 +3337,52 @@ func _prueba_despegue() -> void:
 	var una: Array[MotorNave] = [m]
 	g.formar(una, FormacionFlota.Tipo.ESCOLTA, 160.0)
 	g.mover_a(m.nave.global_position + m.proa() * 100.0)
-	_comprobar(m._despegue == 0.0, "una orden nueva cancela el despegue")
+	m._despegue = MotorNave.DESPEGUE_MAX
+	g.mover_a(m.nave.global_position - m.proa() * 100.0)
+	_comprobar(m._despegue == 0.0, "una orden hacia otro lado cancela el despegue")
 	g.free()
 	m.nave.free()
+	mapa.free()
+	mapa = _mapa_con_tallas()
+	root.add_child(mapa)
+	# Persiguiendo a quien se mueve, la orden se repite: no puede volver a empezar cada vez.
+	m = _nave_de_medidas("crisol", Vector3(-300, 0, 0))
+	m.mapa = mapa
+	m.nave.rotation.y = deg_to_rad(30.0)
+	while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+		m.nave.global_position += m.proa()
+	g = GrupoFlota.new()
+	root.add_child(g)
+	g.set_physics_process(false)
+	una = [m]
+	g.formar(una, FormacionFlota.Tipo.ESCOLTA, 160.0)
+	t = 0.0
+	var k := 0
+	while t < 100.0 and m.nave.global_position.x < -100.0:
+		if k % 90 == 0:
+			g.mover_a(Vector3(200.0 + 2.0 * t, 0, 0), -PI * 0.5)
+		g.paso(1.0 / 30.0)
+		m.paso(1.0 / 30.0)
+		k += 1
+		t += 1.0 / 30.0
+	_comprobar(t < 60.0, "con una orden cada 3 s tras un blanco que se mueve, el Crisol se suelta de la roca y avanza 200 m antes de 60 s (%.0f s)" % t)
+	g.free()
+	m.nave.free()
+	# El rodeo corto de una grande no vale si la roca lo corta más adelante.
+	for grados: float in [-90.0, 90.0]:
+		var grande := _nave_de_medidas("crisol", Vector3(0, 0, -45))
+		m = _nave_de_medidas("martillo", Vector3(-145, 0, -50))
+		m.nave.rotation.y = deg_to_rad(grados)
+		grande.mapa = mapa
+		m.mapa = mapa
+		m.ir_a(Vector3(260, 0, -60))
+		t = 0.0
+		while t < 60.0 and m.falta() > MotorNave.LLEGADA:
+			m.paso(1.0 / 30.0)
+			t += 1.0 / 30.0
+		_comprobar(t < 45.0, "Martillo a %.0f°: rodea al Crisol pegado a la roca por el lado que tiene paso (%.0f s)" % [grados, t])
+		grande.nave.free()
+		m.nave.free()
 	mapa.free()
 	_prueba_recodo_de_grupo()
 
