@@ -9,6 +9,8 @@ extends Node3D
 const COLOR := Color(1.0, 0.92, 0.72)
 ## Intensidad de su luz mientras arde. Arde 60 m por encima de las naves: con
 ## menos, el suelo apenas se aclara. No cambia lo que abre en la niebla.
+## Sin absorción del agua (Beer-Lambert): oscurece el borde y quema el centro,
+## y no ahorra, porque el coste es la pantalla que cubre su radio.
 const ENERGIA := 40.0
 
 var proyectil: ProyectilDef
