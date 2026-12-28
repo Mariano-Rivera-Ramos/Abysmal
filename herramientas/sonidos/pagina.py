@@ -7,7 +7,12 @@ pagina.json, con las rutas desde su carpeta:
         {"nombre": "Cañón pesado", "nota": "Radio de 16,5 m.", "wav": "wav/canon_0?.wav"}]}]}
 
 `wav` y `antes` (la ronda anterior, para comparar) son patrones: cada archivo es una variante. Por sonido, además:
-`db` volumen según el tamaño, `bola` píxeles del dibujo, `golpe` segundos hasta el estallido, `bucle` si suena sin parar.
+`db` volumen según el tamaño, `dbAntes` el de `antes` si es otro, `bola` píxeles del dibujo, `golpe` segundos hasta el estallido,
+`bucle` si suena sin parar.
+
+`batalla`, opcional, añade un panel que los toca mezclados con las voces, la distancia y el limitador del juego:
+    {"opciones": [{"nombre": "Los nuevos", "antes": false, "bandos": {"Batis": [["Cañón pesado", 9], ["Torpedo", 1]]}}]}
+Cada pareja es un sonido de `grupos` y con qué frecuencia sale. `antes` usa los de la ronda anterior.
 """
 import base64
 import json
@@ -23,7 +28,8 @@ OPCIONALES = {'db': 0, 'bola': 32, 'golpe': 0.0, 'bucle': False}
 MARGEN_BUCLE = 0.25
 
 
-def variantes(carpeta, patron, bucle):
+def variantes(carpeta, patron, bucle, audios):
+    """`audios` guarda cada archivo una sola vez, aunque lo usen varios sonidos: las tomas son números en esa lista."""
     rutas = sorted(carpeta.glob(patron))
     if not rutas:
         raise SystemExit(f'no hay WAV en {carpeta / patron}')
@@ -34,8 +40,10 @@ def variantes(carpeta, patron, bucle):
         # El MP3 añade un hueco al principio y al final. Con el bucle repetido un poco más allá de su final, la plantilla da la
         # vuelta por dentro y no lo toca: pesa ocho veces menos que un WAV.
         repite = ['-stream_loop', '-1', '-t', str(vueltas[-1] + 2 * MARGEN_BUCLE)] if bucle else []
-        audio = subprocess.run(['ffmpeg', '-v', 'error', *repite, '-i', ruta, '-b:a', '128k', '-f', 'mp3', '-'], check=True, capture_output=True).stdout
-        tomas.append(base64.b64encode(audio).decode())
+        if (ruta.resolve(), bucle) not in audios:
+            audio = subprocess.run(['ffmpeg', '-v', 'error', *repite, '-i', ruta, '-b:a', '128k', '-f', 'mp3', '-'], check=True, capture_output=True).stdout
+            audios[ruta.resolve(), bucle] = base64.b64encode(audio).decode()
+        tomas.append(list(audios).index((ruta.resolve(), bucle)))
         x = np.abs(x).max(axis=1)
         picos.append([round(100 * float(tramo.max()) ** 0.7) for tramo in np.array_split(x, 110)])
     return {'tomas': tomas, 'picos': picos, 'vueltas': vueltas}
@@ -47,15 +55,20 @@ def main(entrada, salida):
     nombres = [s['nombre'] for grupo in datos['grupos'] for s in grupo['sonidos']]
     if len(set(nombres)) < len(nombres):
         raise SystemExit('hay nombres repetidos: en las notas de Mariano no se sabría de cuál habla')
+    for opcion in datos.get('batalla', {}).get('opciones', []):
+        for nombre, _ in sum(opcion['bandos'].values(), []):
+            if nombre not in nombres:
+                raise SystemExit(f'batalla: no hay ningún sonido «{nombre}»')
+    audios = {}
     for grupo in datos['grupos']:
         for i, s in enumerate(grupo['sonidos']):
             s = {**OPCIONALES, **s}
-            s.update(variantes(carpeta, s.pop('wav'), s['bucle']))
+            s.update(variantes(carpeta, s.pop('wav'), s['bucle'], audios))
             if 'antes' in s:
-                s['antes'] = variantes(carpeta, s['antes'], s['bucle'])
+                s['antes'] = variantes(carpeta, s['antes'], s['bucle'], audios)
             grupo['sonidos'][i] = s
     html = (Path(__file__).parent / 'plantilla.html').read_text().replace('__TITULO__', datos['titulo']).replace('__COLOR__', datos['color'])
-    salida.write_text(html.replace('__DATOS__', json.dumps({**datos, 'margen': MARGEN_BUCLE}, ensure_ascii=False).replace('</', '<\\/')))
+    salida.write_text(html.replace('__DATOS__', json.dumps({**datos, 'audios': list(audios.values()), 'margen': MARGEN_BUCLE}, ensure_ascii=False).replace('</', '<\\/')))
     print(f'{salida}: {salida.stat().st_size / 1e6:.1f} MB')
 
 
