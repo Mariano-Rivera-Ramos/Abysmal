@@ -39,6 +39,12 @@ button[aria-pressed=true] { border-color: var(--color); color: var(--color); }
 details { grid-column: 1 / -1; }
 summary { padding: 11px 0; cursor: pointer; color: var(--suave); }
 summary.escrito { color: var(--color); }
+.batalla { background: var(--panel); border: 1px solid var(--color); border-radius: 14px; padding: 14px; margin-top: 20px; }
+.batalla h2 { margin: 0 0 4px; }
+.batalla h3 { font-size: .9rem; font-weight: 400; color: var(--suave); margin: 12px 0 6px; }
+.elige { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.elige button { padding: 4px 8px; font-size: .95rem; }
+.batalla > .lleno { width: 100%; margin-top: 14px; }
 .pedidos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .pedidos button { min-height: 44px; padding: 0 12px; font-weight: 400; }
 textarea { width: 100%; font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 10px; resize: vertical; }
@@ -62,6 +68,7 @@ textarea { width: 100%; font: inherit; color: var(--tinta); background: var(--fo
   </div>
 </header>
 <main>
+  <div id="batalla"></div>
   <div id="lista"></div>
   <section id="opinion">
     <h2>Tus notas para Claude</h2>
@@ -93,9 +100,10 @@ function preparar() {
   const limite = new DynamicsCompressorNode(ctx, { threshold: -6, knee: 4, ratio: 20, attack: 0.002, release: 0.2 });
   salida.connect(limite).connect(ctx.destination);
   $('aviso').textContent = 'Cargando los sonidos…';
-  listo = Promise.all(sonidos.flatMap(s => s.versiones).map(async v => {
-    v.audios = await Promise.all(v.tomas.map(b64 => ctx.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer)));
-  })).then(() => { $('aviso').textContent = ''; }, () => { $('aviso').textContent = 'Este navegador no pudo abrir los sonidos.'; throw new Error('audio'); });
+  listo = Promise.all(DATOS.audios.map(b64 => ctx.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer))).then(audios => {
+    for (const v of sonidos.flatMap(s => s.versiones)) v.audios = v.tomas.map(n => audios[n]);
+    $('aviso').textContent = '';
+  }, () => { $('aviso').textContent = 'Este navegador no pudo abrir los sonidos.'; throw new Error('audio'); });
   return listo;
 }
 
@@ -114,7 +122,7 @@ async function disparar(s, veces) {
     const n = otraToma(s);
     const cuando = inicio + k * Number($('separa')?.value ?? 0);
     const fuente = new AudioBufferSourceNode(ctx, { buffer: s.version.audios[n], loop: s.def.bucle, loopStart: DATOS.margen, loopEnd: DATOS.margen + s.version.vueltas[n] });
-    const fuerza = 10 ** (s.def.db / 20);
+    const fuerza = 10 ** (s.version.db / 20);
     const g = new GainNode(ctx, { gain: fuerza });
     // Aparte de la entrada, para poder parar a mitad de ella sin un salto.
     const apaga = new GainNode(ctx);
@@ -131,6 +139,7 @@ async function disparar(s, veces) {
 }
 
 function parar() {
+  pararBatalla();
   for (const { fuente, golpe, apaga } of activos) {
     clearTimeout(golpe);
     // Cortar en seco daría un clic.
@@ -209,8 +218,8 @@ async function copiar() {
 }
 
 function tarjeta(def) {
-  const versiones = [{ nombre: 'Ahora', tomas: def.tomas, picos: def.picos, vueltas: def.vueltas }];
-  if (def.antes) versiones.push({ nombre: 'Antes', ...def.antes });
+  const versiones = [{ nombre: 'Ahora', tomas: def.tomas, picos: def.picos, vueltas: def.vueltas, db: def.db }];
+  if (def.antes) versiones.push({ nombre: 'Antes', ...def.antes, db: def.dbAntes ?? def.db });
   const s = { def, versiones, version: versiones[0], ultima: -1 };
   const caja = elemento('article', 'tarjeta');
   const hueco = elemento('div', 'burbuja'), bola = elemento('i');
@@ -245,6 +254,101 @@ function tarjeta(def) {
   s.pinta = () => pintar(onda, s.version.picos[Math.max(0, s.ultima)]);
   sonidos.push(s);
   return caja;
+}
+
+// La batalla: explosiones al azar por un campo delante de la cámara, con las reglas de nucleo/sonido/sonidos.gd.
+// Es una aproximación: el limitador de la página no es el del juego, que lleva uno por bus.
+const MAX_VOCES = 24, MAX_DISPAROS = 8;
+const batalla = { opcion: 0, bando: '', limpia: false, reloj: 0, siguiente: 0, voces: [] };
+
+function pararBatalla() {
+  clearInterval(batalla.reloj);
+  batalla.reloj = 0;
+  batalla.voces = [];
+  batalla.boton?.replaceChildren('Empezar la batalla');
+}
+
+function explosionDeBatalla(cuando) {
+  const opcion = DATOS.batalla.opciones[batalla.opcion];
+  const lista = batalla.bando ? opcion.bandos[batalla.bando] : Object.values(opcion.bandos).flat();
+  let azar = Math.random() * lista.reduce((suma, [, peso]) => suma + peso, 0);
+  const [nombre] = lista.find(([, peso]) => (azar -= peso) < 0) ?? lista[0];
+  const s = sonidos.find(x => x.def.nombre === nombre);
+  const version = opcion.antes ? s.versiones[1] : s.versiones[0];
+  const metros = 250 + 1250 * Math.random();
+  const fuerza = 10 ** (version.db / 20) * Math.min(1, s.def.metros / metros);
+  const estalla = cuando + s.def.golpe;
+  batalla.voces = batalla.voces.filter(v => v.acaba > cuando);
+  if (batalla.limpia) {
+    // Cada golpe aparta lo que queda de los anteriores: las colas no se amontonan. Lo que aún no ha estallado no se toca.
+    for (const v of batalla.voces) if (v.estalla < estalla - 0.03) {
+      v.queda *= 0.6;
+      v.aparta.gain.setTargetAtTime(v.queda, estalla, 0.03);
+    }
+  } else {
+    const { disparo } = s.def, disparos = batalla.voces.filter(v => v.disparo);
+    if (batalla.voces.length >= MAX_VOCES || disparo && disparos.length >= MAX_DISPAROS) {
+      // Deja su sitio la que menos se oye, contando lo que le queda. Un disparo solo se lo quita a otro disparo.
+      const seOye = v => v.fuerza * (v.acaba - cuando) / v.dura;
+      const floja = (disparo ? disparos : batalla.voces).reduce((a, b) => a && seOye(a) <= seOye(b) ? a : b, null);
+      if (!floja || seOye(floja) >= fuerza) return;
+      floja.aparta.gain.setTargetAtTime(0, cuando, 0.01);
+      batalla.voces.splice(batalla.voces.indexOf(floja), 1);
+    }
+  }
+  const buffer = version.audios[Math.floor(Math.random() * version.audios.length)];
+  const fuente = new AudioBufferSourceNode(ctx, { buffer }), apaga = new GainNode(ctx, { gain: fuerza }), aparta = new GainNode(ctx);
+  fuente.connect(apaga).connect(aparta).connect(new StereoPannerNode(ctx, { pan: 1.2 * Math.random() - 0.6 })).connect(salida);
+  fuente.start(cuando);
+  const una = { fuente, apaga, golpe: 0 };
+  activos.add(una);
+  fuente.onended = () => activos.delete(una);
+  batalla.voces.push({ aparta, fuerza, estalla, queda: 1, disparo: s.def.disparo, dura: buffer.duration, acaba: cuando + buffer.duration });
+}
+
+async function empezarBatalla() {
+  await preparar();
+  parar();
+  batalla.boton.textContent = 'Parar la batalla';
+  batalla.siguiente = ctx.currentTime + 0.1;
+  batalla.reloj = setInterval(() => {
+    // Con el móvil bloqueado el reloj se para: al volver, nada de soltar de golpe lo atrasado.
+    batalla.siguiente = Math.max(batalla.siguiente, ctx.currentTime);
+    while (batalla.siguiente < ctx.currentTime + 0.3) {
+      explosionDeBatalla(batalla.siguiente);
+      batalla.siguiente += -Math.log(1 - Math.random()) / Number($('ritmo').value);
+    }
+  }, 100);
+}
+
+function eleccion(titulo, opciones, elegir) {
+  const fila = elemento('div', 'elige');
+  opciones.forEach(([nombre, valor], i) => {
+    const b = elemento('button', '', nombre);
+    b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => { elegir(valor); for (const otro of fila.children) otro.setAttribute('aria-pressed', otro === b); };
+    fila.append(b);
+  });
+  elegir(opciones[0][1]);
+  return [elemento('h3', '', titulo), fila];
+}
+
+if (DATOS.batalla) {
+  const s = { def: { nombre: 'Batalla', bucle: true }, versiones: [], pinta() {} };
+  const caja = elemento('section', 'batalla'), boton = batalla.boton = elemento('button', 'lleno', 'Empezar la batalla');
+  const mandos = elemento('div', 'mandos');
+  mandos.innerHTML = '<label for="ritmo">Explosiones</label><input type="range" id="ritmo" min="1" max="20" step="1" value="8"><output id="ritmoVe"></output>';
+  boton.onclick = () => batalla.reloj ? parar() : empezarBatalla();
+  const bandos = Object.keys(DATOS.batalla.opciones[0].bandos);
+  caja.append(elemento('h2', '', 'En batalla'), elemento('p', 'suave', DATOS.batalla.nota),
+    ...eleccion('Sonidos', DATOS.batalla.opciones.map((o, i) => [o.nombre, i]), v => { batalla.opcion = v; }),
+    ...eleccion('Quién dispara', [['Los dos', ''], ...bandos.map(b => [b, b])], v => { batalla.bando = v; }),
+    ...eleccion('Mezcla', [['Como el juego', false], ['Golpes por delante', true]], v => { batalla.limpia = v; }), mandos, boton, opinar(s));
+  sonidos.push(s);
+  $('batalla').append(caja);
+  const ver = () => { $('ritmoVe').textContent = $('ritmo').value + ' por s'; };
+  $('ritmo').oninput = ver;
+  ver();
 }
 
 for (const grupo of DATOS.grupos) {
