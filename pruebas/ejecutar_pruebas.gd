@@ -3360,6 +3360,34 @@ func _prueba_movimiento() -> void:
 		a.paso(1.0 / 60.0)
 		t += 1.0 / 60.0
 	_comprobar(t < 12.0, "un destino a su espalda lo alcanza sin orbitar (%.1f s)" % t)
+	# Marcha atrás: tan rápida como avanzar, y sin dar la vuelta.
+	var rumbo_antes := a.nave.rotation.y
+	var atras_fin := a.nave.global_position - a.proa() * 400.0
+	a.ir_a(atras_fin)
+	t = 0.0
+	tope = 0.0
+	while t < 40.0 and not (a.falta() < MotorNave.LLEGADA and absf(a.velocidad) < 0.5):
+		a.paso(1.0 / 60.0)
+		tope = minf(tope, a.velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 20.0 and tope < -35.0 and tope >= -40.01, "400 m a su espalda los hace de popa y a toda máquina (%.1f s, %.1f m/s)" % [t, tope])
+	_comprobar(absf(wrapf(a.nave.rotation.y - rumbo_antes, -PI, PI)) < 0.1, "y acaba mirando hacia donde miraba")
+	# Con rumbo pedido al revés, dar la vuelta cuesta lo mismo: va de proa.
+	a.ir_a(a.nave.global_position - a.proa() * 400.0, wrapf(a.nave.rotation.y + PI, -PI, PI))
+	tope = 0.0
+	for k in 60 * 5:
+		a.paso(1.0 / 60.0)
+		tope = maxf(tope, a.velocidad)
+	_comprobar(tope > 35.0, "si además tiene que acabar mirando allí, da la vuelta y va de proa (%.1f m/s)" % tope)
+	# Sentido de cada tramo: norte y vuelta casi por el mismo sitio, maniobrando.
+	var ida_y_vuelta := PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -300), Vector3(60, 0, 100)])
+	var sentidos := MotorNave.planear_sentidos(ida_y_vuelta, 0.0, 1.0)
+	_comprobar(sentidos[1] > 0.0 and sentidos[2] < 0.0, "en un recodo cerrado la ruta sigue de popa")
+	var en_ele := PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -300), Vector3(300, 0, -300)])
+	sentidos = MotorNave.planear_sentidos(en_ele, 0.0, 1.0)
+	_comprobar(sentidos[1] > 0.0 and sentidos[2] > 0.0, "en uno de 90° sigue de proa")
+	sentidos = MotorNave.planear_sentidos(en_ele, PI, 1.0)
+	_comprobar(sentidos[1] < 0.0 and sentidos[2] < 0.0, "y si la ruta sale por la espalda, la hace entera de popa")
 	# En sigilo no pasa de la mitad de su velocidad máxima.
 	a.marcha = GrupoFlota.SIGILO
 	a.ir_a(a.nave.global_position + a.proa() * 600.0)
@@ -3438,8 +3466,23 @@ func _prueba_movimiento() -> void:
 	for m in g.motores:
 		m.calor = 0.0
 		m.recalentado = false
-	# Media vuelta: la formación gira y vuelve sin chocar.
+	# A su espalda: la formación entera retrocede sin girar.
+	var rumbo_g := g.rumbo
 	g.mover_a(g.centro + Vector3(-500, 0, 0))
+	var girado := 0.0
+	var de_popa := 0.0
+	t = 0.0
+	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):
+		g.paso(1.0 / 60.0)
+		for m in g.motores:
+			m.paso(1.0 / 60.0)
+		girado = maxf(girado, absf(wrapf(g.motores[0].nave.rotation.y - rumbo_g, -PI, PI)))
+		de_popa = minf(de_popa, g.motores[0].velocidad)
+		t += 1.0 / 60.0
+	_comprobar(t < 90.0 and g.desorden() < 15.0 and de_popa < -8.0, "500 m atrás de popa y en formación en %.0f s (Crisol a %.1f m/s)" % [t, de_popa])
+	_comprobar(girado < 0.2, "y el Crisol no da la vuelta (gira %.0f° como mucho)" % rad_to_deg(girado))
+	# Media vuelta pedida con el rumbo: la formación gira y vuelve sin chocar.
+	g.mover_a(g.centro + Vector3(-500, 0, 0), MotorNave.rumbo_de(Vector3.LEFT))
 	t = 0.0
 	var choque := INF
 	while t < 300.0 and (g.moviendo or g.motores.any(func(m): return absf(m.velocidad) > 0.5)):

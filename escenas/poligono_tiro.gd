@@ -23,8 +23,8 @@ const DISENOS := [
 	preload("res://datos/cascos/forja/diseno_crisol.tres"),
 ]
 const NOMBRES := ["Ascua", "Martillo", "Crisol"]
-## Grados por segundo de giro (biblia: media vuelta en 2 / 4,5 / 15 s).
-const GIROS := [90.0, 40.0, 12.0]
+## Grados por segundo de giro (biblia: media vuelta en 2 / 4,5 / 12 s).
+const GIROS := [90.0, 40.0, 15.0]
 const DISTANCIAS := [300.0, 500.0, 750.0]
 const AFIN_BLANCOS := preload("res://datos/afinaciones/zafiro_hielo.tres")
 

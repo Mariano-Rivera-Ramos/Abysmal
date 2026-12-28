@@ -55,7 +55,7 @@ Cada torreta suelta **una sola andanada por ciclo**: un disparo por cañón, que
 | --- | --- | --- | --- |
 | Ascua | 40 m/s | 2 s | 2 s |
 | Martillo | 25 m/s | 4 s | 4,5 s |
-| Crisol | 10 m/s | 10 s | 15 s (girar para apuntar el Aliento lleva su tiempo) |
+| Crisol | 10 m/s | 10 s | 12 s (girar para apuntar el Aliento lleva su tiempo) |
 
 El daño baja con la distancia, como todo ataque. **Objetivo:** que un Martillo contra otro tarde parecido a cuando había escudo. Medido solo con torretas y con blindaje: unos 65 s a 400 m, 100 s a 600 m y 130 s a 780 m (sin blindaje, 45, 70 y 95 s). Un Aliento de Batis en pleno centro (450) hunde a un Martillo de un golpe; de lejos, menos. Un solo torpedo que llega hunde a un Ascua: es un explorador frágil a propósito, pero el que mejor esquiva.
 

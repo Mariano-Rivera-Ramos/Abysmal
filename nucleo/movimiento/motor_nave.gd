@@ -1,5 +1,6 @@
-## Movimiento de una nave en el plano de batalla. La nave solo avanza por la
-## proa (no derrapa): para ir a un sitio gira, acelera y frena como un barco.
+## Movimiento de una nave en el plano de batalla. La nave solo va de proa o de
+## popa, igual de rápido (no derrapa): para ir a un sitio pone hacia él el extremo
+## que menos giro le cuesta, acelera y frena como un barco.
 ## Los números salen del casco (velocidad máxima, giro y tiempo hasta la
 ## velocidad máxima), ver la biblia: tecnologia/naves.md#movimiento.
 ##
@@ -19,8 +20,12 @@ const LLEGADA := 4.0
 const GANANCIA := 0.45
 ## Freno respecto a la aceleración: frenar cuesta un poco menos que acelerar.
 const FRENO := 1.5
-## La marcha atrás llega a esta fracción de la velocidad máxima.
-const REVERSA := 0.3
+## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
+## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
+const CAMBIO_SENTIDO := PI / 6.0
+## Fracción de la velocidad máxima y segundos para despegarse de la roca.
+const DESPEGUE := 0.3
+const SEGUNDOS_DESPEGUE := 2.0
 ## Metros de agua que quiere tener libres a cada costado al buscar ruta.
 const MARGEN_ROCA := 10.0
 ## Metros de agua que deja una nave con las demás, además de su ancho.
@@ -61,7 +66,7 @@ var ancho := 8.0
 var mapa: MapaAbismo
 ## Para repartir puestos del más grande al más chico: tonelaje y luego masa.
 var tamano := 0.0
-## Velocidad de ahora, siempre por la proa (m/s).
+## Velocidad de ahora hacia la proa, negativa si va de popa (m/s).
 var velocidad := 0.0
 ## Marcha: fracción de la velocidad máxima a la que va (sigilo 0,5, toda
 ## máquina 1). La pone el grupo con cada orden.
@@ -83,8 +88,12 @@ var _activo := false
 var _toberas := -1.0
 var _ruta := PackedVector3Array()
 var _tramo := 0
-var _en_reversa := false
-var _reversa_forzada := 0.0
+## 1 si va de proa, -1 si va de popa.
+var _sentido := 1.0
+## El sentido de cada tramo de la ruta, por su punto de llegada.
+var _sentidos := PackedFloat32Array()
+## Segundos que le quedan de despegarse de la roca.
+var _despegue := 0.0
 var _atascada := 0.0
 
 
@@ -171,6 +180,7 @@ func ir_por(ruta: PackedVector3Array, rumbo := NAN) -> void:
 		return
 	_ruta = ruta
 	_tramo = 1
+	_sentidos = planear_sentidos(ruta, nave.rotation.y, _sentido, rumbo)
 	_destino = ruta[ruta.size() - 1]
 	_vel_destino = Vector3.ZERO
 	_rumbo = rumbo
@@ -254,6 +264,54 @@ static func dir_de(rumbo: float) -> Vector3:
 	return Vector3(-sin(rumbo), 0.0, -cos(rumbo))
 
 
+## De proa (1) o de popa (-1): lo que pida menos giro para ir hacia el rumbo `hacia`
+## y quedar mirando a `rumbo_fin` (NAN = como llegue). `actual`: cómo va ahora.
+static func sentido_hacia(hacia: float, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> float:
+	var al_salir := absf(wrapf(hacia - rumbo_ini, -PI, PI))
+	var al_llegar := PI * 0.5 if is_nan(rumbo_fin) else absf(wrapf(rumbo_fin - hacia, -PI, PI))
+	# De popa, cada giro es media vuelta menos el que haría de proa.
+	return -1.0 if al_salir + al_llegar - PI > CAMBIO_SENTIDO * 0.5 * actual else 1.0
+
+
+## El sentido (1 de proa, -1 de popa) de cada tramo de `ruta`, por su punto de
+## llegada (el 0 no se usa), con el menor giro en total desde `rumbo_ini` hasta
+## `rumbo_fin` (NAN = como llegue). Puede cambiar en un recodo, como quien maniobra.
+static func planear_sentidos(ruta: PackedVector3Array, rumbo_ini: float, actual: float, rumbo_fin := NAN) -> PackedFloat32Array:
+	# En cada posición, 0 es de proa y 1 de popa.
+	var costes: Array[float] = [0.0, CAMBIO_SENTIDO]
+	if actual < 0.0:
+		costes.reverse()
+	var rumbos: Array[float] = [rumbo_ini, rumbo_ini]
+	var previos: Array[PackedInt32Array] = [PackedInt32Array([0, 1])]
+	for k in range(1, ruta.size()):
+		var previo := PackedInt32Array([0, 1])
+		if distancia_plana(ruta[k - 1], ruta[k]) > 0.1:
+			var hacia := rumbo_de(ruta[k] - ruta[k - 1])
+			var nuevos: Array[float] = [INF, INF]
+			for a in 2:
+				for de_ in 2:
+					# El cambio antes del primer tramo ya está en `costes`.
+					if k == 1 and de_ != a:
+						continue
+					var coste := costes[de_] + absf(wrapf(hacia + PI * a - rumbos[de_], -PI, PI)) + (CAMBIO_SENTIDO if de_ != a else 0.0)
+					if coste < nuevos[a]:
+						nuevos[a] = coste
+						previo[a] = de_
+			costes = nuevos
+			rumbos = [hacia, hacia + PI]
+		previos.append(previo)
+	if not is_nan(rumbo_fin):
+		for a in 2:
+			costes[a] += absf(wrapf(rumbo_fin - rumbos[a], -PI, PI))
+	var elegido := 1 if costes[1] < costes[0] else 0
+	var sentidos := PackedFloat32Array()
+	sentidos.resize(ruta.size())
+	for k in range(ruta.size() - 1, -1, -1):
+		sentidos[k] = -1.0 if elegido == 1 else 1.0
+		elegido = previos[k][elegido]
+	return sentidos
+
+
 func _physics_process(delta: float) -> void:
 	paso(delta)
 
@@ -297,33 +355,26 @@ func paso(delta: float) -> void:
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
 	var giro := 0.0
-	_reversa_forzada = maxf(_reversa_forzada - delta, 0.0)
+	_despegue = maxf(_despegue - delta, 0.0)
 	if querida.length() > 0.6 and not (llegado and querida.length() < 2.0):
-		var error := proa().signed_angle_to(querida, Vector3.UP)
-		# Reversa: para un destino corto a su espalda (no merece dar la vuelta)
-		# o para salir de un sitio donde la proa no cabe.
-		var cerca := not intermedio and _vel_destino.length() < 0.5 and d < largo * 1.5 + 60.0
-		if _en_reversa:
-			_en_reversa = (cerca and absf(error) > deg_to_rad(80.0)) or _reversa_forzada > 0.0
+		if intermedio:
+			_sentido = _sentidos[_tramo]
 		else:
-			_en_reversa = (cerca and absf(error) > deg_to_rad(120.0)) or _reversa_forzada > 0.0
-		if _en_reversa:
-			var error_popa := (-proa()).signed_angle_to(querida, Vector3.UP)
-			giro = error_popa
-			objetivo_vel = -minf(querida.length(), velocidad_max * REVERSA) * clampf(cos(error_popa), 0.3, 1.0)
-		else:
-			giro = error
-			# Con el destino de lado o detrás, avanza poco y gira: describe un
-			# arco corto en vez de dar vueltas alrededor del punto.
-			var radio_giro := maxf(velocidad, 1.0) / deg_to_rad(giro_grados_s)
-			var avance := clampf(cos(error), 0.25, 1.0)
-			if absf(error) > PI / 3.0 and d < radio_giro * 2.0:
-				avance = 0.0
-			objetivo_vel = querida.length() * avance
+			_sentido = sentido_hacia(rumbo_de(querida), nave.rotation.y, _sentido, _rumbo if _activo else NAN)
+		giro = (proa() * _sentido).signed_angle_to(querida, Vector3.UP)
+		# Con el destino de lado, avanza poco y gira: describe un arco corto en
+		# vez de dar vueltas alrededor del punto.
+		var radio_giro := maxf(absf(velocidad), 1.0) / deg_to_rad(giro_grados_s)
+		var avance := clampf(cos(giro), 0.25, 1.0)
+		if absf(giro) > PI / 3.0 and d < radio_giro * 2.0:
+			avance = 0.0
+		objetivo_vel = querida.length() * avance * _sentido
+		if _despegue > 0.0:
+			objetivo_vel = -_sentido * velocidad_max * DESPEGUE
 	else:
 		var quieta := _rumbo_quieta(delta)
 		if not is_nan(quieta):
-			_en_reversa = false
+			_sentido = 1.0
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
 	# Sin energía el motor no empuja ni gobierna: la nave se va parando.
 	var arm := ArmamentoNave.de(nave)
@@ -343,22 +394,23 @@ func paso(delta: float) -> void:
 	nave.rotate_y(giro_paso)
 	var frena := absf(objetivo_vel) < absf(velocidad) or signf(objetivo_vel) * signf(velocidad) < 0.0
 	var acel := aceleracion * (FRENO if frena and not a_oscuras else 1.0)
-	velocidad = move_toward(velocidad, clampf(objetivo_vel, -velocidad_max * REVERSA, velocidad_max * maxf(factor(), 1.0)), acel * delta)
+	var limite := velocidad_max * maxf(factor(), 1.0)
+	velocidad = move_toward(velocidad, clampf(objetivo_vel, -limite, limite), acel * delta)
 	var sentido := signf(velocidad)
 	var siguiente := nave.global_position + proa() * velocidad * delta
 	# No avanza si la proa (o la popa, marcha atrás) entra o sigue en la roca;
 	# solo si la nave entera está mal colocada dentro de la roca la deja salir.
 	if mapa and sentido != 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5 * sentido):
 		velocidad = 0.0
-		# Atascada de proa contra la roca: un poco de reversa para despegarse.
-		if sentido > 0.0 and querida.length() > 1.0:
+		# Atascada contra la roca: retrocede un poco mientras gira, para despegarse.
+		if sentido == _sentido and querida.length() > 1.0:
 			_atascada += delta
 			if _atascada > 0.7:
-				_reversa_forzada = 2.0
+				_despegue = SEGUNDOS_DESPEGUE
 				_atascada = 0.0
 	else:
 		nave.global_position = siguiente
-		if sentido > 0.0:
+		if sentido == _sentido:
 			_atascada = 0.0
 	_separar(otras)
 	_luces_motor(a_oscuras)
@@ -513,7 +565,7 @@ func _contorno(pos: Vector3, meta: Vector3, popa_m: Vector3, proa_m: Vector3, r:
 	var inicio := _fuera_del_casco(pos, popa_m, proa_m, r)
 	var fin := _fuera_del_casco(meta, popa_m, proa_m, r)
 	puntos.append(fin)
-	var delante := proa() * (-1.0 if _en_reversa else 1.0)
+	var delante := proa() * _sentido
 	var mejor := INF
 	var elegida := Vector3.ZERO
 	for s: float in [1.0, -1.0]:
@@ -592,7 +644,7 @@ func _libre(p: Vector3) -> bool:
 func _esquivar_roca(querida: Vector3) -> Vector3:
 	if mapa == null or querida.length() < 0.1:
 		return querida
-	var alcance := largo * 0.5 + maxf(velocidad, 5.0) * 3.0
+	var alcance := largo * 0.5 + maxf(absf(velocidad), 5.0) * 3.0
 	var pos := nave.global_position
 	var dir := querida.normalized()
 	if _rayo_libre(pos, dir, alcance) >= alcance:
