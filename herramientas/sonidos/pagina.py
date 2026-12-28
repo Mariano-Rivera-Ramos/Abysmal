@@ -10,9 +10,10 @@ pagina.json, con las rutas desde su carpeta:
 `db` volumen según el tamaño, `dbAntes` el de `antes` si es otro, `bola` píxeles del dibujo, `golpe` segundos hasta el estallido,
 `bucle` si suena sin parar.
 
-`batalla`, opcional, añade un panel que los toca mezclados con las voces, la distancia y el limitador del juego:
-    {"opciones": [{"nombre": "Los nuevos", "antes": false, "bandos": {"Batis": [["Cañón pesado", 9], ["Torpedo", 1]]}}]}
+`batalla`, opcional, añade un panel que los toca mezclados con las voces y la distancia del juego:
+    {"nota": "Muchas a la vez.", "opciones": [{"nombre": "Los nuevos", "antes": false, "bandos": {"Batis": [["Cañón pesado", 9], ["Torpedo", 1]]}}]}
 Cada pareja es un sonido de `grupos` y con qué frecuencia sale. `antes` usa los de la ronda anterior.
+Para eso, cada sonido lleva `metros` (hasta dónde se oye entero) y `disparo` (va al bus Disparos), como en su `datos/sonidos/*.tres`.
 """
 import base64
 import json
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from sfxlib import wav
 
-OPCIONALES = {'db': 0, 'bola': 32, 'golpe': 0.0, 'bucle': False}
+OPCIONALES = {'db': 0, 'bola': 32, 'golpe': 0.0, 'bucle': False, 'metros': 500, 'disparo': False}
 # Segundos de más a cada lado de un bucle, muy por encima del hueco del MP3 (unos 0,05).
 MARGEN_BUCLE = 0.25
 
@@ -55,10 +56,14 @@ def main(entrada, salida):
     nombres = [s['nombre'] for grupo in datos['grupos'] for s in grupo['sonidos']]
     if len(set(nombres)) < len(nombres):
         raise SystemExit('hay nombres repetidos: en las notas de Mariano no se sabría de cuál habla')
-    for opcion in datos.get('batalla', {}).get('opciones', []):
+    con_antes = {s['nombre'] for grupo in datos['grupos'] for s in grupo['sonidos'] if 'antes' in s}
+    opciones = datos.get('batalla', {}).get('opciones', [])
+    for opcion in opciones:
+        if opcion['bandos'].keys() != opciones[0]['bandos'].keys():
+            raise SystemExit('batalla: todas las opciones necesitan los mismos bandos')
         for nombre, _ in sum(opcion['bandos'].values(), []):
-            if nombre not in nombres:
-                raise SystemExit(f'batalla: no hay ningún sonido «{nombre}»')
+            if nombre not in (con_antes if opcion.get('antes') else nombres):
+                raise SystemExit(f'batalla: falta el sonido «{nombre}», o su `antes`')
     audios = {}
     for grupo in datos['grupos']:
         for i, s in enumerate(grupo['sonidos']):

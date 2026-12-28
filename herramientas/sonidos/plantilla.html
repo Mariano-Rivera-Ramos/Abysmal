@@ -101,7 +101,7 @@ function preparar() {
   salida.connect(limite).connect(ctx.destination);
   $('aviso').textContent = 'Cargando los sonidos…';
   listo = Promise.all(DATOS.audios.map(b64 => ctx.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer))).then(audios => {
-    for (const v of sonidos.flatMap(s => s.versiones)) v.audios = v.tomas.map(n => audios[n]); 
+    for (const v of sonidos.flatMap(s => s.versiones)) v.audios = v.tomas.map(n => audios[n]);
     $('aviso').textContent = '';
   }, () => { $('aviso').textContent = 'Este navegador no pudo abrir los sonidos.'; throw new Error('audio'); });
   return listo;
@@ -257,7 +257,8 @@ function tarjeta(def) {
 }
 
 // La batalla: explosiones al azar por un campo delante de la cámara, con las reglas de nucleo/sonido/sonidos.gd.
-const MAX_VOCES = 24, METROS_PLENO = 400;
+// Es una aproximación: el limitador de la página no es el del juego, que lleva uno por bus.
+const MAX_VOCES = 24, MAX_DISPAROS = 8;
 const batalla = { opcion: 0, bando: '', limpia: false, reloj: 0, siguiente: 0, voces: [] };
 
 function pararBatalla() {
@@ -275,7 +276,7 @@ function explosionDeBatalla(cuando) {
   const s = sonidos.find(x => x.def.nombre === nombre);
   const version = opcion.antes ? s.versiones[1] : s.versiones[0];
   const metros = 250 + 1250 * Math.random();
-  const fuerza = 10 ** (version.db / 20) * Math.min(1, METROS_PLENO / metros);
+  const fuerza = 10 ** (version.db / 20) * Math.min(1, s.def.metros / metros);
   const estalla = cuando + s.def.golpe;
   batalla.voces = batalla.voces.filter(v => v.acaba > cuando);
   if (batalla.limpia) {
@@ -284,11 +285,16 @@ function explosionDeBatalla(cuando) {
       v.queda *= 0.6;
       v.aparta.gain.setTargetAtTime(v.queda, estalla, 0.03);
     }
-  } else if (batalla.voces.length >= MAX_VOCES) {
-    const floja = batalla.voces.reduce((a, b) => a.fuerza < b.fuerza ? a : b);
-    if (floja.fuerza >= fuerza) return;
-    floja.aparta.gain.setTargetAtTime(0, cuando, 0.01);
-    batalla.voces.splice(batalla.voces.indexOf(floja), 1);
+  } else {
+    const { disparo } = s.def, disparos = batalla.voces.filter(v => v.disparo);
+    if (batalla.voces.length >= MAX_VOCES || disparo && disparos.length >= MAX_DISPAROS) {
+      // Deja su sitio la que menos se oye, contando lo que le queda. Un disparo solo se lo quita a otro disparo.
+      const seOye = v => v.fuerza * (v.acaba - cuando) / v.dura;
+      const floja = (disparo ? disparos : batalla.voces).reduce((a, b) => a && seOye(a) <= seOye(b) ? a : b, null);
+      if (!floja || seOye(floja) >= fuerza) return;
+      floja.aparta.gain.setTargetAtTime(0, cuando, 0.01);
+      batalla.voces.splice(batalla.voces.indexOf(floja), 1);
+    }
   }
   const buffer = version.audios[Math.floor(Math.random() * version.audios.length)];
   const fuente = new AudioBufferSourceNode(ctx, { buffer }), apaga = new GainNode(ctx, { gain: fuerza }), aparta = new GainNode(ctx);
@@ -297,7 +303,7 @@ function explosionDeBatalla(cuando) {
   const una = { fuente, apaga, golpe: 0 };
   activos.add(una);
   fuente.onended = () => activos.delete(una);
-  batalla.voces.push({ aparta, fuerza, estalla, queda: 1, acaba: cuando + buffer.duration });
+  batalla.voces.push({ aparta, fuerza, estalla, queda: 1, disparo: s.def.disparo, dura: buffer.duration, acaba: cuando + buffer.duration });
 }
 
 async function empezarBatalla() {
@@ -328,7 +334,7 @@ function eleccion(titulo, opciones, elegir) {
 }
 
 if (DATOS.batalla) {
-  const s = { def: { nombre: 'Batalla' }, versiones: [], pinta() {} };
+  const s = { def: { nombre: 'Batalla', bucle: true }, versiones: [], pinta() {} };
   const caja = elemento('section', 'batalla'), boton = batalla.boton = elemento('button', 'lleno', 'Empezar la batalla');
   const mandos = elemento('div', 'mandos');
   mandos.innerHTML = '<label for="ritmo">Explosiones</label><input type="range" id="ritmo" min="1" max="20" step="1" value="8"><output id="ritmoVe"></output>';
@@ -352,7 +358,7 @@ for (const grupo of DATOS.grupos) {
   $('lista').append(seccion);
 }
 // Los bucles no se disparan en ráfaga.
-if (!DATOS.batalla && sonidos.every(s => s.def.bucle)) document.querySelectorAll('.separa').forEach(e => e.remove());
+if (sonidos.every(s => s.def.bucle)) document.querySelectorAll('.separa').forEach(e => e.remove());
 function pintarTodo() { for (const s of sonidos) s.pinta(); }
 function mostrar() {
   if ($('separa')) $('separaVe').textContent = Number($('separa').value).toFixed(2).replace('.', ',') + ' s';

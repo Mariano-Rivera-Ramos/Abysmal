@@ -60,6 +60,8 @@ $PY herramientas/sonidos/pagina.py <carpeta>/pagina.json <carpeta>/<nombre>.html
 - Agrupa por tamaño y pon los torpedos aparte. Color: Forja `#ff9a4d`, Hadal `#8fd0ff`.
 - Desde la segunda ronda, `antes` apunta a los WAV de la anterior en lo que haya cambiado, y la nota dice qué cambió.
 - `golpe` es el segundo en que estalla. Con `bucle` no hay «Disparar 8». Cambia `boton` si no es un disparo («Tocar», «Encender»).
+- Si van a sonar muchos a la vez (armas, explosiones), añade `batalla`: los toca mezclados casi como el juego. Ahí se nota si las colas de
+  ruido se amontonan y suenan a estática.
 - Hay otro generador, el de PF `sonidos/paginas/`, de antes de esta skill: no lo uses, solo sirve para rehacer aquellas dos páginas.
 - El segundo de silencio delante lo pone la página: los WAV van sin él, listos para el juego.
 - Si cambias `plantilla.html`, prueba todos los botones con Playwright en tamaño iPhone antes de entregar.
@@ -81,6 +83,7 @@ Cambia solo lo que pide y compara lo demás por medidas con la ronda anterior: s
 | No se oye, se distingue poco | Falta energía entre 250 y 700 Hz, lo que saca un móvil. No es subir el volumen |
 | Suena a martillo, disco, xilófono | Una capa con notas sueltas: busca la raya horizontal en el espectrograma y quita esa capa |
 | Se pierden cuando suenan muchas | Más cuerpo en el golpe y menos cola |
+| Muchas juntas suenan a estática | Colas largas de ruido que se suman, no el golpe. Compruébalo con `batalla` y acorta las colas |
 | Suenan a audios distintos | Las partes no pasan por el mismo filtro ni tienen el mismo volumen |
 | No concuerda con la explosión | Sacar los tiempos del código del efecto, no de la intuición |
 
