@@ -7,7 +7,7 @@
 #   ... -Ref mi-rama -Escenarios batalla,explosiones     (o "todos")
 #
 # Sin -Faccion ni -Escenarios, plan.ps1 elige los que el cambio puede afectar.
-# Alterna las dos versiones con la misma batalla (herramientas/medir_batalla.tscn, que copia en ambas),
+# Alterna las dos versiones con la misma batalla (herramientas/medir_batalla.tscn de cada una),
 # unos tres minutos por pareja, y ocupa la pantalla mientras mide. No empieza si alguien usa el PC o hay
 # otro programa cargandolo, y se quita en cuanto tocan el raton o el teclado.
 # Guarda las parejas en %TEMP%\abysmal_probador\medidas: repetir la misma orden sigue donde iba.
@@ -122,7 +122,8 @@ if ($hechas -lt $Pares) {
 	if ($estorbos.Count) { Write-Output "OJO, cifras orientativas: $($estorbos -join '; ')" }
 	Preparar "rama" $sha
 	Preparar "base" $shaBase
-	foreach ($c in @("rama", "base")) { $medidor | ForEach-Object { Copy-Item $_ (Join-Path $Raiz "$c\herramientas") -Force } }
+	foreach ($c in @("rama", "base")) { Completar-Medidor $c $medidor }
+	Avisar-Medidor $shaBase $sha $medidor
 	$null = [Pc]::SetThreadExecutionState([uint32]2147483651)  # que no se apague la pantalla
 	$dura = $TopePasada
 	while ($hechas -lt $Pares -and -not $pendiente) {

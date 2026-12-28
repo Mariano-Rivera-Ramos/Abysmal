@@ -70,7 +70,7 @@ grep -rnE 'vigilia|diseno_ascua' --include=*.gd --include=*.py --include=*.md .
 | `herramientas/capturas_naves.gd` (`NAVES`) | Añadirla, y su afinación si la facción es nueva |
 | `herramientas/medir_modelos.gd` (`CASOS`) | Añadirla junto a su equivalente, con las mismas copias |
 | Duelos (`herramientas/medir_duelos.gd`) | Entra sola por su `diseno_*.tres`; comprobar que sale en el dashboard |
-| `pruebas/ejecutar_pruebas.gd` | Peso, gemas, zonas, dotación y tonelaje, como `_prueba_modelos_hadal` |
+| `pruebas/pruebas_modelos.gd` | Peso, gemas, zonas, dotación y tonelaje, como `_prueba_modelos_hadal` |
 | Astillero, escaramuza, Ataque y Defensa | **Solo si Mariano lo pide.** Hoy son de la Forja |
 | Biblia: facción, `naves.md`, `armas.md`, `datos-y-codigo.md`, registro | Lo decidido, y «en prueba» lo que son números de partida |
 | `MAPA.md`, su versión visual y `README.md` | Rutas y órdenes nuevas |

@@ -5,7 +5,7 @@
 
 $TodosEscenarios = @("tranquilo", "batalla", "explosiones", "antiproximidad")
 
-# Grupos de pruebas que se piden juntas (nombres de pruebas/ejecutar_pruebas.gd sin "_prueba_").
+# Grupos de pruebas que se piden juntas (nombres de pruebas/pruebas_*.gd sin "_prueba_").
 $Grupos = @{
 	movimiento = "movimiento formaciones crisol_con_chicas despegue puesto_de_camino ordenes_seguidas_y_recodo descarte_de_naves arrastre angulo_de_tiro ia_flota"
 	batallas = "hundimiento final_batalla reaccion_enemiga batalla_defensa escaramuza editor editor_hadal"
@@ -124,14 +124,17 @@ function Planear($archivos) {
 	}
 }
 
-# Funciones de un guion de GDScript: nombre -> primera y ultima linea y texto.
-function Funciones($lineas) {
-	$f = [ordered]@{}; $actual = ""
+# Funciones de un guion de GDScript, cada una con su archivo, primera y ultima linea y texto.
+function Funciones([string]$archivo, $lineas) {
+	$actual = $null
 	for ($i = 0; $i -lt $lineas.Count; $i++) {
-		if ($lineas[$i] -match "^(static )?func (\w+)") { $actual = $Matches[2]; $f[$actual] = [pscustomobject]@{ Desde = $i + 1; Hasta = $i + 1; Texto = "" } }
-		if ($actual -and $lineas[$i] -match "^(\t|(static )?func )") { $f[$actual].Hasta = $i + 1; $f[$actual].Texto += $lineas[$i] + "`n" }
+		if ($lineas[$i] -match "^(static )?func (\w+)") {
+			if ($actual) { $actual }
+			$actual = [pscustomobject]@{ Nombre = $Matches[2]; Archivo = $archivo; Desde = $i + 1; Hasta = $i + 1; Texto = "" }
+		}
+		if ($actual -and $lineas[$i] -match "^(\t|(static )?func )") { $actual.Hasta = $i + 1; $actual.Texto += $lineas[$i] + "`n" }
 	}
-	$f
+	if ($actual) { $actual }
 }
 
 # Lo que dejo la ultima pasada de esa rama: commit, funciones que fallaron ("*" si no se sabe cual), escenas que
@@ -165,10 +168,14 @@ function Escenas-Tocadas($archivos, [string]$sha) {
 # Que pruebas pasar en $sha por lo que cambia desde $base, mas las funciones de $fallos.
 # Todas = $true si hay que pasarlas todas, con el motivo.
 function Elegir-Pruebas([string]$base, [string]$sha, $fallos = @()) {
-	$guion = "pruebas/ejecutar_pruebas.gd"
-	$f = Funciones @(& git -C $Clon show "${sha}:$guion")
-	if (-not $f.Contains("_todas")) { return [pscustomobject]@{ Todas = $true; Motivo = "la rama es anterior a elegir pruebas"; Pruebas = @(); Fuera = @() } }
-	$lista = @([regex]::Matches($f["_todas"].Texto, "(?m)^\t(?:await )?_prueba_(\w+)\(\)") | ForEach-Object { $_.Groups[1].Value })
+	$comun = "pruebas/base_pruebas.gd"
+	$guiones = @(& git -C $Clon ls-tree --name-only $sha "pruebas/" | Where-Object { $_ -match "^pruebas/pruebas_\w+\.gd$" })
+	if (-not $guiones.Count) { return [pscustomobject]@{ Todas = $true; Motivo = "la rama es anterior a separar las pruebas"; Pruebas = @(); Fuera = @() } }
+	$f = @($guiones + $comun | ForEach-Object { Funciones $_ @(& git -C $Clon show "${sha}:$_") })
+	# La lista de cada archivo es su funcion todas(): una llamada por linea.
+	$lista = @($f | Where-Object { $_.Nombre -eq "todas" } | ForEach-Object { [regex]::Matches($_.Texto, "(?m)^\t(?:await )?_prueba_(\w+)\(\)") } | ForEach-Object { $_.Groups[1].Value })
+	$listas = @($f | Where-Object { $_.Nombre -eq "todas" })
+	$f = @($f | Where-Object { $_.Nombre -ne "todas" })
 	$archivos = @(if ($base) { Archivos-Cambiados $base $sha })
 	if ($fallos -contains "*") { return [pscustomobject]@{ Todas = $true; Motivo = "no se sabe que prueba fallo la ultima vez"; Pruebas = $lista; Fuera = @() } }
 	if (-not $archivos.Count -and $base -ne $sha) { return [pscustomobject]@{ Todas = $true; Motivo = "no encuentro que cambia"; Pruebas = $lista; Fuera = @() } }
@@ -181,32 +188,31 @@ function Elegir-Pruebas([string]$base, [string]$sha, $fallos = @()) {
 	$conFila = @($Grupos.Values | ForEach-Object { Palabras $_ })
 	if ($quiero.Count) { $quiero += @($lista | Where-Object { $conFila -notcontains $_ }) }
 	# Las pruebas que cambian o fallaron, y las que llaman a una de esas funciones.
-	$tocadas = @($fallos)
-	if ($archivos -contains $guion) {
-		$cambio = @(& git -C $Clon diff -U0 $base $sha -- $guion)
-		$comun = $false; $n = 0
-		foreach ($l in $cambio) {
-			# Fuera de las funciones (constantes, variables): afecta a cualquiera.
-			if ($l -match "^-(static var|const|var|enum|extends)\b") { $comun = $true }
+	$tocadas = @($f | Where-Object { $fallos -contains $_.Nombre })
+	foreach ($g in @($archivos | Where-Object { $_ -match "^pruebas/" })) {
+		if ($g -eq "pruebas/ejecutar_pruebas.gd") { return [pscustomobject]@{ Todas = $true; Motivo = "cambia $g"; Pruebas = $lista; Fuera = @() } }
+		$suyas = @($f | Where-Object { $_.Archivo -eq $g })
+		# Fuera de las funciones (constantes, variables): afecta a cualquiera de ese archivo, y si es la base, a todas.
+		$fuera = $false; $n = 0
+		foreach ($l in @(& git -C $Clon diff -U0 $base $sha -- $g)) {
+			if ($l -match "^-(static var|const|var|enum|extends)\b") { $fuera = $true }
 			if ($l -match "^\+(?!\+\+ )") {
-				if ($l -notmatch "^\+\s*(#|$)" -and -not @($f.Values | Where-Object { $_.Desde -le $n -and $_.Hasta -ge $n }).Count) { $comun = $true }
+				if ($l -notmatch "^\+\s*(#|$)" -and -not @($suyas + $listas | Where-Object { $_.Archivo -eq $g -and $_.Desde -le $n -and $_.Hasta -ge $n }).Count) { $fuera = $true }
 				$n++
 			}
 			if ($l -notmatch "^@@ .*\+(\d+)(?:,(\d+))? @@") { continue }
 			$desde = [int]$Matches[1]; $n = $desde; $hasta = $desde + $(if ($Matches[2]) { [Math]::Max([int]$Matches[2], 1) - 1 } else { 0 })
-			$tocadas += @($f.Keys | Where-Object { $f[$_].Desde -le $hasta -and $f[$_].Hasta -ge $desde })
+			$tocadas += @($suyas | Where-Object { $_.Desde -le $hasta -and $_.Hasta -ge $desde })
 		}
-		if ($comun -or $tocadas -contains "_initialize") {
-			return [pscustomobject]@{ Todas = $true; Motivo = "cambia lo comun de $guion"; Pruebas = $lista; Fuera = @() }
-		}
+		if ($fuera -and $g -eq $comun) { return [pscustomobject]@{ Todas = $true; Motivo = "cambia lo comun de $g"; Pruebas = $lista; Fuera = @() } }
+		if ($fuera) { $tocadas += $suyas }
 	}
-	$tocadas = @($tocadas | Where-Object { $_ -ne "_todas" } | Sort-Object -Unique)
 	if ($tocadas.Count) {
 		do {
 			$antes = $tocadas.Count
-			$tocadas += @($f.Keys | Where-Object { $n = $_; $n -notin "_todas", "_initialize" -and $tocadas -notcontains $n -and @($tocadas | Where-Object { $f[$n].Texto -match "\b$_\b" }).Count })
+			$tocadas += @($f | Where-Object { $una = $_; $tocadas -notcontains $una -and @($tocadas | Where-Object { $_.Archivo -in $una.Archivo, $comun -and $una.Texto -match "\b$($_.Nombre)\b" }).Count })
 		} while ($tocadas.Count -gt $antes)
-		$quiero += @($tocadas | ForEach-Object { $_ -replace "^_prueba_", "" })
+		$quiero += @($tocadas | ForEach-Object { $_.Nombre -replace "^_prueba_", "" })
 	}
 	[pscustomobject]@{
 		Todas = $false; Motivo = ""

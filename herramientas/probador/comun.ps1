@@ -100,6 +100,19 @@ function Preparar([string]$copia, [string]$sha) {
 	}
 }
 
+# Cada version usa su medidor, que llama a su codigo; el de estos scripts solo cubre al que falte.
+function Completar-Medidor([string]$copia, $medidor) {
+	foreach ($m in $medidor) {
+		$suyo = Join-Path $Raiz "$copia\herramientas\$(Split-Path $m -Leaf)"
+		if (-not (Test-Path $suyo)) { Copy-Item $m $suyo }
+	}
+}
+
+function Avisar-Medidor([string]$shaBase, [string]$sha, $medidor) {
+	$cambian = @(& git -C $Clon diff --name-only $shaBase $sha -- @($medidor | ForEach-Object { "herramientas/$(Split-Path $_ -Leaf)" }))
+	if ($cambian.Count) { Write-Output "OJO, el medidor cambia entre las dos versiones ($($cambian -join ', ')): comprueba que las dos miden lo mismo" }
+}
+
 # --- Preparacion ---
 New-Item -ItemType Directory -Force $Salida | Out-Null
 $candado = $null
