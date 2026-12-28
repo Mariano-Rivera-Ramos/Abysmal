@@ -12,33 +12,33 @@
    también la fecha al pie de `MAPA.md` (solo la fecha, sin lista de cambios), y la versión visual del mapa
    (https://claude.ai/artifact/WTKRnfoaZs9v3JeRu4pZxD) si puedes publicarla.
 
-## Pruebas en Godot: usa el agente probador
+## Pruebas en Godot: decide y prueba el agente probador
 
-1. **No lances Godot a mano para comprobar un cambio.** Sube la rama y encárgaselo al agente
-   [`probador`](.claude/agents/probador.md) (modelo barato): pasa pruebas, abre escenas, saca capturas en Venator y devuelve
-   solo los fallos. Pide solo lo que el cambio puede romper; `-Base origin/main` solo si hay fallos que quizá ya estaban o
-   hay que comparar imágenes.
-2. **Desde un hilo en la nube**, empieza una sesión de Remote Control en `C:\Program Files (x86)\GODOT` con el modelo
+1. **Todo cambio del juego pasa por el agente [`probador`](.claude/agents/probador.md), y él decide qué se prueba.** Ningún hilo elige
+   pruebas, escenas ni medidas, lanza Godot a mano o ejecuta `probar.ps1` por su cuenta para comprobar un cambio.
+2. **Encárgale solo esto:** la rama ya subida, qué cambia y si está `en marcha` o `lista para fusionar`. Si hay algo que mirar en pantalla,
+   di qué debería verse. No le pases listas de pruebas, `-Todas`, `-Solo` ni `-Cargar`: no las seguirá. Tras un arreglo, el mismo
+   encargo otra vez: recuerda lo que falló y lo que ya pasó.
+3. **Desde un hilo en la nube**, empieza una sesión de Remote Control en `C:\Program Files (x86)\GODOT` con el modelo
    `claude-haiku-5-5` y estas instrucciones, sin repetir los pasos, que ya están en su definición:
 
    > Eres el agente probador de Abysmal. Ejecuta `git -C /c/Users/maria/Godot/Abysmal fetch -q origin` y
    > `git -C /c/Users/maria/Godot/Abysmal show origin/main:.claude/agents/probador.md`, y sigue esa definición.
-   > Encargo: rama `<rama>`, `<opciones>`. Fíjate en: `<qué debería verse o cambiar>`.
+   > Encargo: rama `<rama>`, `<en marcha | lista para fusionar>`. Cambia: `<qué>`. Debería verse: `<qué, si algo se ve>`.
 
-3. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
-4. Arreglar, medir rendimiento o trabajar en Blender no es cosa suya.
-5. **Solo las pruebas necesarias.** Mientras trabajas, `-Pruebas`: el script elige las que el cambio puede romper. Tras un arreglo,
-   `-Solo <las que fallaron>`. La batería entera (`-Todas`), una vez, en el último commit antes de fusionar, y no se repite si no
-   cambia nada más. `-Cargar` y `-Capturas`, solo de las escenas que el cambio toca.
-6. La elección sale de la tabla de [`plan.ps1`](herramientas/probador/plan.ps1), que usan el probador y el vigilante. Si creas una
-   prueba o una carpeta del juego, añádele su fila en el mismo PR: sin fila, la prueba se pasa siempre y la carpeta lo pide todo
-   (salvo dentro de otra que ya la tenga, que usa la de esa).
+4. **Desde una sesión en Venator dentro del clon**, lánzalo como subagente `probador` con el mismo encargo.
+5. **Un pull request que cambie el juego no está listo sin su informe.** Copia en la descripción su primera línea (`VERDE`, commit y
+   total) y la línea `FPS:`. Si el código cambia después, vuelve a pasar.
+6. Elige con la tabla de [`plan.ps1`](herramientas/probador/plan.ps1). Si creas una prueba o una carpeta del juego, añádele su fila en
+   el mismo PR: sin fila, la prueba se pasa siempre y la carpeta lo pide todo (salvo dentro de otra que ya la tenga, que usa la de esa).
+   Si crees que elige de más o de menos, corrige la tabla, no el encargo.
+7. No es cosa suya arreglar, medir rendimiento, los duelos ni Blender. Quien investiga un fallo sí puede ejecutar pruebas sueltas
+   (`-Solo`) en Venator para encontrar la causa, pero eso no sustituye su informe.
 
 ## Rendimiento: usa el agente vigilante
 
-1. **Si un cambio puede afectar a los FPS** (efectos, luces, sombreadores, partículas, modelos, IA o código de cada
-   fotograma), encárgaselo antes de fusionar al agente [`vigilante`](.claude/agents/vigilante.md) (modelo barato): compara la
-   rama con el punto de `main` del que sale y avisa si algo empeora.
+1. **Si el probador dice `FPS: HACE FALTA`**, encárgaselo antes de fusionar al agente [`vigilante`](.claude/agents/vigilante.md)
+   (modelo barato): compara la rama con el punto de `main` del que sale y avisa si algo empeora. Si dice que no hace falta, no midas.
 2. Se lanza igual que el probador: subagente `vigilante` en Venator, o Remote Control con el mismo mensaje cambiando
    `probador.md` por `vigilante.md`. Encargo: rama `<rama>` y qué cambia.
    No pidas facción ni escenarios: el script mide solo los que el cambio puede afectar y dice cuáles deja fuera. Se encarga una

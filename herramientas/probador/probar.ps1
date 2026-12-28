@@ -1,9 +1,14 @@
 # Pasa las pruebas, abre escenas y saca capturas de una rama en un PC con Windows,
 # y resume el resultado en pocas lineas. Lo usa el agente .claude/agents/probador.md.
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File probar.ps1 -Ref mi-rama -Pruebas -Cargar todas
+#   powershell -NoProfile -ExecutionPolicy Bypass -File probar.ps1 -Ref mi-rama
+#       Decide solo (plan.ps1): las pruebas que puede romper lo que cambia desde la ultima pasada, las que
+#       fallaron entonces y las escenas tocadas. Dice tambien si hay que medir los FPS.
+#   ... -Ref mi-rama -Final             (antes de fusionar: la bateria entera, si no la paso ya)
+#
+# Para investigar un fallo, a mano; no cuentan como pasada de la rama:
 #   ... -Ref mi-rama -Base origin/main -Capturas prueba_niebla,prueba_ataque_arca
-#   ... -Ref mi-rama -Todas             (la bateria entera; -Pruebas pasa solo las del cambio, segun plan.ps1)
+#   ... -Ref mi-rama -Todas
 #   ... -Ref mi-rama -Solo movimiento,ping
 #   ... -Ref mi-rama -Capturas prueba_ataque_arca -Argumentos solo-hundimiento   (sin guiones)
 #
@@ -14,6 +19,7 @@
 param(
 	[Parameter(Mandatory = $true)][string]$Ref,
 	[string]$Base = "",
+	[switch]$Final,
 	[switch]$Pruebas,
 	[switch]$Todas,
 	[string]$Solo = "",
@@ -70,7 +76,10 @@ $sha = Resolver $Ref
 if ($Base) { $shaBase = Resolver $Base }
 $extra = (Lista $Argumentos | ForEach-Object { "--" + $_.TrimStart("-") }) -join " "
 if ($Todas -or $Solo) { $Pruebas = $true }
-if (-not ($Pruebas -or $Cargar -or $Capturas)) { $Pruebas = $true }
+$manual = $Todas -or $Solo
+$auto = -not $manual -and ($Final -or $Pruebas -or -not ($Cargar -or $Capturas))
+if ($auto) { $Pruebas = $true }
+$archivoPasada = Join-Path $Raiz "pasadas\$($Ref -replace '[^\w.-]', '_').json"
 
 Write-Output "Rama: $Ref ($($sha.Substring(0, 8)))$(if ($Base) { "  Base: $Base ($($shaBase.Substring(0, 8)))" })"
 Preparar "rama" $sha
@@ -78,14 +87,28 @@ if ($Base) { Preparar "base" $shaBase }
 
 # --- Pruebas ---
 $elegidas = Lista $Solo
-if ($Pruebas -and -not $Todas -and -not $elegidas.Count) {
-	$e = Elegir-Pruebas $(if ($Base) { "$(& git -C $Clon merge-base $shaBase $sha)" } else { Base-De $sha }) $sha
-	if ($e.Todas) { Write-Output "Pruebas elegidas: todas ($($e.Motivo))" }
-	elseif (-not $e.Pruebas.Count) { Write-Output "Pruebas: NINGUNA HACE FALTA, el cambio no toca nada que prueben"; $Pruebas = $false }
+if ($auto) {
+	$origen = Base-De $sha
+	$previa = Leer-Pasada $archivoPasada $sha
+	$desde = $(if ($Final) { if ($previa.entera) { $previa.entera } else { $origen } } elseif ($previa) { $previa.sha } else { $origen })
+	$fallos = @(if ($previa) { $previa.fallos })
+	$e = Elegir-Pruebas $desde $sha $fallos
+	$archivos = Archivos-Cambiados $origen $sha
+	if (-not $Cargar -and ($desde -ne $sha -or $fallos.Count)) { $Cargar = (Escenas-Tocadas $archivos $sha) -join "," }
+	$nada = -not $e.Todas -and -not $e.Pruebas.Count
+	if ($nada) {
+		Write-Output "Pruebas: NINGUNA HACE FALTA, $(if ($desde -eq $origen) { 'el cambio no toca nada que prueben' } else { "ya pasaron en $($desde.Substring(0, 8)) y desde entonces no cambia nada que prueben" })"
+		$Pruebas = $false
+	}
+	elseif ($Final) { $Todas = $true; Write-Output "Pruebas elegidas: todas (ultima pasada antes de fusionar)" }
+	elseif ($e.Todas) { $Todas = $true; Write-Output "Pruebas elegidas: todas ($($e.Motivo))" }
 	else {
 		$elegidas = $e.Pruebas
 		Write-Output "Pruebas elegidas ($($elegidas.Count) de $($elegidas.Count + $e.Fuera.Count)): $($elegidas -join ', ')"
+		if ($previa) { Write-Output "  por lo que cambia desde $($desde.Substring(0, 8))$(if ($fallos.Count) { ' y lo que fallo entonces' })" }
 	}
+	$fps = Planear $archivos
+	Write-Output "FPS: $(if ($fps.Escenarios.Count) { "HACE FALTA el vigilante antes de fusionar ($($fps.Facciones -join ' y '): $($fps.Escenarios -join ', '))" } else { 'no hace falta medir' })"
 }
 if ($Pruebas) {
 	if ((Queda) -lt $TopePruebas * $(if ($Base) { 2 } else { 1 })) { $pendPruebas = $true } else {
@@ -112,6 +135,8 @@ if ($Pruebas) {
 			if ($l -match "^\s*FALLA ") { Write-Output "    $($l.Trim()) [$seccion]$(if ($fallosBase -contains $l.Trim()) { ' (ya en la base)' })" }
 		}
 		Escribir-Errores $r $rb
+		$conFallo = @(Pruebas-Con-Fallo $r.Lineas)
+		$acabadas = -not $r.Tope -and $total -ne "NO LLEGO AL FINAL"
 	}
 }
 
@@ -148,8 +173,12 @@ foreach ($e in (Lista $Capturas)) {
 }
 
 # --- Cierre ---
+if ($auto -and $acabadas) {
+	if ($script:rojo -and -not $conFallo.Count) { $conFallo = @("*") }
+	Guardar-Pasada $archivoPasada $sha $conFallo $(if ($Todas -and -not $script:rojo) { $sha } else { "$($previa.entera)" })
+}
 $pend = ""
-if ($pendPruebas) { $pend += $(if ($Todas) { " -Todas" } elseif ($Solo) { " -Solo $Solo" } else { " -Pruebas" }) }
+if ($pendPruebas) { $pend += $(if ($Final) { " -Final" } elseif ($Todas -and $manual) { " -Todas" } elseif ($Solo) { " -Solo $Solo" } else { " -Pruebas" }) }
 if ($pendCargar) { $pend += " -Cargar " + ($pendCargar -join ",") }
 if ($pendCapturas) { $pend += " -Capturas " + ($pendCapturas -join ",") }
 if ($pend) { Write-Output "PENDIENTE (no cabia en esta llamada). Repite la orden con: -Ref $Ref$(if ($Base) { " -Base $Base" })$pend$(if ($Argumentos) { " -Argumentos $Argumentos" })" }

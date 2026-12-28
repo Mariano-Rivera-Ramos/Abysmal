@@ -92,7 +92,7 @@ clon de Mariano, y con estas normas: no cerrar programas ajenos, no arreglar nad
 
 Con la rama subida, y **de uno en uno** (si otro hilo usa Venator, acuerda el turno con él):
 
-- [`probador`](../../agents/probador.md): pruebas, y que carguen `titulo`, `editor` y `batalla_editor`.
+- [`probador`](../../agents/probador.md): la rama y qué nave entra; él decide qué pruebas pasar.
 - `medir_modelos.tscn` y [`vigilante`](../../agents/vigilante.md): necesitan el PC libre, así que pídele a Mariano el rato.
 - `herramientas/probador/duelos.ps1 -Ref <rama>`: el dashboard de duelos de frente y de lado contra todas (`CLAUDE.md`, «Equilibrio»).
 - [`guardian-codigo`](../../agents/guardian-codigo.md), que va en la nube.
