@@ -86,6 +86,8 @@ var esta_hundida := false
 var torpedos_derribados := 0
 ## Disparos de torreta hechos (cada cañón cuenta uno), para medir la puntería.
 var disparos_hechos := 0
+## Desde el último disparo de cualquier arma: el sonar enemigo lo capta (Percepcion.se_delata).
+var segundos_sin_disparar := INF
 var estado_aliento := EstadoAliento.SIN_ALIENTO
 
 var torretas: Array[Dictionary] = []
@@ -398,6 +400,7 @@ func _physics_process(delta: float) -> void:
 		_t_salva -= delta
 		if _t_salva <= 0.0 and _soltar_proa:
 			_dejar_de_apuntar_proa()
+	segundos_sin_disparar += delta
 	# Una vez por nave y no en cada torreta.
 	var a_oscuras := sin_energia()
 	if orientar and (objetivo or _proa_al_punto) and not a_oscuras:
@@ -746,6 +749,7 @@ func _disparar_torreta(t: Dictionary, c: int) -> void:
 	var adelantado := arma.punto_adelantado(boca, t.punto, t.get("vel_blanco", Vector3.ZERO))
 	var dir := _dispersar(arma.direccion_tiro(boca, adelantado), arma.dispersion_grados)
 	disparos_hechos += 1
+	segundos_sin_disparar = 0.0
 	dispara.emit(objetivo)
 	var d := _disparo(arma, boca, dir, false)
 	if arma.espoleta:
@@ -962,6 +966,7 @@ func _lanzar_torpedo(t: Dictionary) -> void:
 		return
 	if viva(objetivo):
 		dispara.emit(objetivo)
+	segundos_sin_disparar = 0.0
 	var tor := Torpedo.new()
 	tor.arma = t.arma
 	var proa := -nave.global_basis.z
@@ -1013,6 +1018,7 @@ func _antiprox(a: Dictionary, delta: float, a_oscuras: bool) -> void:
 		var dir := _dispersar((punto - boca).normalized(), arma.dispersion_grados)
 		boca += dir * 0.8 * clampf(caja.size.z / 60.0, 0.3, 3.0)
 		_disparo(arma, boca, dir, true)
+		segundos_sin_disparar = 0.0
 		# Con una luz corta que alumbra el casco junto a la boca, y abre la
 		# niebla (biblia: la antiproximidad delata al disparar).
 		EfectosArmas.fogonazo(_mundo(), boca, 2.0, _color().lerp(Color(1.0, 0.8, 0.4), 0.5), arma.luz_fogonazo * 2.0, 0.12, 24.0, dir, 0.0, true)
@@ -1198,6 +1204,7 @@ func _cargar_apagavelas(k: float) -> void:
 
 func _disparar_aliento(def: AlientoDef) -> void:
 	_quitar_carga(true)
+	segundos_sin_disparar = 0.0
 	if def is ApagavelasDef:
 		_lanzar_pulso(def)
 	else:
@@ -1296,15 +1303,6 @@ func _luces_normales() -> void:
 	LucesNave.fijar(nave, LucesNave.GRUPO_LUCES, 1.0)
 	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.4)
 	LucesNave.fijar(nave, LucesNave.GRUPO_BRASAS, 0.6)
-
-
-## ¿La capta el sonar ahora mismo? Se mueve sin ir en sigilo, dispara o carga el Aliento. Es
-## lo que siguen los torpedos guiados.
-func suena() -> bool:
-	if estado_aliento == EstadoAliento.CARGANDO or torretas.any(func(t): return t.brillo > 0.0):
-		return true
-	var m := MotorNave.de(nave)
-	return m != null and not m.en_sigilo() and absf(m.velocidad) > 1.0
 
 
 # --- Utilidades -------------------------------------------------------------------

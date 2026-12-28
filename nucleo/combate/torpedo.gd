@@ -151,7 +151,7 @@ func _escuchar() -> void:
 	var mejor_d := INF
 	for n in RejillaEspacial.cerca(global_position, ESCUCHA_GUIADO, RejillaEspacial.Capa.NAVE):
 		var arm := ArmamentoNave.de(n)
-		if arm == null or arm.bando == bando or arm.esta_hundida or not arm.suena():
+		if arm == null or arm.bando == bando or arm.esta_hundida or not Percepcion.suena(arm.nave):
 			continue
 		var centro := arm.centro_global()
 		var hacia := centro - global_position

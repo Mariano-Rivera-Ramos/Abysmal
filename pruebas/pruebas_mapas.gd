@@ -147,7 +147,7 @@ func _prueba_roca_batalla() -> void:
 	_comprobar(absf(al_norte - hasta_roca) <= 15.0 and a_lo_largo > 500.0, "la onda se dibuja con la misma roca que se oye (%.0f y %.0f m)" % [al_norte, a_lo_largo])
 	oyente.free()
 	_comprobar(RocaBatalla.tapa_sonar(Vector3(0, 0, 0), Vector3(0, 0, 250)) and not RocaBatalla.tapa_sonar(Vector3(-300, 0, 0), Vector3(100, 0, 0)), "y se sabe si se oye a través de la roca")
-	var oye := SistemaVision.escucha([Vector3(0, 0, 0), Vector3(-300, 0, 0)] as Array[Vector3], Vector3(100, 0, 0), 600.0)
+	var oye := Percepcion.escucha([Vector3(0, 0, 0), Vector3(-300, 0, 0)] as Array[Vector3], Vector3(100, 0, 0), 600.0)
 	_comprobar(is_equal_approx(oye[0], 100.0) and oye[1] == Vector3.ZERO, "la escucha dice qué nave la oye mejor (%s)" % str(oye))
 	var suelo := RocaBatalla.altura_suelo(Vector3(-200, 0, 0))
 	var toca = RocaBatalla.corte_suelo(Vector3(-200, suelo + 4.0, 0), Vector3(-196, suelo - 4.0, 0))

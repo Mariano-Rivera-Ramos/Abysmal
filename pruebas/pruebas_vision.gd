@@ -11,7 +11,7 @@ func todas() -> void:
 
 ## Un barrido del sonar ya, sin esperar a que le toque.
 func _barrer(v: SistemaVision) -> void:
-	v._t_barrido = v.periodo_barrido
+	v._t_barrido = Percepcion.PERIODO_BARRIDO
 	v._sonar(0.0)
 
 
@@ -75,8 +75,8 @@ func _prueba_niebla() -> void:
 	_comprobar(v.visibilidad_en(detras) < 0.1, "Staff: detrás de una nave enemiga no se ve")
 	_comprobar(v._muestra(muro) > 0.9, "pero la nave que tapa sí se ve")
 	_comprobar(v.visibilidad_en(Vector3(-1450, 0, -500)) > 0.9, "y a su lado también")
-	_comprobar(SistemaVision.casco_tapa(arm_muro, propia.global_position, detras), "la IA usa la misma regla: el casco corta la línea")
-	_comprobar(not SistemaVision.casco_tapa(arm_muro, propia.global_position, Vector3(-1500, 0, -500)), "y no corta la que pasa de largo")
+	_comprobar(Percepcion.casco_tapa(arm_muro, propia.global_position, detras), "la IA usa la misma regla: el casco corta la línea")
+	_comprobar(not Percepcion.casco_tapa(arm_muro, propia.global_position, Vector3(-1500, 0, -500)), "y no corta la que pasa de largo")
 	v.perfil = couch
 	v._calcular(1.0)
 	_comprobar(v.visibilidad_en(detras) > 0.9, "Armchair: las naves no tapan la vista")
@@ -108,7 +108,6 @@ func _prueba_niebla() -> void:
 	# Sonar: la nave quieta y callada no se oye; si se mueve, deja un punto por
 	# barrido y los puntos duran 5 barridos.
 	luz.queue_free()
-	v._ruido.clear()
 	_barrer(v)
 	_comprobar(v.contactos.is_empty(), "sonar: una nave quieta y callada no se oye")
 	# La cresta oeste queda en medio: a 900 m la roca amortigua el ruido.
@@ -145,7 +144,7 @@ func _prueba_niebla() -> void:
 	_comprobar(v.frescura(ultimo) > 0.9, "sino cuando vuelve el eco (el doble de tiempo)")
 	for k in 3:
 		_barrer(v)
-		v._t_barrido = v.periodo_barrido - 0.01
+		v._t_barrido = Percepcion.PERIODO_BARRIDO - 0.01
 	_comprobar(v.contactos_actuales().size() == 1 and v.contactos_actuales()[0] == ultimo,
 			"el recuadro sigue sobre el último punto aunque deje de oírse (hasta perderlo)")
 	_comprobar(is_equal_approx(v.presencia(enemiga), 0.4), "y se difumina un escalón por barrido sin oírla (%.2f)" % v.presencia(enemiga))
@@ -216,7 +215,7 @@ func _prueba_niebla() -> void:
 	var id_tor := tor.get_instance_id()
 	v._t_barrido = pitidos[0].retraso + 0.01
 	_comprobar(v.contactos_actuales().any(func(k): return k.id == id_tor), "y su marca sale al volver el eco")
-	tor.global_position = propia.global_position + Vector3(0, 0, v.alcance_escucha + 200.0)
+	tor.global_position = propia.global_position + Vector3(0, 0, Percepcion.ALCANCE_ESCUCHA + 200.0)
 	v.contactos.clear()
 	_barrer(v)
 	_comprobar(v.contactos.filter(func(k): return k.torpedo).is_empty(), "sonar: el que está fuera de escucha no")
@@ -285,8 +284,12 @@ func _prueba_ping() -> void:
 	v.contactos.clear()
 	v.identificadas.clear()
 	p = PingSonar.lanzar(mia)
+	var salio := p.origen
+	mia.global_position += Vector3(0, 0, 300)
 	correr.call(p)
 	_comprobar(v.contactos.is_empty() and oidos.rastros().size() == 1, "a 2.000 m se delata ante quien no ve")
+	_comprobar(oidos.rastros().size() == 1 and oidos.rastros()[0].posicion == salio, "y la IA sabe de dónde salió la onda, no dónde está ahora")
+	mia.global_position -= Vector3(0, 0, 300)
 	p.paso(PingSonar.ESPERA)
 	oidos._rastros.clear()
 	oidos.perfil = load("res://datos/dificultad/couch_general.tres")
@@ -306,6 +309,7 @@ func _prueba_ping() -> void:
 	p = PingSonar.lanzar(lejos)
 	correr.call(p)
 	_comprobar(oidos.rastros().any(func(r): return r.unidad == mia), "a 900 m sí te revela para su bando")
+	_prueba_misma_regla(v, oidos, mia, lejos)
 	for n in [p, v, oidos, mia, cerca, lejos]:
 		n.queue_free()
 	await arbol.process_frame
@@ -334,6 +338,36 @@ func _prueba_ping() -> void:
 	for n in [p, v, a, b, raiz]:
 		n.queue_free()
 	await arbol.process_frame
+
+
+## El sonar del jugador y el de la IA captan lo mismo (quietas las dos, a 900 m): a la que
+## dispara o carga la superarma, no a la que tiene una explosión al lado.
+func _prueba_misma_regla(v: SistemaVision, oidos: OidosBando, mia: Node3D, suya: Node3D) -> void:
+	var se_captan := func() -> Array:
+		oidos._rastros.clear()
+		v.contactos.clear()
+		_barrer(v)
+		oidos._escuchar()
+		return [v.contactos.size(), oidos.rastros().size()]
+	v._actualizar_enemigos(0.1)
+	se_captan.call()
+	for n: Node3D in [mia, suya]:
+		SistemaVision.destello_revelador(n.global_position, 60.0, 5.0)
+	v._calcular(0.1)
+	_comprobar(se_captan.call() == [0, 0], "una explosión al lado de una nave callada no la mete en el sonar de nadie")
+	SistemaVision._destellos.clear()
+	var armas: Array[ArmamentoNave] = [ArmamentoNave.de(mia), ArmamentoNave.de(suya)]
+	for arm in armas:
+		arm._lanzar_torpedo(arm.tubos[0])
+	for t in arbol.get_nodes_in_group(Torpedo.GRUPO):
+		t.free()
+	_comprobar(se_captan.call() == [1, 1], "lanzar un torpedo la delata, sea de quien sea")
+	for arm in armas:
+		arm.segundos_sin_disparar = Percepcion.PERIODO_BARRIDO
+	_comprobar(se_captan.call() == [0, 0], "y al barrido siguiente ya no")
+	for arm in armas:
+		arm.estado_aliento = ArmamentoNave.EstadoAliento.CARGANDO
+	_comprobar(se_captan.call() == [1, 1], "cargar la superarma también la delata")
 
 
 func _prueba_rejilla() -> void:

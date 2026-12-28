@@ -187,6 +187,19 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `aro_discontinuo(lienzo: CanvasItem, centro: Vector2, radio: float, c: Color, grosor := 1.5)`: Aro partido en cuatro trazos: un contacto oído a través de la roca.
 
+**`Percepcion`** · `nucleo/vision/percepcion.gd`
+
+- `suena(u: Node3D, recorrido := 0.0) -> bool`: ¿La capta el sonar pasivo? Se mueve sin ir en sigilo, ha disparado en el último barrido o carga la superarma.
+- `se_delata(u: Node3D) -> bool`: Ha disparado en el último barrido (torretas, antiproximidad, torpedos o superarma) o la carga.
+- `se_oye_mover(u: Node3D, recorrido := 0.0) -> bool`: `recorrido`: como en suena().
+- `distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float`: Distancia de escucha desde la nave propia que mejor oye `pos`.
+- `escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> Array`: [distancia de escucha, posición de la nave propia que mejor oye `pos`].
+- `oido_de(u: Node3D) -> float`: Cuánto más lejos oye esa nave por su sonar (1 = lo normal).
+- `radio_vision(u: Node3D, perfil: PerfilDificultad) -> float`: Radio de visión de esa nave.
+- `luces(arbol: SceneTree, perfil: PerfilDificultad) -> Array`: Lo que alumbran ahora las luces reveladoras, para cualquier bando: [posición, radio].
+- `cascos_que_tapan(unidades: Array, bando: int) -> Array[ArmamentoNave]`: Naves con casco que tapan la vista a `bando`: las que no son suyas.
+- `casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool`: ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.
+
 **`PingSonar`** · `nucleo/vision/ping_sonar.gd`
 
 - `lanzar(nave: Node3D) -> PingSonar`: La nave hace ping.
@@ -197,17 +210,12 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 **`SistemaVision`** · `nucleo/vision/sistema_vision.gd`
 
-- `registrar(nodo: Node3D, bando: int, radio := -1.0, capa: int = RejillaEspacial.Capa.NAVE, tamano := 10.0)`: `capa` y `tamano` la apuntan en la rejilla de vecinos (así hace ruido al disparar cerca de ella y los disparos la encuentran).
+- `registrar(nodo: Node3D, bando: int, radio := -1.0, capa: int = RejillaEspacial.Capa.NAVE, tamano := 10.0)`: `capa` y `tamano` la apuntan en la rejilla de vecinos, para que los disparos la encuentren.
 - `luz_reveladora(luz: Light3D) -> Light3D`: Una luz que abre la niebla mientras brilla (fogonazo, impacto, bengala...).
 - `destello_revelador(pos: Vector3, alcance_luz: float, segundos := 0.3)`: Un destello abre la niebla con toda su fuerza durante al menos `segundos`, aunque su luz se apague antes.
+- `destellos_vivos() -> Array`: Los destellos que aún alumbran; los caducados se tiran.
 - `bando_de(n: Node) -> int`
-- `cascos_que_tapan(unidades: Array, bando: int) -> Array[ArmamentoNave]`: Naves con casco que tapan la vista a `bando`: las que no son suyas.
-- `casco_tapa(arm: ArmamentoNave, a: Vector3, b: Vector3) -> bool`: ¿El casco corta en planta la línea a-b? No tapa a quien está dentro de él.
 - `tamano_punto_gema(medidas: Vector3, distancia: float) -> float`: Diámetro (m) del punto de luz de una gema que mide `medidas`, visto a `distancia` de la cámara: algo menor que la gema y nunca menos de unos píxeles, para que se lea desde la cámara estratégica.
-- `se_oye_mover(u: Node3D, previa: Vector3, periodo: float, umbral: float) -> bool`: ¿El sonar pasivo la oye moverse? `previa`: dónde estaba en el barrido anterior.
-- `distancia_escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> float`: Distancia de escucha desde la nave propia que mejor oye `pos`.
-- `escucha(propias: Array[Vector3], pos: Vector3, alcance: float, oidos := PackedFloat32Array()) -> Array`: [distancia de escucha, posición de la nave propia que mejor oye `pos`].
-- `oido_de(u: Node3D) -> float`: Cuánto más lejos oye esa nave por su sonar (1 = lo normal).
 - `bando_torpedo(n: Node) -> int`
 
 ## Naves

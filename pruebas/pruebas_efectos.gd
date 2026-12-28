@@ -118,11 +118,7 @@ func _prueba_luces_ambiente() -> void:
 ## El círculo que abre la niebla, contra la cuenta celda a celda.
 func _prueba_sellar_disco() -> void:
 	print("Niebla: círculos de luz")
-	var v := SistemaVision.new()
-	v.zona = Rect2(0.0, 0.0, 600.0, 400.0)
-	v.ancho = ceili(600.0 / v.tamano_celda)
-	v.alto = ceili(400.0 / v.tamano_celda)
-	v._objetivo.resize(v.ancho * v.alto)
+	var v := RejillaNiebla.new(Rect2(0.0, 0.0, 600.0, 400.0), 25.0)
 	var esperado := PackedFloat32Array()
 	esperado.resize(v.ancho * v.alto)
 	var azar := RandomNumberGenerator.new()
@@ -131,7 +127,7 @@ func _prueba_sellar_disco() -> void:
 		var c := Vector3(azar.randf_range(-50.0, 650.0), 0.0, azar.randf_range(-50.0, 450.0))
 		var r := azar.randf_range(1.0, 150.0)
 		var fuerza := 1.0 if k % 2 else 0.6
-		v._sellar_disco(c, r, fuerza)
+		v.sellar_disco(c, r, fuerza)
 		var rc := r / v.tamano_celda
 		for i in esperado.size():
 			var d := Vector2(i % v.ancho + 0.5, floorf(float(i) / v.ancho) + 0.5).distance_to(Vector2(c.x, c.z) / v.tamano_celda)
@@ -143,7 +139,6 @@ func _prueba_sellar_disco() -> void:
 		tocadas += int(v._objetivo[i] > 0.0)
 	_comprobar(peor < 0.0001, "40 círculos al azar abren lo mismo que celda a celda (diferencia %.6f)" % peor)
 	_comprobar(v._tocadas.size() == tocadas, "cada celda se apunta una sola vez")
-	v.free()
 
 
 func _prueba_rafagas() -> void:

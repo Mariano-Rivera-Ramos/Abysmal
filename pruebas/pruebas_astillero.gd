@@ -101,10 +101,10 @@ func _prueba_modulos_en_batalla() -> void:
 	_comprobar(is_equal_approx(rapido.casco_max(), base.casco_max() * 1.15), "el refuerzo da +15 %% de casco (%.0f)" % rapido.casco_max())
 	var lejos: Array[Vector3] = [Vector3(5800, 0, 0)]
 	var donde := Vector3(4000, 0, 0)
-	var normal := SistemaVision.distancia_escucha(lejos, donde, 1500.0)
+	var normal := Percepcion.distancia_escucha(lejos, donde, 1500.0)
 	_comprobar(normal > 1500.0, "a 1.800 m no se oye un motor de serie")
 	var fino := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_oido_fino", "anc_motor_01": "motor_ligero"}), Vector3(4600, 0, 0), 0)
-	_comprobar(SistemaVision.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([SistemaVision.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
+	_comprobar(Percepcion.distancia_escucha(lejos, donde, 1500.0, PackedFloat32Array([Percepcion.oido_de(fino.nave)])) <= 1500.0, "y con el oído fino se oye el de serie")
 	var ping := _montar_nave(_martillo_con({"anc_sensor_01": "sonar_reforzado"}), Vector3(4900, 0, 0), 0)
 	_comprobar(is_equal_approx(PingSonar.alcance_de(ping.nave), 1300.0) and is_equal_approx(PingSonar.alcance_de(base.nave), 1000.0), "el sonar reforzado hace ping a 1.300 m")
 	var armado := _montar_nave(_martillo_con({"anc_antiprox_01": "red_chispas"}), Vector3(5200, 0, 0), 0)
