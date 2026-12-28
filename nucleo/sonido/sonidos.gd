@@ -30,6 +30,7 @@ static func tocar(donde: Node3D, punto: Vector3, sonido: SonidoDef, revienta_en 
 		s = Sonidos.new()
 		s.name = "Sonidos"
 		escena.add_child(s)
+		AjustesBatalla.aplicar_volumen()
 	s._tocar(punto, sonido, maxf(sonido.golpe - revienta_en / Engine.time_scale, 0.0) if revienta_en >= 0.0 else 0.0)
 
 

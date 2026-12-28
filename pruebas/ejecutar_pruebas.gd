@@ -248,6 +248,7 @@ func _prueba_final_batalla() -> void:
 		for i in 120:
 			ping.paso(1.0 / 60.0)
 		_comprobar(ping.oido_por.has(0), "y tu flota lo oye desde la salida")
+	await _prueba_volumen(e.hud)
 	e._revisar_final()
 	_comprobar(not e.terminada and e.hud._final == null, "con naves en los dos bandos sigue")
 	ArmamentoNave.de(e.martillo_enemigo.nave).recibir_dano(10000.0)
@@ -270,6 +271,24 @@ func _prueba_final_batalla() -> void:
 	_comprobar(e.terminada and e.hud._final == null, "seguir mirando cierra el panel y no vuelve a salir")
 	e.queue_free()
 	await process_frame
+
+
+## El volumen se cambia en la pausa, se oye ya y queda guardado sin tocar la dificultad.
+func _prueba_volumen(hud: Node) -> void:
+	var dificultad := AjustesBatalla._dificultad
+	hud.pausar()
+	var control: HSlider = hud._pausa.find_child("Volumen", true, false)
+	_comprobar(control != null and control.value == 100.0, "la pausa tiene el volumen, al 100 % de serie")
+	control.value = 50.0
+	_comprobar(is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.25) and not AudioServer.is_bus_mute(0), "a la mitad baja 12 dB (sale %.1f dB)" % AudioServer.get_bus_volume_db(0))
+	hud.reanudar()
+	await process_frame
+	AjustesBatalla.ruta = AjustesBatalla.ruta
+	_comprobar(is_equal_approx(AjustesBatalla.volumen, 0.5) and AjustesBatalla._dificultad == dificultad, "queda guardado (%.2f) y la dificultad sigue igual (%d, era %d)" % [AjustesBatalla.volumen, AjustesBatalla._dificultad, dificultad])
+	AjustesBatalla.volumen = 0.0
+	_comprobar(AudioServer.is_bus_mute(0), "a cero, mudo")
+	AjustesBatalla.volumen = 1.0
+	AjustesBatalla.guardar()
 
 
 func _textos(nodo: Node) -> String:

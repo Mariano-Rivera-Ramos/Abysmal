@@ -64,7 +64,7 @@ $Tabla = @(
 	@("^nucleo/naves/flota_jugador", "astillero armas_forja batallas titulo", "", "una"),
 	@("^nucleo/naves/|^modelos/|^arte/", "modelos tiro astillero", "tranquilo batalla", "dos"),
 
-	@("^nucleo/datos/ajustes_", "titulo escaramuza editor editor_hadal", "", "una"),
+	@("^nucleo/datos/ajustes_", "titulo escaramuza editor editor_hadal final_batalla", "", "una"),
 	@("^nucleo/datos/(ficha_|tema_glosario|rango_def)|^datos/(glosario|rangos)/", "menus", "", "una"),
 	@("^nucleo/datos/(catalogo_modulos|faccion_def)|^datos/(astillero|temas|facciones)/", "astillero batallas titulo", "", "una"),
 	@("^nucleo/datos/perfil_dificultad|^datos/dificultad/", "vision blindaje titulo batallas", "tranquilo batalla", "una"),

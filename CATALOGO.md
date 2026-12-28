@@ -239,6 +239,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`AjustesBatalla`** · `nucleo/datos/ajustes_batalla.gd`
 
 - `elegida() -> bool`: Si el jugador ya eligió rango, en esta partida o en otra anterior.
+- `aplicar_volumen()`: Pone el volumen guardado en la salida de sonido.
+- `guardar()`
 
 **`AjustesEditor`** · `nucleo/datos/ajustes_editor.gd`
 

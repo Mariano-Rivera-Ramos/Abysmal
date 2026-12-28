@@ -282,6 +282,7 @@ func pausar() -> void:
 	seguir.shortcut = Shortcut.new()
 	seguir.shortcut.events = [esc]
 	v.add_child(seguir)
+	v.add_child(_control_volumen())
 	v.add_child(_boton("Repetir la batalla", "Empezarla otra vez, con la misma dificultad", func():
 		reanudar()
 		escena.repetir_batalla(), 260))
@@ -290,6 +291,37 @@ func pausar() -> void:
 	v.add_child(_boton("Volver al título", "Salir de la batalla", func(): escena.volver_al_titulo(), 260))
 	_colocar(_pausa, Control.PRESET_CENTER)
 	_pausa.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+## El volumen general. Al soltarlo suena un ping, para juzgarlo con la batalla parada.
+func _control_volumen() -> Control:
+	var v := VBoxContainer.new()
+	var fila := HBoxContainer.new()
+	var nombre := _etiqueta("Volumen")
+	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(nombre)
+	var cifra := _etiqueta("", 15, C_CIAN)
+	fila.add_child(cifra)
+	v.add_child(fila)
+	var control := HSlider.new()
+	control.name = "Volumen"
+	control.custom_minimum_size = Vector2(260, 32)
+	control.focus_mode = Control.FOCUS_NONE
+	control.max_value = 100.0
+	control.step = 5.0
+	control.value = roundf(AjustesBatalla.volumen * 100.0)
+	cifra.text = "%d %%" % control.value
+	var muestra := AudioStreamPlayer.new()
+	muestra.stream = PingSonar.SONIDO.tomas[0]
+	muestra.bus = PingSonar.SONIDO.bus
+	control.add_child(muestra)
+	control.value_changed.connect(func(x: float) -> void:
+		AjustesBatalla.volumen = x / 100.0
+		cifra.text = "%d %%" % x)
+	control.drag_ended.connect(func(_cambio: bool) -> void: muestra.play())
+	control.tree_exiting.connect(AjustesBatalla.guardar)
+	v.add_child(control)
+	return v
 
 
 func reanudar() -> void:
