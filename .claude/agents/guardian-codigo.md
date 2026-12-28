@@ -55,18 +55,19 @@ commit, sin cambiar lo que hace el juego y sin tocar archivos que cambie otro pu
 
 ## Cerrar una versión
 
-Solo si Mariano lo pide. Los números son `GENERAL.CAMPAÑA.BATALLAS`; las reglas están en `VERSIONES.md`.
+Solo si Mariano lo pide. Los números son `GENERAL.MENÚS.CAMPAÑA.BATALLAS`; las reglas están en `VERSIONES.md`.
 
 1. Mira qué se ha fusionado desde la última: `git fetch -q origin main --tags` y
    `git log --merges --oneline v<última>..origin/main`.
-2. Decide qué sube según lo fusionado: campaña, batallas o las dos, de uno en uno y sin poner a 0 las demás. El general, solo si
-   Mariano lo dice. Lo que no es de ninguna (título, herramientas) no sube nada por sí solo: se anota en la siguiente versión.
+2. Decide qué sube según lo fusionado: menús (título, elegir rango, glosario, pantalla de escaramuza y editor), campaña o batallas,
+   uno o varios, cada uno de uno en uno y sin poner a 0 los demás. El general, solo si Mariano lo dice. Lo que no es de ninguno
+   (herramientas) no sube nada por sí solo: se anota en la siguiente versión.
 3. En una rama desde `origin/main`, sube `config/version` en `project.godot` y añade arriba en `VERSIONES.md` una entrada
-   `## X.Y.Z (fecha)`: qué cambia para quien juega, en pocas líneas y sin nombres de archivo. Lo interno, en una línea.
+   `## G.M.C.B (fecha)`: qué cambia para quien juega, en pocas líneas y sin nombres de archivo. Lo interno, en una línea.
 4. Devuelve el número y por qué sube, la entrada y el commit. Las pruebas comprueban que los dos sitios coinciden.
-5. La etiqueta `vX.Y.Z` se pone en `main` **después** de fusionar, en el commit de la fusión, nunca antes. No muevas ni borres
+5. La etiqueta `vG.M.C.B` se pone en `main` **después** de fusionar, en el commit de la fusión, nunca antes. No muevas ni borres
    una etiqueta que ya exista. Desde la nube GitHub no deja crearlas: dale a Mariano este enlace para que la publique:
-   `https://github.com/Mariano-Rivera-Ramos/Abysmal/releases/new?tag=vX.Y.Z&target=<commit>&title=Abysmal%20X.Y.Z`
+   `https://github.com/Mariano-Rivera-Ramos/Abysmal/releases/new?tag=vG.M.C.B&target=<commit>&title=Abysmal%20G.M.C.B`
 
 ## Qué devuelves
 
