@@ -29,10 +29,10 @@ func _ready() -> void:
 	_atm = _mapa.get_node("Atmosfera")
 	if "--terrain3d" in OS.get_cmdline_user_args():
 		# Prueba del volcado a Terrain3D sin tocar el proyecto (datos en user://).
-		var relieve: MapaAbismo = _mapa.get_node("Relieve")
-		relieve.volcar_a_terrain3d("user://terreno_vitrina")
-		relieve.terreno.set(&"clipmap_target", _camara)
-	_atm.camara = _camara
+		var suelo := relieve()
+		suelo.volcar_a_terrain3d("user://terreno_vitrina")
+		suelo.terreno.set(&"clipmap_target", camara)
+	_atm.camara = camara
 	_colocar_flota()
 	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	MandoCamara.teclas(_camara, delta, velocidad_camara * _distancia / 420.0)
+	MandoCamara.teclas(camara, delta, velocidad_camara * _distancia / 420.0)
 	_actualizar_texto()
 
 

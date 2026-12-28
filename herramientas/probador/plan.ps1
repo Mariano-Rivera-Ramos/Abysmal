@@ -8,7 +8,7 @@ $TodosEscenarios = @("tranquilo", "batalla", "explosiones", "antiproximidad")
 # Grupos de pruebas que se piden juntas (nombres de pruebas/pruebas_*.gd sin "_prueba_").
 $Grupos = @{
 	movimiento = "movimiento formaciones crisol_con_chicas despegue puesto_de_camino ordenes_seguidas_y_recodo descarte_de_naves arrastre angulo_de_tiro ia_flota"
-	batallas = "reglas_partida hundimiento final_batalla reaccion_enemiga batalla_defensa escaramuza editor editor_hadal"
+	batallas = "guiones_de_captura reglas_partida hundimiento final_batalla reaccion_enemiga batalla_defensa escaramuza editor editor_hadal"
 	interfaz = "controles_batalla alto_el_fuego punteria_bengalas punteria_aliento ayuda_en_batalla torpedos_de_modulo"
 	menus = "titulo glosario"
 	tiro = "blindaje armas_forja parabola tiro_adelantado punteria origen_disparo aliados_en_trayectoria arcos_tiro angulo_de_tiro punto_impacto flak torpedos_de_modulo"
@@ -76,6 +76,7 @@ $Tabla = @(
 	@("^nucleo/datos/(perfil_dificultad|reglas_partida)|^datos/dificultad/", "tiro arcas vision titulo batallas", "tranquilo batalla", "una"),
 	@("^nucleo/datos/(arma|proyectil)_def|^datos/(armas|proyectiles|modulos|cascos)/", "tiro arcas bengala modelos datos astillero movimiento vision batallas", "batalla antiproximidad", "dos"),
 
+	@("^escenas/capturas/", "guiones_de_captura", "", "una"),
 	@("^escenas/(titulo|seleccion_rango)\.", "titulo", "", "una"),
 	@("^escenas/glosario\.", "menus ayuda_en_batalla", "", "una"),
 	@("^escenas/astillero\.", "astillero titulo", "", "una"),

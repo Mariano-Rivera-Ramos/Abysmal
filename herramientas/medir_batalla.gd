@@ -160,7 +160,7 @@ func _poner(esc: Array) -> void:
 ## quietos como ella. La flota se reparte entre los tres.
 func _cambiar_arca_por_grupo() -> void:
 	var viejo: Node3D = _e.arca.nave
-	var hacia: Vector3 = _e._centro_flota() - _e.POS_ARCA
+	var hacia: Vector3 = _e.centro_flota() - _e.POS_ARCA
 	hacia.y = 0.0
 	hacia = hacia.normalized()
 	var lado := hacia.cross(Vector3.UP)

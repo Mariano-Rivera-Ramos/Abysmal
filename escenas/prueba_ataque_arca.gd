@@ -212,12 +212,12 @@ func _anotar(linea: String) -> void:
 
 # --- Órdenes de ataque ------------------------------------------------------------
 
-func _elegidas() -> Array[MotorNave]:
+func elegidas() -> Array[MotorNave]:
 	return motores if _automatico or seleccion.is_empty() else seleccion
 
 
 func fuego_libre(activo: bool, lista: Array[MotorNave] = []) -> void:
-	for m in (lista if not lista.is_empty() else _elegidas()):
+	for m in (lista if not lista.is_empty() else elegidas()):
 		var arm := ArmamentoNave.de(m.nave)
 		arm.objetivo = _objetivo_de(arm)
 		arm.fuego_libre = activo
@@ -258,7 +258,7 @@ func alto_el_fuego(activo: bool, lista: Array[MotorNave]) -> void:
 ## Botón y tecla de fuego: si alguna puede disparar, callan todas; si no, se
 ## levanta el alto el fuego.
 func alternar_fuego() -> void:
-	var lista := _elegidas()
+	var lista := elegidas()
 	alto_el_fuego(lista.any(puede_disparar), lista)
 
 
@@ -530,7 +530,7 @@ func _apuntar(m: MotorNave) -> ArmamentoNave:
 
 
 func torpedos(lista: Array[MotorNave] = []) -> void:
-	for m in (lista if not lista.is_empty() else _elegidas()):
+	for m in (lista if not lista.is_empty() else elegidas()):
 		var arm := ArmamentoNave.de(m.nave)
 		if arm.tubos.is_empty() or arm.torpedos_listos() == 0 or _objetivo_de(arm) == null:
 			continue
@@ -552,7 +552,7 @@ func arcas() -> Array[MotorNave]:
 
 ## El Arca de la que habla el botón Aliento (null si no tienes).
 func arca_del_aliento() -> MotorNave:
-	return punteria_aliento.arca if punteria_aliento.activa() else _con_aliento(_elegidas() + motores)
+	return punteria_aliento.arca if punteria_aliento.activa() else _con_aliento(elegidas() + motores)
 
 
 ## Con naves elegidas, su Arca carga contra su blanco (o cancela la carga); sin
@@ -625,7 +625,7 @@ func ping() -> void:
 ## De las elegidas que pueden hacer ping, la de más alcance (null si ninguna).
 func _nave_para_ping() -> MotorNave:
 	var mejor: MotorNave = null
-	for m in _elegidas():
+	for m in elegidas():
 		if PingSonar.puede(m.nave) and (mejor == null or PingSonar.alcance_de(m.nave) > PingSonar.alcance_de(mejor.nave)):
 			mejor = m
 	return mejor
@@ -637,7 +637,7 @@ func espera_ping() -> float:
 	if _nave_para_ping():
 		return 0.0
 	var menos := INF
-	for m in _elegidas():
+	for m in elegidas():
 		var espera := PingSonar.espera_de(m.nave)
 		if espera > 0.0:
 			menos = minf(menos, espera)
@@ -680,7 +680,7 @@ func _lanzar_bengala_de(m: MotorNave, p: Vector3) -> Bengala:
 
 ## Las elegidas (todas, si no hay ninguna) con su bengala cargada.
 func naves_con_bengala() -> Array[MotorNave]:
-	return _elegidas().filter(func(m): return _espera_bengala_de(m) <= 0.0)
+	return elegidas().filter(func(m): return _espera_bengala_de(m) <= 0.0)
 
 
 func _espera_bengala_de(m: MotorNave) -> float:
@@ -691,7 +691,7 @@ func _espera_bengala_de(m: MotorNave) -> float:
 ## Segundos hasta que la primera de las elegidas tenga su bengala.
 func espera_bengalas() -> float:
 	var s := INF
-	for m in _elegidas():
+	for m in elegidas():
 		s = minf(s, _espera_bengala_de(m))
 	return s if s < INF else 0.0
 
@@ -739,7 +739,7 @@ func _actualizar_texto() -> void:
 		p.nombre, "sí" if vision.activa else "no",
 		"a la vista" if vision.visibilidad_de(arca.nave) > 0.5 else "oculta",
 		arca.dano_recibido, "sí" if arca.fuego_libre else "no"])
-	var fuego := _elegidas().filter(func(m): return ArmamentoNave.de(m.nave).fuego_libre).size()
+	var fuego := elegidas().filter(func(m): return ArmamentoNave.de(m.nave).fuego_libre).size()
 	var tubos := 0
 	var listos := 0
 	var estado_aliento := ""
@@ -752,11 +752,11 @@ func _actualizar_texto() -> void:
 			if arm.estado_aliento > ArmamentoNave.EstadoAliento.LISTO:
 				estado_aliento += " %.0f s" % arm.segundos_aliento()
 	lineas.append("Fuego libre: %d de %d elegidas   Torpedos listos: %d/%d   Aliento: %s   Derribados por el Arca: %d" % [
-		fuego, _elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
-	var marcados := _elegidas().filter(func(m): return _atacantes.has(m)).size()
-	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, _elegidas().size()])
+		fuego, elegidas().size(), listos, tubos, estado_aliento, arca.torpedos_derribados])
+	var marcados := elegidas().filter(func(m): return _atacantes.has(m)).size()
+	lineas.append("Clic der. sobre un enemigo: atacarlo (doble clic, a toda máquina) · atacando: %d de %d elegidas · sin orden disparan solas al más cercano a la vista" % [marcados, elegidas().size()])
 	lineas.append("Espacio fuego · Q torpedos · E Aliento · P purga · X el Arca dispara · V niebla · N sin niebla · O sin círculos de luz (%s) · B bengalas · C recuadros · K ping · Z ver el Arca · R reiniciar · J enemigos en sigilo (%s)" % [
-		("sí" if vision.sin_circulos else ("no" if _nivel == 2 else "solo en Línea")),
+		("sí" if vision.sin_circulos else ("no" if nivel == 2 else "solo en Línea")),
 		"sí" if enemigos_en_sigilo() else "no"])
 	lineas.append_array(_registro)
 	_texto.text += "\n".join(lineas)
@@ -799,12 +799,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_E:
 				aliento()
 			KEY_P:
-				for m in _elegidas():
+				for m in elegidas():
 					ArmamentoNave.de(m.nave).purgar()
 			KEY_X:
 				arca_dispara(not arca.fuego_libre)
 			KEY_V:
-				poner_nivel((_nivel + 1) % AjustesBatalla.PERFILES.size())
+				poner_nivel((nivel + 1) % AjustesBatalla.PERFILES.size())
 			KEY_N:
 				vision.activa = not vision.activa
 			KEY_O:
@@ -819,7 +819,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_J:
 				poner_enemigos_en_sigilo(not enemigos_en_sigilo())
 			KEY_Z:
-				MandoCamara.ir_a(_camara, arca.nave.global_position)
+				MandoCamara.ir_a(camara, arca.nave.global_position)
 			KEY_R:
 				_reponer_arca()
 				if motores.size() < _cuantas(_tamano):
@@ -848,375 +848,9 @@ func _cuantas(tamano: int) -> int:
 
 ## Centro de la flota por las posiciones de las naves (los grupos se deshacen
 ## cuando las naves salen de la formación para lanzar torpedos o el Aliento).
-func _centro_flota() -> Vector3:
+func centro_flota() -> Vector3:
 	return MotorNave.centro_de(motores)
 
 
-## Espera a que haya disparos de al menos `n` naves distintas en el agua.
-func _hasta_varios_disparando(n: int, tope: float) -> void:
-	var varias := func() -> bool:
-		var tiradores := {}
-		for d in partida.get_children():
-			if d is DisparoArma and is_instance_valid(d.tirador) and d.tirador != arca.nave:
-				tiradores[d.tirador] = true
-		return tiradores.size() >= n
-	await _hasta(varias, tope)
-
-
-func _hasta_ver_arca(tope: float) -> void:
-	await _hasta(func(): return vision.visibilidad_de(arca.nave) >= 0.8, tope)
-
-
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	_texto.visible = false
-	print("Arca en agua libre: ", (_mapa.get_node("Relieve") as MapaAbismo).es_navegable(POS_ARCA))
-	if "--solo-aliento" in OS.get_cmdline_user_args():
-		await _capturar_aliento(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-apagavelas" in OS.get_cmdline_user_args():
-		await _capturar_apagavelas(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-hundimiento" in OS.get_cmdline_user_args():
-		await _capturar_hundimiento(carpeta)
-		get_tree().quit()
-		return
-	# El resto de la secuencia necesita al Arca entera hasta el final.
-	ReglasPartida.actual.naves_hundibles = false
-	if "--solo-angulo" in OS.get_cmdline_user_args():
-		await _capturar_angulo(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-bengala" in OS.get_cmdline_user_args():
-		await _capturar_bengala(carpeta)
-		get_tree().quit()
-		return
-	var g := grupos[0]
-	var medio := _centro_flota().lerp(POS_ARCA, 0.5)
-	await _esperar(1.5)
-	# 1. Antes de disparar: en Línea el Arca no se ve; sin niebla, sí.
-	_vista(medio, 1300.0, -60.0)
-	vision.activa = false
-	await _esperar(0.6)
-	await _foto(carpeta, "01_sin_niebla")
-	vision.activa = true
-	await _esperar(1.5)
-	await _foto(carpeta, "02_abisal_antes_de_disparar")
-	# 2. Fuego libre de toda la flota: los fogonazos y los impactos abren la niebla.
-	fuego_libre(true)
-	await _esperar(2.5)
-	await _foto(carpeta, "03_abisal_primeras_rafagas")
-	_vista(POS_ARCA, 520.0, -40.0)
-	await _esperar(1.0)
-	# Cada foto, justo cuando un impacto deja ver el Arca.
-	await _hasta_ver_arca(6.0)
-	await _foto(carpeta, "04_abisal_impactos_en_el_arca")
-	await _esperar(1.0)
-	await _hasta_ver_arca(6.0)
-	await _foto(carpeta, "05_abisal_impactos_b")
-	# 3. La flota avanza disparando (formación en marcha).
-	ordenar(_centro_flota() + Vector3(250, 0, -350))
-	await _esperar(7.0)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.4), 1000.0, -55.0)
-	await _esperar(0.2)
-	await _foto(carpeta, "06_abisal_disparando_en_marcha")
-	await _hasta_llegar(g, 90.0, false)
-	# 4. Alto el fuego: la niebla vuelve a cerrarse.
-	fuego_libre(false)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1100.0, -60.0)
-	await _esperar(3.0)
-	await _foto(carpeta, "07_abisal_alto_el_fuego")
-	# 5. Torpedos: no llevan luz; se ven donde estallan.
-	for m in motores:
-		ArmamentoNave.de(m.nave).reiniciar_esperas()
-	torpedos()
-	await _esperar(5.0)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 800.0, -50.0)
-	await _esperar(0.1)
-	await _foto(carpeta, "08_abisal_torpedos_en_camino")
-	var sin_torpedos := func(): return get_tree().get_nodes_in_group(Torpedo.GRUPO).is_empty()
-	var t := await _hasta(func(): return sin_torpedos.call() or arca.torpedos_derribados > 0, 25.0)
-	_vista(POS_ARCA, 450.0, -40.0)
-	await _esperar(0.25)
-	await _foto(carpeta, "09_abisal_antiproximidad_del_arca")
-	await _hasta(sin_torpedos, 25.0 - t)
-	await _esperar(0.2)
-	await _foto(carpeta, "10_abisal_torpedos_estallan")
-	# 6. El Arca responde: sus fogonazos la delatan desde la oscuridad.
-	arca_dispara(true)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 1000.0, -55.0)
-	await _hasta_ver_arca(10.0)
-	await _foto(carpeta, "11_abisal_el_arca_responde")
-	await _esperar(2.5)
-	await _foto(carpeta, "11b_abisal_estela_enemiga")
-	arca_dispara(false)
-	await _esperar(3.0)
-	# 7. Aliento de Batis: la carga se ve venir, el rayo y la explosión alumbran todo.
-	aliento()
-	var crisol := _con_aliento(motores).nave
-	_vista(crisol.global_position.lerp(POS_ARCA, 0.3), 700.0, -35.0)
-	await _esperar(9.0)
-	await _foto(carpeta, "12_abisal_aliento_carga")
-	var arm_crisol := ArmamentoNave.de(crisol)
-	await _hasta(func(): return arm_crisol.estado_aliento != ArmamentoNave.EstadoAliento.CARGANDO)
-	_vista(crisol.global_position.lerp(POS_ARCA, 0.5), 900.0, -40.0)
-	await _esperar(0.4)
-	await _foto(carpeta, "13_abisal_aliento_rayo")
-	await _esperar(1.2)
-	await _foto(carpeta, "14_abisal_aliento_explosion")
-	await _esperar(2.0)
-	await _foto(carpeta, "15_abisal_aliento_ilumina")
-	# 8. Staff y Armchair: el mismo fuego libre en las otras nieblas.
-	# Antes, la flota se acerca a unos 450 m para que todas las torretas lleguen
-	# (la mediana del Ascua alcanza 750 m y las del flanco lejano quedaban fuera).
-	var hacia := _centro_flota() - POS_ARCA
-	hacia.y = 0.0
-	ordenar(POS_ARCA + hacia.normalized() * 450.0, MotorNave.rumbo_de(-hacia))
-	await _hasta_llegar(grupos.back(), 90.0, false)
-	_impactos.clear()
-	fuego_libre(true)
-	_vista(_centro_flota().lerp(POS_ARCA, 0.5), 850.0, -55.0)
-	poner_nivel(1)
-	await _esperar(2.0)
-	await _hasta_varios_disparando(3, 10.0)
-	await _foto(carpeta, "16_comandante_fuego_libre")
-	poner_nivel(0)
-	await _esperar(2.0)
-	await _hasta_varios_disparando(3, 10.0)
-	await _foto(carpeta, "17_couch_fuego_libre")
-	print("Impactos por nave en las capturas 16 y 17: ", _impactos)
-	# 9. Línea, bengala sobre el Arca.
-	fuego_libre(false)
-	poner_nivel(2)
-	await _esperar(4.0)
-	lanzar_bengala(POS_ARCA)
-	await _hasta(func(): return get_tree().get_nodes_in_group(SistemaVision.GRUPO_LUZ).any(
-			func(l): return l.get_parent() is Bengala and l.light_energy > 1.0), 30.0)
-	await _esperar(1.0)
-	_vista(POS_ARCA, 700.0, -50.0)
-	await _esperar(0.2)
-	await _foto(carpeta, "18_abisal_bengala")
-	print("Daño al Arca: %.0f   torpedos derribados por el Arca: %d" % [arca.dano_recibido, arca.torpedos_derribados])
-	print("Impactos por nave: ", _impactos)
-	for l in _registro:
-		print("  ", l)
-	get_tree().quit()
-
-
-## El disparo del Aliento en varios momentos (segundos desde que sale el rayo).
-## En cada uno se para el juego y se hacen dos fotos: la boca de cerca y el rayo
-## entero.
-func _capturar_aliento(carpeta: String) -> void:
-	await _esperar(1.5)
-	aliento()
-	var crisol := ArmamentoNave.de(_con_aliento(motores).nave)
-	while crisol.segundos_aliento() > 0.05:
-		await get_tree().process_frame
-	await _fotos_aliento(carpeta, crisol, "0_carga_final")
-	while crisol.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO:
-		await get_tree().process_frame
-	var t := 0.0
-	for paso in [[0.08, "1_avanza"], [0.35, "2_estalla"], [0.8, "3_sostiene"], [1.2, "4_se_va"], [2.2, "5_burbujas"]]:
-		while t < paso[0] - 0.001:
-			await get_tree().process_frame
-			t += get_process_delta_time()
-		await _fotos_aliento(carpeta, crisol, paso[1])
-	await _capturar_aliento_perdido(carpeta, crisol)
-
-
-## La Apagavelas de un Tenebrario contra el Arca enemiga: los faroles que se
-## apagan, el pulso que avanza, el Arca a oscuras y la vuelta de la luz.
-func _capturar_apagavelas(carpeta: String) -> void:
-	var nave := motores[0].nave
-	var arm := ArmamentoNave.de(nave)
-	_lineas.visible = false
-	arcos_visibles = false
-	vision.activa = false
-	await _esperar(1.5)
-	aliento()
-	seleccion.clear()
-	var def: ApagavelasDef = arm._aliento.arma
-	for s in [1.0, 8.0, 14.5]:
-		await _hasta(func(): return def.segundos_carga - arm.segundos_aliento() >= s)
-		await _foto_parada(carpeta, "carga_%04.1fs" % s, nave.global_position, 330.0, -30.0)
-	await _hasta(func(): return arm.estado_aliento != ArmamentoNave.EstadoAliento.CARGANDO)
-	var pulso: PulsoApagavelas = null
-	for h in partida.get_children():
-		if h is PulsoApagavelas:
-			pulso = h
-	for d in [60.0, 250.0, 500.0]:
-		await _hasta(func(): return pulso.frente >= d)
-		var donde := pulso.desde + pulso.direccion * pulso.frente
-		await _foto_parada(carpeta, "pulso_%03.0fm_cerca" % d, donde, 380.0, -25.0)
-		await _foto_parada(carpeta, "pulso_%03.0fm_estrategica" % d, nave.global_position.lerp(POS_ARCA, 0.5), 1100.0, -60.0)
-	await _foto_parada(carpeta, "arca_1_antes", POS_ARCA, 330.0, -30.0)
-	await _hasta(func(): return arca.sin_energia(), 5.0)
-	print("Apagavelas: el Arca queda %.1f s sin energía" % arca.segundos_sin_energia())
-	await _esperar(0.3)
-	await _foto_parada(carpeta, "arca_2_alcanzada", POS_ARCA, 330.0, -30.0)
-	await _esperar(1.5)
-	await _foto_parada(carpeta, "arca_3_a_oscuras", POS_ARCA, 330.0, -30.0)
-	await _hasta(func(): return not arca.sin_energia())
-	await _esperar(0.3)
-	await _foto_parada(carpeta, "arca_4_vuelve", POS_ARCA, 330.0, -30.0)
-
-
-## Una foto con el juego parado.
-func _foto_parada(carpeta: String, nombre: String, punto: Vector3, distancia: float, grados: float) -> void:
-	get_tree().paused = true
-	_vista(punto, distancia, grados)
-	# La niebla volumétrica tarda unos fotogramas en asentarse.
-	for k in 20:
-		await get_tree().process_frame
-	await _foto(carpeta, nombre)
-	get_tree().paused = false
-
-
-## El mismo disparo hacia donde hay más agua libre: no topa con nada y se deshace.
-func _capturar_aliento_perdido(carpeta: String, crisol: ArmamentoNave) -> void:
-	await _esperar(6.0)
-	var def: AlientoDef = crisol._aliento.arma
-	var mejor := -1.0
-	var rumbo := 0.0
-	for i in 72:
-		crisol.nave.rotation.y = TAU * i / 72.0
-		var a: Vector3 = crisol._aliento.anc.global_position
-		var b := a - crisol.nave.global_basis.z.normalized() * def.alcance_max
-		var corte = RocaBatalla.corte(a, b, RocaBatalla.SALIDA_BOCA)
-		var fin: Vector3 = corte if corte != null else b
-		if ArmamentoNave.choque_segmento(get_tree(), a, fin, crisol.nave, crisol.bando, def.ancho_haz).is_empty() and a.distance_to(fin) > mejor:
-			mejor = a.distance_to(fin)
-			rumbo = crisol.nave.rotation.y
-	crisol.nave.rotation.y = rumbo
-	print("Aliento sin blanco: %.0f m de agua libre de %.0f" % [mejor, def.alcance_max])
-	# Si ni así cabe entero, se acorta para que acabe en el agua y no en la roca.
-	def = def.duplicate()
-	def.alcance_max = minf(def.alcance_max, mejor - 60.0)
-	var boca: Vector3 = crisol._aliento.anc.global_position
-	var proa := -crisol.nave.global_basis.z.normalized()
-	crisol._disparar_aliento(def)
-	var t := 0.0
-	for paso in [[0.75, "1_lejos"], [1.5, "2_se_estrecha"], [2.6, "3_burbujas"]]:
-		while t < paso[0]:
-			await get_tree().process_frame
-			t += get_process_delta_time()
-		get_tree().paused = true
-		for v in [["entero", 0.5, 1900.0], ["punta", 0.8, 500.0]]:
-			_vista(boca + proa * def.alcance_max * v[1], v[2], -45.0)
-			for k in 20:
-				await get_tree().process_frame
-			await _foto(carpeta, "perdido_%s_%s" % [v[0], paso[1]])
-		get_tree().paused = false
-
-
-## La flota de 20 dispara 30 s de proa y otros 30 s en ángulo: cuenta los
-## disparos de las naves con torretas a proa y a popa y las enseña de cerca.
-func _capturar_angulo(carpeta: String) -> void:
-	vision.activa = false
-	_luz.visible = true
-	_lineas.visible = false
-	arcos_visibles = false
-	for en_angulo in [false, true]:
-		crear_flota(20)
-		var dobles: Array[MotorNave] = []
-		dobles.assign(motores.filter(func(m): return ArmamentoNave.de(m.nave).se_angula))
-		# Todas a tiro y mirando al Arca.
-		var hacia := _centro_flota() - POS_ARCA
-		hacia.y = 0.0
-		ordenar(POS_ARCA + hacia.normalized() * 500.0, MotorNave.rumbo_de(-hacia))
-		await _hasta_llegar(grupos.back(), 90.0, false)
-		for m in dobles:
-			ArmamentoNave.de(m.nave).se_angula = en_angulo
-		fuego_libre(true)
-		await _esperar(8.0)
-		for m in dobles:
-			ArmamentoNave.de(m.nave).disparos_hechos = 0
-		await _esperar(30.0)
-		var caso := "en_angulo" if en_angulo else "de_proa"
-		var total := 0
-		for m in dobles:
-			var arm := ArmamentoNave.de(m.nave)
-			total += arm.disparos_hechos
-			print("  %s %s: blanco a %.0f° de la proa y %.0f m, a %.0f m de su puesto, %d disparos" % [caso, m.nave.name, absf(arm.angulo_a_objetivo()), MotorNave.distancia_plana(m.nave.global_position, POS_ARCA), m.falta(), arm.disparos_hechos])
-		print("Ángulo de tiro, %s: %d disparos en 30 s de %d naves" % [caso, total, dobles.size()])
-		_vista(MotorNave.centro_de(dobles), 420.0, -65.0)
-		await _esperar(0.5)
-		await _foto(carpeta, "angulo_" + caso)
-		fuego_libre(false)
-
-
-## La bengala sobre el Arca y su brasa cayendo, de cerca, en varios momentos
-## (segundos desde que se enciende).
-func _capturar_bengala(carpeta: String) -> void:
-	await _esperar(1.5)
-	poner_nivel(2)
-	_vista(POS_ARCA, 420.0, -30.0)
-	var bengala := lanzar_bengala(POS_ARCA + Vector3(0, 0, 60))
-	while not bengala.encendida():
-		await get_tree().process_frame
-	var t := 0.0
-	for s in [1.0, 4.0, 4.3, 7.0, 10.0, 13.0, 15.5]:
-		while t < s:
-			await get_tree().process_frame
-			t += get_process_delta_time()
-		await _foto(carpeta, "bengala_%04.1fs" % s)
-
-
-func _fotos_aliento(carpeta: String, crisol: ArmamentoNave, nombre: String) -> void:
-	var boca: Vector3 = crisol._aliento.anc.global_position
-	for v in [["boca", boca, 260.0, -35.0], ["rayo", boca.lerp(crisol.punto_objetivo_aliento(), 0.5), 800.0, -45.0]]:
-		await _foto_parada(carpeta, "%s_%s" % [v[0], nombre], v[1], v[2], v[3])
-
-
-## Un Ascua, un Martillo y el Crisol se hunden uno tras otro: de cerca, paso a
-## paso, y al final los tres pecios desde la cámara estratégica.
-func _capturar_hundimiento(carpeta: String) -> void:
-	_lineas.visible = false
-	arcos_visibles = false
-	seleccion.clear()
-	var elegidas: Array[MotorNave] = []
-	for d in [ASCUA, MARTILLO, CRISOL]:
-		for m in motores:
-			if ArmamentoNave.de(m.nave).diseno == d:
-				elegidas.append(m)
-				break
-	for m in elegidas:
-		var n := m.nave
-		var arm := ArmamentoNave.de(n)
-		var nombre := arm.diseno.casco.nombre.to_lower()
-		_vista(n.global_position, maxf(m.largo * 2.2, 70.0), -28.0)
-		# A media altura de la caída, para que quepan la nave a flote y el pecio.
-		_pivote.position.y = n.global_position.y * 0.5
-		await _esperar(1.0)
-		await _foto(carpeta, "%s_0_antes" % nombre)
-		var y := n.global_position.y
-		arm.recibir_dano(arm.casco_max())
-		var h: Hundimiento = n.get_node("Hundimiento")
-		for paso in [[0.3, "1_revienta"], [1.5, "2_agonia"], [3.0, "3_cae"]]:
-			await _esperar(paso[0])
-			await _foto(carpeta, "%s_%s" % [nombre, paso[1]])
-		while not h.posada_en_el_fondo():
-			await get_tree().process_frame
-		await _esperar(1.0)
-		await _foto(carpeta, "%s_4_toca_fondo" % nombre)
-		await _esperar(Hundimiento.RESCOLDO + 1.0)
-		await _foto(carpeta, "%s_5_pecio" % nombre)
-		print("%s: cayó %.1f m, suelo a %.1f, pecio a %.1f, alto del casco %.1f" % [nombre, y - n.global_position.y, RocaBatalla.altura_suelo(n.global_position), n.global_position.y, arm.caja.size.y])
-	_vista(_centro_pecios(), 700.0, -55.0)
-	await _esperar(0.5)
-	await _foto(carpeta, "9_pecios_estrategica")
-	_luz.visible = true
-	await _esperar(0.3)
-	await _foto(carpeta, "9_pecios_con_luz_de_trabajo")
-
-
-## Centro de los pecios que hay en la escena.
-func _centro_pecios() -> Vector3:
-	var c := Vector3.ZERO
-	var lista := get_tree().get_nodes_in_group(Hundimiento.GRUPO)
-	for n in lista:
-		c += n.global_position
-	return c / maxf(lista.size(), 1)
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/ataque_arca.gd"

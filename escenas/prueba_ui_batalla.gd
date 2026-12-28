@@ -139,7 +139,7 @@ func reiniciar_con_dificultad(i: int) -> void:
 	_solo_luz_natural = true
 	poner_nivel(i)
 	vision.activa = true
-	(_mapa.get_node("Relieve") as MapaAbismo).reparar()
+	relieve().reparar()
 	_vaciar()
 	# Formación de salida y sin fuego libre, como al abrir la escena.
 	tipo = FormacionFlota.Tipo.ESCOLTA
@@ -164,7 +164,7 @@ func _vaciar() -> void:
 
 ## Repite la batalla con la misma dificultad (botón del panel final).
 func repetir_batalla() -> void:
-	reiniciar_con_dificultad(_nivel)
+	reiniciar_con_dificultad(nivel)
 
 
 ## ¿Está cumplido el objetivo de la batalla? Aquí, hundir el Crisol enemigo.
@@ -268,7 +268,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 				"%s enemiga %s %d" % [nombre, d.casco.nombre, i + 1], _afinacion_enemiga())
 		arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 		var m := MotorNave.montar(arm.nave, d.casco)
-		m.mapa = _mapa.get_node("Relieve")
+		m.mapa = relieve()
 		arm.giro_grados_s = m.giro_grados_s
 		arm.hundida.connect(_al_hundirse_enemiga)
 		arm.herida.connect(_alertar)
@@ -451,233 +451,5 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # --- Capturas ------------------------------------------------------------------------
 
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	if "--solo-final" in OS.get_cmdline_user_args():
-		await _capturar_final(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-bengalas" in OS.get_cmdline_user_args():
-		await _capturar_bengalas(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-apuntar-aliento" in OS.get_cmdline_user_args():
-		await _capturar_apuntar_aliento(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-ayuda" in OS.get_cmdline_user_args():
-		await _capturar_ayuda(carpeta)
-		get_tree().quit()
-		return
-	if "--solo-ping" in OS.get_cmdline_user_args():
-		await _capturar_ping(carpeta)
-		get_tree().quit()
-		return
-	# Mide y fotografía con los blancos enteros.
-	ReglasPartida.actual.naves_hundibles = false
-	await _esperar(0.5)
-	if "--punteria" in OS.get_cmdline_user_args():
-		await _medir_punteria(carpeta)
-		get_tree().quit()
-		return
-	_texto.visible = false
-	crear_flota(tamano_inicial)
-	await _esperar(1.5)
-	# 1. Al empezar: flota quieta, oculta, todas elegidas.
-	_vista(_centro_flota(), 1400.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "01_ui_inicio")
-	# 2. Un grupo de cinco elegido y a toda máquina hacia la avanzada.
-	seleccion.clear()
-	seleccion.append_array(motores.slice(0, 5))
-	_automatico = false
-	poner_formacion(FormacionFlota.Tipo.CUNA)
-	ordenar(_centro_flota().lerp(POS_ARCA, 0.45), NAN, false, GrupoFlota.TODA)
-	await _esperar(4.0)
-	_pivote.position = _centro_flota()
-	await _esperar(0.5)
-	await _foto(carpeta, "02_ui_grupo_toda_maquina")
-	# 3. Todas atacan al Martillo de la avanzada: se acercan y disparan (el medidor sube a Delatada).
-	seleccion = motores.duplicate()
-	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
-	var t := 0.0
-	while t < 40.0 and dano_martillo < 1.0:
-		await _esperar(0.5)
-		t += 0.5
-		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(POS_ARCA, 0.4), 0.3)
-	await _esperar(4.0)
-	print("Grupos enemigos despiertos tras atacar a la avanzada: ", ias.filter(func(ia): return ia.activa).map(func(ia): return ia.name))
-	await _esperar(12.0)
-	await _foto(carpeta, "03_ui_atacando")
-	print("Disparos de la avanzada: ", enemigas.slice(0, 3).reduce(func(a, m): return a + ArmamentoNave.de(m.nave).disparos_hechos, 0))
-	# 4. Una sola nave elegida desde su tarjeta.
-	seleccion.clear()
-	seleccion.append(motores[1])
-	await _esperar(0.5)
-	await _foto(carpeta, "04_ui_una_nave")
-	# 5-7. Cada botón de dificultad reinicia el escenario con su niebla y su luz.
-	var nombres := ["couch_general", "comandante", "abisal"]
-	for i in 3:
-		reiniciar_con_dificultad(i)
-		await _esperar(3.0)
-		_vista(_centro_flota().lerp(PATRULLA_CENTRO, 0.5), 1600.0, -60.0)
-		await _esperar(1.0)
-		await _foto(carpeta, "%02d_dificultad_%s" % [5 + i, nombres[i]])
-	# 8. En Armchair, todas atacan al Martillo enemigo mientras se mueve.
-	reiniciar_con_dificultad(0)
-	_patrullar_martillo()
-	await _esperar(1.0)
-	seleccion = motores.duplicate()
-	atacar(martillo_enemigo.nave, GrupoFlota.TODA)
-	await _seguir_al_martillo(30.0)
-	print("Impactos en el Martillo enemigo en 30 s: ", impactos_martillo)
-	await _foto(carpeta, "08_atacando_martillo_en_movimiento")
-	# 9-11. El despliegue enemigo sin niebla: todo, la avanzada y la armada.
-	reiniciar_con_dificultad(0)
-	vision.activa = false
-	for v in [["09_despliegue", Vector3(-100, 0, 0), 3000.0], ["10_avanzada", POS_ARCA, 700.0], ["11_armada", POS_ARMADA, 1300.0]]:
-		_vista(v[1], v[2], -60.0)
-		await _esperar(1.5)
-		await _foto(carpeta, v[0])
-	get_tree().quit()
-
-
-## La batalla con su botón de ayuda, el glosario abierto encima y la vuelta.
-func _capturar_ayuda(carpeta: String) -> void:
-	crear_flota(tamano_inicial)
-	_vista(_centro_flota(), 900.0, -60.0)
-	await _esperar(2.0)
-	await _foto(carpeta, "01_boton_ayuda")
-	hud.abrir_glosario()
-	await _esperar(3.0)
-	await _foto(carpeta, "02_glosario_sobre_la_batalla")
-	hud.cerrar_glosario()
-	await _esperar(0.5)
-	await _foto(carpeta, "03_de_vuelta")
-
-
-## Un ping tuyo, con lo que marca, y otro enemigo, que delata a quien lo lanza.
-func _capturar_ping(carpeta: String) -> void:
-	_texto.visible = false
-	crear_flota(10)
-	await _esperar(1.5)
-	_vista(_centro_flota(), 2600.0, -65.0)
-	ping()
-	await _esperar(0.5)
-	await _foto(carpeta, "01_ping_onda")
-	await _esperar(1.5)
-	await _foto(carpeta, "02_ping_marca_enemigos")
-	print("Enemigas marcadas por el ping: %d de %d" % [vision.contactos_actuales().filter(func(c): return vision.identificadas.has(c.unidad)).size(), enemigos().size()])
-	await _esperar(12.0)
-	vision.contactos.clear()
-	vision.identificadas.clear()
-	var quien := MotorNave.mas_cercana(enemigos(), _centro_flota())
-	var p := PingSonar.lanzar(quien)
-	if p == null:
-		p = PingSonar.ultimo_de(quien)  # acaba de hacer uno por su cuenta
-	await _esperar(0.8)
-	await _foto(carpeta, "03_ping_enemigo")
-	print("Ping de %s, oído por tu flota: %s" % [quien.name, "sí" if p.oido_por.has(0) else "no"])
-
-
-## Hunde el Crisol enemigo y luego tu flota, y fotografía cada resultado.
-func _capturar_final(carpeta: String) -> void:
-	crear_flota(5)
-	_automatico = false
-	await _esperar(1.0)
-	arca.recibir_dano(1e6)
-	await _esperar(2.0)
-	await _foto(carpeta, "01_victoria")
-	repetir_batalla()
-	await _esperar(1.0)
-	for m in motores.duplicate():
-		ArmamentoNave.de(m.nave).recibir_dano(1e6)
-	await _esperar(2.0)
-	await _foto(carpeta, "02_derrota")
-
-
-## Puntería de bengalas con el ratón, en Staff y en Línea: tres zonas
-## puestas y el cursor en una cuarta; luego, la salva encendida.
-func _capturar_bengalas(carpeta: String) -> void:
-	crear_flota(5)
-	for nivel in [1, 2]:
-		reiniciar_con_dificultad(nivel)
-		var nombre: String = ["", "comandante", "abisal"][nivel]
-		_vista(_centro_flota(), 900.0, -60.0)
-		await _esperar(2.0)
-		bengalas.alternar()
-		for p in [Vector2(760, 330), Vector2(960, 300), Vector2(1160, 330)]:
-			_clic_bengala(p)
-		var mover := InputEventMouseMotion.new()
-		mover.position = Vector2(1330, 480)
-		bengalas.entrada(mover)
-		await _esperar(0.3)
-		await _foto(carpeta, "bengalas_%s_1_zonas" % nombre)
-		_clic_bengala(Vector2(1160, 330))
-		var encendidas := func(): return partida.get_children().filter(func(n): return n is Bengala and n.encendida()).size() == 3
-		await _hasta(encendidas, 30.0)
-		await _esperar(1.0)
-		await _foto(carpeta, "bengalas_%s_2_encendidas" % nombre)
-
-
-## Pasa por dos Arcas, un Crisol y un Tenebrario, y dispara el Crisol a un punto.
-func _capturar_apuntar_aliento(carpeta: String) -> void:
-	crear_flota(5)
-	motores.append(_nave(TENEBRARIO, salida() + Vector3(0, 0, 500)))
-	seleccion.clear()
-	_vista(_centro_flota(), 1300.0, -60.0)
-	await _esperar(2.0)
-	var mover := InputEventMouseMotion.new()
-	for nombre in ["1_crisol", "2_tenebrario", "3_crisol_otra_vez"]:
-		punteria_aliento.siguiente()
-		mover.position = Vector2(1350, 330)
-		punteria_aliento.entrada(mover)
-		await _esperar(0.5)
-		await _foto(carpeta, "apuntar_%s" % nombre)
-	disparar_aliento(punteria_aliento.arca, _punto_bajo_raton(mover.position))
-	await _esperar(6.0)
-	await _foto(carpeta, "apuntar_4_cargando")
-
-
-func _clic_bengala(pos: Vector2) -> void:
-	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.position = pos
-	for pulsado in [true, false]:
-		e.pressed = pulsado
-		bengalas.entrada(e)
-
-
-## Deja correr el ataque con la cámara entre la flota y el Martillo enemigo.
-func _seguir_al_martillo(segundos: float) -> void:
-	for i in int(segundos / 0.5):
-		await _esperar(0.5)
-		_pivote.position = _pivote.position.lerp(_centro_flota().lerp(martillo_enemigo.nave.global_position, 0.5), 0.3)
-
-
-## Toda la flota ataca al Martillo enemigo que patrulla, 40 s sin tiro
-## adelantado y 40 s con él, desde el mismo reinicio en Armchair.
-## Imprime impactos, disparos y porcentaje de acierto de cada vuelta.
-func _medir_punteria(carpeta: String) -> void:
-	_texto.visible = false
-	crear_flota(10)
-	for anticipar in [false, true]:
-		ReglasPartida.actual.anticipar = anticipar
-		reiniciar_con_dificultad(0)
-		_patrullar_martillo()
-		await _esperar(1.0)
-		for m in motores:
-			ArmamentoNave.de(m.nave).disparos_hechos = 0
-		impactos_martillo = 0
-		dano_martillo = 0.0
-		seleccion = motores.duplicate()
-		atacar(martillo_enemigo.nave, GrupoFlota.TODA)
-		await _seguir_al_martillo(40.0)
-		var disparos := 0
-		for m in motores:
-			disparos += ArmamentoNave.de(m.nave).disparos_hechos
-		var nombre := "con_anticipacion" if anticipar else "sin_anticipacion"
-		print("Puntería %s: %d impactos de %d disparos (%.1f %%), %.0f de daño en 40 s" % [nombre, impactos_martillo, disparos, 100.0 * impactos_martillo / maxf(disparos, 1.0), dano_martillo])
-		await _foto(carpeta, "punteria_%s" % nombre)
-	ReglasPartida.actual.anticipar = true
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/ui_batalla.gd"

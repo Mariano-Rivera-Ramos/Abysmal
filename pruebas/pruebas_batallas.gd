@@ -3,6 +3,7 @@ extends "res://pruebas/base_pruebas.gd"
 
 
 func todas() -> void:
+	_prueba_guiones_de_captura()
 	await _prueba_reglas_partida()
 	await _prueba_ia_flota()
 	await _prueba_final_batalla()
@@ -11,6 +12,18 @@ func todas() -> void:
 	await _prueba_escaramuza()
 	await _prueba_editor()
 	await _prueba_editor_hadal()
+
+
+## Los guiones de `escenas/capturas/` solo se abren al sacar capturas: que al menos compilen.
+func _prueba_guiones_de_captura() -> void:
+	print("Guiones de captura")
+	var hay := 0
+	for f in DirAccess.get_files_at("res://escenas/capturas"):
+		if f.ends_with(".gd"):
+			hay += 1
+			var guion := load("res://escenas/capturas/" + f) as GDScript
+			_comprobar(guion != null and guion.can_instantiate(), "%s se abre" % f)
+	_comprobar(hay > 0, "hay guiones de captura (%d)" % hay)
 
 
 ## Cada batalla pone las reglas de su dificultad y no se las deja a la siguiente.
@@ -68,7 +81,7 @@ func _prueba_final_batalla() -> void:
 	e._revisar_final()
 	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria") and _textos(e.hud._final).contains("Naves perdidas: 1 de %d" % cuantas), "hundir el Crisol es victoria aunque queden otras, y cuenta las perdidas")
 	# Lo que la batalla deja por el camino: roca mordida, efectos en el agua y una recarga a medias.
-	var relieve := e._mapa.get_node("Relieve") as MapaAbismo
+	var relieve: MapaAbismo = e.relieve()
 	var g := relieve.relieve
 	var roca := Vector3.INF
 	for i in g.abierto.size():
@@ -186,7 +199,7 @@ func _prueba_batalla_defensa() -> void:
 	for x in [e.oidos, ia, ia.grupo] + ia.grupo.motores:
 		x.set_physics_process(false)
 	var t := 0.0
-	var cerca := func() -> bool: return MotorNave.distancia_plana(e.arca.nave.global_position, e._centro_flota()) < 700.0
+	var cerca := func() -> bool: return MotorNave.distancia_plana(e.arca.nave.global_position, e.centro_flota()) < 700.0
 	while t < 420.0 and not cerca.call():
 		e.oidos.paso(1.0 / 30.0)
 		ia.paso(1.0 / 30.0)
@@ -283,7 +296,7 @@ func _prueba_escaramuza() -> void:
 	FlotaJugador.ruta = FlotaJugador.ruta
 	var en_roca: Array = (propias + e.enemigos()).filter(func(n: Node3D) -> bool: return RocaBatalla.es_roca(n.global_position))
 	_comprobar(en_roca.is_empty(), "ninguna sale dentro de la roca %s" % [en_roca.map(func(n): return "%s %s" % [n.name, n.global_position])])
-	_comprobar(e._nivel == 1, "con la dificultad elegida")
+	_comprobar(e.nivel == 1, "con la dificultad elegida")
 	var r: GeneradorRelieve = e.mapa.relieve.relieve
 	var distintos := 0
 	for i in r.abierto.size():
@@ -386,7 +399,7 @@ func _prueba_editor() -> void:
 	_comprobar(not p.poner(FlotaJugador.ASCUA, 1, Vector3(99999, 0, 0), 1.0), "ni fuera del mapa")
 	_comprobar(p.poner(FlotaJugador.MARTILLO, 1, sitio + Vector3(0, 0, -120), 2.0) and not p.empezar.disabled, "con otra más ya se puede empezar")
 	# Con el ratón: poner arrastrando, mover y quitar.
-	var agua := func(lugar: Vector3) -> Vector2: return p._camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
+	var agua := func(lugar: Vector3) -> Vector2: return p.camara.unproject_position(lugar + Vector3(0, p.PLANO, 0))
 	var libre := sitio + Vector3(-250, 0, 0)
 	p.elegir_pincel(FlotaJugador.ASCUA, 0)
 	p._pulsar_izquierdo(agua.call(libre))
@@ -427,7 +440,7 @@ func _prueba_editor() -> void:
 			return ArmamentoNave.de(naves[i]).diseno.casco == colocadas[i].diseno.casco and MotorNave.distancia_plana(naves[i].global_position, colocadas[i].posicion) < 1.0 and is_equal_approx(naves[i].rotation.y, colocadas[i].rumbo))
 	var propias := func() -> Array: return e.motores.map(func(m): return m.nave)
 	var rivales := func() -> Array: return e.objetivos().map(func(a): return a.nave)
-	_comprobar(en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1) and e._nivel == 0, "la batalla empieza con cada nave donde se puso y la dificultad elegida")
+	_comprobar(en_su_sitio.call(propias.call(), 0) and en_su_sitio.call(rivales.call(), 1) and e.nivel == 0, "la batalla empieza con cada nave donde se puso y la dificultad elegida")
 	# Una tuya a tiro dispara: el enemigo ni se mueve ni responde.
 	var arm := ArmamentoNave.de(e.motores[1].nave)
 	arm.nave.global_position = e.arca.nave.global_position + Vector3(-300, 0, 0)

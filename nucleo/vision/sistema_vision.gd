@@ -870,6 +870,11 @@ func ping_oido(ping: PingSonar, quien: int) -> void:
 
 # --- Sonar ---------------------------------------------------------------------------
 
+## Si una luz o un disparo a su lado la delata todavía.
+func hace_ruido(nave: Node3D) -> bool:
+	return _ruido.has(nave)
+
+
 ## La nave que dispara cerca de una luz hace ruido unos segundos.
 func _ruido_cerca(p: Vector3) -> void:
 	for u in RejillaEspacial.cerca(p, 120.0):

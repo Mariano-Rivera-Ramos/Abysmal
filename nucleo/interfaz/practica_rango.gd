@@ -139,7 +139,7 @@ func _nave(d: DisenoNave) -> MotorNave:
 ## Caben las dos flotas sea cual sea la forma de la columna.
 func encuadrar() -> void:
 	var alto: float = _guion.ancho * (size.y / size.x if size.x > 0.0 else 1.0)
-	MandoCamara.encuadrar(_camara, centro, alto * 0.5 / tan(deg_to_rad(_camara.fov) * 0.5), -58.0)
+	MandoCamara.encuadrar(camara, centro, alto * 0.5 / tan(deg_to_rad(camara.fov) * 0.5), -58.0)
 
 
 func ordenar(punto: Vector3, rumbo := NAN, marcha := GrupoFlota.SIGILO) -> void:

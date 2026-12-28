@@ -267,8 +267,8 @@ func _encuadrar(centro: Vector3, distancia: float, inclinacion: float, seguir: V
 	_orbita = orbita
 
 
-func _niebla_en(nivel: int, activa: bool, luz: bool) -> void:
-	poner_nivel(nivel)
+func _niebla_en(i: int, activa: bool, luz: bool) -> void:
+	poner_nivel(i)
 	vision.activa = activa
 	_luz.visible = luz
 
@@ -287,7 +287,7 @@ func _crisol() -> MotorNave:
 ## Si la flota está lejos de `punto`, la pone ahí en formación (por si se
 ## saltaron capítulos); si ya está cerca, solo la vuelve a formar.
 func _flota_en(punto: Vector3, rumbo: float) -> void:
-	var c := _centro_flota()
+	var c := centro_flota()
 	var lejos := MotorNave.distancia_plana(c, punto) > 250.0
 	for g in grupos.duplicate():
 		grupos.erase(g)
@@ -320,7 +320,7 @@ func _hacia_arca(desde: Vector3) -> float:
 func _portada(id: int) -> void:
 	_niebla_en(2, true, false)
 	_rotulo("«La oscuridad no es ausencia de mundo. Es un mundo que todavía no puedes comprender».\n\nUn RTS de flotas submarinas en un océano alienígena: cazar en la oscuridad por recursos que te obligan a hacer ruido.")
-	_encuadrar(_centro_flota(), 700.0, -25.0, _centro_flota, 0.06)
+	_encuadrar(centro_flota(), 700.0, -25.0, centro_flota, 0.06)
 	if not await _pausa(1.5, id):
 		return
 	await _foto_si("00_portada")
@@ -385,7 +385,7 @@ func _formaciones(id: int) -> void:
 	var antes := separacion
 	separacion = 160.0
 	Engine.time_scale = 2.0
-	_encuadrar(_centro_flota(), 1150.0, -72.0, _centro_flota)
+	_encuadrar(centro_flota(), 1150.0, -72.0, centro_flota)
 	for t in 5:
 		_rotulo(textos[t] + "\nLas naves eligen su puesto por tamaño y se recolocan sin chocar (tiempo ×2).")
 		poner_formacion(t as FormacionFlota.Tipo)
@@ -406,17 +406,17 @@ func _rutas(id: int) -> void:
 	_niebla_en(2, false, true)
 	_rotulo("Mayús + clic derecho encadena órdenes. Cada nave calcula su camino según el tamaño de su casco: el Crisol no cabe por donde pasa un Ascua. La formación marcha a la velocidad de la más lenta (tiempo ×%d)." % int(ACELERADO))
 	if grupos.is_empty():
-		_flota_en(_centro_flota(), MotorNave.rumbo_de(Vector3.RIGHT))
+		_flota_en(centro_flota(), MotorNave.rumbo_de(Vector3.RIGHT))
 	ordenar(TRAMOS[0])
 	ordenar(TRAMOS[1], NAN, true)
 	ordenar(TRAMOS[2], _hacia_arca(TRAMOS[1]), true)
-	var medio := (_centro_flota() + TRAMOS[0] + TRAMOS[1] + TRAMOS[2]) / 4.0
+	var medio := (centro_flota() + TRAMOS[0] + TRAMOS[1] + TRAMOS[2]) / 4.0
 	_encuadrar(medio, 1500.0, -70.0)
 	if not await _pausa(2.0, id):
 		return
 	await _foto_si("03_cola_tres_ordenes")
 	Engine.time_scale = ACELERADO
-	_encuadrar(medio, 1100.0, -62.0, _centro_flota)
+	_encuadrar(medio, 1100.0, -62.0, centro_flota)
 	var t := 0.0
 	var g: GrupoFlota = grupos.back()
 	while t < 45.0 and (g.ocupado() or not g.cola.is_empty()):

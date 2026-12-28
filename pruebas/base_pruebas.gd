@@ -74,7 +74,7 @@ func _textos(nodo: Node) -> String:
 ## Elegir con el botón izquierdo en `escena` (batalla o pantallita): clic, recuadro y Mayús.
 func _prueba_recuadro(nombre: String, escena: Node, entrada: Callable) -> void:
 	var naves: Array[MotorNave] = escena.motores
-	var en_pantalla := func(m: MotorNave) -> Vector2: return escena._camara.unproject_position(m.nave.global_position)
+	var en_pantalla := func(m: MotorNave) -> Vector2: return escena.camara.unproject_position(m.nave.global_position)
 	var arrastrar := func(caja: Rect2, sumar: bool) -> void:
 		entrada.call(_evento_clic(caja.end, MOUSE_BUTTON_LEFT, false))
 		var mover := InputEventMouseMotion.new()

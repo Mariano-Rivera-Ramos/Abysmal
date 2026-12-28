@@ -57,7 +57,7 @@ func crear_flota(n: int) -> void:
 		nave.position = Vector3(_propias[i].posicion.x, nave.position.y, _propias[i].posicion.z)
 		nave.rotation.y = _propias[i].rumbo
 		motores[i].parar()
-	_pivote.position = _centro_flota() * Vector3(1, 0, 1)
+	_pivote.position = centro_flota() * Vector3(1, 0, 1)
 
 
 ## El Arca de las demás batallas es aquí la primera enemiga, sea de la clase que sea.
@@ -80,34 +80,5 @@ func _crear_enemigas() -> void:
 
 # --- Capturas --------------------------------------------------------------------------
 
-## Las naves donde se pusieron, sin niebla; luego tu flota ataca y se comprueba que las
-## enemigas ni se mueven ni disparan.
-func _capturar(carpeta: String) -> void:
-	_automatico = true
-	Capturas.preparar(self, carpeta)
-	await _esperar(0.5)
-	reiniciar_con_dificultad(0)
-	vision.activa = false
-	await _esperar(1.0)
-	_vista(_centro_flota().lerp(arca.nave.global_position, 0.5), 1400.0, -60.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "01_al_empezar")
-	_vista(_centro_flota(), 450.0, -40.0)
-	await _esperar(1.0)
-	await _foto(carpeta, "01_de_cerca")
-	_vista(_centro_flota().lerp(arca.nave.global_position, 0.5), 1400.0, -60.0)
-	vision.activa = true
-	atacar(arca.nave, GrupoFlota.TODA)
-	_automatico = false
-	await _esperar(25.0)
-	await _foto(carpeta, "02_atacando")
-	var movidas := 0
-	var disparos := 0
-	for i in _rivales.size():
-		if not _objetivos[i].esta_hundida:
-			movidas += int(MotorNave.distancia_plana(_objetivos[i].nave.global_position, _rivales[i].posicion) > 1.0)
-		disparos += _objetivos[i].disparos_hechos
-	print("Enemigas movidas: %d · disparos enemigos: %d · a flote: %d de %d" % [movidas, disparos, enemigos().size(), _rivales.size()])
-	hud.pausar()
-	await _foto(carpeta, "03_pausa")
-	get_tree().quit()
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/editor.gd"

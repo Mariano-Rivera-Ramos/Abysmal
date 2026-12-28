@@ -73,6 +73,7 @@ var _lineas: DibujoOrdenes
 var _luz: DirectionalLight3D
 ## Durante las capturas automáticas no se hace caso al ratón ni al teclado.
 var _automatico := false
+var _capturas: RefCounted
 var _aviso := ""
 var _aviso_t := 0.0
 ## Naves que no pudieron ir: su anillo sale en rojo un rato.
@@ -82,9 +83,9 @@ var _mat_sel: StandardMaterial3D
 
 
 func _ready() -> void:
-	_mapa.get_node("Atmosfera").camara = _camara
+	_mapa.get_node("Atmosfera").camara = camara
 	# Las rutas se preparan al principio para que la primera orden no dé un tirón.
-	RutasMapa.de(_mapa.get_node("Relieve"))
+	RutasMapa.de(relieve())
 	_lineas = DibujoOrdenes.new(PLANO - 4.0)
 	add_child(_lineas)
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
@@ -157,7 +158,7 @@ func crear_flota(n: int) -> void:
 	for d in disenos:
 		motores.append(_nave(d, salida()))
 	seleccion = motores.duplicate()
-	RutasMapa.de(_mapa.get_node("Relieve")).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))
+	RutasMapa.de(relieve()).preparar_holguras(motores.map(func(m: MotorNave) -> float: return m.holgura()))
 	var g := _nuevo_grupo(motores)
 	g.formar(motores, tipo, separacion)
 	# Que empiecen ya en su puesto.
@@ -178,7 +179,7 @@ func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	var m := MotorNave.montar(arm.nave, diseno.casco)
 	arm.hundida.connect(_al_hundirse.bind(m))
 	_anillos[m] = _anillo(m.radio * 1.05, maxf(2.0, m.radio * 0.06), _mat_sel)
-	m.mapa = _mapa.get_node("Relieve")
+	m.mapa = relieve()
 	return m
 
 
@@ -327,7 +328,7 @@ func _process(delta: float) -> void:
 		_rojas[m] -= delta
 		if _rojas[m] <= 0.0:
 			_rojas.erase(m)
-	MandoCamara.teclas(_camara, delta, _distancia)
+	MandoCamara.teclas(camara, delta, _distancia)
 	_dibujar()
 	_actualizar_texto()
 
@@ -378,7 +379,7 @@ func _vista_arrastre(raton: Vector2) -> Dictionary:
 	var puestos: Array[Vector3] = vista.puestos
 	for i in puestos.size():
 		puestos[i].y = ordenadas[i].nave.global_position.y
-	GrupoFlota.ajustar_a_roca(puestos, vista.centro, vista.rumbo, ordenadas, _mapa.get_node("Relieve"))
+	GrupoFlota.ajustar_a_roca(puestos, vista.centro, vista.rumbo, ordenadas, relieve())
 	vista.motores = ordenadas
 	return vista
 
@@ -398,13 +399,12 @@ func _actualizar_texto() -> void:
 			estado = "formando" if g_sel.velocidad < 0.5 and desorden > g_sel.separacion * 0.5 else "en marcha %.0f m/s" % g_sel.velocidad
 		else:
 			estado = "quieta" if desorden < 10.0 else "colocándose"
-	var aviso := ("\n\n⚠ " + _aviso) if _aviso_t > 0.0 else ""
 	if g_sel:
 		estado += " · " + GrupoFlota.NOMBRES_MARCHA.get(g_sel.marcha, "")
 		estado += " · " + texto_sobremarcha(g_sel)
 	_texto.text = "Formación: %s   Separación: %.0f m   Modo: %s\nElegidas: %d de %d   Estado: %s   Desorden: %.0f m\n\nVelocidad máx.: Ascua 40 · Martillo 25 · Crisol 10 m/s (la formación marcha a la de la más lenta)\n\nClic izq. elegir (arrastrar recuadro, Mayús suma) · Tab todas · Clic der. mover en sigilo (no se oye en el sonar pasivo), doble clic a toda máquina (Mayús = en cola) · U sobremarcha (+30 %%, 20 s) · arrastrar der. = frente y ancho (izq. a der. miran al fondo, der. a izq. a la cámara; una sola nave mira al cursor) · arrastrar con los dos botones = mover el mapa\n1 Escolta (X) · 2 Cuña · 3 Línea · 4 Columna · 5 Despliegue · +/- separación · G modo · T flota 5/10/20 · L luz · Y arcos · H texto · F ir a la selección (sin ella, a tu Arca) · Retroceso dos veces = cámara predeterminada%s" % [
 		FormacionFlota.NOMBRES[tipo], separacion, "en formación" if en_formacion else "cada una por su cuenta",
-		seleccion.size(), motores.size(), estado, desorden, aviso]
+		seleccion.size(), motores.size(), estado, desorden, "\n\n" + aviso() if aviso() else ""]
 
 
 # --- Entrada --------------------------------------------------------------------
@@ -422,10 +422,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				if e.pressed:
 					_recuadro.empezar(e.position)
 				elif _recuadro.activo():
-					seleccion = _recuadro.soltar(e.position, motores, _camara, seleccion, e.shift_pressed)
+					seleccion = _recuadro.soltar(e.position, motores, camara, seleccion, e.shift_pressed)
 			MOUSE_BUTTON_RIGHT:
 				if e.pressed:
-					_der_desde = _punto_bajo_raton(e.position)
+					_der_desde = punto_bajo_raton(e.position)
 					_der_pantalla = e.position
 					_der_doble = e.double_click
 				else:
@@ -461,9 +461,9 @@ func _unhandled_input(e: InputEvent) -> void:
 ## Cámara a las naves elegidas; sin ninguna, al Arca, que es siempre la más grande.
 func ir_a_seleccion() -> void:
 	if not seleccion.is_empty():
-		MandoCamara.ir_a(_camara, MotorNave.centro_de(seleccion))
+		MandoCamara.ir_a(camara, MotorNave.centro_de(seleccion))
 	elif not motores.is_empty():
-		MandoCamara.ir_a(_camara, GrupoFlota.ordenar_por_tamano(motores)[0].nave.global_position)
+		MandoCamara.ir_a(camara, GrupoFlota.ordenar_por_tamano(motores)[0].nave.global_position)
 
 
 func _centro_predeterminado() -> Vector3:
@@ -495,16 +495,16 @@ func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
 	return aro
 
 
-## Como _punto_bajo_raton, pero con el cursor en el horizonte o por encima da un
+## Como punto_bajo_raton, pero con el cursor en el horizonte o por encima da un
 ## punto lejano en esa dirección, para que el arrastre no se pierda ahí.
 func _punto_arrastre(pos: Vector2) -> Vector3:
-	var origen := _camara.project_ray_origin(pos)
-	var p: Variant = _punto_bajo_raton(pos)
-	if p != null and origen.distance_to(p) < _camara.far:
+	var origen := camara.project_ray_origin(pos)
+	var p: Variant = punto_bajo_raton(pos)
+	if p != null and origen.distance_to(p) < camara.far:
 		return p
-	var dir := _camara.project_ray_normal(pos)
+	var dir := camara.project_ray_normal(pos)
 	dir.y = 0.0
-	var lejos := origen + dir.normalized() * _camara.far
+	var lejos := origen + dir.normalized() * camara.far
 	lejos.y = PLANO
 	return lejos
 
@@ -515,8 +515,8 @@ func _sobre_nave(m: MotorNave, punto: Vector3) -> bool:
 	var p := m.nave.global_position
 	if MotorNave.distancia_plana(p, punto) <= m.largo * 0.5:
 		return true
-	return not _camara.is_position_behind(p) \
-			and _camara.unproject_position(p).distance_to(_camara.unproject_position(punto)) < 40.0
+	return not camara.is_position_behind(p) \
+			and camara.unproject_position(p).distance_to(camara.unproject_position(punto)) < 40.0
 
 
 # --- Capturas y medidas ---------------------------------------------------------
@@ -543,93 +543,17 @@ func _hasta_llegar(g: GrupoFlota, tope: float, seguir_camara := true) -> Vector2
 	return Vector2(t, peor)
 
 
+## El aviso que toca enseñar ahora, o "".
+func aviso() -> String:
+	return "⚠ " + _aviso if _aviso_t > 0.0 else ""
+
+
+## Lanza el guion de capturas de la escena (carpeta capturas/). Se guarda en `_capturas`
+## porque, si nadie lo guarda, se borra en su primera espera.
 func _capturar(carpeta: String) -> void:
-	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	_texto.visible = false
-	var g := grupos[0]
-	await _esperar(1.0)
-	if "--solo-arcos" in OS.get_cmdline_user_args():
-		# Arcos de tiro: cada nave sola y todas a la vez.
-		for i in motores.size() + 1:
-			seleccion.assign(motores.slice(i, i + 1) if i < motores.size() else motores)
-			_vista(g.centro, 2200.0, -80.0)
-			await _esperar(0.3)
-			await _foto(carpeta, "arcos_%d" % (i + 1))
-		get_tree().quit()
-		return
-	_vista(g.centro, 900.0, -55.0)
-	await _esperar(0.5)
-	await _foto(carpeta, "01_escolta_quieta")
-	# Marcha al este 900 m, en Escolta.
-	seleccion = motores.duplicate()
-	ordenar(g.centro + Vector3(900, 0, 0))
-	await _esperar(6.0)
-	await _foto(carpeta, "02_escolta_en_marcha")
-	var r := await _hasta_llegar(g, 240.0)
-	print("Escolta 900 m al este: %.1f s, peor desorden en marcha %.0f m" % [r.x, r.y])
-	await _foto(carpeta, "03_escolta_llega")
-	# Media vuelta: vuelve al oeste.
-	ordenar(g.centro + Vector3(-600, 0, 0))
-	await _esperar(8.0)
-	await _foto(carpeta, "04_escolta_media_vuelta")
-	r = await _hasta_llegar(g, 240.0)
-	print("Escolta media vuelta y 600 m: %.1f s, peor desorden %.0f m" % [r.x, r.y])
-	# Cada formación, quieta y de arriba.
-	var nombres := ["escolta", "cuna", "linea", "columna", "despliegue"]
-	for t in 5:
-		poner_formacion(t as FormacionFlota.Tipo)
-		r = await _hasta_llegar(g, 120.0)
-		print("Cambio a %s: %.1f s" % [nombres[t], r.x])
-		_vista(g.centro, 1000.0, -80.0)
-		await _esperar(0.3)
-		await _foto(carpeta, "%02d_%s" % [5 + t, nombres[t]])
-	# Cuña en marcha hacia el noreste, girando 45°.
-	poner_formacion(FormacionFlota.Tipo.CUNA)
-	await _hasta_llegar(g, 120.0)
-	ordenar(g.centro + Vector3(600, 0, -600))
-	await _esperar(10.0)
-	_vista(g.centro, 1000.0, -60.0)
-	await _foto(carpeta, "10_cuna_girando")
-	r = await _hasta_llegar(g, 240.0)
-	print("Cuña 850 m al noreste: %.1f s, peor desorden %.0f m" % [r.x, r.y])
-	# Por su cuenta: las rápidas llegan antes.
-	en_formacion = false
-	ordenar(g.centro + Vector3(0, 0, 700))
-	await _esperar(8.0)
-	_vista(g.centro.lerp(g.destino, 0.5), 1100.0, -60.0)
-	await _foto(carpeta, "11_libre_cada_una_por_su_cuenta")
-	r = await _hasta_llegar(g, 240.0, false)
-	print("Libre 700 m al sur: %.1f s" % r.x)
-	en_formacion = true
-	# Flota de 20 en Escolta.
-	crear_flota(20)
-	g = grupos[0]
-	poner_formacion(FormacionFlota.Tipo.ESCOLTA)
-	await _hasta_llegar(g, 120.0)
-	_vista(g.centro, 1500.0, -60.0)
-	await _esperar(0.3)
-	await _foto(carpeta, "12_flota_20_escolta")
-	ordenar(g.centro + Vector3(800, 0, 300))
-	await _esperar(12.0)
-	_vista(g.centro, 1500.0, -60.0)
-	await _foto(carpeta, "13_flota_20_en_marcha")
-	r = await _hasta_llegar(g, 300.0)
-	print("Flota de 20, 850 m: %.1f s, peor desorden %.0f m" % [r.x, r.y])
-	# Órdenes en cola con la flota de 5: el camino de cada nave y las sombras.
-	crear_flota(5)
-	g = grupos[0]
-	var c0 := g.centro
-	ordenar(c0 + Vector3(700, 0, 0))
-	ordenar(c0 + Vector3(900, 0, 600), NAN, true)
-	ordenar(c0 + Vector3(300, 0, 900), NAN, true)
-	await _esperar(3.0)
-	_vista(c0 + Vector3(500, 0, 400), 1900.0, -75.0)
-	await _foto(carpeta, "14_cola_caminos_elegidas")
-	seleccion.clear()
-	await _esperar(0.2)
-	await _foto(carpeta, "15_cola_sin_elegir")
-	seleccion = motores.duplicate()
-	r = await _hasta_llegar(g, 400.0, false)
-	print("Tres órdenes en cola: cola vacía %s, %.1f s" % [g.cola.is_empty(), r.x])
-	get_tree().quit()
+	_capturas = load(_guion_capturas()).new(self)
+	_capturas.hacer(carpeta)
+
+
+func _guion_capturas() -> String:
+	return "res://escenas/capturas/movimiento.gd"

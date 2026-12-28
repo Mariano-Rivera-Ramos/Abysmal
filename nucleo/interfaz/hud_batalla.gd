@@ -513,7 +513,7 @@ func plegar_ordenes() -> void:
 func _grupos_elegidos() -> Array[GrupoFlota]:
 	var lista: Array[GrupoFlota] = []
 	for g: GrupoFlota in escena.grupos:
-		if escena._elegidas().any(func(m): return m in g.motores):
+		if escena.elegidas().any(func(m): return m in g.motores):
 			lista.append(g)
 	return lista
 
@@ -524,7 +524,7 @@ func _poner_marcha(f: float) -> void:
 
 
 func _purgar() -> void:
-	for m: MotorNave in escena._elegidas():
+	for m: MotorNave in escena.elegidas():
 		ArmamentoNave.de(m.nave).purgar()
 
 
@@ -532,7 +532,7 @@ func _purgar() -> void:
 ## lleva la cámara a ella.
 func elegir(m: MotorNave, sumar: bool, centrar: bool) -> void:
 	if centrar:
-		MandoCamara.ir_a(escena._camara, m.nave.global_position)
+		MandoCamara.ir_a(escena.camara, m.nave.global_position)
 		return
 	if not sumar:
 		escena.seleccion.clear()
@@ -564,7 +564,7 @@ func _process(delta: float) -> void:
 	_actualizar_arca()
 	_actualizar_tarjetas()
 	_actualizar_botones()
-	_aviso.text = ("⚠ " + escena._aviso) if escena._aviso_t > 0.0 else _ayuda_bengalas() + escena.punteria_aliento.ayuda()
+	_aviso.text = escena.aviso() if escena.aviso() else _ayuda_bengalas() + escena.punteria_aliento.ayuda()
 	_minimapa.queue_redraw()
 
 
@@ -582,7 +582,7 @@ func _ayuda_bengalas() -> String:
 ## 2 delatada.
 func nivel_sonar(m: MotorNave) -> int:
 	var arm := ArmamentoNave.de(m.nave)
-	if escena.vision._ruido.has(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
+	if escena.vision.hace_ruido(m.nave) or (arm and arm.estado_aliento == ArmamentoNave.EstadoAliento.CARGANDO):
 		return 2
 	# Disparó en el último barrido: una torreta brilló (fogonazo) o un tubo
 	# acaba de lanzar.
@@ -669,7 +669,7 @@ func _actualizar_tarjetas() -> void:
 func _actualizar_botones() -> void:
 	for i in AjustesBatalla.PERFILES.size():
 		if _botones.has("dificultad_%d" % i):
-			_botones["dificultad_%d" % i].set_pressed_no_signal(escena._nivel == i)
+			_botones["dificultad_%d" % i].set_pressed_no_signal(escena.nivel == i)
 	var gs := _grupos_elegidos()
 	var g: GrupoFlota = gs[0] if not gs.is_empty() else null
 	for i in FormacionFlota.NOMBRES.size():
@@ -678,7 +678,7 @@ func _actualizar_botones() -> void:
 	_botones["toda"].set_pressed_no_signal(g != null and g.marcha > GrupoFlota.SIGILO + 0.001)
 	_botones["sobremarcha"].set_pressed_no_signal(g != null and g.sobremarcha)
 	_botones["sobremarcha"].text = "Sobremarcha" if g == null or not g.recalentado() else "Enfriando"
-	var lista: Array[MotorNave] = escena._elegidas()
+	var lista: Array[MotorNave] = escena.elegidas()
 	_botones["fuego"].set_pressed_no_signal(lista.any(escena.puede_disparar))
 	var con_bengala: int = escena.bengalas.disponibles()
 	_botones["bengala"].set_pressed_no_signal(escena.bengalas.activa)
@@ -803,7 +803,7 @@ class Minimapa extends Control:
 
 	## Pinta una vez la roca del mapa (lo no navegable) en una imagen pequeña.
 	func _preparar() -> void:
-		_mapa = hud.escena._mapa.get_node("Relieve")
+		_mapa = hud.escena.relieve()
 		_lado = maxf(_mapa.tamano.x, _mapa.tamano.y)
 		_origen = _mapa.global_position
 		const N := 96
@@ -832,7 +832,7 @@ class Minimapa extends Control:
 		var q := _cuadro()
 		var p := _mundo((e.position - q.position) / q.size)
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			MandoCamara.ir_a(hud.escena._camara, p)
+			MandoCamara.ir_a(hud.escena.camara, p)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			p.y = hud.escena.PLANO
 			hud.escena.ordenar(p, NAN, e.shift_pressed, GrupoFlota.SIGILO)
@@ -849,7 +849,7 @@ class Minimapa extends Control:
 		draw_rect(q, HudBatalla.C_BORDE, false, 1.0)
 		var vision: SistemaVision = esc.vision
 		# Barrido del sonar: una línea que da la vuelta en cada periodo.
-		var centro := _pantalla(esc._centro_flota())
+		var centro := _pantalla(esc.centro_flota())
 		var ang: float = fmod(hud._t_batalla, vision.periodo_barrido) / vision.periodo_barrido * TAU - PI * 0.5
 		var alcance := 1500.0 / _lado * q.size.x
 		draw_arc(centro, alcance, 0, TAU, 48, Color(HudBatalla.C_CIAN, 0.15), 1.0)
@@ -882,7 +882,7 @@ class Minimapa extends Control:
 			var col := HudBatalla.C_SELECCION if m in esc.seleccion else HudBatalla.C_CIAN
 			draw_circle(_pantalla(m.nave.global_position), 2.5 + float(ArmamentoNave.de(m.nave).diseno.casco.tonelaje) * 0.5, col)
 		# Lo que ve la cámara: las cuatro esquinas de la pantalla sobre el plano.
-		var cam: Camera3D = esc._camara
+		var cam: Camera3D = esc.camara
 		var vp := cam.get_viewport().get_visible_rect().size
 		var esquinas := PackedVector2Array()
 		for e in [Vector2.ZERO, Vector2(vp.x, 0), vp, Vector2(0, vp.y)]:
