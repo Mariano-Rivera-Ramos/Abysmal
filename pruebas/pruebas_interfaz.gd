@@ -29,7 +29,7 @@ func _prueba_ayuda_en_batalla() -> void:
 	var g: Node = hud._glosario.get_child(0)
 	var p: PracticaFormaciones = g.practica
 	_comprobar(arbol.paused and p.can_process() and not e.can_process() and arbol.root.disable_3d, "el botón para la batalla y abre el glosario, que sigue vivo")
-	var otras: Array = p.motores[0]._otras()
+	var otras: Array = p.motores[0].esquive.otras()
 	_comprobar(otras.size() == p.motores.size() - 1 and otras.all(func(m): return m in p.motores), "las naves de la práctica no esquivan a las de la batalla (ven %d)" % otras.size())
 	_comprobar(p.motores.all(func(m): return not ArmamentoNave.de(m.nave).is_physics_processing()), "ni disparan a sus torpedos")
 	var antes: Array = [hud._t_batalla, e.motores.map(func(m): return m.nave.global_transform)]

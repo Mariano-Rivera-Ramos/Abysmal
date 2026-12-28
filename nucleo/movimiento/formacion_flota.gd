@@ -68,9 +68,9 @@ static func ancho(tipo: Tipo, n: int, separacion: float) -> float:
 
 
 ## Metros de agua que piden entre sus cascos dos naves con esas `medidas`: con
-## menos, los motores se empujan (MotorNave._apartarse) y no se quedan en su puesto.
+## menos, los motores se empujan (EsquiveNave.apartarse) y no se quedan en su puesto.
 static func hueco_minimo(a: Vector2, b: Vector2) -> float:
-	return MotorNave.MARGEN_NAVES + maxf(a.x, b.x)
+	return EsquiveNave.MARGEN_NAVES + maxf(a.x, b.x)
 
 
 ## Metros de agua entre los cascos de dos naves paralelas; `d` va de una a otra en

@@ -160,7 +160,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `medidas_de(motores: Array[MotorNave]) -> PackedVector2Array`: Ancho (x) y largo (y) de cada nave, en el orden de `motores`.
 - `puestos(tipo: Tipo, n: int, separacion: float, medidas := PackedVector2Array()) -> Array[Vector3]`: Puestos de `n` naves.
 - `ancho(tipo: Tipo, n: int, separacion: float) -> float`: Ancho de la formación de lado a lado (m), para ajustar la separación al ancho que pide el jugador al arrastrar.
-- `hueco_minimo(a: Vector2, b: Vector2) -> float`: Metros de agua que piden entre sus cascos dos naves con esas `medidas`: con menos, los motores se empujan (MotorNave._apartarse) y no se quedan en su puesto.
+- `hueco_minimo(a: Vector2, b: Vector2) -> float`: Metros de agua que piden entre sus cascos dos naves con esas `medidas`: con menos, los motores se empujan (EsquiveNave.apartarse) y no se quedan en su puesto.
 - `hueco(d: Vector3, a: Vector2, b: Vector2) -> float`: Metros de agua entre los cascos de dos naves paralelas; `d` va de una a otra en coordenadas de la formación.
 - `separacion_minima(tipo: Tipo, medidas: PackedVector2Array) -> float`: La separación más corta con la que esas naves caben en sus puestos sin estorbarse: el Crisol pide mucha más que un grupo de Ascuas.
 - `rumbo_arrastre(arrastre: Vector3, una_sola: bool) -> float`: Rumbo final (rotation.y) que pide un arrastre en el plano.
@@ -171,7 +171,11 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `ordenar_por_tamano(lista: Array[MotorNave]) -> Array[MotorNave]`
 - `exacto(grupos: Array[GrupoFlota], naves: Array[MotorNave]) -> GrupoFlota`: El grupo de `grupos` que tiene exactamente esas naves, o null.
 - `sacar(naves: Array[MotorNave], grupos: Array[GrupoFlota], fijo: GrupoFlota = null)`: Saca las naves de los `grupos` y borra los que se quedan vacíos, menos `fijo`.
-- `ajustar_a_roca(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo)`: Los puestos que caen en roca se corren al hueco libre más cercano, del lado del centro de la formación y sin pisar otro puesto.
+
+**`HuecosRoca`** · `nucleo/movimiento/huecos_roca.gd`
+
+- `ajustar(lista: Array[Vector3], en: Vector3, rumbo_: float, naves: Array[MotorNave], mapa: MapaAbismo)`: Los puestos que caen en roca se corren al hueco libre más cercano, del lado del centro de la formación y sin pisar otro puesto.
+- `linea_cabe(rutas: RutasMapa, a: Vector3, b: Vector3, h: float) -> bool`: ¿Queda en toda la recta de `a` a `b` agua libre hasta `h` metros a cada lado?
 
 **`MotorNave`** · `nucleo/movimiento/motor_nave.gd`
 

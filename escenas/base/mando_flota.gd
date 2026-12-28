@@ -376,7 +376,7 @@ func _vista_arrastre(raton: Vector2) -> Dictionary:
 	var puestos: Array[Vector3] = vista.puestos
 	for i in puestos.size():
 		puestos[i].y = ordenadas[i].nave.global_position.y
-	GrupoFlota.ajustar_a_roca(puestos, vista.centro, vista.rumbo, ordenadas, relieve())
+	HuecosRoca.ajustar(puestos, vista.centro, vista.rumbo, ordenadas, relieve())
 	vista.motores = ordenadas
 	return vista
 
