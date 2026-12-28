@@ -95,6 +95,7 @@ func _todas() -> void:
 	await _prueba_punteria_aliento()
 	await _prueba_controles_batalla()
 	_prueba_generador_explosiones()
+	await _prueba_sonidos()
 	await _prueba_gestor_luces()
 	await _prueba_punto_impacto()
 	await _prueba_astillero()
@@ -247,6 +248,7 @@ func _prueba_final_batalla() -> void:
 		for i in 120:
 			ping.paso(1.0 / 60.0)
 		_comprobar(ping.oido_por.has(0), "y tu flota lo oye desde la salida")
+	await _prueba_volumen(e.hud)
 	e._revisar_final()
 	_comprobar(not e.terminada and e.hud._final == null, "con naves en los dos bandos sigue")
 	ArmamentoNave.de(e.martillo_enemigo.nave).recibir_dano(10000.0)
@@ -269,6 +271,29 @@ func _prueba_final_batalla() -> void:
 	_comprobar(e.terminada and e.hud._final == null, "seguir mirando cierra el panel y no vuelve a salir")
 	e.queue_free()
 	await process_frame
+
+
+## El volumen se cambia en la pausa, se oye ya y queda guardado sin tocar la dificultad.
+func _prueba_volumen(hud: Node) -> void:
+	var dificultad := AjustesBatalla._dificultad
+	hud.pausar()
+	var control: HSlider = hud._pausa.find_child("Volumen", true, false)
+	_comprobar(control != null and control.value == 100.0, "la pausa tiene el volumen, al 100 % de serie")
+	control.value = 50.0
+	_comprobar(is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.25) and not AudioServer.is_bus_mute(0), "a la mitad baja 12 dB (sale %.1f dB)" % AudioServer.get_bus_volume_db(0))
+	hud.reanudar()
+	await process_frame
+	AjustesBatalla.ruta = AjustesBatalla.ruta
+	_comprobar(is_equal_approx(AjustesBatalla.volumen, 0.5) and AjustesBatalla._dificultad == dificultad, "queda guardado (%.2f) y la dificultad sigue igual (%d, era %d)" % [AjustesBatalla.volumen, AjustesBatalla._dificultad, dificultad])
+	# Como al volver a abrir el juego: lo guardado manda desde el primer sonido.
+	AjustesBatalla.ruta = AjustesBatalla.ruta
+	AudioServer.set_bus_volume_linear(0, 1.0)
+	AjustesBatalla.aplicar_volumen()
+	_comprobar(is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.25), "y se aplica al volver a abrir (sale %.1f dB)" % AudioServer.get_bus_volume_db(0))
+	AjustesBatalla.volumen = 0.0
+	_comprobar(AudioServer.is_bus_mute(0), "a cero, mudo")
+	AjustesBatalla.volumen = 1.0
+	AjustesBatalla.guardar()
 
 
 func _textos(nodo: Node) -> String:
@@ -2094,6 +2119,87 @@ func _prueba_rafagas() -> void:
 	_comprobar(not b.visible, "el emisor descansa cuando no queda ninguna")
 	raiz.free()
 	_comprobar(not is_instance_valid(b), "se va con su escena")
+
+
+## Cada arma suena a lo suyo, el golpe cae cuando se ve reventar y las voces tienen tope.
+func _prueba_sonidos() -> void:
+	print("Sonidos")
+	var escena := Node3D.new()
+	root.add_child(escena)
+	var casos := {
+		"forja/torreta_mediana": "canon_ligero", "forja/torreta_doble": "canon_ligero", "forja/torreta_triple": "canon_pesado",
+		"forja/tubo_torpedos": "torpedo", "forja/aliento_batis": "aliento",
+		"hadal/flak_mediano": "flak_ligero", "hadal/flak_doble": "flak_mediano", "hadal/flak_doble_pesado": "flak_pesado",
+	}
+	for id: String in casos:
+		var arma: ArmaDef = load("res://datos/armas/%s.tres" % id)
+		var sonido: SonidoDef = arma.proyectil.sonido
+		_comprobar(sonido != null and sonido.resource_path.get_file() == casos[id] + ".tres" and sonido.tomas.size() == 3 and not sonido.tomas.has(null), "%s suena a %s, con tres tomas (sale %s)" % [id, casos[id], sonido.resource_path.get_file() if sonido else "nada"])
+		_comprobar(AudioServer.get_bus_index(sonido.bus) > 0, "su bus existe (%s)" % sonido.bus)
+		# Solo el flak es una implosión: lo demás revienta en el acto.
+		if not id.begins_with("hadal/"):
+			_comprobar(sonido.golpe == 0.0, "%s suena en cuanto estalla (golpe a los %.3f s)" % [id, sonido.golpe])
+			continue
+		var im := ImplosionHelada.new()
+		im.radio = arma.proyectil.radio_explosion
+		escena.add_child(im)
+		_comprobar(absf(im.segundos_hasta_reventar() - sonido.golpe) < 0.002, "revienta a la vez que se ve (%.3f s y %.3f)" % [sonido.golpe, im.segundos_hasta_reventar()])
+		im.free()
+	var canonazos := {
+		"forja/torreta_mediana": "canonazo_ligero", "forja/torreta_doble": "canonazo_ligero", "forja/torreta_triple": "canonazo_pesado",
+		"forja/antiproximidad": "", "forja/tubo_torpedos": "", "hadal/flak_mediano": "",
+	}
+	for id: String in canonazos:
+		var disparo: SonidoDef = (load("res://datos/armas/%s.tres" % id) as ArmaDef).proyectil.sonido_disparo
+		var sale := disparo.resource_path.get_file().get_basename() if disparo else ""
+		_comprobar(sale == canonazos[id] and (disparo == null or (disparo.tomas.size() == 3 and not disparo.tomas.has(null) and disparo.bus == Sonidos.BUS_DISPAROS and AudioServer.get_bus_index(disparo.bus) > 0)), "%s dispara con «%s» (sale «%s»)" % [id, canonazos[id], sale])
+	var tubo: ArmaDef = load("res://datos/armas/forja/tubo_torpedos.tres")
+	_comprobar(GeneradorExplosiones.receta_arma(tubo, ExplosionDef.Detonacion.DERRIBO).sonido == GeneradorExplosiones.SONIDO_DERRIBO, "el torpedo derribado tiene el suyo")
+	var toma: AudioStream = Sonidos.TORPEDO.otra_toma()
+	var repetida := false
+	for i in 20:
+		var otra := Sonidos.TORPEDO.otra_toma()
+		repetida = repetida or otra == toma
+		toma = otra
+	_comprobar(not repetida, "nunca la misma toma dos veces seguidas")
+	# Una implosión a lo lejos es más pequeña y revienta antes: la toma empieza por en medio.
+	var flak: SonidoDef = load("res://datos/sonidos/flak_pesado.tres")
+	Sonidos.tocar(escena, Vector3.ZERO, flak, flak.golpe - 0.1)
+	var s: Sonidos = escena.get_node("Sonidos")
+	await physics_frame
+	await process_frame
+	_comprobar(s._voces.size() == 1 and s._voces[0].playing and s._voces[0].get_playback_position() >= 0.09, "si revienta antes, la toma empieza adelantada (%.3f s, al menos 0,09)" % s._voces[0].get_playback_position())
+	for i in Sonidos.MAX_DISPAROS * 2:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/canonazo_pesado.tres"))
+	var disparos := s._voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.bus == Sonidos.BUS_DISPAROS).size()
+	_comprobar(disparos == Sonidos.MAX_DISPAROS and s._voces.size() == disparos + 1, "los disparos no pasan de %d voces (%d, y %d en total)" % [Sonidos.MAX_DISPAROS, disparos, s._voces.size()])
+	for i in Sonidos.MAX_VOCES * 2:
+		Sonidos.tocar(escena, Vector3.ZERO, Sonidos.CANON_LIGERO)
+	_comprobar(s._voces.size() == Sonidos.MAX_VOCES, "no pasa de %d voces" % Sonidos.MAX_VOCES)
+	Sonidos.tocar(escena, Vector3.ZERO, Sonidos.TORPEDO)
+	_comprobar(s._voces.any(func(v: AudioStreamPlayer3D) -> bool: return Sonidos.TORPEDO.tomas.has(v.stream)), "con todas ocupadas, un torpedo le quita el sitio a un cañón")
+	var en_explosiones := func() -> int: return s._voces.filter(func(v: AudioStreamPlayer3D) -> bool: return v.bus == &"Explosiones").size()
+	var antes: int = en_explosiones.call()
+	for i in Sonidos.MAX_VOCES:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/canonazo_pesado.tres"))
+	_comprobar(en_explosiones.call() == antes, "con todas ocupadas, ningún disparo corta una explosión (de %d quedan %d)" % [antes, en_explosiones.call()])
+	Sonidos.tocar(escena, Vector3.ZERO, PingSonar.SONIDO)
+	for i in Sonidos.MAX_VOCES * 2:
+		Sonidos.tocar(escena, Vector3.ZERO, load("res://datos/sonidos/aliento.tres"))
+	_comprobar(s._voces.any(func(v: AudioStreamPlayer3D) -> bool: return PingSonar.SONIDO.tomas.has(v.stream)), "y ninguna explosión corta el ping")
+	escena.free()
+	# El ping: suena el tuyo, no el del enemigo.
+	for bando in 2:
+		var mundo := Node3D.new()
+		root.add_child(mundo)
+		var nave := Node3D.new()
+		mundo.add_child(nave)
+		SistemaVision.registrar(nave, bando)
+		PingSonar.lanzar(nave)
+		var voces := mundo.get_node_or_null("Sonidos")
+		_comprobar((voces != null) == (bando == EfectosArmas.bando_jugador), "ping del bando %d: %s" % [bando, "suena" if voces else "callado"])
+		mundo.free()
+	await process_frame
 
 
 func _prueba_generador_explosiones() -> void:
@@ -4509,7 +4615,8 @@ func _prueba_flak() -> void:
 	root.add_child(mundo)
 	GeneradorExplosiones.detonar(mundo, Vector3.ZERO, receta)
 	var implosiones := mundo.get_children().filter(func(n: Node) -> bool: return n is ImplosionHelada)
-	_comprobar(implosiones.size() == 1 and mundo.get_child_count() == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % mundo.get_child_count())
+	var piezas := mundo.get_children().filter(func(n: Node) -> bool: return not n is Sonidos).size()
+	_comprobar(implosiones.size() == 1 and piezas == 2, "una implosión por disparo, sin bola de fuego (%d piezas)" % piezas)
 	for im: ImplosionHelada in implosiones:
 		_comprobar(is_equal_approx(im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)), "se dibuja del tamaño del área que daña (%.1f m de %.1f)" % [im._cuadro.scale.x * 0.5, arma.radio_explosion_a(0.0)])
 		_comprobar(is_equal_approx(im._luz.omni_range, arma.proyectil.radio_luz_impacto), "y su luz llega tan lejos como dice el proyectil (%.0f m)" % im._luz.omni_range)

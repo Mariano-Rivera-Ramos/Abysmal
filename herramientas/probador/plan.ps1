@@ -1,26 +1,30 @@
 # Que pruebas y que medidas necesita un cambio, segun los archivos que toca. Lo cargan probar.ps1 y medir.ps1.
-# Lo que no conoce no se lo salta: un archivo sin fila lo pide todo, y una prueba que no sale en ninguna fila se pasa siempre.
+# Lo que no conoce no se lo salta: un archivo sin fila lo pide todo, y una prueba que no sale en ninguna fila se pasa
+# siempre que haya que pasar alguna.
 # Solo ASCII: Windows PowerShell 5.1 lee mal las tildes de un archivo sin BOM.
 
 $TodosEscenarios = @("tranquilo", "batalla", "explosiones", "antiproximidad")
 
 # Grupos de pruebas que se piden juntas (nombres de pruebas/ejecutar_pruebas.gd sin "_prueba_").
 $Grupos = @{
-	movimiento = "movimiento formaciones crisol_con_chicas despegue descarte_de_naves arrastre angulo_de_tiro ia_flota"
+	movimiento = "movimiento formaciones crisol_con_chicas despegue puesto_de_camino ordenes_seguidas_y_recodo descarte_de_naves arrastre angulo_de_tiro ia_flota"
 	batallas = "hundimiento final_batalla reaccion_enemiga batalla_defensa escaramuza editor editor_hadal"
 	interfaz = "controles_batalla alto_el_fuego punteria_bengalas punteria_aliento ayuda_en_batalla torpedos_de_modulo"
 	menus = "titulo glosario"
 	tiro = "blindaje armas_forja parabola tiro_adelantado punteria origen_disparo aliados_en_trayectoria arcos_tiro angulo_de_tiro punto_impacto flak torpedos_de_modulo"
 	arcas = "aliento apagavelas punteria_aliento"
-	efectos = "efectos_armas generador_explosiones gestor_luces flak punto_impacto"
+	efectos = "sonidos efectos_armas generador_explosiones gestor_luces flak punto_impacto"
 	modelos = "procesador_modelo prefijos_forja modelo_ascua modelo_martillo modelo_crisol modelos_hadal puntos_gema zonas_forja"
 	astillero = "astillero flota_jugador modulos_en_batalla"
 	datos = "diseno_valido diseno_invalido firma_por_estado eco_y_amortiguacion caida_con_distancia"
-	vision = "perfiles niebla ping roca_batalla"
+	vision = "sonidos perfiles niebla ping roca_batalla"
 	mapas = "atmosferas relieve mapa_abismo roca_batalla fondo_abisal mapa_escaramuza"
 	espacio = "rejilla"
 	bengala = "bengala punteria_bengalas"
 }
+
+# Escenas que ninguna prueba abre: se cargan cuando cambian y en la pasada final.
+$EscenasSinPrueba = @("demostracion", "hoja_mapas", "poligono_tiro", "prueba_explosiones", "prueba_ia", "prueba_niebla", "vitrina_ambiente", "vitrina_gemas")
 
 # Vale la primera fila que encaja con la ruta: de lo concreto a lo general.
 #   grupos: "*" son todas las pruebas; vacio, ninguna.
@@ -49,6 +53,7 @@ $Tabla = @(
 	@("^nucleo/combate/torpedo", "tiro apagavelas niebla roca_batalla ayuda_en_batalla", "antiproximidad", "una"),
 	@("^nucleo/combate/implosion|^datos/efectos/ruido_implosion", "efectos", "batalla explosiones antiproximidad", "hadal"),
 	@("^nucleo/combate/|^datos/(efectos|effekseer)/", "efectos arcas bengala hundimiento", "batalla explosiones antiproximidad", "dos"),
+	@("^nucleo/sonido/|^nucleo/datos/sonido_def|^datos/sonidos/|^default_bus_layout", "sonidos ping", "batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/datos/explosion_def", "efectos", "batalla explosiones antiproximidad", "dos"),
 	@("^nucleo/datos/(aliento|apagavelas)_def", "arcas armas_forja modulos_en_batalla", "", "una"),
 	@("^datos/explosiones/", "efectos", "", "una"),
@@ -63,7 +68,7 @@ $Tabla = @(
 	@("^nucleo/naves/flota_jugador", "astillero armas_forja batallas titulo", "", "una"),
 	@("^nucleo/naves/|^modelos/|^arte/", "modelos tiro astillero", "tranquilo batalla", "dos"),
 
-	@("^nucleo/datos/ajustes_", "titulo escaramuza editor editor_hadal", "", "una"),
+	@("^nucleo/datos/ajustes_", "titulo escaramuza editor editor_hadal final_batalla", "", "una"),
 	@("^nucleo/datos/(ficha_|tema_glosario|rango_def)|^datos/(glosario|rangos)/", "menus", "", "una"),
 	@("^nucleo/datos/(catalogo_modulos|faccion_def)|^datos/(astillero|temas|facciones)/", "astillero batallas titulo", "", "una"),
 	@("^nucleo/datos/perfil_dificultad|^datos/dificultad/", "vision blindaje titulo batallas", "tranquilo batalla", "una"),
@@ -77,8 +82,7 @@ $Tabla = @(
 	@("^escenas/batalla_defensa\.", "batalla_defensa escaramuza titulo", "", "una"),
 	@("^escenas/prueba_ui_batalla\.", "interfaz batallas titulo", "", "una"),
 	@("^escenas/(prueba_movimiento|prueba_ataque_arca|escena_mapa)\.", "arrastre interfaz batallas titulo", "tranquilo batalla", "una"),
-	# Escenas que ninguna prueba abre: se comprueban con -Cargar.
-	@("^escenas/(demostracion|hoja_mapas|poligono_tiro|prueba_explosiones|prueba_ia|prueba_niebla|vitrina_ambiente|vitrina_gemas)\.", "", "", "una")
+	@("^escenas/($($EscenasSinPrueba -join '|'))\.", "", "", "una")
 )
 
 function Palabras([string]$texto) { @($texto -split " " | Where-Object { $_ }) }
@@ -128,14 +132,44 @@ function Funciones($lineas) {
 	$f
 }
 
-# Que pruebas pasar en $sha. Todas = $true si hay que pasarlas todas, con el motivo.
-function Elegir-Pruebas([string]$base, [string]$sha) {
+# Lo que dejo la ultima pasada de esa rama: commit, funciones que fallaron ("*" si no se sabe cual), escenas que
+# fallaron o quedaron por cargar y ultimo commit con la bateria entera en verde. Vacio si no hay o si la rama se rehizo sin ese commit.
+function Leer-Pasada([string]$archivo, [string]$sha) {
+	if (-not (Test-Path $archivo)) { return }
+	$p = Get-Content $archivo -Raw | ConvertFrom-Json
+	& git -C $Clon merge-base --is-ancestor $p.sha $sha 2>$null
+	if ($LASTEXITCODE -eq 0) { $p }
+}
+
+function Guardar-Pasada([string]$archivo, [string]$sha, $fallos, $escenas, [string]$entera) {
+	New-Item -ItemType Directory -Force (Split-Path $archivo) | Out-Null
+	[pscustomobject]@{ sha = $sha; fallos = @($fallos); escenas = @($escenas); entera = $entera } | ConvertTo-Json | Set-Content $archivo
+}
+
+# Funciones de prueba con algun fallo en la salida de ejecutar_pruebas.gd.
+function Pruebas-Con-Fallo($lineas) {
+	$n = @($lineas | Where-Object { $_ -match "^\s*FALLA " }).Count
+	$f = @($lineas | Where-Object { $_ -match "^\s{8}en \S+:\d+ \((\w+)\)" } | ForEach-Object { $_ -replace "^.*\((\w+)\).*$", '$1' })
+	if ($f.Count -lt $n) { $f += "*" }
+	@($f | Sort-Object -Unique)
+}
+
+# Escenas que cambian y se pueden abrir.
+function Escenas-Tocadas($archivos, [string]$sha) {
+	@($archivos | Where-Object { $_ -match "^escenas/(\w+)\.(gd|tscn)$" } | ForEach-Object { $_ -replace "^escenas/(\w+)\..*$", '$1' } | Sort-Object -Unique |
+		Where-Object { "$(& git -C $Clon ls-tree --name-only $sha "escenas/$_.tscn")" })
+}
+
+# Que pruebas pasar en $sha por lo que cambia desde $base, mas las funciones de $fallos.
+# Todas = $true si hay que pasarlas todas, con el motivo.
+function Elegir-Pruebas([string]$base, [string]$sha, $fallos = @()) {
 	$guion = "pruebas/ejecutar_pruebas.gd"
 	$f = Funciones @(& git -C $Clon show "${sha}:$guion")
 	if (-not $f.Contains("_todas")) { return [pscustomobject]@{ Todas = $true; Motivo = "la rama es anterior a elegir pruebas"; Pruebas = @(); Fuera = @() } }
 	$lista = @([regex]::Matches($f["_todas"].Texto, "(?m)^\t(?:await )?_prueba_(\w+)\(\)") | ForEach-Object { $_.Groups[1].Value })
 	$archivos = @(if ($base) { Archivos-Cambiados $base $sha })
-	if (-not $archivos.Count) { return [pscustomobject]@{ Todas = $true; Motivo = "no encuentro que cambia"; Pruebas = $lista; Fuera = @() } }
+	if ($fallos -contains "*") { return [pscustomobject]@{ Todas = $true; Motivo = "no se sabe que prueba fallo la ultima vez"; Pruebas = $lista; Fuera = @() } }
+	if (-not $archivos.Count -and $base -ne $sha) { return [pscustomobject]@{ Todas = $true; Motivo = "no encuentro que cambia"; Pruebas = $lista; Fuera = @() } }
 	$plan = Planear $archivos
 	if ($plan.Todas) {
 		$motivo = $(if ($plan.SinFila.Count) { "sin fila en plan.ps1: " + (($plan.SinFila | Select-Object -First 5) -join ", ") } else { "el cambio toca algo que usan todas" })
@@ -143,10 +177,10 @@ function Elegir-Pruebas([string]$base, [string]$sha) {
 	}
 	$quiero = @($plan.Pruebas)
 	$conFila = @($Grupos.Values | ForEach-Object { Palabras $_ })
-	$quiero += @($lista | Where-Object { $conFila -notcontains $_ })
+	if ($quiero.Count) { $quiero += @($lista | Where-Object { $conFila -notcontains $_ }) }
+	# Las pruebas que cambian o fallaron, y las que llaman a una de esas funciones.
+	$tocadas = @($fallos)
 	if ($archivos -contains $guion) {
-		# Las pruebas que cambian, y las que llaman a una funcion que cambia.
-		$tocadas = @()
 		$cambio = @(& git -C $Clon diff -U0 $base $sha -- $guion)
 		$comun = $false; $n = 0
 		foreach ($l in $cambio) {
@@ -163,7 +197,9 @@ function Elegir-Pruebas([string]$base, [string]$sha) {
 		if ($comun -or $tocadas -contains "_initialize") {
 			return [pscustomobject]@{ Todas = $true; Motivo = "cambia lo comun de $guion"; Pruebas = $lista; Fuera = @() }
 		}
-		$tocadas = @($tocadas | Where-Object { $_ -ne "_todas" } | Sort-Object -Unique)
+	}
+	$tocadas = @($tocadas | Where-Object { $_ -ne "_todas" } | Sort-Object -Unique)
+	if ($tocadas.Count) {
 		do {
 			$antes = $tocadas.Count
 			$tocadas += @($f.Keys | Where-Object { $n = $_; $n -notin "_todas", "_initialize" -and $tocadas -notcontains $n -and @($tocadas | Where-Object { $f[$n].Texto -match "\b$_\b" }).Count })

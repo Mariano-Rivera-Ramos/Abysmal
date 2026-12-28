@@ -4,6 +4,8 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-28 | Sonido: las torretas de la Forja ya suenan al disparar, en prueba: un cañonazo ligero y otro pesado. |
+| 2026-12-28 | Sonido: las explosiones y el ping ya suenan en el juego, en prueba. Del ping, [solo el tuyo](juego/sonar-y-vision.md#cómo-funciona-el-ping-en-prueba). |
 | 2026-12-28 | Armas: el Crisol y el Martillo se quedan solo con las [antiproximidad](tecnologia/armas.md#reglas-comunes) de su dibujo: **8 el Crisol** (antes 10) y **4 el Martillo** (antes 6). El **Tenebrario** baja de 10 a **8**, como el Crisol. El alcance de todas, también en las ligeras y en las mejoradas, baja un 25 %: de 150 a 112,5 m. |
 | 2026-12-28 | Armas: las [bengalas](tecnologia/armas.md) cubren un **50 % más de superficie**: su radio pasa de 120 a 147 m, tanto en lo que alumbran como en la niebla que abren, para los dos bandos. Lo que arden, su recarga y la brasa no cambian. |
 | 2026-12-27 | Batallas: si una orden cambia el rumbo de la formación más de 90°, [se rehace](juego/batallas.md#movimiento-y-formaciones): cada nave toma el puesto que le queda más cerca, sea del tamaño que sea. Entre naves iguales pasa la de puesto más bajo, y si la líder se hunde la formación gira al paso de las de fuera. |

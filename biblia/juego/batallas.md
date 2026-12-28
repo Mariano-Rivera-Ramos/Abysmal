@@ -81,6 +81,7 @@ De los cuatro bocetos (Mando clásico, Sala de sonar, Oscuridad primero y Por gr
 
 - **Medidor de sonar de la flota**, arriba a la izquierda, con lo que el enemigo puede captar de ella y qué nave la delata. Tres escalones: **Oculta** (quieta o en sigilo), **En el sonar** (toda máquina o sobremarcha) y **Delatada** (disparó en el último barrido, lanzó torpedos, hizo ping hace menos de 10 s o carga el Aliento). Solo resume lo que el sonar y la vista enemigos pueden captar de tu flota según las reglas de [Sonar y visión](sonar-y-vision.md). No añade reglas ni cambia quién detecta a quién.
 - **Reloj de la batalla** y estado del Arca enemiga, arriba en el centro.
+- **Pausa** (`Esc`): seguir, repetir, salir y el **volumen** general, que se guarda entre partidas.
 - **Ayuda**, un botón pequeño arriba a la derecha: pausa la batalla y abre el [glosario](#glosario-del-juego). Al cerrarlo, la batalla sigue donde estaba.
 - **Minimapa con el barrido del sonar**, abajo a la izquierda: contactos con los mismos colores que en el mapa (aro azul sin identificar, punto naranja identificado, triángulo rojo de torpedo) y el recuadro de lo que ve la cámara.
 - **Una tarjeta por nave**, abajo en el centro: casco, calor del motor, torpedos listos y un punto con su escalón de sonar; pestañas por grupo.

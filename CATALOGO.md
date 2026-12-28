@@ -55,6 +55,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `color_luz(color: Color, t: float, duracion: float) -> Color`: Color de esa luz: nace casi blanca y se enfría al color del elemento en la primera mitad de su vida.
 - `fogonazo(padre: Node, pos: Vector3, tamano: float, color: Color, alcance_luz: float, duracion: float, energia_luz_: float, direccion: Vector3, foco := 0.0, luz_corta := false) -> Destello`: Fogonazo de cañón: el destello de siempre más las lenguas, el chispazo en estrella y el humo de Effekseer, que salen hacia `direccion`.
 - `soltar_y_borrar(emisor: GeometryInstance3D, despues: float)`: Se borra sola cuando acaba de emitir.
+- `escena_de(nodo: Node) -> Node`: La escena de `nodo` (o su pantallita): lo compartido que cuelga de ella se va con ella.
 - `textura(ruta: String) -> Texture2D`: Textura que se queda cargada.
 - `preparar()`: Carga lo que usan los estallidos al montar las naves, no en el primer disparo.
 - `a_gpu(p: CPUParticles3D, zona: AABB) -> GPUParticles3D`: El mismo emisor, calculado en la GPU: con muchas explosiones a la vez, las burbujas en CPU se comían el fotograma.
@@ -92,6 +93,13 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`RayoAliento`** · `nucleo/combate/rayo_aliento.gd`
 
 - `grosor_a(distancia: float, alcance: float) -> float`: Fracción del ancho que le queda al chorro a `distancia` de la boca.
+
+## Sonido
+
+**`Sonidos`** · `nucleo/sonido/sonidos.gd`
+
+- `tocar(donde: Node3D, punto: Vector3, sonido: SonidoDef, revienta_en := -1.0)`: Toca `sonido` en `punto`, en la escena de `donde`.
+- `de_explosion(radio: float) -> SonidoDef`: El sonido de una explosión de `radio` metros que no trae el suyo.
 
 ## Luces
 
@@ -231,6 +239,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`AjustesBatalla`** · `nucleo/datos/ajustes_batalla.gd`
 
 - `elegida() -> bool`: Si el jugador ya eligió rango, en esta partida o en otra anterior.
+- `aplicar_volumen()`: Pone el volumen guardado en la salida de sonido.
+- `guardar()`: Escribe en `ruta` la dificultad y el volumen.
 
 **`AjustesEditor`** · `nucleo/datos/ajustes_editor.gd`
 

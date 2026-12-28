@@ -42,10 +42,10 @@ const NAVES := {
 func _init() -> void:
 	for d: String in [CASCOS, ARMAS, PROYECTILES]:
 		DirAccess.make_dir_recursive_absolute(d)
-	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 12.0, 45.0), 0.08)
-	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 18.0, 55.0), 0.10)
+	_flak("flak_mediano", "Torreta mediana de flak", "torreta_mediana", 1, _proyectil("flak_ligero", "Flak ligero", "laser_rafaga_ligero", 12.0, 45.0, "flak_ligero"), 0.08)
+	_flak("flak_doble", "Torreta doble de flak", "torreta_doble", 2, _proyectil("flak", "Flak", "laser_rafaga", 18.0, 55.0, "flak_mediano"), 0.10)
 	# La de popa del Crisol: cada tubo parte de uno de su triple (Mariano, 2026-12-24).
-	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 24.0, 70.0), 0.12)
+	_flak("flak_doble_pesado", "Torreta doble pesada de flak", "torreta_doble_pesada", 2, _proyectil("flak_pesado", "Flak pesado", "laser_rafaga_pesado", 24.0, 70.0, "flak_pesado"), 0.12)
 	_apagavelas()
 	for id: String in NAVES:
 		if not ResourceLoader.exists("res://modelos/hadal/%s.glb" % id):
@@ -59,13 +59,15 @@ func _init() -> void:
 
 ## Vuela y se ve en vuelo como el láser de la Forja del mismo tamaño (el color lo pone
 ## la nave); cambia cómo estalla y pega DANO_FLAK[id] veces lo suyo.
-func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float) -> ProyectilDef:
+func _proyectil(id: String, nombre: String, copia: String, radio: float, luz: float, sonido: String) -> ProyectilDef:
 	var p: ProyectilDef = load("res://datos/proyectiles/forja/%s.tres" % copia).duplicate()
 	p.nombre = nombre
 	p.dano = snappedf(p.dano * DANO_FLAK[id], 0.01)
 	p.radio_explosion = radio
 	p.radio_luz_impacto = luz
 	p.duracion_luz_impacto = 0.8
+	p.sonido = load("res://datos/sonidos/%s.tres" % sonido)
+	p.sonido_disparo = null
 	return Comun.guardar(p, PROYECTILES + id + ".tres")
 
 

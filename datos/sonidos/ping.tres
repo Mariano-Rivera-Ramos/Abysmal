@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SonidoDef" format=3]
+
+[ext_resource type="Script" path="res://nucleo/datos/sonido_def.gd" id="1"]
+[ext_resource type="AudioStream" path="res://datos/sonidos/wav/ping_01.wav" id="t1"]
+[ext_resource type="AudioStream" path="res://datos/sonidos/wav/ping_02.wav" id="t2"]
+[ext_resource type="AudioStream" path="res://datos/sonidos/wav/ping_03.wav" id="t3"]
+
+[resource]
+script = ExtResource("1")
+tomas = Array[AudioStream]([ExtResource("t1"), ExtResource("t2"), ExtResource("t3")])
+metros_pleno = 10000.0
+bus = &"Sonar"
