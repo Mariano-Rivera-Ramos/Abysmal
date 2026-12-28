@@ -60,40 +60,15 @@ func preparar() -> void:
 		for x in celdas.x:
 			var p := _mundo(Vector2i(x, y))
 			dist_roca[y * celdas.x + x] = inf if mapa.es_navegable(p) else 0.0
-	_chaflan()
+	_medir_roca()
 	_astar.clear()
 
 
-## Transformada de chaflán de dos pasadas (8 vecinos): distancia a la roca.
-func _chaflan() -> void:
+## Distancia de cada celda a la roca o al borde.
+func _medir_roca() -> void:
+	dist_roca = GeneradorRelieve.rellenar_distancias(dist_roca, celdas, CELDA)
 	var w := celdas.x
 	var h := celdas.y
-	var a := CELDA
-	var b := CELDA * 1.41421356
-	for y in h:
-		for x in w:
-			var i := y * w + x
-			var d := dist_roca[i]
-			if d == 0.0:
-				continue
-			if x > 0: d = minf(d, dist_roca[i - 1] + a)
-			if y > 0:
-				d = minf(d, dist_roca[i - w] + a)
-				if x > 0: d = minf(d, dist_roca[i - w - 1] + b)
-				if x < w - 1: d = minf(d, dist_roca[i - w + 1] + b)
-			dist_roca[i] = d
-	for y in range(h - 1, -1, -1):
-		for x in range(w - 1, -1, -1):
-			var i := y * w + x
-			var d := dist_roca[i]
-			if d == 0.0:
-				continue
-			if x < w - 1: d = minf(d, dist_roca[i + 1] + a)
-			if y < h - 1:
-				d = minf(d, dist_roca[i + w] + a)
-				if x < w - 1: d = minf(d, dist_roca[i + w + 1] + b)
-				if x > 0: d = minf(d, dist_roca[i + w - 1] + b)
-			dist_roca[i] = d
 	# Fuera del mapa también es roca: el borde cuenta.
 	for y in h:
 		for x in w:

@@ -1820,7 +1820,7 @@ func _prueba_punteria_bengalas() -> void:
 	b.alternar()
 	_clic(b, donde[0], MOUSE_BUTTON_RIGHT)
 	_comprobar(not b.activa and en_agua.call() == 8, "el derecho sin zonas sale sin disparar")
-	_comprobar(not e.PERFILES[2].mostrar_alcance_bengala and e.PERFILES[1].mostrar_alcance_bengala and e.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Línea")
+	_comprobar(not AjustesBatalla.PERFILES[2].mostrar_alcance_bengala and AjustesBatalla.PERFILES[1].mostrar_alcance_bengala and AjustesBatalla.PERFILES[0].mostrar_alcance_bengala, "el alcance se enseña en todos los niveles menos en Línea")
 	e.queue_free()
 	await process_frame
 

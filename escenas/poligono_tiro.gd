@@ -53,39 +53,25 @@ func _ready() -> void:
 	ArmamentoNave.naves_hundibles = false
 	var xs := [-110.0, 0.0, 160.0]
 	for i in 3:
-		var n: Node3D = DISENOS[i].casco.modelo.instantiate()
-		n.name = NOMBRES[i]
-		add_child(n)
-		n.position = Vector3(xs[i], 0.0, 0.0)
-		var arm := ArmamentoNave.montar(n, DISENOS[i], 0)
+		var arm := FabricaNaves.crear(self, DISENOS[i], 0, Vector3(xs[i], 0.0, 0.0), 0.0, NOMBRES[i])
 		arm.giro_grados_s = GIROS[i]
-		arm.impacto.connect(_al_impacto.bind(n.name))
+		arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 		_tiradores.append(arm)
 	for i in 3:
-		var n: Node3D = DISENOS[1].casco.modelo.instantiate()
-		n.name = "Blanco %d" % (i + 1)
-		add_child(n)
-		var arm := ArmamentoNave.montar(n, DISENOS[1], 1, AFIN_BLANCOS)
+		var arm := FabricaNaves.crear(self, DISENOS[1], 1, Vector3.ZERO, 0.0, "Blanco %d" % (i + 1), AFIN_BLANCOS)
 		arm.giro_grados_s = GIROS[1]
-		arm.impacto.connect(_al_impacto.bind(n.name))
+		arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 		_blancos.append(arm)
 	_colocar_blancos()
 	_elegir_blanco()
 	_aplicar_vista()
-	var arg := _argumento("--capturas=")
+	var arg := Capturas.argumento("--capturas")
 	if arg != "":
 		_secuencia_capturas(arg)
 
 
 func _exit_tree() -> void:
 	ArmamentoNave.naves_hundibles = true
-
-
-func _argumento(prefijo: String) -> String:
-	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
-		if a.begins_with(prefijo):
-			return a.substr(prefijo.length())
-	return ""
 
 
 ## Los blancos en abanico delante de los tiradores, mirándolos.
@@ -251,10 +237,7 @@ func _captura(carpeta: String, nombre: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("Captura (sin imagen): ", nombre, "  daño: ", _blancos.map(func(b): return roundi(b.dano_recibido)))
 		return
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	img.save_png(carpeta.path_join(nombre + ".png"))
-	print("Captura: ", nombre)
+	await Capturas.foto(self, carpeta, nombre)
 
 
 func _esperar(segundos: float) -> void:

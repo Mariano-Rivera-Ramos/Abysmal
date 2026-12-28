@@ -4,11 +4,6 @@
 ## necesita los nodos MapaPrueba, Pivote/Brazo/Camara e Interfaz/Texto.
 extends Node3D
 
-const PERFILES := [
-	preload("res://datos/dificultad/couch_general.tres"),
-	preload("res://datos/dificultad/comandante.tres"),
-	preload("res://datos/dificultad/abisal.tres"),
-]
 ## Altura del plano en el que se mueven las naves.
 const PLANO := 30.0
 ## Píxeles mínimos alrededor de una nave para acertarle con un clic.
@@ -48,7 +43,7 @@ func _montar_vision(nivel: int) -> void:
 	_nivel = nivel
 	vision = SistemaVision.new()
 	vision.name = "Vision"
-	vision.perfil = PERFILES[nivel].duplicate()
+	vision.perfil = AjustesBatalla.PERFILES[nivel].duplicate()
 	_aplicar_reglas()
 	vision.mapa = _mapa.get_node("Relieve")
 	add_child(vision)
@@ -61,7 +56,7 @@ func _montar_vision(nivel: int) -> void:
 
 func poner_nivel(i: int) -> void:
 	_nivel = i
-	vision.perfil = PERFILES[i].duplicate()
+	vision.perfil = AjustesBatalla.PERFILES[i].duplicate()
 	_aplicar_reglas()
 	_aplicar_luz_natural()
 
@@ -124,14 +119,6 @@ func _distancia_clic(cursor: Vector2, p: Vector3, radio: float) -> float:
 
 # --- Capturas automáticas -------------------------------------------------------
 
-## Valor de `nombre=valor` en la línea de órdenes ("" si no está).
-static func _argumento(nombre: String) -> String:
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with(nombre + "="):
-			return a.get_slice("=", 1)
-	return ""
-
-
 func _esperar(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
@@ -147,9 +134,7 @@ func _hasta(condicion: Callable, tope := INF) -> float:
 
 
 func _foto(carpeta: String, nombre: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))
-	print("Captura: ", nombre)
+	await Capturas.foto(self, carpeta, nombre)
 
 
 func _vista(centro: Vector3, distancia: float, inclinacion: float) -> void:

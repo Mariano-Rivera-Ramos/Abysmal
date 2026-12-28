@@ -18,8 +18,8 @@ const SIMETRIAS := {
 }
 const C_LOGO := PiezasMenu.C_LOGO
 const C_TEXTO := PiezasMenu.C_TEXTO
-const C_PROPIO := Color(0.25, 0.82, 0.88)
-const C_ENEMIGO := Color(1.0, 0.54, 0.16)
+const C_PROPIO := PiezasMenu.C_PROPIO
+const C_ENEMIGO := PiezasMenu.C_ENEMIGO
 const C_FUMAROLA := Color(0.45, 1.0, 0.35)
 
 ## El mapa elegido, sin entrar en la escena: solo se usa su boceto.
@@ -41,7 +41,7 @@ func _ready() -> void:
 	generar_mapa()
 	_refrescar()
 	empezar.grab_focus()
-	var carpeta: String = preload("res://escenas/escena_mapa.gd")._argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	else:
@@ -298,13 +298,10 @@ class VistaMapa extends Control:
 
 ## Varios mapas de cada simetría y tamaño, y las dos facciones enemigas.
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	for f: StringName in FlotaJugador.FACCIONES:
 		elegir_faccion_enemiga(f)
-		await get_tree().create_timer(0.3).timeout
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(carpeta.path_join("00_contra_%s.png" % f))
+		await Capturas.foto(self, carpeta, "00_contra_%s" % f, 0.3)
 	var i := 0
 	for s: MapaAbismo.Simetria in SIMETRIAS:
 		_elegir_simetria(s)
@@ -313,7 +310,5 @@ func _capturar(carpeta: String) -> void:
 			for semilla in [1, 2, 3]:
 				_numero.value = semilla
 				i += 1
-				await get_tree().create_timer(0.3).timeout
-				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_png(carpeta.path_join("%02d_%s_%d_n%d.png" % [i, SIMETRIAS[s][0].to_snake_case(), int(lado), semilla]))
+				await Capturas.foto(self, carpeta, "%02d_%s_%d_n%d" % [i, SIMETRIAS[s][0].to_snake_case(), int(lado), semilla], 0.3)
 	get_tree().quit()

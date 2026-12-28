@@ -84,13 +84,12 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	await _esperar(0.5)
 	crear_flota(10)
 	for i in [2, 0]:
 		reiniciar_con_dificultad(i)
-		print("--- ", PERFILES[i].nombre)
+		print("--- ", AjustesBatalla.PERFILES[i].nombre)
 		# 1. Tu flota quieta y callada: en Línea no deben saber nada de ti.
 		await _esperar(8.0)
 		print("Localizadas con tu flota quieta: ", oidos.rastros().size())

@@ -34,9 +34,9 @@ func _ready() -> void:
 		relieve.terreno.set(&"clipmap_target", _camara)
 	_atm.camara = _camara
 	_colocar_flota()
-	var carpeta := _argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
-		_capturar(carpeta, _argumento("--solo"))
+		_capturar(carpeta, Capturas.argumento("--solo"))
 
 
 func _process(delta: float) -> void:

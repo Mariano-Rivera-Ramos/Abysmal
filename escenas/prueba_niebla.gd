@@ -46,7 +46,7 @@ func _ready() -> void:
 	_flotas()
 	_montar_vision(0)
 	_mapa.get_node("Atmosfera").camara = _camara
-	var carpeta := _argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	elif "--medir" in OS.get_cmdline_user_args():
@@ -73,14 +73,9 @@ func _flotas() -> void:
 
 
 func _nave(diseno: DisenoNave, pos: Vector3, bando: int, afin: Afinacion, giro_y: float) -> ArmamentoNave:
-	var n: Node3D = diseno.casco.modelo.instantiate()
-	n.name = "%s %d" % [diseno.casco.nombre, get_child_count()]
-	add_child(n)
-	n.position = pos
-	n.rotation.y = giro_y
-	var arm := ArmamentoNave.montar(n, diseno, bando, afin)
+	var arm := FabricaNaves.crear(self, diseno, bando, pos, giro_y, "%s %d" % [diseno.casco.nombre, get_child_count()], afin)
 	arm.giro_grados_s = GIROS.get(diseno.casco.nombre, 30.0)
-	_rumbo[n] = {"destino": pos, "velocidad": VELOCIDADES.get(diseno.casco.nombre, 20.0)}
+	_rumbo[arm.nave] = {"destino": pos, "velocidad": VELOCIDADES.get(diseno.casco.nombre, 20.0)}
 	return arm
 
 
@@ -159,7 +154,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				vision.activa = not vision.activa
 			KEY_L:
 				_realce = not _realce
-				vision.perfil.realce_lectura = PERFILES[_nivel].realce_lectura if _realce else 0.0
+				vision.perfil.realce_lectura = AjustesBatalla.PERFILES[_nivel].realce_lectura if _realce else 0.0
 			KEY_O:
 				_solo_luz_natural = not _solo_luz_natural
 				_aplicar_luz_natural()
@@ -296,7 +291,7 @@ func _capturar(carpeta: String) -> void:
 	vision.perfil.realce_lectura = 0.0
 	await _esperar(1.0)
 	await _foto(carpeta, "04_abisal_sin_realce")
-	vision.perfil.realce_lectura = PERFILES[2].realce_lectura
+	vision.perfil.realce_lectura = AjustesBatalla.PERFILES[2].realce_lectura
 	await _esperar(0.3)
 	await _foto(carpeta, "05_abisal_con_realce")
 	# 3. Línea: el enemigo dispara desde la oscuridad y sus fogonazos lo delatan.

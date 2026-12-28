@@ -103,7 +103,7 @@ func _ready() -> void:
 	_luz.visible = false
 
 
-## Índice de PERFILES con el que se abre la escena.
+## Índice de AjustesBatalla.PERFILES con el que se abre la escena.
 func _nivel_inicial() -> int:
 	return 2
 
@@ -129,17 +129,12 @@ func _afinacion_enemiga() -> Afinacion:
 
 ## Una nave enemiga que no se mueve ni dispara por su cuenta.
 func _crear_quieta(diseno: DisenoNave, nombre: String, pos: Vector3, rumbo: float) -> ArmamentoNave:
-	var n: Node3D = diseno.casco.modelo.instantiate()
-	n.name = nombre
-	add_child(n)
-	n.position = pos
-	n.rotation.y = rumbo
-	var arm := ArmamentoNave.montar(n, diseno, 1, _afinacion_enemiga())
+	var arm := FabricaNaves.crear(self, diseno, 1, pos, rumbo, nombre, _afinacion_enemiga())
 	arm.giro_grados_s = 0.0
-	arm.impacto.connect(_al_impacto.bind(n.name))
+	arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 	arm.hundida.connect(_al_hundirse_enemiga)
 	# Un motor quieto (sin proceso) solo para que la flota la rodee y no la atraviese.
-	var m := MotorNave.montar(n, diseno.casco)
+	var m := MotorNave.montar(arm.nave, diseno.casco)
 	m.parar()
 	m.process_mode = Node.PROCESS_MODE_DISABLED
 	return arm
@@ -268,11 +263,7 @@ func _objetivo_de(arm: ArmamentoNave) -> Node3D:
 
 ## El enemigo visible más cercano a esa nave (null si no hay).
 func _visible_mas_cercana(arm: ArmamentoNave) -> Node3D:
-	var mejor: Node3D = null
-	for n in enemigos().filter(_visible):
-		if mejor == null or MotorNave.distancia_plana(arm.nave.global_position, n.global_position) < MotorNave.distancia_plana(arm.nave.global_position, mejor.global_position):
-			mejor = n
-	return mejor
+	return MotorNave.mas_cercana(enemigos().filter(_visible), arm.nave.global_position)
 
 
 # --- Clic derecho sobre un enemigo -------------------------------------------------
@@ -483,14 +474,7 @@ func _revisar_ataques(delta: float) -> void:
 		var arm := ArmamentoNave.de(m.nave)
 		if _alto_fuego.has(m) or _atacantes.has(m) or arm.orientar or (arm.fuego_libre and not _automaticas.has(m)):
 			continue
-		var alcance := arm.alcance_principal()
-		var mejor: Node3D = null
-		var mejor_d := alcance
-		for n in lista:
-			var d := MotorNave.distancia_plana(m.nave.global_position, n.global_position)
-			if d < mejor_d:
-				mejor_d = d
-				mejor = n
+		var mejor := MotorNave.mas_cercana(lista, m.nave.global_position, arm.alcance_principal())
 		if mejor:
 			arm.objetivo = mejor
 			arm.fuego_libre = true
@@ -809,7 +793,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_X:
 				arca_dispara(not arca.fuego_libre)
 			KEY_V:
-				poner_nivel((_nivel + 1) % PERFILES.size())
+				poner_nivel((_nivel + 1) % AjustesBatalla.PERFILES.size())
 			KEY_N:
 				vision.activa = not vision.activa
 			KEY_O:
@@ -874,10 +858,8 @@ func _hasta_ver_arca(tope: float) -> void:
 
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
+	Capturas.preparar(self, carpeta)
 	_texto.visible = false
-	# Todas las capturas del mismo tamaño.
-	get_window().size = Vector2i(1920, 1080)
 	print("Arca en agua libre: ", (_mapa.get_node("Relieve") as MapaAbismo).es_navegable(POS_ARCA))
 	if "--solo-aliento" in OS.get_cmdline_user_args():
 		await _capturar_aliento(carpeta)

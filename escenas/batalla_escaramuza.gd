@@ -26,10 +26,10 @@ var _faccion := FlotaJugador.faccion
 func _init() -> void:
 	pantalla_previa = "res://escenas/escaramuza.tscn"
 	texto_previa = "Cambiar mapa o flotas"
-	if _argumento("--propia") != "":
-		_faccion = _argumento("--propia")
-	if _argumento("--enemiga") != "":
-		AjustesEscaramuza.faccion_enemiga = _argumento("--enemiga")
+	if Capturas.argumento("--propia") != "":
+		_faccion = Capturas.argumento("--propia")
+	if Capturas.argumento("--enemiga") != "":
+		AjustesEscaramuza.faccion_enemiga = Capturas.argumento("--enemiga")
 
 
 ## El mapa generado ocupa el sitio del de prueba antes de que este se prepare.
@@ -82,7 +82,7 @@ func pos_arca() -> Vector3:
 func _disenos_flota(_n: int) -> Array[DisenoNave]:
 	var lista: Array[DisenoNave] = [AjustesEscaramuza.arca(_faccion)]
 	lista.append_array(AjustesEscaramuza.escoltas(_faccion, AjustesEscaramuza.propias))
-	return FlotaJugador.equipar(lista, _argumento("--capturas") != "")
+	return FlotaJugador.equipar(lista, Capturas.argumento("--capturas") != "")
 
 
 func _disenos_armada() -> Array[DisenoNave]:
@@ -119,8 +119,7 @@ func _unhandled_input(e: InputEvent) -> void:
 ## al centro y pelea sola.
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	await _esperar(0.5)
 	reiniciar_con_dificultad(1)
 	print("Mapa %d: %d rutas, relieve en %d ms, avisos %s" % [AjustesEscaramuza.semilla, mapa.rutas, mapa.relieve.ultima_duracion_ms, mapa.relieve.avisos])

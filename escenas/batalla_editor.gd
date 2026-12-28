@@ -45,7 +45,7 @@ func _disenos_flota(_n: int) -> Array[DisenoNave]:
 	var lista: Array[DisenoNave] = []
 	for c in _propias:
 		lista.append(c.diseno)
-	return FlotaJugador.equipar(lista, _argumento("--capturas") != "")
+	return FlotaJugador.equipar(lista, Capturas.argumento("--capturas") != "")
 
 
 func crear_flota(n: int) -> void:
@@ -84,8 +84,7 @@ func _crear_enemigas() -> void:
 ## enemigas ni se mueven ni disparan.
 func _capturar(carpeta: String) -> void:
 	_automatico = true
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	await _esperar(0.5)
 	reiniciar_con_dificultad(0)
 	vision.activa = false

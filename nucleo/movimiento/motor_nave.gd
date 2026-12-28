@@ -302,6 +302,18 @@ static func distancia_plana(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## De esas naves (Node3D), la más cercana a `p` vista desde arriba, o null si ninguna está
+## a menos de `alcance`.
+static func mas_cercana(naves: Array, p: Vector3, alcance := INF) -> Node3D:
+	var mejor: Node3D = null
+	for n: Node3D in naves:
+		var d := distancia_plana(p, n.global_position)
+		if d < alcance:
+			alcance = d
+			mejor = n
+	return mejor
+
+
 ## Centro de esas naves por sus posiciones.
 static func centro_de(lista: Array[MotorNave]) -> Vector3:
 	var c := Vector3.ZERO

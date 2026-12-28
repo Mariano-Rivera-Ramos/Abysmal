@@ -244,13 +244,7 @@ func _atacar() -> void:
 ## `m` dispara al más cercano de `blancos`, si hay.
 func _disparar(m: MotorNave, blancos: Array[MotorNave]) -> void:
 	var arm := ArmamentoNave.de(m.nave)
-	arm.objetivo = null
-	var menor := INF
-	for b in blancos:
-		var d := MotorNave.distancia_plana(m.nave.global_position, b.nave.global_position)
-		if d < menor:
-			menor = d
-			arm.objetivo = b.nave
+	arm.objetivo = MotorNave.mas_cercana(blancos.map(func(b: MotorNave) -> Node3D: return b.nave), m.nave.global_position)
 	arm.fuego_libre = arm.objetivo != null
 
 

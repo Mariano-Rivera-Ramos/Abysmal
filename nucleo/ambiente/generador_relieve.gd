@@ -419,15 +419,22 @@ static func _ruido(s: int, frecuencia: float, octavas: int) -> FastNoiseLite:
 ## `desde_roca` = true mide, en la roca, la distancia al agua navegable.
 func _transformada(desde_roca: bool) -> PackedFloat32Array:
 	const INF_D := 1e9
-	var w := puntos.x
-	var h := puntos.y
 	var d := PackedFloat32Array()
-	d.resize(w * h)
+	d.resize(puntos.x * puntos.y)
 	var objetivo := 1 if desde_roca else 0
 	for i in d.size():
 		d[i] = 0.0 if abierto[i] == objetivo else INF_D
-	var a := resolucion
-	var b := resolucion * 1.41421356
+	return rellenar_distancias(d, puntos, resolucion)
+
+
+## Transformada de chaflán (8 vecinos) sobre una rejilla de `medida` puntos separados `paso`
+## metros: `d` llega con 0 en los puntos de origen y un número enorme en los demás, y vuelve
+## con la distancia de cada uno al origen más cercano.
+static func rellenar_distancias(d: PackedFloat32Array, medida: Vector2i, paso: float) -> PackedFloat32Array:
+	var w := medida.x
+	var h := medida.y
+	var a := paso
+	var b := paso * 1.41421356
 	# Pasada hacia delante.
 	for y in h:
 		for x in w:

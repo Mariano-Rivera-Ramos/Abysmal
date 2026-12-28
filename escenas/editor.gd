@@ -71,7 +71,7 @@ func _ready() -> void:
 		_modelos[n] = _crear_modelo(n.diseno, n.bando)
 		_situar(n)
 	_refrescar()
-	var carpeta := _argumento("--capturas")
+	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
 	else:
@@ -435,8 +435,7 @@ func _ir(escena: String) -> void:
 # --- Capturas ----------------------------------------------------------------------------
 
 func _capturar(carpeta: String) -> void:
-	DirAccess.make_dir_recursive_absolute(carpeta)
-	get_window().size = Vector2i(1920, 1080)
+	Capturas.preparar(self, carpeta)
 	await _esperar(1.5)
 	await _foto(carpeta, "01_al_abrir")
 	var ascua := FlotaJugador.ASCUA

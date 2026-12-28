@@ -29,9 +29,9 @@ const C_PANEL := Color(0.05, 0.08, 0.10, 0.92)
 const C_BORDE := Color(0.17, 0.25, 0.29)
 const C_INK := Color(0.81, 0.89, 0.92)
 const C_DIM := Color(0.50, 0.60, 0.64)
-const C_CIAN := Color(0.25, 0.82, 0.88)
+const C_CIAN := PiezasMenu.C_PROPIO
 const C_AZUL := Color(0.29, 0.49, 1.0)
-const C_NARANJA := Color(1.0, 0.54, 0.16)
+const C_NARANJA := PiezasMenu.C_ENEMIGO
 const C_ROJO := Color(1.0, 0.23, 0.23)
 const C_AMBAR := Color(0.94, 0.63, 0.23)
 const C_CASCO := Color(0.6, 0.65, 0.68)
@@ -211,7 +211,7 @@ func _crear_ayuda_y_dificultad() -> void:
 	var f := HBoxContainer.new()
 	f.add_theme_constant_override(&"separation", 5)
 	v.add_child(f)
-	for i in escena.PERFILES.size():
+	for i in AjustesBatalla.PERFILES.size():
 		var perfil: PerfilDificultad = escena.perfil_de(i)
 		var b := _boton(perfil.nombre, "Reiniciar en %s: %s" % [perfil.nombre, perfil.descripcion],
 				func(): escena.elegir_dificultad(i), 120)
@@ -667,7 +667,7 @@ func _actualizar_tarjetas() -> void:
 
 
 func _actualizar_botones() -> void:
-	for i in escena.PERFILES.size():
+	for i in AjustesBatalla.PERFILES.size():
 		if _botones.has("dificultad_%d" % i):
 			_botones["dificultad_%d" % i].set_pressed_no_signal(escena._nivel == i)
 	var gs := _grupos_elegidos()

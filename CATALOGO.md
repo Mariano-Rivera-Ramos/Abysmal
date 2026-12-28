@@ -168,6 +168,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `montar(nave_: Node3D, casco: CascoDef) -> MotorNave`: Pone a una nave el motor de su casco.
 - `de(n: Node) -> MotorNave`: El motor de una nave, o null si no lleva.
 - `distancia_plana(a: Vector3, b: Vector3) -> float`: Distancia entre dos puntos vista desde arriba (sin la altura).
+- `mas_cercana(naves: Array, p: Vector3, alcance := INF) -> Node3D`: De esas naves (Node3D), la más cercana a `p` vista desde arriba, o null si ninguna está a menos de `alcance`.
 - `centro_de(lista: Array[MotorNave]) -> Vector3`: Centro de esas naves por sus posiciones.
 - `mas_cercana_en_pantalla(lista: Array[MotorNave], camara: Camera3D, pos: Vector2, margen: float) -> MotorNave`: La nave de `lista` que se ve más cerca de `pos` (píxeles), o null si ninguna está a menos de `margen`.
 - `rumbo_de(dir: Vector3) -> float`: rotation.y que hace mirar la proa (−Z) hacia `dir`.
@@ -210,6 +211,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `bando_torpedo(n: Node) -> int`
 
 ## Naves
+
+**`FabricaNaves`** · `nucleo/naves/fabrica_naves.gd`
+
+- `crear(padre: Node, diseno: DisenoNave, bando: int, pos := Vector3.ZERO, rumbo := 0.0, nombre := "", afinacion: Afinacion = null) -> ArmamentoNave`: La nave, hija de `padre` y con la proa a `rumbo` (rotation.y).
 
 **`FlotaJugador`** · `nucleo/naves/flota_jugador.gd`
 
@@ -296,6 +301,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `crear(pos: Vector3, viva := true) -> Node3D`
 
+**`GeneradorRelieve`** · `nucleo/ambiente/generador_relieve.gd`
+
+- `rellenar_distancias(d: PackedFloat32Array, medida: Vector2i, paso: float) -> PackedFloat32Array`: Transformada de chaflán (8 vecinos) sobre una rejilla de `medida` puntos separados `paso` metros: `d` llega con 0 en los puntos de origen y un número enorme en los demás, y vuelve con la distancia de cada uno al origen más cercano.
+
 **`MapaEscaramuza`** · `nucleo/ambiente/mapa_escaramuza.gd`
 
 - `crear(semilla: int, simetria: MapaAbismo.Simetria, lado: float, tipo: int = -1) -> MapaEscaramuza`: `tipo` fuerza un valor de Centro; con -1 lo decide la semilla.
@@ -316,6 +325,12 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `morder(t: Node3D, punto: Vector3, radio: float, profundidad: float, base: float, umbral: float) -> Dictionary`: Baja las alturas de Terrain3D en un cuenco de `radio` alrededor de `punto` (un disparo que muerde la pared).
 
 ## Interfaz
+
+**`Capturas`** · `nucleo/interfaz/capturas.gd`
+
+- `argumento(nombre: String) -> String`: Valor de `nombre=valor` en la línea de órdenes ("" si no está).
+- `preparar(nodo: Node, carpeta: String)`: Crea la carpeta y pone la ventana de `nodo` a VENTANA.
+- `foto(nodo: Node, carpeta: String, nombre: String, espera := 0.0)`: Guarda lo que se ve como `nombre`.png, tras esperar `espera` segundos.
 
 **`HudBatalla`** · `nucleo/interfaz/hud_batalla.gd`
 
