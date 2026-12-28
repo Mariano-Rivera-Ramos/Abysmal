@@ -77,10 +77,10 @@ A bocajarro. Lejos del tirador la explosión encoge y dura menos. Si cambian los
 
 | Explosión | Instantes, en segundos | De dónde sale |
 | --- | --- | --- |
-| Cañón de la Forja | Estalla en 0, se borra en 1,4 a 1,5 y el vapor sube hasta 2,5. Sin burbuja de gas | `impacto.gd` |
-| Torpedo de la Forja | Estalla en 0, el gas se comprime desde 1,6 y se borra en 2,8; quedan burbujas sueltas | `explosion.gd`, radio 28 |
-| Aliento de Batis | Estalla en 0, se comprime desde 2,15 y se borra en 3,7 | `explosion.gd`, radio 60 |
-| Flak de Hadal | Revienta en 0,81 (ligero), 0,86 (mediano) o 0,90 (pesado); a alcance máximo, hasta 0,07 antes. Copos hasta 4 s después | `implosion.gd` |
+| Cañón de la Forja | Estalla en 0, se borra en 1,4 a 1,5 y el vapor sube hasta 2,5. Sin burbuja de gas | `impacto_casco.gd` |
+| Torpedo de la Forja | Estalla en 0, el gas se comprime desde 1,6 y se borra en 2,8; quedan burbujas sueltas | `explosion_submarina.gd`, radio 28 |
+| Aliento de Batis | Estalla en 0, se comprime desde 2,15 y se borra en 3,7 | `explosion_submarina.gd`, radio 60 |
+| Flak de Hadal | Revienta en 0,81 (ligero), 0,86 (mediano) o 0,90 (pesado); a alcance máximo, hasta 0,07 antes. Copos hasta 4 s después | `implosion_helada.gd` |
 
 El sonido de Hadal revienta en 0,860. Cuando entre en el juego, tiene que empezar adelantado o retrasado lo que falte para que coincida con
 la mitad de la vida del efecto.

@@ -13,7 +13,7 @@ from explosiones import fracturas, tomas
 from sfxkit import clip, rec, save, sound, take
 
 D, E = 'fsd50k-dev', 'fsd50k-eval'
-# Los marca el efecto visual con el flak mediano a bocajarro (implosion.gd).
+# Los marca el efecto visual con el flak mediano a bocajarro (implosion_helada.gd).
 ESTALLIDO = 0.860
 DURACION = 4.86  # Cuando se apagan los últimos copos.
 

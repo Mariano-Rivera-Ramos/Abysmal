@@ -30,7 +30,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `soltar(padre: Node, desde: Vector3, def: ProyectilDef) -> BrasaBengala`
 - `parpadeo(t: float, semilla: float) -> float`: Brillo del parpadeo en el instante `t`, de PARPADEO_MIN a 1: destellos irregulares (dos ritmos que no encajan), sin saltos bruscos.
 
-**`EfectosArmas`** · `nucleo/combate/efectos.gd`
+**`EfectosArmas`** · `nucleo/combate/efectos_armas.gd`
 
 - `material_burbuja(tinte_agua: Color = Color.BLACK) -> ShaderMaterial`
 - `color_bando(bando: int) -> Color`
@@ -84,7 +84,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `hundir(arm_: ArmamentoNave) -> Hundimiento`
 - `limpiar(escena: Node, bando := -1)`: Quita de `escena` los pecios de `bando` (-1 = todos).
 
-**`ImpactoCasco`** · `nucleo/combate/impacto.gd`
+**`ImpactoCasco`** · `nucleo/combate/impacto_casco.gd`
 
 - `hay_atlas() -> bool`
 
@@ -92,7 +92,7 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `dispersar(dir: Vector3, grados: float) -> Vector3`: `dir` desviada al azar hasta `grados`.
 
-**`RafagasParticulas`** · `nucleo/combate/rafagas.gd`
+**`RafagasParticulas`** · `nucleo/combate/rafagas_particulas.gd`
 
 - `soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO)`: Suelta la ráfaga `p` donde está `donde`, con `p.direction` en el mundo.
 

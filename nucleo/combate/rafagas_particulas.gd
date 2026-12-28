@@ -13,7 +13,7 @@
 class_name RafagasParticulas
 extends GPUParticles3D
 
-const SHADER := preload("res://nucleo/combate/rafagas.gdshader")
+const SHADER := preload("res://nucleo/combate/rafagas_particulas.gdshader")
 const FILAS := 8
 const RAMPAS := 64
 ## [partículas por hueco, huecos]. Si se llenan, desaparecen las más antiguas.

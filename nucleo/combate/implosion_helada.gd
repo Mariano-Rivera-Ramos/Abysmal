@@ -5,7 +5,7 @@
 class_name ImplosionHelada
 extends Node3D
 
-const SHADER := preload("res://nucleo/combate/implosion.gdshader")
+const SHADER := preload("res://nucleo/combate/implosion_helada.gdshader")
 const RUTA_RUIDO := "res://datos/efectos/ruido_implosion.tres"
 ## Partes de la vida en las que el círculo está lleno y se desploma, y en la que salta en chispas.
 const LLENO := 0.32

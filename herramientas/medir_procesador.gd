@@ -50,7 +50,7 @@ func _ready() -> void:
 	_crear_crono("", -100000)
 	_crear_crono(NATIVOS, 5)
 	# Estos dos fijan su prioridad (900 y 1000) en _ready: van detrás de los demás.
-	_crear_crono("rafagas.gd", 901)
+	_crear_crono("rafagas_particulas.gd", 901)
 	_crear_crono("gestor_luces.gd", 1001)
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)

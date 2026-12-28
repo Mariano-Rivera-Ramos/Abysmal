@@ -5,7 +5,7 @@
 class_name ExplosionSubmarina
 extends Node3D
 
-const SHADER := preload("res://nucleo/combate/explosion.gdshader")
+const SHADER := preload("res://nucleo/combate/explosion_submarina.gdshader")
 const SHADER_ONDA := preload("res://nucleo/combate/onda_choque.gdshader")
 const RUTA_ATLAS := "res://datos/efectos/explosion.png"
 ## Lado del cuadro del atlas respecto al radio de la burbuja en su máximo.
