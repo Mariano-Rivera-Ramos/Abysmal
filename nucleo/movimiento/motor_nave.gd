@@ -71,11 +71,13 @@ var calor := 0.0
 var recalentado := false
 
 var _destino := Vector3.ZERO
+## La velocidad con la que quiere pasar por su destino (m/s); cero si se queda en él.
 var vel_destino := Vector3.ZERO
 var _rumbo := NAN
 ## Rumbo de tiro (ArmamentoNave.rumbo_de_tiro) y segundos hasta recalcularlo.
 var _rumbo_tiro := NAN
 var _t_rumbo_tiro := 0.0
+## Tiene un destino al que ir.
 var activo := false
 var _toberas := -1.0
 var _ruta := PackedVector3Array()

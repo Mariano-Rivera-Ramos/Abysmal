@@ -35,10 +35,6 @@ func _ready() -> void:
 	super()
 
 
-func pos_arca() -> Vector3:
-	return POS_ARCA
-
-
 func _objetivo_cumplido() -> bool:
 	return enemigos().is_empty()
 

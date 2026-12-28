@@ -351,7 +351,7 @@ func _capturar(carpeta: String) -> void:
 		cambiar_nave(1)
 		var nombre := "%02d_nave_%s" % [botones.size() + i + 1, NAVES[_i_nave].casco.nombre.to_lower()]
 		await Capturas.foto(self, carpeta, nombre + "_antes_del_zoom", 0.2)
-		await Capturas.foto(self, carpeta, nombre, _fondo.SEGUNDOS_ZOOM + 0.5)
+		await Capturas.foto(self, carpeta, nombre, DiqueAstillero.SEGUNDOS_ZOOM + 0.5)
 	# Girada a estribor, el lado del muro, como si se arrastrara el ratón.
 	var arrastre := InputEventMouseMotion.new()
 	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT

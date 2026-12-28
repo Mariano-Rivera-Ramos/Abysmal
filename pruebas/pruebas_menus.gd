@@ -20,31 +20,31 @@ func _hasta_escena(ruta: String) -> bool:
 ## Al cambiar de nave la cámara del título hace zoom, y el ratón la gira y la acerca.
 func _prueba_vitrina_titulo(t: Node) -> void:
 	var f: Node = t._fondo
-	f.vaiven = 0.0
-	var segundos: float = f.SEGUNDOS_ZOOM + 0.3
+	f.dique.vaiven = 0.0
+	var segundos: float = f.dique.SEGUNDOS_ZOOM + 0.3
 	await arbol.create_timer(segundos).timeout
-	var cerca: float = f._distancia
+	var cerca: float = f.dique._distancia
 	t.cambiar_nave(1)
-	_comprobar(is_equal_approx(f._distancia, cerca), "el Crisol sale con la cámara donde estaba (a %.1f m, y estaba a %.1f)" % [f._distancia, cerca])
+	_comprobar(is_equal_approx(f.dique._distancia, cerca), "el Crisol sale con la cámara donde estaba (a %.1f m, y estaba a %.1f)" % [f.dique._distancia, cerca])
 	var rueda := InputEventMouseButton.new()
 	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
 	rueda.pressed = true
 	f._unhandled_input(rueda)
-	_comprobar(is_equal_approx(f._distancia, cerca), "la rueda espera a que acabe el zoom (%.1f m)" % f._distancia)
+	_comprobar(is_equal_approx(f.dique._distancia, cerca), "la rueda espera a que acabe el zoom (%.1f m)" % f.dique._distancia)
 	await arbol.create_timer(segundos).timeout
-	var lejos: float = f._distancia
+	var lejos: float = f.dique._distancia
 	_comprobar(lejos > cerca * 5.0, "y luego se aleja hasta encuadrarlo (de %.0f a %.0f m)" % [cerca, lejos])
 	t.cambiar_nave(-1)
 	await arbol.create_timer(segundos).timeout
-	_comprobar(is_equal_approx(f._distancia, cerca), "al volver a la Vigilia se acerca (%.1f m)" % f._distancia)
-	var guinada: float = f._guinada
+	_comprobar(is_equal_approx(f.dique._distancia, cerca), "al volver a la Vigilia se acerca (%.1f m)" % f.dique._distancia)
+	var guinada: float = f.dique._guinada
 	var arrastre := InputEventMouseMotion.new()
 	arrastre.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	arrastre.relative = Vector2(100, 0)
 	f._unhandled_input(arrastre)
-	_comprobar(not is_equal_approx(f._guinada, guinada), "arrastrar gira la nave (guiñada %.2f)" % f._guinada)
+	_comprobar(not is_equal_approx(f.dique._guinada, guinada), "arrastrar gira la nave (guiñada %.2f)" % f.dique._guinada)
 	f._unhandled_input(rueda)
-	_comprobar(f._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f._distancia])
+	_comprobar(f.dique._distancia < cerca, "la rueda la acerca (de %.1f a %.1f m)" % [cerca, f.dique._distancia])
 
 
 ## Un rango por nivel de dificultad, y los pendientes a la vista.

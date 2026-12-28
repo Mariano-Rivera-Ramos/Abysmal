@@ -87,7 +87,7 @@ $Tabla = @(
 	@("^escenas/batalla_defensa\.", "batalla_defensa escaramuza titulo", "", "una"),
 	@("^escenas/base/|^escenas/escena_mapa\.", "arrastre interfaz batallas hundimiento astillero titulo", "tranquilo batalla", "una"),
 	@("^escenas/batalla_ataque\.", "interfaz batallas hundimiento titulo", "", "una"),
-	@("^escenas/(prueba_movimiento|prueba_ataque_arca)\.", "arrastre batallas", "", "una"),
+	@("^escenas/(prueba_movimiento|prueba_ataque_arca)\.", "arrastre interfaz batallas", "", "una"),
 	@("^escenas/($($EscenasSinPrueba -join '|'))\.", "", "", "una")
 )
 

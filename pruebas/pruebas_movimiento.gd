@@ -298,7 +298,7 @@ func _prueba_marcha_sin_rozarse() -> void:
 			g.mover_a(g.centro + Vector3(900, 0, 0))
 		var r := _medir_roces(g, 200.0)
 		_comprobar(r.holgura >= EsquiveNave.MARGEN_NAVES and r.t < 125.0 and r.inversiones <= g.motores.size() * 2,
-				"%s, %s, 900 m %s: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [caso[0][0], FormacionFlota.NOMBRES[caso[1]], "atrás y media vuelta" if caso[2] else "de lado", r.holgura, r.t, r.inversiones / float(g.motores.size())], "EsquiveNave.rodear y _apartarse")
+				"%s, %s, 900 m %s: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [caso[0][0], FormacionFlota.NOMBRES[caso[1]], "atrás y media vuelta" if caso[2] else "de lado", r.holgura, r.t, r.inversiones / float(g.motores.size())], "EsquiveNave.rodear y apartarse")
 		_borrar_grupo(g)
 
 
