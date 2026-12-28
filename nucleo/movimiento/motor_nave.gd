@@ -99,6 +99,10 @@ var _sentidos := PackedFloat32Array()
 ## Segundos que le quedan, como mucho, de despegarse de la roca, y hacia dónde.
 var _despegue := 0.0
 var _sentido_despegue := -1.0
+## Si el giro no cabe ni retrocediendo, va con el otro extremo por delante (0 = no
+## hace falta) hasta alejarse su largo de donde se atascó.
+var _sentido_fijo := 0.0
+var _sitio_fijo := Vector3.ZERO
 var _atascada := 0.0
 
 
@@ -201,7 +205,22 @@ func seguir(punto: Vector3, vel: Vector3, rumbo := NAN) -> void:
 	_activo = true
 
 
+## Olvida el atasco en el que estuviera: con una orden nueva ya no importa.
+func soltar_despegue() -> void:
+	_despegue = 0.0
+	_atascada = 0.0
+	_sentido_fijo = 0.0
+
+
+## El giro no cabe retrocediendo: sale con el otro extremo por delante.
+func _cambiar_de_extremo() -> void:
+	_despegue = 0.0
+	_sentido_fijo = _sentido_despegue
+	_sitio_fijo = nave.global_position
+
+
 func parar() -> void:
+	soltar_despegue()
 	_activo = false
 	_vel_destino = Vector3.ZERO
 	_ruta = PackedVector3Array()
@@ -360,9 +379,16 @@ func paso(delta: float) -> void:
 	var llegado := d_fin < LLEGADA and _vel_destino.length() < 0.5
 	var objetivo_vel := 0.0
 	var giro := 0.0
-	_despegue = maxf(_despegue - delta, 0.0)
+	if _despegue > 0.0:
+		_despegue -= delta
+		if _despegue <= 0.0:
+			_cambiar_de_extremo()
+	if _sentido_fijo != 0.0 and distancia_plana(pos, _sitio_fijo) > largo:
+		_sentido_fijo = 0.0
 	if querida.length() > 0.6 and not (llegado and querida.length() < 2.0):
-		if intermedio:
+		if _sentido_fijo != 0.0:
+			_sentido = _sentido_fijo
+		elif intermedio:
 			_sentido = _sentidos[_tramo]
 		else:
 			_sentido = sentido_hacia(rumbo_de(querida), nave.rotation.y, _sentido, _rumbo if _activo else NAN)
@@ -410,8 +436,11 @@ func paso(delta: float) -> void:
 	# solo si la nave entera está mal colocada dentro de la roca la deja salir.
 	if mapa and sentido != 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5 * sentido):
 		velocidad = 0.0
-		# Atascada contra la roca: retrocede un poco mientras gira, para despegarse.
-		if sentido == _sentido and querida.length() > VELOCIDAD_TAPADA * 0.9:
+		# Atascada contra la roca: retrocede hasta que quepa el giro.
+		if _despegue > 0.0:
+			if sentido == _sentido_despegue:
+				_cambiar_de_extremo()
+		elif sentido == _sentido and querida.length() > VELOCIDAD_TAPADA * 0.9:
 			_atascada += delta
 			if _atascada > 0.7:
 				_despegue = DESPEGUE_MAX
