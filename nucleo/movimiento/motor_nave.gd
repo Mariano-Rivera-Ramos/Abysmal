@@ -372,9 +372,9 @@ func paso(delta: float) -> void:
 		if _despegue > 0.0:
 			objetivo_vel = -_sentido * velocidad_max * DESPEGUE
 	else:
+		_sentido = 1.0
 		var quieta := _rumbo_quieta(delta)
 		if not is_nan(quieta):
-			_sentido = 1.0
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
 	# Sin energía el motor no empuja ni gobierna: la nave se va parando.
 	var arm := ArmamentoNave.de(nave)
