@@ -54,6 +54,7 @@ func _initialize() -> void:
 	await _prueba_rejilla()
 	_prueba_formaciones()
 	_prueba_crisol_con_chicas()
+	_prueba_despegue()
 	await _prueba_movimiento()
 	_prueba_descarte_de_naves()
 	await _prueba_ia_flota()
@@ -3281,6 +3282,30 @@ func _prueba_crisol_con_chicas() -> void:
 		paradas[i].nave.free()
 	_comprobar(lejos < 10.0, "y vuelven a su sitio cuando ha pasado, a menos de 10 m (%.1f m)" % lejos)
 	solo.nave.free()
+
+
+## Una nave larga con la proa contra la pared de una trinchera se despega y llega.
+func _prueba_despegue() -> void:
+	print("Despegarse de la roca")
+	var mapa := _mapa_con_tallas()
+	root.add_child(mapa)
+	var pared := 0.0
+	while mapa.es_navegable(Vector3(0, 0, pared - 1.0)):
+		pared -= 1.0
+	for grados: float in [-60.0, -30.0, 0.0, 30.0, 60.0]:
+		var m := _nave_de_medidas("martillo", Vector3.ZERO)
+		m.mapa = mapa
+		m.nave.rotation.y = deg_to_rad(grados)
+		while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+			m.nave.global_position += m.proa()
+		m.ir_a(Vector3(350, 0, 0), -PI * 0.5)
+		var t := 0.0
+		while t < 90.0 and m.falta() > MotorNave.LLEGADA:
+			m.paso(1.0 / 30.0)
+			t += 1.0 / 30.0
+		_comprobar(t < 60.0, "Martillo con la proa en la pared (a %.0f m), a %.0f°: sale y recorre 350 m antes de 60 s (%.0f s)" % [-pared, grados, t])
+		m.nave.free()
+	mapa.free()
 
 
 ## Avanza `g` y sus naves hasta que se cumpla `fin` o pasen `tope` segundos. Devuelve

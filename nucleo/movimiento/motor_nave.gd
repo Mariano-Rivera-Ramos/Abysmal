@@ -23,12 +23,13 @@ const FRENO := 1.5
 ## Giro que tiene que ahorrar para cambiar entre ir de proa e ir de popa (radianes):
 ## lo que cuesta frenar y arrancar al revés, y que no dude entre los dos.
 const CAMBIO_SENTIDO := PI / 6.0
-## Fracción de la velocidad máxima para despegarse de la roca y segundos del primer
-## intento. Cada intento en el mismo sitio dura el doble, hasta INTENTOS_DESPEGUE veces:
-## una nave larga necesita más agua para girar.
+## Para despegarse de la roca retrocede a esta fracción de su velocidad máxima, al
+## menos DESPEGUE_MIN segundos y hasta que le quepa el giro (DESPEGUE_MAX como mucho).
 const DESPEGUE := 0.3
-const SEGUNDOS_DESPEGUE := 2.0
-const INTENTOS_DESPEGUE := 3
+const DESPEGUE_MIN := 2.0
+const DESPEGUE_MAX := 16.0
+## Con roca por todos lados gira casi parada (m/s).
+const VELOCIDAD_TAPADA := 1.0
 ## Metros de agua que quiere tener libres a cada costado al buscar ruta.
 const MARGEN_ROCA := 10.0
 ## Metros de agua que deja una nave con las demás, además de su ancho.
@@ -95,11 +96,9 @@ var _tramo := 0
 var _sentido := 1.0
 ## El sentido de cada tramo de la ruta, por su punto de llegada.
 var _sentidos := PackedFloat32Array()
-## Segundos que le quedan de despegarse de la roca.
+## Segundos que le quedan, como mucho, de despegarse de la roca, y hacia dónde.
 var _despegue := 0.0
-## Dónde se atascó y cuántas veces lo ha intentado desde ahí.
-var _sitio_atasco := Vector3.INF
-var _intentos := 0
+var _sentido_despegue := -1.0
 var _atascada := 0.0
 
 
@@ -376,7 +375,10 @@ func paso(delta: float) -> void:
 			avance = 0.0
 		objetivo_vel = querida.length() * avance * _sentido
 		if _despegue > 0.0:
-			objetivo_vel = -_sentido * velocidad_max * DESPEGUE
+			if _despegue < DESPEGUE_MAX - DESPEGUE_MIN and _cabe_girar(giro):
+				_despegue = 0.0
+			else:
+				objetivo_vel = _sentido_despegue * velocidad_max * DESPEGUE
 	else:
 		_sentido = 1.0
 		var quieta := _rumbo_quieta(delta)
@@ -409,14 +411,11 @@ func paso(delta: float) -> void:
 	if mapa and sentido != 0.0 and _libre(nave.global_position) and not _libre(siguiente + proa() * largo * 0.5 * sentido):
 		velocidad = 0.0
 		# Atascada contra la roca: retrocede un poco mientras gira, para despegarse.
-		if sentido == _sentido and querida.length() > 0.9:
+		if sentido == _sentido and querida.length() > VELOCIDAD_TAPADA * 0.9:
 			_atascada += delta
 			if _atascada > 0.7:
-				if distancia_plana(_sitio_atasco, pos) > largo:
-					_sitio_atasco = pos
-					_intentos = 0
-				_despegue = SEGUNDOS_DESPEGUE * pow(2.0, _intentos)
-				_intentos = mini(_intentos + 1, INTENTOS_DESPEGUE)
+				_despegue = DESPEGUE_MAX
+				_sentido_despegue = -sentido
 				_atascada = 0.0
 	else:
 		nave.global_position = siguiente
@@ -645,6 +644,17 @@ func _separar(otras: Array[MotorNave]) -> void:
 				nave.global_position += mover
 
 
+## ¿Puede girar `giro` radianes en el sitio sin que la proa ni la popa toquen roca?
+func _cabe_girar(giro: float) -> bool:
+	var medio := proa() * largo * 0.5
+	var pasos := ceili(absf(giro) / deg_to_rad(10.0))
+	for i in range(1, pasos + 1):
+		var girado := medio.rotated(Vector3.UP, giro * i / pasos)
+		if not (_libre(nave.global_position + girado) and _libre(nave.global_position - girado)):
+			return false
+	return true
+
+
 func _libre(p: Vector3) -> bool:
 	return mapa == null or mapa.es_navegable(p)
 
@@ -667,7 +677,7 @@ func _esquivar_roca(querida: Vector3) -> Vector3:
 	# Todo tapado: gira hacia el lado más abierto casi parada.
 	var izq := _rayo_libre(pos, dir.rotated(Vector3.UP, PI / 2), alcance)
 	var der := _rayo_libre(pos, dir.rotated(Vector3.UP, -PI / 2), alcance)
-	return dir.rotated(Vector3.UP, PI / 2 if izq > der else -PI / 2) * 1.0
+	return dir.rotated(Vector3.UP, PI / 2 if izq > der else -PI / 2) * VELOCIDAD_TAPADA
 
 
 ## Metros libres de roca desde `desde` en la dirección `dir`, hasta `alcance`.
