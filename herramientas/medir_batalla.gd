@@ -228,7 +228,7 @@ func _contar_disparos() -> void:
 ## La batalla con láser y con flak, por turnos. Al máximo, con las explosiones y
 ## torpedos del último ESCENARIO.
 func _medir_flak() -> void:
-	var torretas: Array[Dictionary] = []
+	var torretas: Array[TorretaNave] = []
 	for m in _e.motores:
 		torretas.append_array(ArmamentoNave.de(m.nave).torretas)
 	var laser := torretas.map(func(t): return t.arma)

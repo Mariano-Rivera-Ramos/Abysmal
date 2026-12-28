@@ -255,7 +255,7 @@ func _capturar_aliento_perdido(carpeta: String, crisol: ArmamentoNave) -> void:
 	def.alcance_max = minf(def.alcance_max, mejor - 60.0)
 	var boca: Vector3 = crisol._aliento.anc.global_position
 	var proa := -crisol.nave.global_basis.z.normalized()
-	crisol._disparar_aliento(def)
+	crisol._aliento.disparar(def)
 	var t := 0.0
 	for paso in [[0.75, "1_lejos"], [1.5, "2_se_estrecha"], [2.6, "3_burbujas"]]:
 		while t < paso[0]:

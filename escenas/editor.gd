@@ -144,7 +144,7 @@ func _radio(casco: CascoDef) -> float:
 	if not _radios.has(casco):
 		var n: Node3D = casco.modelo.instantiate()
 		add_child(n)
-		_radios[casco] = ArmamentoNave.radio_de_caja(ArmamentoNave.caja_de(n))
+		_radios[casco] = FormaCasco.radio_de_caja(FormaCasco.caja_de(n))
 		n.free()
 	return _radios[casco]
 

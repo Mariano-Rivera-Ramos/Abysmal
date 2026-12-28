@@ -143,7 +143,7 @@ func _empezar(velocidad: Vector3) -> void:
 	var picado := minf(asin(clampf(alto * 0.8 / (_largo * 0.5), 0.0, 1.0)), deg_to_rad(26.0))
 	picado *= -1.0 if randf() < 0.65 else 1.0
 	_q_picado = _q_inicio * Quaternion(Vector3.RIGHT, picado) * Quaternion(Vector3.BACK, deg_to_rad(randf_range(12.0, 28.0)) * lado)
-	for g in arm._gemas:
+	for g in arm.gemas:
 		AplicadorGemas.aplicar(g, arm.afinacion, DANADA)
 		_apagones[g] = randf_range(0.4, AGONIA + _caida_s * 0.35)
 	LucesNave.fijar(nave, LucesNave.GRUPO_TOBERAS, 0.0)
@@ -282,7 +282,7 @@ func _estallar(pos: Vector3, radio: float, grande: bool) -> void:
 	d.secundarias = 0
 	d.con_onda = grande
 	d.duracion_luz = 2.5 if grande else 1.2
-	GeneradorExplosiones.detonar(nave.get_parent(), pos, d, 1.0, arm._color(), Vector3.UP, 0.0)
+	GeneradorExplosiones.detonar(nave.get_parent(), pos, d, 1.0, arm.color(), Vector3.UP, 0.0)
 
 
 func _crear_fuego() -> void:

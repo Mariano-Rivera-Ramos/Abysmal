@@ -221,8 +221,8 @@ func _anotar(atacante: String, blanco: String, postura: String, distancia: int, 
 ## Torretas que tienen al rival en su arco y a su alcance.
 func _a_tiro(l: Lado) -> int:
 	var centro := l.rival.centro_global()
-	return l.arm.torretas.filter(func(t: Dictionary) -> bool:
-		return l.arm._en_arco(t.anc, centro, t.arco) and t.anc.global_position.distance_to(centro) <= t.arma.alcance_max).size()
+	return l.arm.torretas.filter(func(t: TorretaNave) -> bool:
+		return t.en_arco(centro) and t.anc.global_position.distance_to(centro) <= t.arma.alcance_max).size()
 
 
 func _modelo(escena: Node3D, d: DisenoNave, pos: Vector3, rumbo: float) -> Node3D:
@@ -235,5 +235,5 @@ func _modelo(escena: Node3D, d: DisenoNave, pos: Vector3, rumbo: float) -> Node3
 
 ## Metros del centro de la nave al borde del casco que mira al rival.
 func _hasta_el_borde(nave: Node3D, postura: String) -> float:
-	var caja := ArmamentoNave.caja_de(nave)
+	var caja := FormaCasco.caja_de(nave)
 	return -caja.position.z if postura == "frente" else maxf(-caja.position.x, caja.end.x)

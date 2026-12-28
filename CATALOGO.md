@@ -18,11 +18,8 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `de(n: Node) -> ArmamentoNave`: El armamento de una nave, o null si no lleva.
 - `viva(n) -> bool`: ¿Sigue existiendo y peleando? Sin tipo: puede llegar una nave ya borrada.
 - `choque_segmento(arbol: SceneTree, a: Vector3, b: Vector3, excluir: Node3D, bando_: int, margen := 0.0, cuenta := Callable()) -> Dictionary`: La primera nave cuyo casco corta el segmento a-b, sin contar `excluir` ni, sin fuego amigo, las del mismo bando.
-- `caja_de(nave_: Node3D) -> AABB`: Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
-- `radio_de_caja(caja_: AABB) -> float`
 - `centro_global_de(n: Node3D) -> Vector3`
 - `velocidad_de(n: Node3D) -> Vector3`: Velocidad (m/s) de una nave o de un torpedo, para adelantar el tiro.
-- `boca_local(pieza: Node3D, c: int, canones: int) -> Vector3`: Dónde acaba el cañón `c` de `canones`, en las coordenadas de la torreta.
 
 **`Bengala`** · `nucleo/combate/bengala.gd`
 
@@ -71,6 +68,11 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `seguir(luz: OmniLight3D, energia: float, alcance: float, separar: Vector3, halo := 4.0, fijo := false) -> FocoLuz`
 
+**`FormaCasco`** · `nucleo/combate/forma_casco.gd`
+
+- `caja_de(nave_: Node3D) -> AABB`: Caja del casco de una nave (con armas o sin ellas), en sus coordenadas.
+- `radio_de_caja(caja_: AABB) -> float`
+
 **`GeneradorExplosiones`** · `nucleo/combate/generador_explosiones.gd`
 
 - `detonar(padre: Node, pos: Vector3, receta_: ExplosionDef, escala_: float = 1.0, color_: Color = Color.BLACK, normal_: Vector3 = Vector3.UP, distancia_casco_: float = -1.0) -> GeneradorExplosiones`: Detona `receta` en `pos` (coordenadas del mundo) bajo `padre`.
@@ -86,6 +88,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 
 - `hay_atlas() -> bool`
 
+**`MontajeArma`** · `nucleo/combate/montaje_arma.gd`
+
+- `dispersar(dir: Vector3, grados: float) -> Vector3`: `dir` desviada al azar hasta `grados`.
+
 **`RafagasParticulas`** · `nucleo/combate/rafagas.gd`
 
 - `soltar(donde: Node3D, p: CPUParticles3D, subida := Vector3.ZERO)`: Suelta la ráfaga `p` donde está `donde`, con `p.direction` en el mundo.
@@ -93,6 +99,10 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 **`RayoAliento`** · `nucleo/combate/rayo_aliento.gd`
 
 - `grosor_a(distancia: float, alcance: float) -> float`: Fracción del ancho que le queda al chorro a `distancia` de la boca.
+
+**`TorretaNave`** · `nucleo/combate/torreta_nave.gd`
+
+- `boca_local(torreta: Node3D, c: int, canones: int) -> Vector3`: Dónde acaba el cañón `c` de `canones`, en las coordenadas de la torreta.
 
 ## Sonido
 
