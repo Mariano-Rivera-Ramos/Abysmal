@@ -33,7 +33,7 @@ def variantes(carpeta, patron, bucle):
         vueltas.append(len(x) / formato['rate'])
         # El MP3 añade un hueco al principio y al final. Con el bucle repetido un poco más allá de su final, la plantilla da la
         # vuelta por dentro y no lo toca: pesa ocho veces menos que un WAV.
-        repite = ['-stream_loop', '1', '-t', str(vueltas[-1] + 2 * MARGEN_BUCLE)] if bucle else []
+        repite = ['-stream_loop', '-1', '-t', str(vueltas[-1] + 2 * MARGEN_BUCLE)] if bucle else []
         audio = subprocess.run(['ffmpeg', '-v', 'error', *repite, '-i', ruta, '-b:a', '128k', '-f', 'mp3', '-'], check=True, capture_output=True).stdout
         tomas.append(base64.b64encode(audio).decode())
         x = np.abs(x).max(axis=1)

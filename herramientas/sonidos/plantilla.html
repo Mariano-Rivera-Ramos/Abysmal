@@ -114,25 +114,27 @@ async function disparar(s, veces) {
     const n = otraToma(s);
     const cuando = inicio + k * Number($('separa')?.value ?? 0);
     const fuente = new AudioBufferSourceNode(ctx, { buffer: s.version.audios[n], loop: s.def.bucle, loopStart: DATOS.margen, loopEnd: DATOS.margen + s.version.vueltas[n] });
-    const g = new GainNode(ctx, { gain: 10 ** (s.def.db / 20) });
+    const fuerza = 10 ** (s.def.db / 20);
+    const g = new GainNode(ctx, { gain: fuerza });
+    // Aparte de la entrada, para poder parar a mitad de ella sin un salto.
+    const apaga = new GainNode(ctx);
     // Un bucle no tiene ataque propio: entra subiendo, no de golpe.
-    if (s.def.bucle) g.gain.setValueAtTime(0, cuando).linearRampToValueAtTime(10 ** (s.def.db / 20), cuando + 0.5);
-    fuente.connect(g).connect(salida);
+    if (s.def.bucle) g.gain.setValueAtTime(0, cuando).linearRampToValueAtTime(fuerza, cuando + 0.5);
+    fuente.connect(g).connect(apaga).connect(salida);
     fuente.start(cuando);
     const picos = s.version.picos[n];
     const golpe = setTimeout(() => s.late(picos), 1000 * (cuando + s.def.golpe - ctx.currentTime));
-    const una = { fuente, golpe, g };
+    const una = { fuente, golpe, apaga };
     activos.add(una);
     fuente.onended = () => activos.delete(una);
   }
 }
 
 function parar() {
-  for (const { fuente, golpe, g } of activos) {
+  for (const { fuente, golpe, apaga } of activos) {
     clearTimeout(golpe);
     // Cortar en seco daría un clic.
-    g.gain.cancelScheduledValues(ctx.currentTime);
-    g.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    apaga.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
     fuente.stop(ctx.currentTime + 0.25);
   }
   activos.clear();
