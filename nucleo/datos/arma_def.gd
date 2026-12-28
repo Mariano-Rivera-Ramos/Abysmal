@@ -190,3 +190,7 @@ func punto_adelantado(desde: Vector3, punto: Vector3, velocidad_blanco: Vector3)
 	for i in 6:
 		p = punto + velocidad_blanco * minf(segundos_de_vuelo(desde, p), t_max)
 	return p
+
+
+func nombre_en_ficha() -> String:
+	return municion if municion != "" else nombre

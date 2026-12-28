@@ -85,12 +85,12 @@ func _ready() -> void:
 	_fondo.solo_fondo = true
 	_fondo.flota_inicial = NAVES
 	# La nave a la derecha y casi a oscuras: mandan los focos del dique y las gemas.
-	_fondo._cabeceo = deg_to_rad(12.0)
-	_fondo.vaiven = 0.3
-	_fondo.periodo_vaiven = 90.0
-	_fondo.desvio = 0.22
+	_fondo.dique.cabeceo = deg_to_rad(12.0)
+	_fondo.dique.vaiven = 0.3
+	_fondo.dique.periodo_vaiven = 90.0
+	_fondo.dique.desvio = 0.22
 	add_child(_fondo)
-	_fondo._luz_trabajo.light_energy = 0.25
+	_fondo.dique.luz_trabajo.light_energy = 0.25
 	# Si se salió del rango sin elegir, se vuelve al menú principal.
 	en_escenarios = en_escenarios and AjustesBatalla.elegida()
 	_crear_menu()
@@ -356,6 +356,6 @@ func _capturar(carpeta: String) -> void:
 	var arrastre := InputEventMouseMotion.new()
 	arrastre.button_mask = MOUSE_BUTTON_MASK_LEFT
 	arrastre.relative = Vector2(500, 0)
-	_fondo._mover_camara(arrastre)
+	_fondo.dique.mover_camara(arrastre)
 	await Capturas.foto(self, carpeta, "%02d_girada" % (botones.size() + NAVES.size() + 1), 0.5)
 	get_tree().quit()

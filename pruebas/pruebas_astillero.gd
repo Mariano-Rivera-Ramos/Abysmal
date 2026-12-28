@@ -16,9 +16,7 @@ func _prueba_astillero() -> void:
 	_comprobar(sin_hueco.is_empty(), "todos los módulos van en un hueco")
 	for n in ["ascua", "martillo", "crisol"]:
 		var d: DisenoNave = load("res://datos/cascos/forja/diseno_%s.tres" % n)
-		var usada := 0.0
-		for a in d.asignaciones:
-			usada += a.modulo.energia_en(d.casco.potencia_nucleo)
+		var usada := d.energia_usada()
 		_comprobar(usada <= d.casco.potencia_nucleo, "el %s de serie cabe en su núcleo (%d / %d)" % [n, usada, d.casco.potencia_nucleo])
 	var triple: ModuloDef = load("res://datos/armas/forja/torreta_triple.tres")
 	for id in FlotaJugador.FACCIONES:
@@ -38,13 +36,13 @@ func _prueba_astillero() -> void:
 	await arbol.process_frame
 	escena._mostrar_nave(1)
 	var d: DisenoNave = escena._diseno()
-	var antes: float = escena._energia_usada(d)
+	var antes: float = d.energia_usada()
 	var minas: ModuloDef = load("res://datos/modulos/forja/minas.tres")
 	for h in escena._huecos:
 		if h.tipo == Tipos.Hueco.UTIL_TRASERA:
-			escena._montar(h, minas)
+			d.montar(h.ids[0], minas, FlotaJugador.GEMA)
 			break
-	_comprobar(is_equal_approx(escena._energia_usada(d), antes + 15.0), "montar minas en el Martillo gasta 15 de energía")
+	_comprobar(is_equal_approx(d.energia_usada(), antes + 15.0), "montar minas en el Martillo gasta 15 de energía")
 	_comprobar(escena._huecos.size() == 9, "el Martillo tiene 9 recuadros (%d)" % escena._huecos.size())
 	escena._de_fabrica()
 	_comprobar(d.asignaciones.all(func(a): return a.modulo != minas), "de fábrica le quita las minas")
@@ -58,7 +56,7 @@ func _prueba_astillero() -> void:
 		escena._mostrar_nave(i)
 		for h in escena._huecos:
 			if h.tipo == Tipos.Hueco.TORRETA:
-				var municiones: Array = escena._opciones(h).map(func(m: ModuloDef) -> String: return escena._nombre(m))
+				var municiones: Array = h.opciones(escena._diseno().casco, escena._catalogo()).map(func(m: ModuloDef) -> String: return m.nombre_en_ficha())
 				_comprobar(municiones == ["Munición normal", "Munición inteligente"], "%s · %s elige munición: %s" % [escena._diseno().nombre, h.titulo, municiones])
 		for nivel in [1, 2, 3]:
 			escena._fijar_tecnologia(nivel)
@@ -67,10 +65,10 @@ func _prueba_astillero() -> void:
 				await arbol.process_frame
 				await arbol.process_frame
 				abiertas += 1
-				for o: Control in escena._ficha_lista.get_children():
+				for o: Control in escena._ficha.lista.get_children():
 					if o is Button and o.size.y < (o.get_child(0) as Control).get_combined_minimum_size().y - 0.5:
 						cortadas.append("%s · %s" % [escena._diseno().nombre, h.titulo])
-				escena._cerrar_ficha()
+				escena._ficha.cerrar()
 	_comprobar(abiertas > 0 and cortadas.is_empty(), "las %d fichas se abren y sus textos caben enteros %s" % [abiertas, cortadas])
 	escena._mostrar_nave(1)
 	escena.botones_faccion[&"hadal"].pressed.emit()
@@ -81,8 +79,8 @@ func _prueba_astillero() -> void:
 	for i in escena._flota.size():
 		escena._mostrar_nave(i)
 		var torretas: Array = escena._huecos.filter(func(h): return h.tipo == Tipos.Hueco.TORRETA)
-		_comprobar(torretas.all(func(h): return escena._opciones(h).map(func(m): return escena._nombre(m)) == ["Flak"]), "%s lleva flak y no láser" % escena._diseno().nombre)
-		_comprobar(escena._energia_usada(escena._diseno()) <= escena._diseno().casco.potencia_nucleo, "%s de serie cabe en su núcleo" % escena._diseno().nombre)
+		_comprobar(torretas.all(func(h): return h.opciones(escena._diseno().casco, escena._catalogo()).map(func(m): return m.nombre_en_ficha()) == ["Flak"]), "%s lleva flak y no láser" % escena._diseno().nombre)
+		_comprobar(escena._diseno().energia_usada() <= escena._diseno().casco.potencia_nucleo, "%s de serie cabe en su núcleo" % escena._diseno().nombre)
 	escena.botones_faccion[&"forja"].pressed.emit()
 	_comprobar(FlotaJugador.faccion == &"forja" and escena._diseno().casco.nombre == "Ascua", "y se puede volver a la Forja")
 	escena.queue_free()
@@ -137,12 +135,24 @@ func _prueba_flota_jugador() -> void:
 			astillero._elegir(h, null)
 	await arbol.process_frame
 	_comprobar(astillero._sub_nave.text.contains("30 m/s"), "la ficha enseña la velocidad nueva")
+	var sin_defensas := func(x: DisenoNave) -> bool: return not x.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox"))
+	astillero._mostrar_nave(2)
+	astillero._mostrar_nave(1)
+	_comprobar(sin_defensas.call(astillero._diseno()), "una defensa que se deja vacía sigue vacía al volver a mirar la nave")
+	_comprobar(FlotaJugador.naves().all(func(x): return x.modulo_en("anc_sensor_01") != null), "ninguna nave se queda sin sonar")
+	astillero._de_fabrica()
+	_comprobar(not sin_defensas.call(astillero._diseno()) and astillero._diseno().modulo_en("anc_sensor_01") != null, "de fábrica le devuelve las defensas y conserva el sonar")
+	for h in astillero._huecos:
+		if h.tipo == Tipos.Hueco.MOTOR:
+			astillero._elegir(h, transmision)
+		elif h.tipo == Tipos.Hueco.DEFENSA:
+			astillero._elegir(h, null)
 	astillero.queue_free()
 	await arbol.process_frame
 	# Como al cerrar el juego y volver a abrirlo.
 	FlotaJugador.ruta = FlotaJugador.ruta
 	var d := FlotaJugador.naves()[1]
-	_comprobar(d.asignaciones.any(func(a): return a.modulo == transmision) and not d.asignaciones.any(func(a): return a.anclaje_id.begins_with("anc_antiprox")), "al volver a abrir sigue con la transmisión mejorada y sin defensas")
+	_comprobar(d.asignaciones.any(func(a): return a.modulo == transmision) and sin_defensas.call(d), "al volver a abrir sigue con la transmisión mejorada y sin defensas")
 	_comprobar(not FlotaJugador.naves()[2].asignaciones.any(func(a): return a.modulo == transmision), "y la Ascua, de fábrica")
 	for escena in ["batalla_ataque", "batalla_defensa"]:
 		var e: Node = load("res://escenas/%s.tscn" % escena).instantiate()
@@ -165,9 +175,9 @@ func _prueba_flota_jugador() -> void:
 	vieja.close()
 	FlotaJugador.ruta = FlotaJugador.ruta
 	var leidos := {}
-	for a in FlotaJugador.naves()[1].asignaciones:
-		leidos[a.anclaje_id] = a.modulo.nombre
-	_comprobar(leidos == {"anc_motor_01": transmision.nombre, "anc_torreta_01": "Torreta doble de ráfagas", "anc_torreta_02": "Torreta doble de ráfagas"}, "de una flota guardada antes vale la primera de cada clase, con sus cañones de serie %s" % leidos)
+	for id in ["anc_motor_01", "anc_torreta_01", "anc_torreta_02"]:
+		leidos[id] = FlotaJugador.naves()[1].modulo_en(id).nombre
+	_comprobar(sin_defensas.call(FlotaJugador.naves()[1]) and leidos == {"anc_motor_01": transmision.nombre, "anc_torreta_01": "Torreta doble de ráfagas", "anc_torreta_02": "Torreta doble de ráfagas"}, "de una flota guardada antes vale la primera de cada clase, con sus cañones de serie %s" % leidos)
 	_comprobar(FlotaJugador.faccion == &"forja", "una flota de antes de haber facciones es de la Forja")
 	# Cada facción conserva sus módulos, y la elegida sigue al volver a abrir.
 	FlotaJugador.faccion = &"hadal"
@@ -187,16 +197,14 @@ func _prueba_flota_jugador() -> void:
 	f.store_string("[{\"casco\": \"res://datos/cascos/forja/crisol.tres\", \"modulos\": {\"anc_torreta_01\": \"res://no_existe.tres\"}}, 3]")
 	f.close()
 	FlotaJugador.ruta = FlotaJugador.ruta
-	_comprobar(FlotaJugador.naves().size() == 3 and FlotaJugador.naves()[0].asignaciones.size() == 1 and FlotaJugador.naves()[0].asignaciones[0].modulo.nombre == "Torreta triple de ráfagas", "un módulo guardado que ya no existe vuelve al de serie")
+	_comprobar(FlotaJugador.naves().size() == 3 and sin_defensas.call(FlotaJugador.naves()[0]) and FlotaJugador.naves()[0].modulo_en("anc_torreta_01").nombre == "Torreta triple de ráfagas", "un módulo guardado que ya no existe vuelve al de serie")
 	# Guardada cuando el Martillo tenía dos tubos: los nuevos llevan lo de su lado.
 	var guiado := "res://datos/modulos/forja/torpedo_guiado.tres"
 	vieja = FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
 	vieja.store_string(JSON.stringify([{"casco": martillo, "modulos": {"anc_tubo_01": guiado, "anc_tubo_02": "res://datos/armas/forja/tubo_torpedos.tres"}}]))
 	vieja.close()
 	FlotaJugador.ruta = FlotaJugador.ruta
-	leidos = {}
-	for a in FlotaJugador.naves()[1].asignaciones:
-		leidos[a.anclaje_id] = a.modulo.resource_path
+	leidos = _guardado(1, "anc_tubo")
 	_comprobar(leidos.size() == 4 and leidos.get("anc_tubo_03") == guiado and leidos.get("anc_tubo_04") == leidos["anc_tubo_02"], "un Martillo guardado con 2 tubos sale con 4 %s" % [leidos])
 	# Guardada cuando el Crisol tenía 10 antiproximidad: cada una conserva lo de su sitio.
 	var chispas := "res://datos/modulos/forja/red_chispas.tres"
@@ -207,9 +215,7 @@ func _prueba_flota_jugador() -> void:
 	var esperado := {"anc_antiprox_01": doble, "anc_antiprox_02": doble, "anc_antiprox_04": chispas, "anc_antiprox_08": doble}
 	for vez: String in ["al leerla", "y después de guardarla otra vez"]:
 		FlotaJugador.ruta = FlotaJugador.ruta
-		leidos = {}
-		for a in FlotaJugador.naves()[0].asignaciones:
-			leidos[a.anclaje_id] = a.modulo.resource_path
+		leidos = _guardado(0, "anc_antiprox")
 		_comprobar(leidos == esperado, "un Crisol guardado con 10 antiproximidad no las mezcla, %s %s" % [vez, leidos])
 		FlotaJugador.guardar()
 	# En el Martillo, los números de antes (6) y los de ahora se pisan; aquí, en el formato más antiguo.
@@ -217,9 +223,16 @@ func _prueba_flota_jugador() -> void:
 	vieja.store_string(JSON.stringify([{"casco": martillo, "modulos": {"anc_antiprox_02": doble, "anc_antiprox_03": chispas, "anc_antiprox_04": doble, "anc_antiprox_05": chispas}}]))
 	vieja.close()
 	FlotaJugador.ruta = FlotaJugador.ruta
-	leidos = {}
-	for a in FlotaJugador.naves()[1].asignaciones:
-		leidos[a.anclaje_id] = a.modulo.resource_path
+	leidos = _guardado(1, "anc_antiprox")
 	_comprobar(leidos == {"anc_antiprox_01": doble, "anc_antiprox_02": chispas, "anc_antiprox_03": chispas}, "un Martillo guardado con 6 antiproximidad no las mezcla %s" % [leidos])
 	_borrar_flota_de_prueba()
 	FlotaJugador.ruta = FlotaJugador.ruta
+
+
+## Hueco -> archivo del módulo en la nave `i` del jugador, solo los que empiezan por `prefijo`.
+func _guardado(i: int, prefijo: String) -> Dictionary:
+	var leidos := {}
+	for a in FlotaJugador.naves()[i].asignaciones:
+		if a.anclaje_id.begins_with(prefijo):
+			leidos[a.anclaje_id] = a.modulo.resource_path
+	return leidos

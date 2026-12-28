@@ -94,6 +94,7 @@ static func equipar(disenos: Array[DisenoNave], de_fabrica := false) -> Array[Di
 ## Devuelve una nave del jugador a sus módulos de serie y guarda.
 static func restaurar(d: DisenoNave) -> void:
 	d.asignaciones = _de_serie(d.casco).copiar().asignaciones
+	_completar(d, faccion_de(d.casco).catalogo)
 	guardar()
 
 
@@ -152,6 +153,7 @@ static func _cargar() -> void:
 			var c := d.copiar()
 			c.nombre = d.casco.nombre
 			_montar_guardado(c, guardadas, FACCIONES[id].catalogo)
+			_completar(c, FACCIONES[id].catalogo)
 			_naves.append(c)
 
 
@@ -193,7 +195,8 @@ static func _renumerar(guardadas: Array) -> Array:
 
 
 ## Monta lo guardado sobre una nave de fábrica. Un hueco que no esté guardado
-## queda vacío; un módulo que ya no exista o no quepa se cambia por el de serie.
+## queda vacío (salvo lo que ponga _completar); un módulo que ya no exista o no quepa
+## se cambia por el de serie.
 static func _montar_guardado(d: DisenoNave, guardadas: Array, catalogo: CatalogoModulos) -> void:
 	# Las flotas guardadas antes traen varias naves por clase: vale la primera.
 	var suyas := guardadas.filter(func(x: Variant) -> bool:
@@ -226,6 +229,25 @@ static func _montar_guardado(d: DisenoNave, guardadas: Array, catalogo: Catalogo
 		a.modulo = m
 		nuevas.append(a)
 	d.asignaciones = nuevas
+
+
+## Llena los huecos que no pueden ir vacíos con lo de serie o, si la nave de fábrica no lo
+## trae (el sonar), con el primero del catálogo que quepa. Solo al crear la nave: lo que
+## el jugador deje vacío en el astillero se queda vacío.
+static func _completar(d: DisenoNave, catalogo: CatalogoModulos) -> void:
+	var serie := _de_serie(d.casco)
+	for a in d.casco.anclajes:
+		var tipo := Tipos.hueco_de_anclaje(a.tipo)
+		if tipo < 0 or HuecoNave.puede_ir_vacio(tipo) or d.modulo_en(a.id):
+			continue
+		var m := serie.modulo_en(a.id)
+		if m == null:
+			for otro in catalogo.de_hueco(tipo):
+				if otro.nivel == 1 and _cabe(d.casco, a.id, otro):
+					m = otro
+					break
+		if m:
+			d.montar(a.id, m, GEMA)
 
 
 static func _cabe(casco: CascoDef, id: String, m: ModuloDef) -> bool:

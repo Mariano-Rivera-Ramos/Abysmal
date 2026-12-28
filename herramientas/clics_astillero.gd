@@ -105,16 +105,16 @@ func _recorrer(segundos: float) -> void:
 func _un_paso(e: Node) -> void:
 	var opciones: Array = []
 	if e._ficha.visible:
-		opciones = e._ficha_lista.get_children().filter(func(c: Node) -> bool: return c is Button and not c.disabled and not c.is_queued_for_deletion())
+		opciones = e._ficha.lista.get_children().filter(func(c: Node) -> bool: return c is Button and not c.disabled and not c.is_queued_for_deletion())
 	var suerte := _azar.randf()
 	if not opciones.is_empty() and suerte < 0.55:
 		var o: Button = opciones[_azar.randi() % opciones.size()]
-		_apuntar("%s · %s: elegir la opción %d de %d" % [e._diseno().nombre, e._hueco_sel.titulo if e._hueco_sel else "-", o.get_index(), e._ficha_lista.get_child_count()])
+		_apuntar("%s · %s: elegir la opción %d de %d" % [e._diseno().nombre, e._ficha.hueco.titulo if e._ficha.hueco else "-", o.get_index(), e._ficha.lista.get_child_count()])
 		await _clic(o)
 	elif suerte < 0.8:
 		var h = e._huecos[_azar.randi() % e._huecos.size()]
 		_apuntar("%s · abrir %s" % [e._diseno().nombre, h.titulo])
-		await _clic(h.boton)
+		await _clic(e._recuadros[h].boton)
 	elif suerte < 0.86:
 		var n := _azar.randi_range(1, 3)
 		_apuntar("tecnología %d" % n)

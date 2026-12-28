@@ -68,7 +68,7 @@ $Tabla = @(
 	@("^nucleo/ambiente/(atmosfera|perfil_atmosfera|zona_atmosfera|luces_ambiente|roca_abismo)|^datos/atmosferas/", "atmosferas gestor_luces", "tranquilo batalla", "una"),
 	@("^nucleo/ambiente/|^datos/terreno/|^escenas/mapas/", "mapas vision movimiento batallas", "tranquilo batalla", "una"),
 
-	@("^nucleo/naves/flota_jugador", "astillero armas_forja batallas titulo", "", "una"),
+	@("^nucleo/naves/(flota_jugador|hueco_nave)", "astillero armas_forja batallas titulo", "", "una"),
 	@("^nucleo/naves/fabrica_naves", "movimiento batallas menus", "", "una"),
 	@("^nucleo/naves/|^modelos/|^arte/", "modelos tiro astillero", "tranquilo batalla", "dos"),
 
@@ -81,7 +81,7 @@ $Tabla = @(
 	@("^escenas/capturas/", "guiones_de_captura", "", "una"),
 	@("^escenas/(titulo|seleccion_rango)\.", "titulo", "", "una"),
 	@("^escenas/glosario\.", "menus ayuda_en_batalla", "", "una"),
-	@("^escenas/astillero\.", "astillero titulo", "", "una"),
+	@("^escenas/astillero[./]", "astillero titulo", "", "una"),
 	@("^escenas/(editor|batalla_editor)\.", "editor editor_hadal titulo", "", "una"),
 	@("^escenas/(escaramuza|batalla_escaramuza)\.", "escaramuza titulo", "", "una"),
 	@("^escenas/batalla_defensa\.", "batalla_defensa escaramuza titulo", "", "una"),

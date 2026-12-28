@@ -252,6 +252,11 @@ Generado con `python3 herramientas/guardian/catalogo.py`: no lo edites a mano. L
 - `faccion_de(casco: CascoDef) -> FaccionDef`: La facción que tiene ese casco entre sus naves de serie, o null.
 - `cambia_el_canon(casco: CascoDef, id: String, m: ModuloDef) -> bool`: En los huecos de torreta se elige la munición, no el cañón: siempre es del tamaño y con los cañones del de serie.
 
+**`HuecoNave`** · `nucleo/naves/hueco_nave.gd`
+
+- `puede_ir_vacio(tipo_hueco: int) -> bool`: Los demás llevan siempre algo: sin ellos la nave no se mueve, no ve o no pelea.
+- `de_casco(casco: CascoDef, caja: AABB) -> Array[HuecoNave]`: Los del casco, con sus anclajes agrupados como en la tabla de la biblia.
+
 **`LucesNave`** · `nucleo/naves/luces_nave.gd`
 
 - `fijar(raiz: Node, grupo: StringName, factor: float) -> int`: Pone el brillo de un grupo a `factor` veces su valor original (0 = apagado).
