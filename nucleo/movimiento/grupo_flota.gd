@@ -39,6 +39,8 @@ const AVANCE_MINIMO := 0.25
 const DE_LADO := 1.5
 ## Por mucho que se retrase una nave, el centro no baja de esta fracción.
 const ESPERA_MINIMA := 0.3
+## Metros a los que el centro da por pasado un recodo de su ruta.
+const RECODO := 25.0
 ## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
 ## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
 const SIGILO := 0.5
@@ -85,8 +87,6 @@ var _sitio_ajuste := Vector3.INF
 var _clave_finales := []
 var _finales: Array[Vector3] = []
 var _tramo_centro := 1
-## Metros a los que el centro da por pasado un recodo de su ruta.
-const RECODO := 25.0
 ## Hacia dónde avanzaba el centro en el último paso.
 var _avance := Vector3.ZERO
 ## La formación va de proa (1) o de popa (-1), ahora y en cada tramo de la ruta.
