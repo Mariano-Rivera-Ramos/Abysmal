@@ -67,7 +67,35 @@ func _prueba_final_batalla() -> void:
 	e.arca.recibir_dano(10000.0)
 	e._revisar_final()
 	_comprobar(e.terminada and _textos(e.hud._final).contains("Victoria") and _textos(e.hud._final).contains("Naves perdidas: 1 de %d" % cuantas), "hundir el Crisol es victoria aunque queden otras, y cuenta las perdidas")
+	# Lo que la batalla deja por el camino: roca mordida, efectos en el agua y una recarga a medias.
+	var relieve := e._mapa.get_node("Relieve") as MapaAbismo
+	var g := relieve.relieve
+	var roca := Vector3.INF
+	for i in g.abierto.size():
+		if g.abierto[i] == 0 and g.dist_a_abierto[i] > 30.0:
+			roca = Vector3(g.origen.x + (i % g.puntos.x) * g.resolucion, 0, g.origen.y + (i / g.puntos.x) * g.resolucion)
+			break
+	relieve.morder(relieve.global_position + roca, 60.0, 500.0)
+	relieve._process(0.0)
+	var mordida := relieve.es_navegable(relieve.global_position + roca)
+	EfectosArmas.explosion(e.partida, e.salida(), 20.0, Color.WHITE, 10.0, 60.0)
+	SistemaVision.destello_revelador(e.arca.nave.global_position, 100.0, 60.0)
+	e.vision._calcular(1.0)
+	var alumbrado: bool = e.vision.visibilidad_en(e.pos_arca()) > 0.5
+	Sonidos.tocar(e.arca.nave, e.pos_arca(), Sonidos.TORPEDO)
+	await arbol.process_frame
+	var restos := []
+	restos.append_array(e.find_children("Sonidos", "", true, false))
+	var suena := not restos.is_empty()
+	restos.append_array(e.find_children("Rafagas*", "GPUParticles3D", true, false))
+	var crisol_viejo: ArmamentoNave = e.arca
 	e.repetir_batalla()
+	_comprobar(suena and restos.all(func(n: Variant) -> bool: return not is_instance_valid(n)), "repetir corta las burbujas y los sonidos de antes")
+	e.vision._calcular(0.1)
+	_comprobar(alumbrado and e.vision.visibilidad_en(e.pos_arca()) < 0.1 and not e.vision.explorado_en(e.pos_arca()), "y lo que se veía no queda alumbrado ni explorado")
+	_comprobar(e.partida.get_children().all(func(n: Node) -> bool: return not (n is ExplosionSubmarina or n is Torpedo or n is DisparoArma)), "repetir no deja nada de antes en el agua")
+	_comprobar(mordida and not relieve.es_navegable(relieve.global_position + roca), "la roca vuelve a estar entera")
+	_comprobar(not is_instance_valid(crisol_viejo) and e.arca.dano_recibido == 0.0 and e.arca.nave.name == "Arca enemiga", "y el Crisol enemigo es otro, sin nada de lo que llevaba")
 	await arbol.process_frame
 	e._revisar_final()
 	_comprobar(not e.terminada and e.hud._final == null and e.motores.size() == cuantas and e.enemigos().size() == 6, "repetir empieza otra batalla entera")

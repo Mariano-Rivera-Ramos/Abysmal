@@ -51,6 +51,10 @@ const SEPARACION_MAX := 600.0
 
 @onready var _recuadro: RecuadroSeleccion = $Interfaz/Recuadro
 
+## Todo lo que hay en el agua en esta batalla: naves, grupos, disparos y efectos (salen junto a la nave
+## que los crea). Repetirla es tirarlo entero.
+@onready var partida := _nueva_partida()
+
 var motores: Array[MotorNave] = []
 var grupos: Array[GrupoFlota] = []
 var seleccion: Array[MotorNave] = []
@@ -86,10 +90,31 @@ func _ready() -> void:
 	_mat_sel = DibujoOrdenes.material(DibujoOrdenes.COLOR_SELECCION)
 	_mat_rojo = DibujoOrdenes.material(Color(1.0, 0.15, 0.1))
 	_luz = _crear_luz_de_trabajo()
-	crear_flota(5)
+	crear_flota(_tamano)
 	var carpeta := Capturas.argumento("--capturas")
 	if carpeta != "":
 		_capturar(carpeta)
+
+
+func _nueva_partida() -> Node3D:
+	var p := Node3D.new()
+	p.name = "Partida"
+	p.add_to_group(EfectosArmas.GRUPO_PARTIDA)
+	add_child(p)
+	return p
+
+
+## Quita todo lo de la batalla en curso. Cada escena añade lo suyo.
+func _vaciar() -> void:
+	partida.free()
+	partida = _nueva_partida()
+	motores.clear()
+	grupos.clear()
+	seleccion.clear()
+	_anillos.clear()
+	_rojas.clear()
+	_der_desde = null
+	_aviso_t = 0.0
 
 
 # --- Flota ----------------------------------------------------------------------
@@ -149,7 +174,7 @@ func _nombre_nave(diseno: DisenoNave) -> String:
 
 func _nave(diseno: DisenoNave, pos: Vector3) -> MotorNave:
 	pos.y = PLANO + (10.0 if diseno.casco.tonelaje == Tipos.Tonelaje.INSIGNIA else 0.0)
-	var arm := FabricaNaves.crear(self, diseno, 0, pos, -PI * 0.5, _nombre_nave(diseno))
+	var arm := FabricaNaves.crear(partida, diseno, 0, pos, -PI * 0.5, _nombre_nave(diseno))
 	var m := MotorNave.montar(arm.nave, diseno.casco)
 	arm.hundida.connect(_al_hundirse.bind(m))
 	_anillos[m] = _anillo(m.radio * 1.05, maxf(2.0, m.radio * 0.06), _mat_sel)
@@ -173,7 +198,7 @@ func _nuevo_grupo(lista: Array[MotorNave]) -> GrupoFlota:
 	var g := GrupoFlota.new()
 	g.en_formacion = en_formacion
 	g.sin_ruta.connect(_avisar_sin_ruta)
-	add_child(g)
+	partida.add_child(g)
 	grupos.append(g)
 	return g
 
@@ -466,7 +491,7 @@ func _soltar_derecho(pos: Vector2, en_cola := false) -> void:
 ## Aro plano alrededor de una nave (`radio` interior y `grosor` en metros).
 func _anillo(radio: float, grosor: float, material: Material) -> MeshInstance3D:
 	var aro := DibujoOrdenes.aro(radio, grosor, material)
-	add_child(aro)
+	partida.add_child(aro)
 	return aro
 
 

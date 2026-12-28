@@ -332,9 +332,12 @@ static func soltar_y_borrar(emisor: GeometryInstance3D, despues: float) -> void:
 	t.timeout.connect(emisor.queue_free)
 
 
-## La escena de `nodo` (o su pantallita): lo compartido que cuelga de ella se va con ella.
+## Grupo del nodo del que cuelga lo que hay en el agua en una batalla.
+const GRUPO_PARTIDA := &"partida"
+
+## La batalla en curso de `nodo`, su pantallita o su escena: lo compartido que cuelga de ella se va con ella.
 static func escena_de(nodo: Node) -> Node:
-	while not nodo is SubViewport and nodo.get_parent() != nodo.get_tree().root:
+	while not nodo is SubViewport and not nodo.is_in_group(GRUPO_PARTIDA) and nodo.get_parent() != nodo.get_tree().root:
 		nodo = nodo.get_parent()
 	return nodo
 

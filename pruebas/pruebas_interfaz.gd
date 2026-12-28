@@ -129,7 +129,7 @@ func _prueba_punteria_bengalas() -> void:
 	# Separados más que RADIO_CLIC en píxeles fijos: la ventana sin pantalla es diminuta.
 	var centro: Vector2 = arbol.root.get_visible_rect().size * 0.5
 	var donde := [centro - Vector2(40, 0), centro, centro + Vector2(40, 0)]
-	var en_agua := func() -> int: return e.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
+	var en_agua := func() -> int: return e.partida.get_children().filter(func(n): return n is Bengala and not n.is_queued_for_deletion()).size()
 	var recargar := func() -> void:
 		for m in e.motores:
 			ArmamentoNave.de(m.nave).espera_bengala = 0.0

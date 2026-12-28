@@ -18,8 +18,6 @@ const CARMESI := preload("res://datos/afinaciones/carmesi_fuego.tres")
 const TECLAS_DE_PRUEBA: Array[Key] = [KEY_J, KEY_L, KEY_N, KEY_R, KEY_T, KEY_V, KEY_X, KEY_Z]
 
 var mapa: MapaEscaramuza
-## Los torpedos o el Aliento han mordido la roca: ya no es igual para los dos.
-var _roca_mordida := false
 var _faccion := FlotaJugador.faccion
 
 
@@ -43,20 +41,6 @@ func _enter_tree() -> void:
 	mapa.name = "MapaPrueba"
 	add_child(mapa)
 	move_child(mapa, 0)
-
-
-func _ready() -> void:
-	super()
-	mapa.relieve.relieve_mordido.connect(func(_zona): _roca_mordida = true)
-
-
-func reiniciar_con_dificultad(i: int) -> void:
-	if _roca_mordida:
-		mapa.relieve.regenerar()
-		# La niebla relee las alturas de todo el mapa.
-		mapa.relieve.relieve_mordido.emit(Rect2(-mapa.relieve.tamano * 0.5, mapa.relieve.tamano))
-		_roca_mordida = false
-	super(i)
 
 
 func _avisar_ataque() -> void:

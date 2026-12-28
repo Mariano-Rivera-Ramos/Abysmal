@@ -103,6 +103,8 @@ func _ready() -> void:
 	hud.name = "HudBatalla"
 	hud.escena = self
 	$Interfaz.add_child(hud)
+	if Capturas.argumento("--capturas") == "":
+		_tamano = tamano_inicial
 	super()
 	_crear_enemigas()
 	_texto.visible = false
@@ -110,7 +112,6 @@ func _ready() -> void:
 	_solo_luz_natural = true
 	_aplicar_luz_natural()
 	if not _automatico:
-		crear_flota(tamano_inicial)
 		get_window().mode = Window.MODE_MAXIMIZED
 
 
@@ -136,37 +137,27 @@ func _guardar_dificultad(i: int) -> void:
 func reiniciar_con_dificultad(i: int) -> void:
 	# En Línea, como al abrir la escena: sin círculos de luz.
 	_solo_luz_natural = true
-	poner_nivel(i)  # cambia el perfil y borra lo explorado
+	poner_nivel(i)
 	vision.activa = true
-	vision.contactos.clear()
-	vision.identificadas.clear()
-	get_tree().call_group(PingSonar.GRUPO, &"queue_free")
-	_atacantes.clear()
-	_persecuciones.clear()
-	_sueltas.clear()
-	_automaticas.clear()
-	Hundimiento.limpiar(self)
-	if arca.esta_hundida:
-		_crear_arca()
-	arca.dano_recibido = 0.0
-	arca.reiniciar_esperas()
-	arca.fuego_libre = false
-	_registro.clear()
-	_impactos.clear()
-	impactos_martillo = 0
-	dano_martillo = 0.0
-	# Lo que siga en el agua (disparos, torpedos, bengalas) se va con la flota que lo lanzó.
-	for c in get_children():
-		if c is DisparoArma or c is Torpedo or c is Bengala or c is BrasaBengala:
-			c.queue_free()
+	(_mapa.get_node("Relieve") as MapaAbismo).reparar()
+	_vaciar()
 	# Formación de salida y sin fuego libre, como al abrir la escena.
 	tipo = FormacionFlota.Tipo.ESCOLTA
 	crear_flota(_tamano)
 	fuego_libre(false, motores)
-	_reponer_enemigas()
+	_crear_enemigas()
 	terminada = false
-	bengalas.reiniciar()
 	hud.reiniciar()
+
+
+func _vaciar() -> void:
+	super()
+	enemigas.clear()
+	ias.clear()
+	_dormidas.clear()
+	_nodos_ia.clear()
+	impactos_martillo = 0
+	dano_martillo = 0.0
 
 
 # --- Final de la batalla --------------------------------------------------------------
@@ -263,7 +254,7 @@ func _crear_oidos() -> void:
 	oidos = OidosBando.new()
 	oidos.bando = 1
 	oidos.perfil = vision.perfil
-	add_child(oidos)
+	partida.add_child(oidos)
 	_nodos_ia.append(oidos)
 
 
@@ -273,7 +264,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 	var lista: Array[MotorNave] = []
 	for i in disenos.size():
 		var d: DisenoNave = disenos[i]
-		var arm := FabricaNaves.crear(self, d, 1, Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z), PI * 0.5,
+		var arm := FabricaNaves.crear(partida, d, 1, Vector3(puntos[0].x + i * 60.0, PLANO, puntos[0].z), PI * 0.5,
 				"%s enemiga %s %d" % [nombre, d.casco.nombre, i + 1], _afinacion_enemiga())
 		arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 		var m := MotorNave.montar(arm.nave, d.casco)
@@ -285,7 +276,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 	enemigas.append_array(lista)
 	lista.append_array(ya_creadas)
 	var g := GrupoFlota.new()
-	add_child(g)
+	partida.add_child(g)
 	g.formar(lista, formacion, separacion_)
 	# Que empiecen ya en su puesto.
 	var puestos := g.puestos_mundo()
@@ -297,7 +288,7 @@ func _crear_ia(nombre: String, disenos: Array, puntos: Array[Vector3], formacion
 	ia.oidos = oidos
 	ia.puntos = puntos.duplicate()
 	ia.estado_cambiado.connect(func(e): print("%6.1f s  %s: %s" % [Time.get_ticks_msec() / 1000.0, nombre, IaFlota.NOMBRES[e]]))
-	add_child(ia)
+	partida.add_child(ia)
 	ias.append(ia)
 	_nodos_ia.append_array([g, ia])
 	return ia
@@ -624,7 +615,7 @@ func _capturar_bengalas(carpeta: String) -> void:
 		await _esperar(0.3)
 		await _foto(carpeta, "bengalas_%s_1_zonas" % nombre)
 		_clic_bengala(Vector2(1160, 330))
-		var encendidas := func(): return get_children().filter(func(n): return n is Bengala and n.encendida()).size() == 3
+		var encendidas := func(): return partida.get_children().filter(func(n): return n is Bengala and n.encendida()).size() == 3
 		await _hasta(encendidas, 30.0)
 		await _esperar(1.0)
 		await _foto(carpeta, "bengalas_%s_2_encendidas" % nombre)

@@ -129,7 +129,7 @@ func _afinacion_enemiga() -> Afinacion:
 
 ## Una nave enemiga que no se mueve ni dispara por su cuenta.
 func _crear_quieta(diseno: DisenoNave, nombre: String, pos: Vector3, rumbo: float) -> ArmamentoNave:
-	var arm := FabricaNaves.crear(self, diseno, 1, pos, rumbo, nombre, _afinacion_enemiga())
+	var arm := FabricaNaves.crear(partida, diseno, 1, pos, rumbo, nombre, _afinacion_enemiga())
 	arm.giro_grados_s = 0.0
 	arm.impacto.connect(_al_impacto.bind(arm.nave.name))
 	arm.hundida.connect(_al_hundirse_enemiga)
@@ -159,6 +159,17 @@ func _reponer_arca() -> void:
 	if arca.esta_hundida:
 		Hundimiento.limpiar(self, 1)
 		_crear_arca()
+
+
+func _vaciar() -> void:
+	vision.olvidar_todo()
+	punteria_aliento.cancelar()
+	bengalas.reiniciar()
+	super()
+	for d: Dictionary in [_atacantes, _persecuciones, _sueltas, _automaticas, _alto_fuego, _aros_objetivo, _impactos]:
+		d.clear()
+	_registro.clear()
+	_crear_arca()
 
 
 func _disenos_flota(n: int) -> Array[DisenoNave]:
@@ -664,7 +675,7 @@ func lanzar_bengalas(zonas: Array[Vector3]) -> int:
 
 func _lanzar_bengala_de(m: MotorNave, p: Vector3) -> Bengala:
 	ArmamentoNave.de(m.nave).espera_bengala = BENGALA.recarga_bengala
-	return Bengala.lanzar(self, m.nave.global_position, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
+	return Bengala.lanzar(partida, m.nave.global_position, Vector3(p.x, maxf(p.y, 0.0) + 60.0, p.z), BENGALA)
 
 
 ## Las elegidas (todas, si no hay ninguna) con su bengala cargada.
@@ -845,7 +856,7 @@ func _centro_flota() -> Vector3:
 func _hasta_varios_disparando(n: int, tope: float) -> void:
 	var varias := func() -> bool:
 		var tiradores := {}
-		for d in get_children():
+		for d in partida.get_children():
 			if d is DisparoArma and is_instance_valid(d.tirador) and d.tirador != arca.nave:
 				tiradores[d.tirador] = true
 		return tiradores.size() >= n
@@ -1033,7 +1044,7 @@ func _capturar_apagavelas(carpeta: String) -> void:
 		await _foto_parada(carpeta, "carga_%04.1fs" % s, nave.global_position, 330.0, -30.0)
 	await _hasta(func(): return arm.estado_aliento != ArmamentoNave.EstadoAliento.CARGANDO)
 	var pulso: PulsoApagavelas = null
-	for h in get_children():
+	for h in partida.get_children():
 		if h is PulsoApagavelas:
 			pulso = h
 	for d in [60.0, 250.0, 500.0]:

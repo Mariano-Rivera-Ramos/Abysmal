@@ -251,6 +251,13 @@ func olvidar_todo() -> void:
 	identificadas.clear()
 	_pos_previa.clear()
 	_ruido.clear()
+	_huellas.clear()
+	# Sin esto, lo que se veía hace un momento se desvanece y vuelve a contar como explorado.
+	for i in _activas:
+		_visible[i] = 0.0
+		_datos[i * 2] = 0
+	_activas.clear()
+	_destellos = _destellos.filter(func(d: Array) -> bool: return not zona.has_point(Vector2(d[0].x, d[0].z)))
 	_reiniciar_memoria()
 
 
