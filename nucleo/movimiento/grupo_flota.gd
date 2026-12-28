@@ -4,8 +4,8 @@
 ## (un poco menos, para que todas puedan seguirla); si el destino queda detrás,
 ## retrocede entera sin dar la vuelta. La más grande (`motores[0]`) es la líder: va en
 ## el centro, y en los recodos el rumbo gira con ella, sin pararse a esperar a las de
-## fuera. Las demás giran por su cuenta y aceleran o frenan hacia su puesto. El centro afloja si alguna se queda muy atrás, salvo
-## por las rápidas, que lo alcanzan en marcha.
+## fuera. Las demás giran por su cuenta y aceleran o frenan hacia su puesto. El centro
+## afloja si alguna se queda muy atrás, salvo por las rápidas, que lo alcanzan en marcha.
 ##
 ## Las naves toman su puesto de camino: al salir una orden los puestos ya miran hacia
 ## la marcha y ninguna se aleja de su sitio final para colocarse (`_hacia_el_final`).
@@ -42,6 +42,9 @@ const DE_LADO := 1.5
 const ESPERA_MINIMA := 0.3
 ## Metros a los que el centro da por pasado un recodo de su ruta.
 const RECODO := 25.0
+## Al girar en el sitio los puestos saltan como mucho esto; el resto lo giran al paso de
+## la formación. De golpe, en media vuelta todas cruzarían por el centro a la vez.
+const SALTO_EN_EL_SITIO := deg_to_rad(97.0)
 ## Marchas: fracción de la velocidad máxima de cada nave. Un clic manda en
 ## sigilo (el sonar pasivo enemigo no la oye); doble clic, a toda máquina.
 const SIGILO := 0.5
@@ -255,7 +258,11 @@ func _encarar(camino: PackedVector3Array) -> void:
 	_sentido = _sentidos[k]
 	var de_marcha := MotorNave.rumbo_de(salida * _sentido)
 	var sin_recodos := k == camino.size() - 1
-	rumbo = rumbo_final if sin_recodos and salida.length() <= _metros_de_giro(de_marcha) else de_marcha
+	if sin_recodos and salida.length() <= _metros_de_giro(de_marcha):
+		var giro := wrapf(rumbo_final - rumbo, -PI, PI)
+		rumbo = wrapf(rumbo + clampf(giro, -SALTO_EN_EL_SITIO, SALTO_EN_EL_SITIO), -PI, PI)
+	else:
+		rumbo = de_marcha
 
 
 ## Metros antes del destino en los que la formación, si va mirando a `desde`, empieza a

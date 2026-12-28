@@ -3388,6 +3388,7 @@ func _prueba_despegue() -> void:
 	_prueba_recodo_de_grupo()
 	_prueba_recodo_con_lider()
 	_prueba_punta_en_la_roca()
+	_prueba_giro_sin_rozarse()
 
 
 ## En un recodo cerrado la formación gira con la más grande, sin pararse a que las de
@@ -3427,6 +3428,47 @@ func _prueba_recodo_con_lider() -> void:
 		for m in lista:
 			m.nave.free()
 		g.free()
+
+
+## Al girar la formación en el sitio, ningún casco roza a otro ni las naves dudan entre
+## ir de proa y de popa.
+func _prueba_giro_sin_rozarse() -> void:
+	for flota: Array in [["crisol", "martillo", "martillo", "ascua", "ascua", "ascua"], ["martillo", "martillo", "ascua", "ascua", "ascua"]]:
+		for tipo: FormacionFlota.Tipo in FormacionFlota.NOMBRES:
+			for grados: float in [90.0, 180.0]:
+				var lista: Array[MotorNave] = []
+				for nombre in flota:
+					lista.append(_nave_de_medidas(nombre, Vector3(lista.size() * 70, 0, 0)))
+				var g := GrupoFlota.new()
+				root.add_child(g)
+				g.set_physics_process(false)
+				g.formar(lista, tipo, 160.0)
+				g.rumbo = 0.0
+				var puestos := g.puestos_mundo()
+				for i in lista.size():
+					g.motores[i].nave.global_position = puestos[i]
+					g.motores[i].nave.rotation.y = 0.0
+				g.mover_a(g.centro, deg_to_rad(grados))
+				var holgura := INF
+				var cambios := 0
+				var iban := lista.map(func(_m): return 0.0)
+				var t := 0.0
+				while t < 90.0 and (t < 1.0 or g.ocupado() or g.desorden() > 15.0 or absf(wrapf(g.rumbo - g.rumbo_final, -PI, PI)) > 0.01):
+					_simular_grupo(g, 1.0 / 30.0, func(): return false)
+					t += 1.0 / 30.0
+					for i in lista.size():
+						var v := lista[i].velocidad
+						if absf(v) > 1.0:
+							if v * iban[i] < 0.0:
+								cambios += 1
+							iban[i] = v
+						for j in i:
+							holgura = minf(holgura, lista[i].holgura_con(lista[j]).holgura)
+				_comprobar(holgura >= MotorNave.MARGEN_NAVES and t < 45.0 and cambios <= lista.size(),
+						"%s, %s, giro de %.0f° en el sitio: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [flota[0], FormacionFlota.NOMBRES[tipo], grados, holgura, t, float(cambios) / lista.size()], "GrupoFlota._encarar")
+				for m in lista:
+					m.nave.free()
+				g.free()
 
 
 ## Junto a la roca: ni da por bueno un giro en el que la punta la roza, ni duda entre

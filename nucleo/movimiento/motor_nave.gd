@@ -42,6 +42,8 @@ const VELOCIDAD_TAPADA := 1.0
 const MARGEN_ROCA := 10.0
 ## Metros de agua que deja una nave con las demás, además de su ancho.
 const MARGEN_NAVES := 8.0
+## Segundos por delante con los que cuenta al apartarse de una nave que se le acerca.
+const PREVER := 1.0
 ## Las chicas rodean a las grandes de su bando a esta distancia del casco (m)...
 const MARGEN_RODEO := 10.0
 ## ...cuentan con lo que la grande va a avanzar en estos segundos...
@@ -187,6 +189,8 @@ static func de(n: Node) -> MotorNave:
 ## Ir a `punto` y, al llegar, girar hasta mirar a `rumbo` (radianes, como
 ## rotation.y; NAN = como llegue).
 func ir_a(punto: Vector3, rumbo := NAN) -> void:
+	if distancia_plana(punto, _destino) > LLEGADA:
+		_salir_de_proa()
 	_ruta = PackedVector3Array()
 	_destino = punto
 	_vel_destino = Vector3.ZERO
@@ -199,6 +203,8 @@ func ir_por(ruta: PackedVector3Array, rumbo := NAN) -> void:
 	if ruta.size() <= 1:
 		ir_a(ruta[0] if ruta.size() == 1 else nave.global_position, rumbo)
 		return
+	if distancia_plana(ruta[ruta.size() - 1], _destino) > LLEGADA:
+		_salir_de_proa()
 	_ruta = ruta
 	_tramo = 1
 	_sentidos = planear_sentidos(ruta, nave.rotation.y, _sentido, rumbo)
@@ -226,7 +232,14 @@ func orden_nueva(punto: Vector3) -> void:
 	if atascada and _hacia_orden != Vector3.ZERO and hacia.angle_to(_hacia_orden) < OTRA_DIRECCION:
 		return
 	_hacia_orden = hacia
+	_salir_de_proa()
 	soltar_despegue()
+
+
+## Una nave quieta no va ya de popa: en la duda, sale de proa.
+func _salir_de_proa() -> void:
+	if absf(velocidad) < 0.5:
+		_sentido = 1.0
 
 
 ## Olvida el atasco en el que estuviera.
@@ -430,7 +443,9 @@ func paso(delta: float) -> void:
 			else:
 				objetivo_vel = _sentido_despegue * velocidad_max * DESPEGUE
 	else:
-		_sentido = 1.0
+		# Con una orden conserva el sentido: si la empujan un poco en su sitio, no duda.
+		if not _activo:
+			_sentido = 1.0
 		var quieta := _rumbo_quieta(delta)
 		if not is_nan(quieta):
 			giro = wrapf(quieta - nave.rotation.y, -PI, PI)
@@ -678,11 +693,14 @@ func _apartarse(otras: Array[MotorNave]) -> Vector3:
 	var empuje := Vector3.ZERO
 	var margen := MARGEN_NAVES + ancho
 	for m in otras:
-		if not _puede_estar_a(m, margen) or _me_cede_el_paso(m):
+		var relativa := m.proa() * m.velocidad - proa() * velocidad
+		if not _puede_estar_a(m, margen + relativa.length() * PREVER) or _me_cede_el_paso(m):
 			continue
 		var h := holgura_con(m)
-		if h.holgura < margen:
-			empuje += (h.dir as Vector3) * (margen - float(h.holgura)) * 0.8
+		# Lo que quedará entre los dos cascos si siguen acercándose así.
+		var quedara: float = h.holgura - maxf(relativa.dot(h.dir), 0.0) * PREVER
+		if quedara < margen:
+			empuje += (h.dir as Vector3) * (margen - quedara) * 0.8
 	return empuje.limit_length(velocidad_max * 0.5)
 
 
