@@ -175,7 +175,7 @@ func _diseno_crisol(casco: CascoDef) -> void:
 		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_titan.tres")),
 		Comun.asignacion("anc_aliento_01", load(ARMAS + "aliento_batis.tres"), load(GEMAS + "gema_titan.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble_pesada"], 0, 10))
+	d.asignaciones.append_array(_armas(["torreta_triple", "torreta_doble_pesada"], 0, 4))
 	Comun.guardar(d, "res://datos/cascos/forja/diseno_crisol.tres")
 
 
@@ -187,5 +187,5 @@ func _diseno_martillo(casco: CascoDef) -> void:
 	d.asignaciones = [
 		Comun.asignacion("anc_motor_01", load("res://datos/modulos/motor_gema.tres"), load(GEMAS + "gema_fumarola.tres")),
 	]
-	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 4, 6))
+	d.asignaciones.append_array(_armas(["torreta_doble", "torreta_doble"], 4, 4))
 	Comun.guardar(d, "res://datos/cascos/forja/diseno_martillo.tres")

@@ -1579,7 +1579,7 @@ func _prueba_puntos_gema() -> void:
 ## una gema, que lleven zonas y que su diseño monte las armas que pidió Mariano.
 func _prueba_modelos_hadal() -> void:
 	print("Modelos de Hadal")
-	for par in [["tenebrario", "crisol", 14, 0, 10], ["sepulcro", "martillo", 2, 2, 4], ["vigilia", "ascua", 3, 2, 4]]:
+	for par in [["tenebrario", "crisol", 14, 0, 4], ["sepulcro", "martillo", 2, 2, 4], ["vigilia", "ascua", 3, 2, 4]]:
 		var nave := (load("res://modelos/hadal/%s.glb" % par[0]) as PackedScene).instantiate()
 		var ref := (load("res://modelos/forja/%s.glb" % par[1]) as PackedScene).instantiate()
 		var a := _peso(nave)
@@ -1631,7 +1631,7 @@ func _prueba_modelo_crisol() -> void:
 	var a := casco.anclajes
 	_comprobar(_contar(a, Tipos.TipoAnclaje.ALIENTO) == 1, "1 Aliento de Batis")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TORRETA) == 2, "2 torretas (triple delante, doble pesada en la popa)")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 10, "10 antiproximidad (5 por lado)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.TUBO_PROA) == 0, "sin torpedos")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) == 2, "una chimenea de purga por torreta")
 	var aliento := casco.buscar_anclaje("anc_aliento_01")
@@ -2529,7 +2529,7 @@ func _prueba_modelo_martillo() -> void:
 	var tubos := a.filter(func(x): return x.tipo == Tipos.TipoAnclaje.TUBO_PROA)
 	_comprobar(tubos.size() == 4 and tubos.filter(func(x): return x.posicion.x > 0.0).size() == 2, "4 tubos de torpedos, dos por lado")
 	_comprobar(_contar(a, Tipos.TipoAnclaje.PURGA) == 2, "una chimenea de purga por torreta")
-	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 6, "6 antiproximidad (3 por lado)")
+	_comprobar(_contar(a, Tipos.TipoAnclaje.ANTIPROX) == 4, "4 antiproximidad (2 por lado)")
 	var t1 := casco.buscar_anclaje("anc_torreta_01")
 	var t2 := casco.buscar_anclaje("anc_torreta_02")
 	_comprobar(t1 != null and t2 != null and t1.posicion.z < 0.0 and t2.posicion.z > 0.0, "una torreta a proa y otra a popa")
@@ -2601,8 +2601,8 @@ func _prueba_zonas_forja() -> void:
 		var peor := 99
 		for lado in [["babor", -1.0], ["estribor", 1.0]]:
 			for k in 21:
-				# Un torpedo que va a ese tramo, a 100 m: aún da tiempo a derribarlo.
-				var punto := Vector3(lado[1] * 100.0, 0.0, lerpf(-0.5, 0.5, k / 20.0) * largo)
+				# Un torpedo que va a ese tramo, a dos tercios del alcance: aún da tiempo a derribarlo.
+				var punto := Vector3(lado[1] * alcance * 2.0 / 3.0, 0.0, lerpf(-0.5, 0.5, k / 20.0) * largo)
 				var cubren := 0
 				for x in a:
 					var hacia: Vector3 = punto - x.posicion
@@ -2610,7 +2610,8 @@ func _prueba_zonas_forja() -> void:
 					if x.tipo == Tipos.TipoAnclaje.ANTIPROX and x.zona == lado[0] and hacia.length() <= alcance and giro <= deg_to_rad(x.arco_grados * 0.5):
 						cubren += 1
 				peor = mini(peor, cubren)
-		_comprobar(peor >= 2, "%s: ningún tramo del costado queda sin al menos 2 antiproximidad (%d)" % [nombre, peor])
+		var minimo := 1 if nombre == "crisol" else 2  # con 2 por lado en 180 m, cada una cubre su mitad
+		_comprobar(peor >= minimo, "%s: a cada tramo del costado lo cubren al menos %d antiproximidad (%d)" % [nombre, minimo, peor])
 		# Estribor y luego babor, de proa a popa: las flotas guardadas recuerdan cada módulo por su número.
 		var orden_mal := _antiprox_desordenadas(a)
 		_comprobar(orden_mal.is_empty(), "%s: las antiproximidad se numeran por estribor y luego por babor, de proa a popa %s" % [nombre, orden_mal])
@@ -2717,7 +2718,9 @@ func _prueba_armas_forja() -> void:
 	_comprobar(tubo.alcance_max == 500.0 and is_equal_approx(tubo.dano_a_distancia(450.0), 80.0), "torpedo: 500 m y 80 sin caída")
 	_comprobar(is_equal_approx(tubo.segundos_por_ciclo(), 20.0), "torpedo: recarga de 20 s")
 	var ap: ArmaDef = load(dir + "antiproximidad.tres")
-	_comprobar(ap.alcance_max == 150.0 and is_equal_approx(ap.prob_derribo_torpedo, 0.3), "antiproximidad: 150 m y 30 % de derribo")
+	_comprobar(ap.alcance_max == 112.5 and is_equal_approx(ap.prob_derribo_torpedo, 0.3), "antiproximidad: 112,5 m y 30 % de derribo")
+	for m: String in ["antiprox_doble", "red_chispas"]:
+		_comprobar((load("res://datos/modulos/forja/%s.tres" % m) as ArmaDef).alcance_max == ap.alcance_max, "%s: el mismo alcance que la de serie" % m)
 	var al: AlientoDef = load(dir + "aliento_batis.tres")
 	_comprobar(is_equal_approx(al.dano_explosion(0.0, 0.0), 450.0), "Aliento: 450 en el centro")
 	_comprobar(al.dano_explosion(0.0, 81.0) == 0.0, "Aliento: nada fuera de 80 m")
@@ -4459,7 +4462,7 @@ func _prueba_modulos_en_batalla() -> void:
 		var inteligente: ArmaDef = load("res://datos/armas/forja/torreta_%s_inteligente.tres" % n)
 		_comprobar(is_equal_approx(inteligente.dispersion_grados, normal_.dispersion_grados * 0.5) and is_equal_approx(inteligente.cadencia, normal_.cadencia * 0.85)
 			and inteligente.proyectil == normal_.proyectil and inteligente.alcance_max == normal_.alcance_max and inteligente.canones == normal_.canones, "%s: la inteligente tiene la mitad de dispersión, dispara un 15 %% más despacio y el cañón es el mismo" % n)
-	_comprobar(armado.antiprox.size() == 6 and is_equal_approx(armado.antiprox.map(func(a): return a.arma.prob_derribo_torpedo).max(), 0.65), "la red de chispas ocupa un hueco de defensa")
+	_comprobar(armado.antiprox.size() == 4 and is_equal_approx(armado.antiprox.map(func(a): return a.arma.prob_derribo_torpedo).max(), 0.65), "la red de chispas ocupa un hueco de defensa")
 	var concentrado: AlientoDef = load("res://datos/modulos/forja/aliento_concentrado.tres")
 	_comprobar(concentrado.segundos_carga == 10.0 and concentrado.alcance_max == 1600.0, "el Aliento concentrado carga en 10 s y llega a 1.600 m")
 	for arm in [base, rapido, fino, ping, armado]:
@@ -4686,5 +4689,19 @@ func _prueba_flota_jugador() -> void:
 	for a in FlotaJugador.naves()[1].asignaciones:
 		leidos[a.anclaje_id] = a.modulo.resource_path
 	_comprobar(leidos.size() == 4 and leidos.get("anc_tubo_03") == guiado and leidos.get("anc_tubo_04") == leidos["anc_tubo_02"], "un Martillo guardado con 2 tubos sale con 4 %s" % [leidos])
+	# Guardada cuando el Crisol tenía 10 antiproximidad: cada una conserva lo de su sitio.
+	var chispas := "res://datos/modulos/forja/red_chispas.tres"
+	var doble := "res://datos/modulos/forja/antiprox_doble.tres"
+	vieja = FileAccess.open(FlotaJugador.ruta, FileAccess.WRITE)
+	vieja.store_string(JSON.stringify({"faccion": "forja", "naves": [{"casco": FlotaJugador.CRISOL.casco.resource_path, "modulos": {"anc_antiprox_02": doble, "anc_antiprox_03": doble, "anc_antiprox_05": chispas, "anc_antiprox_10": doble}}]}))
+	vieja.close()
+	var esperado := {"anc_antiprox_02": chispas, "anc_antiprox_04": doble}
+	for vez: String in ["al leerla", "y después de guardarla otra vez"]:
+		FlotaJugador.ruta = FlotaJugador.ruta
+		leidos = {}
+		for a in FlotaJugador.naves()[0].asignaciones:
+			leidos[a.anclaje_id] = a.modulo.resource_path
+		_comprobar(leidos == esperado, "un Crisol guardado con 10 antiproximidad no las mezcla, %s %s" % [vez, leidos])
+		FlotaJugador.guardar()
 	_borrar_flota_de_prueba()
 	FlotaJugador.ruta = FlotaJugador.ruta

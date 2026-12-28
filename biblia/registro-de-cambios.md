@@ -4,6 +4,7 @@ Cambios a la biblia, del más nuevo al más antiguo.
 
 | Fecha | Cambio |
 | --- | --- |
+| 2026-12-28 | Armas: el Arca y las naves medianas pasan a **4 [antiproximidad](tecnologia/armas.md#reglas-comunes)**, dos por lado (antes, 10 el Crisol y el Tenebrario y 6 el Martillo; el Sepulcro ya llevaba 4). El alcance de todas, también en las ligeras y en las mejoradas, baja un 25 %: de 150 a 112,5 m. |
 | 2026-12-28 | Armas: las [bengalas](tecnologia/armas.md) cubren un **50 % más de superficie**: su radio pasa de 120 a 147 m, tanto en lo que alumbran como en la niebla que abren, para los dos bandos. Lo que arden, su recarga y la brasa no cambian. |
 | 2026-12-27 | Batallas: si una orden cambia el rumbo de la formación más de 90°, [se rehace](juego/batallas.md#movimiento-y-formaciones): cada nave toma el puesto que le queda más cerca, sea del tamaño que sea. Entre naves iguales pasa la de puesto más bajo, y si la líder se hunde la formación gira al paso de las de fuera. |
 | 2026-12-27 | Batallas: la nave más grande [lidera la formación](juego/batallas.md#movimiento-y-formaciones). En los recodos la formación ya no se para a girar en bloque: gira con la líder, y las demás van a su puesto por su cuenta, acelerando o frenando. Al dar media vuelta en el sitio los cascos ya no se rozan. |

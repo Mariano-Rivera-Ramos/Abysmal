@@ -27,6 +27,17 @@ const RENOMBRADOS := {"res://datos/modulos/forja/amplificador_escudo.tres": "res
 ## mismo que el de al lado (casco -> {hueco nuevo: hueco que copia}).
 const HUECOS_NUEVOS := {"res://datos/cascos/forja/martillo.tres": {"anc_tubo_03": "anc_tubo_01", "anc_tubo_04": "anc_tubo_02"}}
 
+## Sube al renumerar huecos: las flotas guardadas con una menor pasan por HUECOS_RENUMERADOS.
+const VERSION := 2
+
+## Las antiproximidad del Arca y las medianas pasaron a 4 y los números que siguen son
+## otros sitios: cada una se queda con lo que llevaba la de su sitio (casco -> {ahora: antes}).
+const HUECOS_RENUMERADOS := {
+	"res://datos/cascos/forja/crisol.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_05", "anc_antiprox_03": "anc_antiprox_06", "anc_antiprox_04": "anc_antiprox_10"},
+	"res://datos/cascos/hadal/tenebrario.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_05", "anc_antiprox_03": "anc_antiprox_06", "anc_antiprox_04": "anc_antiprox_10"},
+	"res://datos/cascos/forja/martillo.tres": {"anc_antiprox_01": "anc_antiprox_01", "anc_antiprox_02": "anc_antiprox_03", "anc_antiprox_03": "anc_antiprox_04", "anc_antiprox_04": "anc_antiprox_06"},
+}
+
 ## Dónde se guarda. Las pruebas usan otra, para no tocar la del jugador.
 static var ruta := "user://flota.json":
 	set(v):
@@ -99,7 +110,7 @@ static func guardar() -> void:
 	if f == null:
 		push_warning("No se pudo guardar la flota en %s (%s)" % [ruta, error_string(FileAccess.get_open_error())])
 		return
-	f.store_string(JSON.stringify({"faccion": _faccion, "naves": lista}, "\t"))
+	f.store_string(JSON.stringify({"version": VERSION, "faccion": _faccion, "naves": lista}, "\t"))
 
 
 ## La facción que tiene ese casco entre sus naves de serie, o null.
@@ -152,14 +163,33 @@ static func _leer() -> Array:
 	var leido := json.parse(FileAccess.get_file_as_string(ruta)) == OK
 	# Las flotas guardadas antes de haber facciones son solo la lista de naves.
 	if leido and json.data is Array:
-		return json.data
+		return _renumerar(json.data)
 	if leido and json.data is Dictionary and json.data.get("naves") is Array:
 		var id := StringName(str(json.data.get("faccion")))
 		if FACCIONES.has(id):
 			_faccion = id
-		return json.data.naves
+		return json.data.naves if int(json.data.get("version", 1)) >= VERSION else _renumerar(json.data.naves)
 	push_warning("La flota guardada en %s no se puede leer: sale la de fábrica" % ruta)
 	return []
+
+
+## Pasa los módulos de naves guardadas a los números de hueco de ahora.
+static func _renumerar(guardadas: Array) -> Array:
+	for x: Variant in guardadas:
+		if not (x is Dictionary and x.get("modulos") is Dictionary and HUECOS_RENUMERADOS.has(x.get("casco"))):
+			continue
+		var antes: Dictionary = x.modulos
+		var huecos: Dictionary = HUECOS_RENUMERADOS[x.casco]
+		var ahora := {}
+		for id: String in antes:
+			if not id in huecos.values():
+				ahora[id] = antes[id]
+		for id: String in huecos:
+			ahora.erase(id)
+			if antes.has(huecos[id]):
+				ahora[id] = antes[huecos[id]]
+		x.modulos = ahora
+	return guardadas
 
 
 ## Monta lo guardado sobre una nave de fábrica. Un hueco que no esté guardado
