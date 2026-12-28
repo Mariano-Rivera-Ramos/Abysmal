@@ -9,7 +9,7 @@
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_01"
 tipo = 7
-posicion = Vector3(3.8040547, 3.029316, -16.514658)
+posicion = Vector3(4.690554, 4.9104238, -2.7850165)
 rotacion = Vector3(0, -1.5707964, 0)
 arco_grados = 240.0
 zona = "estribor"
@@ -27,7 +27,7 @@ zona = "estribor"
 script = ExtResource("1_a1c35")
 id = "anc_antiprox_03"
 tipo = 7
-posicion = Vector3(-3.810168, 3.029316, -16.514658)
+posicion = Vector3(-4.690554, 4.9104238, -2.7850165)
 rotacion = Vector3(0, 1.5707964, 0)
 arco_grados = 240.0
 zona = "babor"
