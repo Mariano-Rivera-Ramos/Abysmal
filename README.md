@@ -69,7 +69,7 @@ Capturas automáticas: `godot --path . res://escenas/prueba_ataque_arca.tscn -- 
 
 ## Interfaz de batalla (Mando clásico)
 
-Abre `escenas/prueba_ui_batalla.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas) y la interfaz de
+Abre `escenas/batalla_ataque.tscn` y pulsa **F6**. La misma prueba de ataque al Arca, con 8 naves (1 Crisol, 3 Martillos y 4 Ascuas) y la interfaz de
 batalla del boceto A, al estilo Total War: medidor de **sonar de la flota** (Oculta, En el sonar, Delatada)
 arriba a la izquierda; reloj y estado del Arca enemiga arriba; **minimapa** con el barrido del sonar abajo a la izquierda
 (clic izquierdo lleva la cámara, clic derecho mueve a las elegidas en sigilo); una **tarjeta por nave** con
@@ -91,7 +91,7 @@ a una nave responde su grupo entero (`X` los despierta o los duerme a todos): un
 La batalla **termina** cuando se hunde el Crisol enemigo (victoria, aunque queden otras) o toda tu flota (derrota). El panel
 del resultado deja repetirla o seguir mirando el mapa.
 
-Capturas automáticas: `godot --path . res://escenas/prueba_ui_batalla.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
+Capturas automáticas: `godot --path . res://escenas/batalla_ataque.tscn -- --capturas=arte/renders/ui_batalla` (con `--solo-final`, solo los paneles
 de victoria y derrota; con `--solo-ping`, un ping tuyo y otro enemigo).
 
 ## Batalla de defensa (la IA ataca)
@@ -152,7 +152,7 @@ Capturas automáticas: `godot --path . res://escenas/demostracion.tscn -- --capt
 ## Pantalla de título
 
 `escenas/titulo.tscn`, la escena principal: el Crisol en el dique del astillero y el menú. **Jugar** es la escaramuza: abre
-el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Escenarios** abre ahí mismo **Ataque** (`prueba_ui_batalla`) y **Defensa**, en el que ataca la IA (`batalla_defensa`);
+el astillero y, desde él, la elección de flotas y mapa (`escaramuza`); **Escenarios** abre ahí mismo **Ataque** (`batalla_ataque`) y **Defensa**, en el que ataca la IA (`batalla_defensa`);
 **Editor**, colocar naves de los dos bandos y probarlas (`editor`); **Glosario**, las explicaciones con práctica; **Dificultad**, cambiar de rango; y **Salir**. Jugar y Escenarios piden elegir [rango](#elegir-rango) solo la primera vez. Se maneja con el ratón, las flechas e `Intro`, o el mando. Las flechas bajo
 la nave (o izquierda y derecha) enseñan el Martillo, la Ascua y las tres de Hadal (Tenebrario, Sepulcro y Vigilia), solo para mirarlas. Al cambiar, la cámara se acerca
 o se aleja a velocidad media, para que se note la diferencia de tamaño. Arrastra con cualquier botón del ratón para girar la nave y usa la rueda para acercarla. Para volver: `Esc` en la batalla la para

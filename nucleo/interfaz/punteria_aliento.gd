@@ -11,7 +11,7 @@
 ## El trazo se para donde se pararía el disparo, pero solo cuenta enemigos a la vista:
 ## no delata a los que oculta la niebla.
 ##
-## No tiene reglas propias: lee la escena (prueba_ataque_arca.gd o una que la
+## No tiene reglas propias: lee la escena (base/combate.gd o una que la
 ## extienda) y dispara con su `disparar_aliento`.
 class_name PunteriaAliento
 extends RefCounted

@@ -50,7 +50,7 @@ func _ready() -> void:
 	_crear_crono("", -100000)
 	_crear_crono(NATIVOS, 5)
 	# Estos dos fijan su prioridad (900 y 1000) en _ready: van detrás de los demás.
-	_crear_crono("rafagas.gd", 901)
+	_crear_crono("rafagas_particulas.gd", 901)
 	_crear_crono("gestor_luces.gd", 1001)
 	get_tree().node_added.connect(_agrupar)
 	RenderingServer.frame_pre_draw.connect(_pre_dibujo)
@@ -62,7 +62,7 @@ func _ready() -> void:
 	print("GPU %s · CPU %s · ventana %s" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size])
 	await _espera(3.0)
 	for esc in ESCENARIOS:
-		_e.fuego_libre(esc[1])
+		_e.ordenes.fuego_libre(esc[1])
 		_e.arca_dispara(esc[1])
 		_explosiones_s = esc[2]
 		_torpedos_s = esc[3]
@@ -180,9 +180,9 @@ func _medir_funciones() -> void:
 		"escena._dibujar_objetivos": func(): _e._dibujar_objetivos(),
 		"escena.arca_dispara": func(): _e.arca_dispara(true),
 		"arma.linea_libre_a": func(): arm.linea_libre_a(_e.arca.nave),
-		"motor._apartarse": func(): m._apartarse(m._otras()),
-		"motor._separar": func(): m._separar(m._otras()),
-		"motor._esquivar_roca": func(): m._esquivar_roca(m.proa() * 10.0),
+		"motor._apartarse": func(): m.esquive.apartarse(m.esquive.otras()),
+		"motor._separar": func(): m.esquive.separar(m.esquive.otras()),
+		"motor._esquivar_roca": func(): m.esquive.esquivar_roca(m.proa() * 10.0),
 		"explosión nueva": func(): _estallido(_e.POS_ARCA, true),
 		"fogonazo nuevo": func(): EfectosArmas.fogonazo(_e, _e.POS_ARCA, 2.0, _color, 24.0, 0.12, 24.0, Vector3.UP, 0.0, true),
 		"torpedo nuevo": func(): _lanzar_torpedo(),

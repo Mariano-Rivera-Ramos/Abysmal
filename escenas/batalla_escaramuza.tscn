@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://escenas/batalla_defensa.tscn" id="1_def"]
-[ext_resource type="Script" path="res://escenas/batalla_escaramuza.gd" id="2_esc"]
+[ext_resource type="PackedScene" path="res://escenas/base/batalla.tscn" id="1_base"]
+[ext_resource type="Script" path="res://escenas/batalla_escaramuza.gd" id="2_guion"]
 
-[node name="BatallaEscaramuza" instance=ExtResource("1_def")]
-script = ExtResource("2_esc")
+[node name="BatallaEscaramuza" instance=ExtResource("1_base")]
+script = ExtResource("2_guion")

@@ -51,7 +51,7 @@ func _recorrer(e: Node) -> void:
 					break
 			await _esperar(1.0)
 			await _foto(nombre + "_ficha_torreta")
-			e._cerrar_ficha()
+			e._ficha.cerrar()
 			e._fijar_tecnologia(1)
 	# Ficha de defensa con tecnología III en el Martillo.
 	e._mostrar_nave(1)

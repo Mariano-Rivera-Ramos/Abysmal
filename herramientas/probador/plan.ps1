@@ -36,6 +36,7 @@ $Tabla = @(
 	@("^(biblia|\.claude|\.github|herramientas|pruebas)/|\.md$|^\.git|^arte/renders/|^arte/.*\.blend$|^skills-lock\.json$", "", "", "una"),
 
 	@("^nucleo/movimiento/dibujo_ordenes", "arrastre interfaz", "tranquilo", "una"),
+	@("^nucleo/movimiento/ordenes_ataque", "interfaz hundimiento batallas", "tranquilo batalla", "una"),
 	@("^nucleo/movimiento/", "movimiento niebla apagavelas interfaz modulos_en_batalla batallas menus", "tranquilo batalla", "una"),
 	@("^nucleo/ia/", "ia_flota ping batallas", "", "una"),
 	@("^nucleo/vision/percepcion", "*", "tranquilo batalla", "una"),
@@ -67,7 +68,7 @@ $Tabla = @(
 	@("^nucleo/ambiente/(atmosfera|perfil_atmosfera|zona_atmosfera|luces_ambiente|roca_abismo)|^datos/atmosferas/", "atmosferas gestor_luces", "tranquilo batalla", "una"),
 	@("^nucleo/ambiente/|^datos/terreno/|^escenas/mapas/", "mapas vision movimiento batallas", "tranquilo batalla", "una"),
 
-	@("^nucleo/naves/flota_jugador", "astillero armas_forja batallas titulo", "", "una"),
+	@("^nucleo/naves/(flota_jugador|hueco_nave)", "astillero armas_forja batallas titulo", "", "una"),
 	@("^nucleo/naves/fabrica_naves", "movimiento batallas menus", "", "una"),
 	@("^nucleo/naves/|^modelos/|^arte/", "modelos tiro astillero", "tranquilo batalla", "dos"),
 
@@ -80,12 +81,13 @@ $Tabla = @(
 	@("^escenas/capturas/", "guiones_de_captura", "", "una"),
 	@("^escenas/(titulo|seleccion_rango)\.", "titulo", "", "una"),
 	@("^escenas/glosario\.", "menus ayuda_en_batalla", "", "una"),
-	@("^escenas/astillero\.", "astillero titulo", "", "una"),
+	@("^escenas/astillero[./]", "astillero titulo", "", "una"),
 	@("^escenas/(editor|batalla_editor)\.", "editor editor_hadal titulo", "", "una"),
 	@("^escenas/(escaramuza|batalla_escaramuza)\.", "escaramuza titulo", "", "una"),
 	@("^escenas/batalla_defensa\.", "batalla_defensa escaramuza titulo", "", "una"),
-	@("^escenas/prueba_ui_batalla\.", "interfaz batallas titulo", "", "una"),
-	@("^escenas/(prueba_movimiento|prueba_ataque_arca|escena_mapa)\.", "arrastre interfaz batallas titulo", "tranquilo batalla", "una"),
+	@("^escenas/base/|^escenas/escena_mapa\.", "arrastre interfaz batallas hundimiento astillero titulo", "tranquilo batalla", "una"),
+	@("^escenas/batalla_ataque\.", "interfaz batallas hundimiento titulo", "", "una"),
+	@("^escenas/(prueba_movimiento|prueba_ataque_arca)\.", "arrastre interfaz batallas", "", "una"),
 	@("^escenas/($($EscenasSinPrueba -join '|'))\.", "", "", "una")
 )
 

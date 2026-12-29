@@ -1,6 +1,6 @@
 """Explosiones de Batis: detonación que se abre y agua hirviendo alrededor. Sin metal: a Mariano le sonaba a martillos.
 
-Una por efecto visual, con sus tiempos a bocajarro (impacto.gd y explosion.gd).
+Una por efecto visual, con sus tiempos a bocajarro (impacto_casco.gd y explosion_submarina.gd).
 """
 import sys
 

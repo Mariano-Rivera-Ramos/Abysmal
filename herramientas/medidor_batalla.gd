@@ -57,7 +57,7 @@ func _montar_batalla() -> void:
 	ReglasPartida.actual.naves_hundibles = false  # que no se vacíe la escena a media medida
 	await _espera(1.0)
 	_e.crear_flota(20)
-	_e.disparo_automatico = false
+	_e.ordenes.disparo_automatico = false
 
 
 func _espera(s: float) -> void:

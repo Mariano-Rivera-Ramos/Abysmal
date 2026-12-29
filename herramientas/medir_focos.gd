@@ -31,7 +31,7 @@ func _ready() -> void:
 		if c == 0:
 			print("Primera ráfaga de la sesión: peor fotograma %.1f ms" % r[0].max())
 	for caso in CASOS:
-		_e.fuego_libre(caso[4])
+		_e.ordenes.fuego_libre(caso[4])
 		await _espera(4.0 if caso[4] else 1.0)
 		for p in PASADAS:
 			# Se alterna el orden para que el calentamiento del equipo no favorezca a nadie.

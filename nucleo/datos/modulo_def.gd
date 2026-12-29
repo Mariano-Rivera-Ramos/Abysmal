@@ -52,6 +52,12 @@ func energia_en(potencia_nucleo: float) -> float:
 	return potencia_nucleo * energia / 100.0 if energia_relativa else energia
 
 
+## Cómo se llama en el astillero. En las torretas se elige la munición: se enseña ella y
+## no el arma (ArmaDef).
+func nombre_en_ficha() -> String:
+	return nombre
+
+
 ## Hueco donde se monta, según su tipo de anclaje.
 func hueco() -> int:
 	return Tipos.hueco_de_anclaje(anclaje_compatible)

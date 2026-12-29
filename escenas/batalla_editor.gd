@@ -1,11 +1,11 @@
 ## La batalla del editor de naves: las que se colocaron en editor.tscn, cada una en
 ## su sitio y con su rumbo (AjustesEditor). Las enemigas se quedan quietas y no
 ## atacan: solo su antiproximidad tira a los torpedos. Tus naves salen sueltas, sin
-## formación, y se mandan como en prueba_ui_batalla.gd. Se gana al hundir todas las
+## formación, y se mandan como en base/batalla.gd. Se gana al hundir todas las
 ## enemigas; desde la pausa y desde el final se vuelve al editor.
 ##
 ## Capturas: godot --path . res://escenas/batalla_editor.tscn -- --capturas=<carpeta>
-extends "res://escenas/prueba_ui_batalla.gd"
+extends "res://escenas/base/batalla.gd"
 
 var _propias := AjustesEditor.de_bando(0)
 var _rivales := AjustesEditor.de_bando(1)

@@ -238,7 +238,7 @@ func _variante(nombre: String, poner: bool) -> void:
 func _capturar() -> void:
 	DirAccess.make_dir_recursive_absolute(_carpeta)
 	_e._vista(_e.POS_ARCA, 520.0, -40.0)
-	_e.fuego_libre(true)
+	_e.ordenes.fuego_libre(true)
 	_e.arca_dispara(true)
 	_explosiones_s = 20.0
 	for momento in 3:
@@ -284,7 +284,7 @@ func _tramo() -> Array:
 
 func _medir_escenario(esc: Array) -> void:
 	_e._vista(_e.POS_ARCA, esc[1], -40.0)
-	_e.fuego_libre(esc[2])
+	_e.ordenes.fuego_libre(esc[2])
 	_e.arca_dispara(esc[2])
 	_explosiones_s = esc[3]
 	_torpedos_s = esc[4]
@@ -319,7 +319,7 @@ func _medir_escenario(esc: Array) -> void:
 
 ## Escena tranquila más N luces de 60 m repartidas entre las naves y la roca.
 func _medir_luces_extra() -> void:
-	_e.fuego_libre(false)
+	_e.ordenes.fuego_libre(false)
 	_e.arca_dispara(false)
 	_explosiones_s = 0.0
 	_torpedos_s = 0.0

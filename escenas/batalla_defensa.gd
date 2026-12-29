@@ -1,5 +1,5 @@
 ## Batalla de defensa: la IA ataca y tú defiendes. El mismo mapa y la misma
-## interfaz que prueba_ui_batalla.gd, pero aquí el enemigo no espera: su armada
+## interfaz que base/batalla.gd, pero aquí el enemigo no espera: su armada
 ## entera (1 Crisol, 2 Martillos y 4 Ascuas) sale del este en formación y viene
 ## a por la posición de tu flota (1 Crisol, 3 Martillos y 6 Ascuas).
 ##
@@ -11,11 +11,11 @@
 ## Final: el de siempre. Victoria al hundir el Crisol enemigo, derrota al
 ## quedarte sin naves (biblia/juego/batallas.md#final-de-la-batalla).
 ##
-## Teclas y botones, los de prueba_ui_batalla.gd. X para a la armada o la pone en
+## Teclas y botones, los de base/batalla.gd. X para a la armada o la pone en
 ## marcha otra vez.
 ##
 ## Capturas: godot --path . res://escenas/batalla_defensa.tscn -- --capturas=<carpeta>
-extends "res://escenas/prueba_ui_batalla.gd"
+extends "res://escenas/base/batalla.gd"
 
 ## De dónde sale la armada: aguas abiertas al otro lado de la meseta central. El
 ## Crisol tarda unos minutos en llegar, tiempo para preparar la defensa.

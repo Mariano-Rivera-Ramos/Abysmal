@@ -100,7 +100,7 @@ func _prueba_crisol_con_chicas() -> void:
 		while pasa < 60.0 and rodea.falta() > MotorNave.LLEGADA:
 			rodea.paso(1.0 / 30.0)
 			pasa += 1.0 / 30.0
-		_comprobar(pasa < 40.0, "desde %s, un Martillo rodea al Crisol antes de 40 s (%.0f s)" % [caso[0], pasa], "si duda entre los dos lados: MotorNave._contorno")
+		_comprobar(pasa < 40.0, "desde %s, un Martillo rodea al Crisol antes de 40 s (%.0f s)" % [caso[0], pasa], "si duda entre los dos lados: EsquiveNave._contorno")
 		quieto.nave.free()
 		rodea.nave.free()
 	# El Crisol solo, con naves suyas paradas en su camino.
@@ -147,7 +147,7 @@ func _prueba_despegue() -> void:
 		var m := _nave_de_medidas("martillo", Vector3.ZERO)
 		m.mapa = mapa
 		m.nave.rotation.y = deg_to_rad(grados)
-		while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+		while m.libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
 			m.nave.global_position += m.proa()
 		m.ir_a(Vector3(350, 0, 0), -PI * 0.5)
 		var t := 0.0
@@ -172,7 +172,7 @@ func _prueba_despegue() -> void:
 	while t < 150.0 and m.falta() > MotorNave.LLEGADA:
 		m.paso(1.0 / 30.0)
 		if m._despegue > 0.0:
-			retrocede = minf(retrocede, m.velocidad * m._sentido)
+			retrocede = minf(retrocede, m.velocidad * m.sentido)
 		quieta = 0.0 if absf(m.velocidad) > 0.1 else quieta + 1.0 / 30.0
 		peor_quieta = maxf(peor_quieta, quieta)
 		t += 1.0 / 30.0
@@ -199,7 +199,7 @@ func _prueba_despegue() -> void:
 	m = _nave_de_medidas("crisol", Vector3(-300, 0, 0))
 	m.mapa = mapa
 	m.nave.rotation.y = deg_to_rad(30.0)
-	while m._libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
+	while m.libre(m.nave.global_position + m.proa() * (m.largo * 0.5 + 1.0)):
 		m.nave.global_position += m.proa()
 	g = GrupoFlota.new()
 	arbol.root.add_child(g)
@@ -280,7 +280,7 @@ func _prueba_giro_sin_rozarse() -> void:
 				var g := _grupo_formado(flota, tipo, Vector3.ZERO, 160.0, 0.0)
 				g.mover_a(g.centro, deg_to_rad(grados))
 				var r := _medir_roces(g, 90.0)
-				_comprobar(r.holgura >= MotorNave.MARGEN_NAVES and r.t < 45.0 and r.inversiones <= flota.size(),
+				_comprobar(r.holgura >= EsquiveNave.MARGEN_NAVES and r.t < 45.0 and r.inversiones <= flota.size(),
 						"%s, %s, giro de %.0f° en el sitio: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [flota[0], FormacionFlota.NOMBRES[tipo], grados, r.holgura, r.t, r.inversiones / float(flota.size())], "GrupoFlota._encarar")
 				_borrar_grupo(g)
 
@@ -297,8 +297,8 @@ func _prueba_marcha_sin_rozarse() -> void:
 		else:
 			g.mover_a(g.centro + Vector3(900, 0, 0))
 		var r := _medir_roces(g, 200.0)
-		_comprobar(r.holgura >= MotorNave.MARGEN_NAVES and r.t < 125.0 and r.inversiones <= g.motores.size() * 2,
-				"%s, %s, 900 m %s: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [caso[0][0], FormacionFlota.NOMBRES[caso[1]], "atrás y media vuelta" if caso[2] else "de lado", r.holgura, r.t, r.inversiones / float(g.motores.size())], "MotorNave._rodear y _apartarse")
+		_comprobar(r.holgura >= EsquiveNave.MARGEN_NAVES and r.t < 125.0 and r.inversiones <= g.motores.size() * 2,
+				"%s, %s, 900 m %s: sin rozarse ni dudar (%.1f m, %.0f s, %.1f inversiones por nave)" % [caso[0][0], FormacionFlota.NOMBRES[caso[1]], "atrás y media vuelta" if caso[2] else "de lado", r.holgura, r.t, r.inversiones / float(g.motores.size())], "EsquiveNave.rodear y apartarse")
 		_borrar_grupo(g)
 
 
@@ -315,7 +315,7 @@ func _prueba_media_vuelta_repetida() -> void:
 			g.mover_a(g.centro, PI)
 			salto = maxf(salto, absf(wrapf(g.rumbo - antes, -PI, PI)))
 		holgura = minf(holgura, _medir_roces(g, 90.0).holgura)
-		_comprobar(rad_to_deg(salto) < 5.0 and holgura >= MotorNave.MARGEN_NAVES,
+		_comprobar(rad_to_deg(salto) < 5.0 and holgura >= EsquiveNave.MARGEN_NAVES,
 				"%s, media vuelta pedida seis veces: los puestos no saltan (%.0f°) ni se rozan (%.1f m)" % [flota[0], rad_to_deg(salto), holgura], "GrupoFlota._encarar")
 		_borrar_grupo(g)
 
@@ -356,13 +356,13 @@ func _prueba_formacion_rehecha() -> void:
 	var m := g.motores[1]
 	m.nave.global_position = g.puestos_finales()[1] + Vector3(-3, 0, -8)
 	m.nave.rotation.y = deg_to_rad(100.0)
-	var antes := m._sentido
+	var antes := m.sentido
 	var cambios := 0
 	for paso in 30 * 30:
 		_simular_grupo(g, 1.0 / 30.0, func(): return false)
-		if m._sentido != antes:
+		if m.sentido != antes:
 			cambios += 1
-			antes = m._sentido
+			antes = m.sentido
 	_comprobar(cambios <= 2, "la que ya está junto a su sitio de llegada no duda (%d cambios de sentido)" % cambios, "GrupoFlota._hacia_el_final")
 	_borrar_grupo(g)
 
@@ -457,17 +457,17 @@ func _prueba_punta_en_la_roca() -> void:
 	var m := _nave_de_medidas("crisol", Vector3(-300, 0, 0))
 	m.mapa = mapa
 	var medio := Vector3(0, 0, -m.largo * 0.5)
-	while m._libre(m.nave.global_position + medio):
+	while m.libre(m.nave.global_position + medio):
 		m.nave.global_position.z -= 0.1
 	m.nave.rotation.y = deg_to_rad(45.0)
-	_comprobar(not m._cabe_girar(deg_to_rad(-90.0)), "no le cabe un giro en el que la punta roza la roca a medio camino")
+	_comprobar(not m.esquive.cabe_girar(deg_to_rad(-90.0)), "no le cabe un giro en el que la punta roza la roca a medio camino")
 	m.nave.global_position.z += 1.0
-	_comprobar(m._cabe_girar(deg_to_rad(-90.0)), "y un metro más atrás sí")
+	_comprobar(m.esquive.cabe_girar(deg_to_rad(-90.0)), "y un metro más atrás sí")
 	m.nave.global_position.z -= 40.0
 	var cambios := 0
 	var antes := 0.0
 	for k in 20:
-		var salida := m._esquivar_roca(Vector3(0, 0, -10).rotated(Vector3.UP, deg_to_rad(12.0 if k % 2 == 0 else -12.0)))
+		var salida := m.esquive.esquivar_roca(Vector3(0, 0, -10).rotated(Vector3.UP, deg_to_rad(12.0 if k % 2 == 0 else -12.0)))
 		if signf(salida.x) * antes < 0.0:
 			cambios += 1
 		antes = signf(salida.x)
@@ -674,8 +674,8 @@ func _prueba_descarte_de_naves() -> void:
 			for margen in [0.0, 8.0 + a.ancho]:
 				var dentro: bool = a.holgura_con(b).holgura < margen
 				cerca += int(dentro)
-				descartadas += int(not a._puede_estar_a(b, margen))
-				saltadas += int(dentro and not a._puede_estar_a(b, margen))
+				descartadas += int(not a.esquive.puede_estar_a(b, margen))
+				saltadas += int(dentro and not a.esquive.puede_estar_a(b, margen))
 	_comprobar(saltadas == 0 and cerca > 0, "ninguna nave cercana se descarta (%d cercanas)" % cerca)
 	_comprobar(descartadas > 0, "las lejanas sí (%d)" % descartadas)
 	for m in lista:
@@ -902,7 +902,7 @@ func _prueba_movimiento() -> void:
 	if roca != Vector3.INF:
 		var puestos_roca: Array[Vector3] = [roca]
 		var una: Array[MotorNave] = [g.motores[2]]
-		GrupoFlota.ajustar_a_roca(puestos_roca, roca, 0.0, una, mapa)
+		HuecosRoca.ajustar(puestos_roca, roca, 0.0, una, mapa)
 		_comprobar(mapa.es_navegable(puestos_roca[0]) and puestos_roca[0].distance_to(roca) < 500.0, "un puesto en la roca se corre al hueco libre más cercano (%.0f m)" % puestos_roca[0].distance_to(roca))
 	else:
 		_comprobar(false, "el mapa de prueba tiene roca donde probar")

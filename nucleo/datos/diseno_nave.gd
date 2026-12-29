@@ -21,6 +21,42 @@ func copiar() -> DisenoNave:
 	return c
 
 
+## Lo que lleva en un hueco (`anclaje_id`), o null si está vacío.
+func modulo_en(id: String) -> ModuloDef:
+	var a := _asignacion(id)
+	return a.modulo if a else null
+
+
+## Pone `m` en un hueco, o lo vacía si es null. Un hueco que estaba vacío estrena `gema`.
+func montar(id: String, m: ModuloDef, gema: GemaDef) -> void:
+	var a := _asignacion(id)
+	if m == null:
+		asignaciones.erase(a)
+		return
+	if a == null:
+		a = AsignacionModulo.new()
+		a.anclaje_id = id
+		a.gema = gema
+		asignaciones.append(a)
+	a.modulo = m
+
+
+func _asignacion(id: String) -> AsignacionModulo:
+	for a in asignaciones:
+		if a and a.anclaje_id == id:
+			return a
+	return null
+
+
+## Lo que gastan todos sus módulos, para comparar con `casco.potencia_nucleo`.
+func energia_usada() -> float:
+	var total := 0.0
+	for a in asignaciones:
+		if a and a.modulo:
+			total += a.modulo.energia_en(casco.potencia_nucleo)
+	return total
+
+
 ## Multiplicador que dan entre todos los módulos en `campo` (un mult_ de
 ## ModuloDef). Los porcentajes se suman: +20 % y +10 % son 1,3.
 func mejora(campo: StringName) -> float:

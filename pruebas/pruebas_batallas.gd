@@ -55,7 +55,7 @@ func _prueba_reglas_partida() -> void:
 ## La batalla termina cuando un bando se queda sin naves, y se puede repetir.
 func _prueba_final_batalla() -> void:
 	print("Final de la batalla")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await arbol.process_frame
 	e.set_process(false)
@@ -149,7 +149,7 @@ func _prueba_volumen(hud: Node) -> void:
 ## Disparar a una enemiga despierta a todo su grupo, y solo a él.
 func _prueba_reaccion_enemiga() -> void:
 	print("Reacción del enemigo")
-	var e: Node = load("res://escenas/prueba_ui_batalla.tscn").instantiate()
+	var e: Node = load("res://escenas/batalla_ataque.tscn").instantiate()
 	arbol.root.add_child(e)
 	await arbol.process_frame
 	e.set_process(false)
