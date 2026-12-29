@@ -14,6 +14,17 @@ Los cuatro números son `GENERAL.MENÚS.CAMPAÑA.BATALLAS`:
 Cada número cuenta lo suyo y ninguno vuelve a 0 cuando sube otro: con 0.1.0.1, la primera campaña da 0.1.1.1. Si una versión
 cambia varias partes, suben todas las que cambian. La 0.0.1 tenía tres números: aún no se contaban los menús.
 
+## 0.2.0.2 (28 de diciembre de 2026)
+
+La versión del refactor: se juega igual, con estos arreglos.
+
+- **Fuego amigo:** en Armchair tus armas ya no dañan a tus naves, en ninguna batalla.
+- **Repetir batalla:** empieza limpia, sin nada de la anterior y con la roca rota repuesta.
+- **Sonar:** lanzar torpedos delata a quien los lanza y una explosión cercana ya no. La IA que oye un ping solo sabe desde
+  dónde se lanzó, y el medidor de ruido marca lo mismo que oye la IA.
+- **Astillero:** un hueco de defensa que dejas vacío sigue vacío al volver a ver la nave o guardarla.
+- **Interno:** código y pruebas ordenados por sistemas, sin reglas repetidas.
+
 ## 0.1.0.1 (28 de diciembre de 2026)
 
 El punto al que volver antes del refactor.
