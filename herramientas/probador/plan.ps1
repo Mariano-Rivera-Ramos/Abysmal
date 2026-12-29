@@ -49,7 +49,7 @@ $Tabla = @(
 	@("^nucleo/combate/hundimiento", "hundimiento final_batalla", "", "una"),
 	@("^nucleo/combate/(pulso|anillo|estela)_apagavelas", "arcas", "", "una"),
 	@("^nucleo/combate/(rayo_aliento|chorro_aliento|lava|resplandor_haz)", "arcas", "", "una"),
-	@("^nucleo/combate/armamento_nave", "*", "batalla antiproximidad", "dos"),
+	@("^nucleo/combate/(armamento_nave|montaje_arma|torreta_nave|antiproximidad_nave|superarma_nave|forma_casco)", "*", "batalla antiproximidad", "dos"),
 	@("^nucleo/combate/disparo", "tiro efectos arcas roca_batalla batallas", "batalla antiproximidad", "dos"),
 	@("^nucleo/combate/torpedo", "tiro apagavelas niebla roca_batalla ayuda_en_batalla", "antiproximidad", "una"),
 	@("^nucleo/combate/implosion|^datos/efectos/ruido_implosion", "efectos", "batalla explosiones antiproximidad", "hadal"),

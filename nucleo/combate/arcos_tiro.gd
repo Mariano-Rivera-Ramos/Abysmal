@@ -1,6 +1,6 @@
 ## Arcos de tiro de una nave: la zona a la que llega alguno de sus cañones
 ## principales, apunten a donde apunten ahora, hasta su alcance máximo. Lo
-## mismo que comprueba ArmamentoNave._en_arco.
+## mismo que comprueba MontajeArma.en_arco.
 ##
 ##   ArcosTiro.mostrar(ArmamentoNave.de(nave), true)
 ##   ArcosTiro.mostrar(arm, true, false)   # solo el relleno (varias elegidas)

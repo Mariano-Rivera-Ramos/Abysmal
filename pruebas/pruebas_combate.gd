@@ -133,7 +133,7 @@ func _prueba_punto_impacto() -> void:
 			continue
 		var corte = arm.caja.intersects_segment(c[0], c[1])
 		# El punto queda en la malla: un rayo corto hacia dentro lo vuelve a encontrar.
-		var s := arm.superficie(g.punto - (c[1] - c[0]).normalized() * 1.0, c[1] - c[0])
+		var s := arm.forma.superficie(g.punto - (c[1] - c[0]).normalized() * 1.0, c[1] - c[0])
 		sobre_malla = sobre_malla and not s.is_empty() and (s.punto as Vector3).distance_to(g.punto) < 0.5
 		mas_cerca = mas_cerca and c[0].distance_to(g.punto) >= c[0].distance_to(corte) - 0.01
 	_comprobar(sobre_malla, "el impacto cae sobre la malla del casco")
@@ -162,10 +162,10 @@ func _prueba_blindaje() -> void:
 			"proa": Vector3(m.x, m.y, c.position.z), "popa": Vector3(m.x, m.y, c.end.z),
 			"babor": Vector3(c.position.x, m.y, m.z), "estribor": Vector3(c.end.x, m.y, m.z)}
 		for z in golpes:
-			var sale := arm.zona_golpeada(t * golpes[z])
+			var sale := arm.forma.zona_en(t * golpes[z])
 			_comprobar(sale == z, "%s: un disparo por %s da en %s" % [nombre, z, sale])
 		var debajo := t * Vector3(m.x, c.position.y - 10.0, m.z)
-		_comprobar(arm.zona_golpeada(debajo, true) == "vientre" and arm.zona_golpeada(debajo) != "vientre", "%s: al vientre solo llegan las explosiones desde abajo" % nombre)
+		_comprobar(arm.forma.zona_en(debajo, true) == "vientre" and arm.forma.zona_en(debajo) != "vientre", "%s: al vientre solo llegan las explosiones desde abajo" % nombre)
 		var de_proa := arm.blindaje_en(t * golpes.proa)
 		var de_lado := arm.blindaje_en(t * golpes.babor)
 		var de_popa := arm.blindaje_en(t * golpes.popa)
@@ -181,7 +181,7 @@ func _prueba_blindaje() -> void:
 			arm.blindaje_en(t * golpes.proa)
 		var us := (Time.get_ticks_usec() - t0) / 10000.0
 		_comprobar(us < 200.0, "%s: buscar la zona cuesta %.1f microsegundos por impacto" % [nombre, us],
-			"ArmamentoNave.zona_golpeada recorre de más; comprobar menos impactos no lo arregla")
+			"FormaCasco.zona_en recorre de más; comprobar menos impactos no lo arregla")
 		nave.free()
 	ReglasPartida.actual.blindaje_por_zonas = antes
 
@@ -256,7 +256,7 @@ func _prueba_punteria() -> void:
 func _acierta(arma: ArmaDef, arm: ArmamentoNave, distancia: float) -> bool:
 	var centro := arm.centro_global()
 	var p := centro + Vector3(0, 0, distancia)
-	var v := arm._dispersar(arma.direccion_tiro(p, arm.punto_en_casco()), arma.dispersion_grados) * arma.proyectil.velocidad
+	var v := MontajeArma.dispersar(arma.direccion_tiro(p, arm.punto_en_casco()), arma.dispersion_grados) * arma.proyectil.velocidad
 	var inv := arm.nave.global_transform.affine_inverse()
 	var paso := 1.0 / 60.0
 	var cerca := arm.caja.size.length()
@@ -353,9 +353,9 @@ func _prueba_origen_disparo() -> void:
 				var cerca := INF
 				for s in malla.get_surface_count():
 					for v: Vector3 in malla.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-						cerca = minf(cerca, v.distance_to(ArmamentoNave.boca_local(t.pieza, c, t.arma.canones)))
+						cerca = minf(cerca, v.distance_to(TorretaNave.boca_local(t.pieza, c, t.arma.canones)))
 				lejos = maxf(lejos, cerca)
-			_comprobar(lejos < malla.get_aabb().size.x * 0.12, "%s %s: los %d cañones tiran desde su punta (a %.2f m)" % [ruta, t.id, t.arma.canones, lejos])
+			_comprobar(lejos < malla.get_aabb().size.x * 0.12, "%s %s: los %d cañones tiran desde su punta (a %.2f m)" % [ruta, t.anc.name, t.arma.canones, lejos])
 		arm.nave.free()
 
 
@@ -504,7 +504,7 @@ func _prueba_apagavelas() -> void:
 func _pulso_apagavelas(arca: ArmamentoNave, def: ApagavelasDef) -> void:
 	for i in 2:
 		await arbol.physics_frame
-	arca._disparar_aliento(def)
+	arca._aliento.disparar(def)
 	_comprobar(arca.estado_aliento == ArmamentoNave.EstadoAliento.ESPERA and not arca.sin_energia(), "quien dispara no se queda a oscuras")
 	var pulso: PulsoApagavelas = null
 	for h in arca.nave.get_parent().get_children():
@@ -525,7 +525,7 @@ func _disparo_aliento(arms: Array[ArmamentoNave], def: AlientoDef) -> Dictionary
 		await arbol.physics_frame
 	for a in arms:
 		a.dano_recibido = 0.0
-	arms[0]._disparar_aliento(def)
+	arms[0]._aliento.disparar(def)
 	var rayo: RayoAliento = null
 	for h in arms[0].nave.get_parent().get_children():
 		if h is RayoAliento and not h.is_queued_for_deletion():
@@ -638,7 +638,7 @@ func _prueba_angulo_de_tiro() -> void:
 			m.paso(1.0 / 60.0)
 	var grados := func(m: MotorNave) -> float: return rad_to_deg(wrapf(m.nave.rotation.y, -PI, PI))
 	var todas := func(arm: ArmamentoNave) -> bool:
-		return arm.torretas.all(func(t): return arm._en_arco(t.anc, blanco.nave.global_position, t.arco))
+		return arm.torretas.all(func(t): return t.en_arco(blanco.nave.global_position))
 	for nombre in ["martillo", "crisol"]:
 		var m: MotorNave = nueva.call(nombre, o, 0)
 		var arm := ArmamentoNave.de(m.nave)
@@ -710,7 +710,7 @@ func _prueba_flak() -> void:
 	blanco._deshelar(1.0 / ArmamentoNave.DESHIELO)
 	_comprobar(blanco.escarcha == 0.0 and blanco._escarcha_pintada == 0.0, "y se quita sola (queda %.2f)" % blanco.escarcha)
 	blanco.dano_recibido = 0.0
-	var d := tirador._disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
+	var d := tirador.disparo(arma, tirador.nave.global_position, Vector3.RIGHT, false)
 	d.contra_roca.emit(costado + Vector3(2.0, 0, 0), 0.0)
 	_comprobar(blanco.dano_recibido > 0.0, "si estalla en la roca de al lado también le llega (%.1f)" % blanco.dano_recibido)
 	d.free()
@@ -748,7 +748,7 @@ func _prueba_espoleta(arma: ArmaDef, tirador: ArmamentoNave, blanco: ArmamentoNa
 	for caso: Array in [["al blanco", Vector3.ZERO], ["8 m por encima del casco", Vector3.UP * (blanco.caja.size.y * 0.5 + 8.0)]]:
 		blanco.dano_recibido = 0.0
 		var punto: Vector3 = meta + caso[1]
-		var d := tirador._disparo(arma, boca, arma.direccion_tiro(boca, punto), false)
+		var d := tirador.disparo(arma, boca, arma.direccion_tiro(boca, punto), false)
 		d.set_physics_process(false)
 		d.espoleta = arma.segundos_de_vuelo(boca, punto)
 		var donde := []
@@ -761,7 +761,7 @@ func _prueba_espoleta(arma: ArmaDef, tirador: ArmamentoNave, blanco: ArmamentoNa
 	# Dos torretas a distinta distancia del blanco, cada una con su retraso. La segunda
 	# salva, con una de ellas desfasada, también sale junta.
 	var antes := {}
-	for d in tirador._mundo().get_children():
+	for d in tirador.mundo().get_children():
 		antes[d] = true
 	tirador.objetivo = blanco.nave
 	tirador.fuego_libre = true
@@ -771,7 +771,7 @@ func _prueba_espoleta(arma: ArmaDef, tirador: ArmamentoNave, blanco: ArmamentoNa
 		var estallan := []
 		for i in 900:
 			tirador._physics_process(1.0 / 60.0)
-			for d in tirador._mundo().get_children():
+			for d in tirador.mundo().get_children():
 				if d is DisparoArma and not antes.has(d):
 					antes[d] = true
 					d.set_physics_process(false)

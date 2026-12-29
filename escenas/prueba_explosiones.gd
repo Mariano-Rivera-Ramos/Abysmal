@@ -92,7 +92,7 @@ func _escala_total() -> float:
 func _detonar() -> void:
 	# El costado de verdad (la malla del casco), no la caja que lo envuelve.
 	if _superficie.is_empty():
-		_superficie = _blanco.superficie(Vector3(_borde + 5.0, 0.0, 0.0), Vector3.LEFT)
+		_superficie = _blanco.forma.superficie(Vector3(_borde + 5.0, 0.0, 0.0), Vector3.LEFT)
 		if not _superficie.is_empty():
 			_borde = _superficie.punto.x
 	var normal: Vector3 = _superficie.get("normal", Vector3.RIGHT)
